@@ -99,21 +99,67 @@ export function parseNaverStandings(data) {
 }
 
 /**
+ * 저장해 둔 정규시즌 순위(team_season_rank)를 화면 모양으로 바꿉니다.
+ *
+ * 매일 작업(naver_team_ranks.py)이 채운 표입니다. franchise_id 가 로고
+ * 코드와 같습니다. 연속 기록은 표에 없어 비워 둡니다.
+ */
+export function storedStandings(rows) {
+  return (rows || [])
+    .filter((r) => r && r.franchise_id && Number.isFinite(Number(r.rank)))
+    .map((r) => ({
+      rank: Number(r.rank),
+      team: r.team_name,
+      code: r.franchise_id,
+      games: numText(r.games),
+      wins: numText(r.wins),
+      losses: numText(r.losses),
+      draws: numText(r.draws),
+      pct: r.pct === null || r.pct === undefined ? '' : String(r.pct),
+      gb: r.gb === null || r.gb === undefined ? '' : String(r.gb),
+      last10: '',
+      streak: '',
+    }))
+    .sort((a, b) => a.rank - b.rank || a.code.localeCompare(b.code));
+}
+
+// 저장된 순위 중 가장 최근 시즌입니다. 표가 비었거나 DB 가 없으면 null 입니다.
+async function latestStored(env) {
+  if (!env || !env.MYSQL) return null;
+  const { results } = await env.MYSQL.prepare(`
+    SELECT r.season, r.franchise_id, r.team_name, r.rank, r.games,
+           r.wins, r.losses, r.draws, r.pct, r.gb
+      FROM team_season_rank r
+     WHERE r.season = (SELECT MAX(m.season) FROM team_season_rank m)`).all();
+  const teams = storedStandings(results);
+  return teams.length ? { season: Number(results[0].season), teams } : null;
+}
+
+async function liveStandings() {
+  const year = Number(kstToday().slice(0, 4));
+  for (const y of [year, year - 1]) {
+    const teams = parseNaverStandings(
+      await kboFetchJson(NAVER_TEAMS_URL.replace('%s', y), NAVER_HEADERS));
+    if (teams.length) return teams;
+  }
+  return [];
+}
+
+/**
  * 1군 팀 순위입니다. 올해(한국 시각) 기록이 아직 없으면(개막 전) 지난해를
  * 돌려줍니다. 예전 KBO 기록실도 개막 전에는 지난 시즌 순위를 보여 줬습니다.
+ *
+ * 네이버가 답하지 않으면 저장해 둔 마지막 정규시즌 순위를 보여 줍니다.
+ * 이때 stored=true 와 season 을 함께 보내, 화면이 실시간 값이 아니라고
+ * 적습니다.
  */
-export async function standings() {
-  try {
-    const hit = cache.get('rank');
-    if (hit) return json(hit);
+export async function standings(request, env) {
+  const hit = cache.get('rank');
+  if (hit) return json(hit);
 
-    const year = Number(kstToday().slice(0, 4));
-    let teams = [];
-    for (const y of [year, year - 1]) {
-      teams = parseNaverStandings(
-        await kboFetchJson(NAVER_TEAMS_URL.replace('%s', y), NAVER_HEADERS));
-      if (teams.length) break;
-    }
+  let error = null;
+  try {
+    const teams = await liveStandings();
     const result = {
       count: teams.length,
       teams,
@@ -121,15 +167,30 @@ export async function standings() {
     };
     // 원본도 teams 가 비면 캐시하지 않습니다. 일시 실패를 5분간 물고 있지
     // 않으려는 것입니다.
-    if (teams.length) cache.set('rank', result);
-    return json(result);
+    if (teams.length) {
+      cache.set('rank', result);
+      return json(result);
+    }
   } catch (err) {
-    // 원본은 예외 시 200 과 함께 error 필드를 돌려줍니다. 500 이 아닙니다.
-    return json({
-      count: 0,
-      teams: [],
-      error: String(err && err.message ? err.message : err),
-    });
+    error = String(err && err.message ? err.message : err);
   }
-}
 
+  try {
+    const saved = await latestStored(env);
+    if (saved) {
+      const result = {
+        count: saved.teams.length,
+        teams: saved.teams,
+        source: 'team_season_rank',
+        stored: true,
+        season: saved.season,
+      };
+      cache.set('rank', result);
+      return json(result);
+    }
+  } catch (err) {
+    error = error || String(err && err.message ? err.message : err);
+  }
+  // 원본은 예외 시 200 과 함께 error 필드를 돌려줍니다. 500 이 아닙니다.
+  return json({ count: 0, teams: [], source: 'sports.naver.com', ...(error ? { error } : {}) });
+}

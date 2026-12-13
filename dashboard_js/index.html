@@ -86,7 +86,7 @@
                     <h2 class="schedule-title">팀 순위</h2>
                 </div>
                 <div id="standings-wrap" class="standings-wrap"></div>
-                <p class="schedule-note">데이터 출처: Naver 스포츠 · 5분 캐시</p>
+                <p class="schedule-note" id="standings-note">데이터 출처: Naver 스포츠 · 5분 캐시</p>
             </div>
             <!-- 우: 개인 순위 -->
             <div class="rank-col-players">
@@ -277,6 +277,8 @@
                     document.getElementById('date-label').textContent = fmtLabel(d);
                     data = await fetchSchedule(d);
                     if (data && data.games && data.games.length > 0) break;
+                    // 일정을 못 받은 날은 '경기 없음'이 아닙니다. 다음 날로 넘기지 않습니다.
+                    if (!data || data.error) throw new Error('schedule');
                     if (i < autoSkipDays) d.setDate(d.getDate() + 1);
                 }
             } catch (e) {
@@ -351,6 +353,11 @@
                     return;
                 }
                 wrap.innerHTML = renderStandings(data.teams);
+                // 실시간 값을 못 받으면 API 가 저장해 둔 정규시즌 순위를 보냅니다.
+                if (data.stored) {
+                    document.getElementById('standings-note').textContent =
+                        `${data.season} 정규시즌 순위(저장된 기록) · 데이터 출처: Naver 스포츠`;
+                }
             } catch (e) {
                 wrap.innerHTML = '<div class="schedule-msg error">순위를 불러오지 못했습니다.</div>';
             }

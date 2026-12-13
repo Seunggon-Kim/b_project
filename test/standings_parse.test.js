@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  KBO_TEAM_CODE, KBO_CODE_TO_TEAM, parseNaverStandings, standings,
+  KBO_TEAM_CODE, KBO_CODE_TO_TEAM, parseNaverStandings, standings, storedStandings,
 } from '../src/routes/standings.js';
 
 // 네이버 statistics/categories/kbo/seasons/{year}/teams 응답 일부입니다
@@ -82,6 +82,54 @@ test('/standings 는 네이버를 Referer 와 함께 부르고 KBO 사이트는 
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+const STORED = [
+  { season: 2026, franchise_id: 'SS', team_name: '삼성', rank: 2, games: 144,
+    wins: 83, losses: 58, draws: 3, pct: '0.589', gb: '8' },
+  { season: 2026, franchise_id: 'KT', team_name: 'KT', rank: 1, games: 144,
+    wins: 90, losses: 49, draws: 5, pct: '0.647', gb: '0' },
+];
+
+test('저장된 순위를 화면 모양으로 바꾸고 순위대로 정렬합니다', () => {
+  const rows = storedStandings(STORED);
+  assert.deepEqual(rows[0], {
+    rank: 1, team: 'KT', code: 'KT', games: '144', wins: '90', losses: '49',
+    draws: '5', pct: '0.647', gb: '0', last10: '', streak: '',
+  });
+  assert.equal(rows[1].code, 'SS');
+  assert.deepEqual(storedStandings(null), []);
+});
+
+// 순위 캐시는 모듈 안에 있어, 앞 시험의 값이 남지 않게 모듈을 새로 읽습니다.
+async function freshStandings(tag, fetchImpl, env) {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = fetchImpl;
+  try {
+    const mod = await import(`../src/routes/standings.js?${tag}`);
+    return await (await mod.standings(null, env)).json();
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+const naverDown = async () => new Response('', { status: 520 });
+const dbWith = (rows) => ({
+  MYSQL: { prepare: () => ({ all: async () => ({ results: rows }) }) },
+});
+
+test('네이버가 답하지 않으면 저장된 순위를 시즌과 함께 보냅니다', async () => {
+  const body = await freshStandings('stored', naverDown, dbWith(STORED));
+  assert.equal(body.stored, true);
+  assert.equal(body.season, 2026);
+  assert.equal(body.count, 2);
+  assert.equal(body.teams[0].team, 'KT');
+  assert.equal(body.error, undefined);
+});
+
+test('네이버도 저장된 순위도 없으면 예전처럼 error 를 돌려줍니다', async () => {
+  const body = await freshStandings('none', naverDown, dbWith([]));
+  assert.equal(body.count, 0);
+  assert.equal(body.error, 'HTTP 520');
 });
 
 test('현재 열 팀이 원본과 같은 코드를 씁니다', () => {

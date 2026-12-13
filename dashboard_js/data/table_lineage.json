@@ -402,6 +402,10 @@
   },
   {
    "from": "table:team_season_rank",
+   "to": "page:index.html"
+  },
+  {
+   "from": "table:team_season_rank",
    "to": "page:pages/player-analytics.html"
   },
   {
@@ -1231,7 +1235,9 @@
    ],
    "path": "/standings",
    "reads_all_tables": false,
-   "tables": []
+   "tables": [
+    "team_season_rank"
+   ]
   },
   {
    "file": "src/routes/batterValues.js",
@@ -2638,12 +2644,14 @@
    "manual_note": null,
    "name": "team_season_rank",
    "pages": [
+    "index.html",
     "pages/player-analytics.html",
     "pages/player-stats.html",
     "pages/team-record.html",
     "pages/team-stats.html"
    ],
    "routes": [
+    "/standings",
     "/teams/:id"
    ],
    "stopped": false,
