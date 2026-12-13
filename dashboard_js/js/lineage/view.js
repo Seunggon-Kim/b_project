@@ -22,7 +22,7 @@
     fail: '이 표를 쓰는 작업 가운데 마지막 실행이 실패한 것이 있는 표입니다.',
     stale: '기준 시간(daily·roster 36시간, weekly 8일, monthly 35일)보다 오래 갱신되지 않은 표입니다.',
     none: '이 표를 쓰는 작업의 실행 기록이 아직 없는 표입니다.',
-    stopped: 'KBO 이용약관(2026-10-14 시행)으로 수집을 멈춘 표입니다. 멈추기 전까지 받은 값이 남아 있습니다.',
+    stopped: '수집을 멈춘 표입니다. 멈추기 전까지 받은 값이 남아 있습니다. 표마다 멈춘 이유는 상태 점에 나옵니다.',
     manual: '정기 수집 작업 없이 직접 채워 두는 기준 표(팀·구장 등)입니다. 상태 점을 붙이지 않습니다.',
   };
 
@@ -75,12 +75,12 @@
   function boxTip(n, lin) {
     const base = boxTipBase(n);
     return n.stopped ? `${base}
-수집 중단: ${M().stoppedReason(lin)}` : base;
+수집 중단: ${M().nodeStopReason(lin, n)}` : base;
   }
 
   function boxTipBase(n) {
     if (n.kind === 'collected' || n.kind === 'derived' || n.kind === 'manual') return n.ref.desc ? `${n.label}\n${n.ref.desc}` : n.label;
-    if (n.kind === 'job') return `${n.label}: ${n.sub} 실행`;
+    if (n.kind === 'job') return n.stopped ? `${n.label}: 예약 멈춤` : `${n.label}: ${n.sub} 실행`;
     if (n.kind === 'page') return `${n.label} (${n.sub})`;
     if (n.kind === 'group') return n.sub === '접기' ? '누르면 기준 표를 접습니다.' : '누르면 기준 표를 펼칩니다.';
     return n.label;
@@ -165,7 +165,7 @@
     };
     let title = esc(node.label);
     let body = node.stopped
-      ? `<p class="lin-stopped-note"><span class="lin-dot lin-stopped"></span>수집 중단. ${esc(m.stoppedReason(lin))}</p>`
+      ? `<p class="lin-stopped-note"><span class="lin-dot lin-stopped"></span>수집 중단. ${esc(m.nodeStopReason(lin, node))}</p>`
       : '';
 
     if (node.kind === 'collected' || node.kind === 'derived' || node.kind === 'manual') {

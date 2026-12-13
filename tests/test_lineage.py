@@ -92,18 +92,21 @@ def test_결과_모양():
     assert d["version"] == 1
     assert [j["id"] for j in d["jobs"]] == ["daily", "monthly", "roster", "weekly"]
     daily = next(j for j in d["jobs"] if j["id"] == "daily")
-    assert daily["schedule_kst"] == "매일 03:33" and daily["stale_hours"] == 36
+    assert daily["schedule_kst"] == "멈춤" and daily["stale_hours"] == 36
     tr = next(t for t in d["tables"] if t["name"] == "team_season_rank")
     assert tr["kind"] == "collected" and tr["written_by"] == [
         "data_collection/naver_team_ranks.py", "data_collection/team_ranks.py"]
     # KBO 기록실 수집은 KBO 이용약관(2026-10-14)으로 멈췄고 네이버가 대신합니다.
-    assert tr["stopped"] is False
+    # 네이버 쪽도 2026-12-13 에 예약을 껐습니다. 사유는 KBO 이용약관과 다릅니다.
+    assert tr["stopped"] is True and tr["stop_reason"] == HAND["paused"]["reason"]
     assert {"from": "job:daily", "to": "table:team_season_rank"} in d["edges"]
     assert {"from": "source:naver_stats", "to": "job:daily"} in d["edges"]
     # 퓨처스·1군 등록 명단은 대신하지 않아 멈춘 채입니다.
     for name in ("futures_season_stats", "kbo_roster", "kbo_roster_moves"):
-        assert next(t for t in d["tables"] if t["name"] == name)["stopped"] is True, name
-    assert not next(t for t in d["tables"] if t["name"] == "play_by_play")["stopped"]
+        t = next(t for t in d["tables"] if t["name"] == name)
+        assert t["stopped"] is True and t["stop_reason"] == HAND["stopped"]["reason"], name
+    pbp = next(t for t in d["tables"] if t["name"] == "play_by_play")
+    assert pbp["stopped"] is True and pbp["stop_reason"] == HAND["paused"]["reason"]
     for name in ("games", "players", "play_by_play"):
         assert next(t for t in d["tables"] if t["name"] == name)["kind"] == "collected", name
     wrc = next(t for t in d["tables"] if t["name"] == "wrc_plus_comparison")
@@ -133,7 +136,7 @@ def scheduled_workflows():
 def test_정해진_시각에_도는_워크플로를_모두_봅니다():
     # 새 예약 워크플로를 만들고 계보 목록에 넣지 않으면, 그 작업이 쓰는 표가
     # 조용히 빠집니다. 멈춘 워크플로(KBO 이용약관, 2026-10-14)는 예약이 없습니다.
-    stopped = set(HAND["stopped"]["workflows"])
+    stopped = set(HAND["stopped"]["workflows"]) | set(HAND["paused"]["workflows"])
     assert not stopped & scheduled_workflows()
     assert set(WORKFLOWS) == set(bl.WORKFLOWS) == scheduled_workflows() | stopped
 
@@ -169,7 +172,8 @@ def test_받아_오거나_계산하는_표는_실행_기록이_있습니다():
     ok = HAND.get("no_status_ok", {})
     bad = []
     for t in d["tables"]:
-        if t["kind"] not in ("collected", "derived") or t["name"] in ok or t["stopped"]:
+        if t["kind"] not in ("collected", "derived") or t["name"] in ok or (
+                t["stop_reason"] == HAND["stopped"]["reason"]):
             continue
         if not any(by_path[p]["status_keys"].get(w)
                    for p in t["written_by"] for w in by_path[p]["jobs"]):
@@ -338,4 +342,22 @@ def test_멈춘_작업은_예약이_없고_멈춤으로_보입니다():
     for w in ("roster", "monthly"):
         assert jobs[w]["stopped"] is True and jobs[w]["cron_utc"] is None, w
         assert jobs[w]["schedule_kst"] == "멈춤", w
-    assert jobs["daily"]["stopped"] is False and jobs["weekly"]["stopped"] is False
+        assert jobs[w]["stop_reason"] == HAND["stopped"]["reason"], w
+    # daily·weekly 는 2026-12-13 에 예약만 껐습니다.
+    for w in ("daily", "weekly"):
+        assert jobs[w]["stopped"] is True and jobs[w]["cron_utc"] is None, w
+        assert jobs[w]["stop_reason"] == HAND["paused"]["reason"], w
+
+
+def test_예약만_끈_작업은_손_실행이_남고_그림의_선도_남습니다():
+    d = bl.build(ROOT)
+    for w in HAND["paused"]["workflows"]:
+        assert re.search(r"^\s*workflow_dispatch:", wf_text(w), re.M), w
+        assert any(e["from"] == "job:" + w for e in d["edges"]), w
+    for w in HAND["stopped"]["workflows"]:
+        assert not any(e["from"] == "job:" + w for e in d["edges"]), w
+
+
+def test_예약이_꺼진_동안_화면에_자료_기준일이_있습니다():
+    nav = (ROOT / "dashboard_js" / "js" / "nav.js").read_text(encoding="utf-8")
+    assert ("DATA_AS_OF" in nav) == bool(HAND["paused"]["workflows"])

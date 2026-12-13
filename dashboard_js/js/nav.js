@@ -71,9 +71,28 @@
         content.appendChild(btn);
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initNavToggle);
-    } else {
+    // 자료 기준일 안내입니다. 2026-12-13 에 매일 수집 예약을 껐습니다.
+    // 수집을 되살리거나 경기를 더 넣으면 날짜를 고치거나 이 안내를 지웁니다.
+    const DATA_AS_OF = '2026년 10월 20일';
+    const STOPPED_ON = '2026년 12월 13일';
+
+    function initAsOfNote() {
+        const header = document.querySelector('.header');
+        if (!header || document.querySelector('.data-asof')) return; // 중복 주입 방지
+        const note = document.createElement('p');
+        note.className = 'data-asof';
+        note.textContent = `${DATA_AS_OF} 경기까지의 기록입니다. 자동 수집은 ${STOPPED_ON}에 멈췄습니다.`;
+        header.insertAdjacentElement('afterend', note);
+    }
+
+    function init() {
         initNavToggle();
+        initAsOfNote();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
     }
 })();

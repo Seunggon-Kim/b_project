@@ -33,15 +33,22 @@
   // 멈춘 수집의 사유입니다. 계보 파일의 stopped_reason 이 비었을 때만 씁니다.
   const STOPPED_DEFAULT = 'KBO 이용약관(2026-10-14 시행)으로 수집을 멈췄습니다.';
 
-  /** 멈춘 수집의 사유 글자입니다. */
-  function stoppedReason(lin) {
-    return (lin && lin.stopped_reason) || STOPPED_DEFAULT;
+  /** 멈춘 수집의 사유 글자입니다. ref(작업·표·스크립트)에 제 사유가 있으면 그것을 씁니다. */
+  function stoppedReason(lin, ref) {
+    return (ref && ref.stop_reason) || (lin && lin.stopped_reason) || STOPPED_DEFAULT;
   }
 
   /** 원천을 받는 스크립트가 있고 모두 멈췄으면 그 원천도 멈춘 것입니다. */
   function sourceStopped(lin, id) {
     const ss = (lin.scripts || []).filter(s => (s.sources || []).includes(id));
     return ss.length > 0 && ss.every(s => s.stopped);
+  }
+
+  /** 그림 노드의 멈춘 사유입니다. 원천은 사유가 없어 그 원천을 받던 스크립트의 것을 씁니다. */
+  function nodeStopReason(lin, n) {
+    if (n.kind !== 'source') return stoppedReason(lin, n.ref);
+    const s = (lin.scripts || []).filter(x => (x.sources || []).includes(n.ref.id) && x.stop_reason);
+    return stoppedReason(lin, s.find(x => x.stop_reason !== lin.stopped_reason) || s[0]);
   }
 
   /**
@@ -226,7 +233,7 @@
           keyState((details || {})[key], staleHours, nowMs)));
       });
     });
-    return { state: t.stopped ? 'stopped' : worst(items), items: items };
+    return { state: t.stopped ? 'stopped' : worst(items), items: items, reason: t.stop_reason || null };
   }
 
   /** 작업 상자의 상태입니다. 기록 키가 있는 단계만 봅니다(같은 키는 한 번). 멈춘 작업은 'stopped'. */
@@ -240,7 +247,7 @@
       items.push(Object.assign({ step: st.name, script: st.script, job: job.id, key: key, staleHours: job.stale_hours },
         keyState((details || {})[key], job.stale_hours, nowMs)));
     });
-    return { state: job.stopped ? 'stopped' : worst(items), items: items };
+    return { state: job.stopped ? 'stopped' : worst(items), items: items, reason: job.stop_reason || null };
   }
 
   /** 요약 줄 숫자입니다. meta 를 빼고 셉니다. 반환 { ok, fail, stale, none, stopped, manual, byTable: {name: state} } */
@@ -299,7 +306,7 @@
   function dotText(lin, st, manualNote) {
     if (st.state === 'manual') return `정기 수집 작업 없이 직접 채워 두는 기준 표입니다${manualNote ? ': ' + manualNote : ''}`;
     if (st.state === 'stopped') return `수집 중단
-${stoppedReason(lin)}`;
+${stoppedReason(lin, { stop_reason: st.reason })}`;
     if (!st.items.length) return '실행 기록이 아직 없습니다';
     return st.items.map(it => itemText(lin, it)).join('\n');
   }
@@ -353,7 +360,7 @@ ${stoppedReason(lin)}`;
 
   const api = {
     COLS, COL_LABEL, LAYERS, GROUP_ID, RANK, BOX_H, GAP, MIN_BOX_W, COL_PAD,
-    nodeType, nodeName, pageLabel, stoppedReason, sourceStopped, buildGraph, reach,
+    nodeType, nodeName, pageLabel, stoppedReason, nodeStopReason, sourceStopped, buildGraph, reach,
     kstMs, keyState, tableStatus, jobStatus, summarize, shortTime, hoursText, staleRuleText, itemText, dotText,
     layout, edgePath,
   };

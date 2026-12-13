@@ -108,6 +108,18 @@ test('작업 카드와 셈', () => {
   assert.deepEqual({ ...M.jobCounts(cards) }, { ok: 1, run: 2, warn: 1, stopped: 1 });
 });
 
+test('멈춘 사유는 작업·표마다 제 것을 쓰고, 없으면 공통 사유를 씁니다', () => {
+  const lin = { stopped_reason: 'KBO 이용약관', scripts: [
+    { path: 'a.py', sources: ['naver'], stopped: true, stop_reason: '예약을 껐습니다' },
+    { path: 'b.py', sources: ['kbo'], stopped: true, stop_reason: 'KBO 이용약관' }] };
+  assert.equal(L.stoppedReason(lin), 'KBO 이용약관');
+  assert.equal(L.stoppedReason(lin, { stop_reason: '예약을 껐습니다' }), '예약을 껐습니다');
+  assert.equal(L.nodeStopReason(lin, { kind: 'source', ref: { id: 'naver' } }), '예약을 껐습니다');
+  assert.equal(L.nodeStopReason(lin, { kind: 'source', ref: { id: 'kbo' } }), 'KBO 이용약관');
+  const job = { id: 'daily', stopped: true, stop_reason: '예약을 껐습니다', steps: [] };
+  assert.match(L.dotText(lin, L.jobStatus(lin, job, {}, 0)), /예약을 껐습니다/);
+});
+
 test('이력은 최근 날짜부터, 같은 날은 파일 순서', () => {
   const ev = M.historyEvents({ events: [
     { date: '2026-10-14', what: 'a' }, { date: '2026-10-18', what: 'b' }, { date: '2026-10-18', what: 'c' },

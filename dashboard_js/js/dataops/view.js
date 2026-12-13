@@ -73,8 +73,8 @@
 
   // ---- 수집 작업 ----
   // 계보의 멈춤 사유에서 괄호 속 바깥 사이트 주소를 뺍니다(공개 화면에 주소를 싣지 않음).
-  function stopReason(lin) {
-    return String(L.stoppedReason(lin) || '').replace(/\s*\([a-z0-9.-]+\.(com|net|kr|org)\)/gi, '');
+  function stopReason(lin, c) {
+    return String(L.stoppedReason(lin, { stop_reason: c.stopReason }) || '').replace(/\s*\([a-z0-9.-]+\.(com|net|kr|org)\)/gi, '');
   }
   function renderJobs(lin, details) {
     const cards = M.jobCards(lin, details, Date.now(), L.jobStatus);
@@ -85,7 +85,7 @@
         // (예: add_new_players 는 daily 와 멈춘 roster 가 같이 씀) 남의 실행 시각이 섞이기 때문입니다.
         const t = tip(it.step + ' · ' + it.key, c.stopped ? st[0] : st[0] + ' · 마지막 실행 ' + (it.at || '-'),
           c.stopped ? '' : (it.note ? '메모: ' + it.note : ''),
-          c.stopped ? stopReason(lin) : '오래됨 기준: 마지막 실행 뒤 ' + c.staleHours + '시간이 지나면 오래됨으로 봅니다.');
+          c.stopped ? stopReason(lin, c) : '오래됨 기준: 마지막 실행 뒤 ' + c.staleHours + '시간이 지나면 오래됨으로 봅니다.');
         return '<li' + t + '><span class="dot ' + st[1] + '"></span><span class="sn">' + esc(it.step)
           + '</span><span class="sw">' + esc(c.stopped ? '멈춤' : (it.at ? it.at.slice(5) : '-')) + '</span></li>';
       }).join('');
@@ -94,7 +94,7 @@
         + '<ul>' + lis + '</ul></div>';
     }).join('');
     const n = M.jobCounts(cards);
-    $('ops-t-job').innerHTML = n.ok + '<small>/ ' + n.run + ' 정상</small>';
+    $('ops-t-job').innerHTML = n.run ? n.ok + '<small>/ ' + n.run + ' 정상</small>' : '멈춤';
     $('ops-t-job-f').textContent = '확인 필요 ' + n.warn + ' · 예약 멈춤 ' + n.stopped;
   }
 

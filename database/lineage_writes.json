@@ -50,6 +50,13 @@
       "data_collection/futures_to_d1.py"
     ]
   },
+  "paused": {
+    "reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+    "workflows": [
+      "daily",
+      "weekly"
+    ]
+  },
   "scripts": {
     "data_collection/daily_pbp_to_d1.py": {
       "sources": [

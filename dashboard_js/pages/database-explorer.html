@@ -501,7 +501,7 @@
         <!-- ===== 탭: 데이터 탐색 ===== -->
         <div id="tab-explorer" class="atab-panel">
         <h1 class="fade-in"><span class="material-symbols-outlined h1-icon">table_view</span>데이터 탐색</h1>
-        <p class="text-secondary mb-3">KBO 데이터의 수집 현황과 자동 수집 스케줄을 한눈에 확인하고, DB 테이블과
+        <p class="text-secondary mb-3">KBO 데이터의 현황과 수집 작업의 구성을 한눈에 확인하고, DB 테이블과
             데이터를 SQLite 없이 바로 탐색합니다. 테이블을 클릭하면 컬럼 구조와 데이터를 볼 수 있습니다.
             표 전체 내려받기는 데이터 출처 이용약관에 따라 제공하지 않습니다.</p>
 
@@ -524,11 +524,8 @@
                 </div>
                 <div class="card-body">
                     <p class="text-secondary mb-2" style="font-size: 0.9rem;">
-                        GitHub Actions에서 자동 실행되는 수집·집계 모듈입니다.
-                        Actions는 UTC로 동작하므로 실행 시각은 KST(UTC+9)로 변환해 표기했습니다.
-                        cron은 정각을 피해 잡았습니다. GitHub 문서가 매 시각 정각은 부하로
-                        지연될 수 있다고 안내하기 때문입니다. 실제 실행이 예정보다 수십 분
-                        늦을 수 있습니다. 이 표는 계보 파일(테이블 계보 탭과 같은 자료)로 만듭니다.
+                        GitHub Actions로 돌리던 수집·집계 모듈입니다. 2026년 12월 13일에 예약 실행을 모두 껐습니다.
+                        마지막 업데이트 시각은 KST(UTC+9)입니다. 이 표는 계보 파일(테이블 계보 탭과 같은 자료)로 만듭니다.
                     </p>
                     <p class="text-secondary mb-2" style="font-size: 0.9rem;">
                         적재 단계는 Cloud SQL(MySQL)에만 씁니다. D1은 더 쓰지 않고 곧 지웁니다.
@@ -554,6 +551,7 @@
                         <strong>daily_cleanup_orphan_stats.py</strong>(PBP 없는 통계 행 정리)는
                         스크립트로 남아 있지만 사람이 직접 돌려야 합니다.
                         KBO 이용약관(2026-10-14 시행)이 자동 수집을 금지해 KBO 사이트를 읽는 수집은 모두 멈췄습니다.
+                        네이버 스포츠를 읽는 매일 수집도 출처가 응답하지 않고 자동 수집을 허용하지 않아 멈췄습니다.
                         회색 줄이 멈춘 수집이고, 마지막 업데이트는 멈추기 전 시각입니다.
                         <strong>player_registry_sync.py</strong>(구단 등록 명단 대조)도 KBO 사이트를 읽어 쓰지 않습니다.
                         서버 자동 배포(auto_deploy)는 Pages·Workers 배포로 대체되어 없어졌습니다.

@@ -137,6 +137,18 @@ h4 {
     font-size: 1.5rem;
 }
 
+/* 자료 기준일 안내(js/nav.js 가 헤더 바로 아래에 넣음) */
+.data-asof {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    background: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    text-align: center;
+    word-break: keep-all;
+}
+
 /* ========== Navigation ========== */
 .nav {
     display: flex;

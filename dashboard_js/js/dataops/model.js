@@ -79,7 +79,7 @@
   function jobCards(lin, details, nowMs, jobStatus) {
     return ((lin && lin.jobs) || []).map(function (j) {
       const st = jobStatus(lin, j, details, nowMs);
-      return { id: j.id, schedule: j.schedule_kst, stopped: !!j.stopped, staleHours: j.stale_hours,
+      return { id: j.id, schedule: j.schedule_kst, stopped: !!j.stopped, stopReason: j.stop_reason || null, staleHours: j.stale_hours,
         state: st.state, items: st.items };
     });
   }

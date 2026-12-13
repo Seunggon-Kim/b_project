@@ -49,6 +49,9 @@ def build(root=ROOT):
     # 없고, 스크립트는 어떤 작업도 부르지 않거나 멈춘 워크플로에서만 불립니다.
     stopped = hand.get("stopped", {})
     stopped_wfs = set(stopped.get("workflows", []))
+    # 예약만 끈 작업입니다(2026-12-13). 손 실행은 되므로 그림의 선은 그대로 둡니다.
+    paused = hand.get("paused", {})
+    off_wfs = stopped_wfs | set(paused.get("workflows", []))
 
     # 작업 → 스크립트
     jobs, script_jobs = [], {}
@@ -59,17 +62,24 @@ def build(root=ROOT):
             keys = hand["scripts"].get(s["script"], {}).get("status_keys", {})
             steps.append({"name": s["name"], "script": s["script"], "status_key": keys.get(w)})
             script_jobs.setdefault(s["script"], set()).add(w)
-        is_stopped = w in stopped_wfs
+        is_stopped = w in off_wfs
+        reason = stopped.get("reason") if w in stopped_wfs else paused.get("reason")
         jobs.append({
             "id": w, "workflow": w + ".yml", "cron_utc": ", ".join(wf["crons"]) or None,
             "schedule_kst": "멈춤" if is_stopped else lx.schedule_kst(wf["crons"]),
             "stale_hours": STALE_HOURS[w], "steps": steps,
-            "stopped": is_stopped,
+            "stopped": is_stopped, "stop_reason": reason if is_stopped else None,
         })
 
     def script_stopped(path):
         js = script_jobs.get(path, set())
-        return path in stopped.get("scripts", []) or bool(js and js <= stopped_wfs)
+        return path in stopped.get("scripts", []) or bool(js and js <= off_wfs)
+
+    def stop_reason(paths):
+        """멈춘 사유입니다. 하나라도 예약만 끈 작업이 쓰면 그 사유를 씁니다."""
+        if any(script_jobs.get(p, set()) - stopped_wfs for p in paths):
+            return paused.get("reason")
+        return stopped.get("reason")
 
     scripts = []
     for path in sorted(hand["scripts"]):
@@ -80,6 +90,7 @@ def build(root=ROOT):
             "reads": sorted(s.get("reads", [])), "status_keys": s.get("status_keys", {}),
             "note": s.get("note"), "desc": s.get("desc"),
             "stopped": script_stopped(path),
+            "stop_reason": stop_reason([path]) if script_stopped(path) else None,
         })
 
     # API 주소 → 표
@@ -146,21 +157,23 @@ def build(root=ROOT):
         else:
             kind = "collected"
         meta = coldict.get(t, {})
+        # 쓰는 스크립트가 모두 멈췄으면 더는 갱신되지 않는 표입니다.
+        t_stopped = (bool(writers) and kind in ("collected", "derived")
+                     and all(script_stopped(p) for p in writers))
         tables.append({
             "name": t, "kind": kind, "category": meta.get("category"),
             "desc": meta.get("table_desc"),
             "written_by": writers, "derived_from": derived, "routes": t_routes,
             "pages": sorted(t_pages), "manual_note": hand.get("manual_tables", {}).get(t),
-            # 쓰는 스크립트가 모두 멈췄으면 더는 갱신되지 않는 표입니다.
-            "stopped": bool(writers) and kind in ("collected", "derived")
-            and all(script_stopped(p) for p in writers),
+            "stopped": t_stopped, "stop_reason": stop_reason(writers) if t_stopped else None,
         })
 
-    # 그림의 선(4칸). 멈춘 작업은 선을 긋지 않습니다(더는 받지 않습니다).
+    # 그림의 선(4칸). KBO 이용약관으로 멈춘 작업은 선을 긋지 않습니다(더는 받지 않습니다).
+    # 예약만 끈 작업은 표가 어떻게 만들어졌는지 보이도록 선을 남깁니다.
     edges = set()
     by_path = {s["path"]: s for s in scripts}
     for j in jobs:
-        if j["stopped"]:
+        if j["id"] in stopped_wfs:
             continue
         for step in j["steps"]:
             s = by_path.get(step["script"], {})
