@@ -201,6 +201,7 @@
 .pa-ars-controls { flex-wrap: wrap; justify-content: flex-end; }
 .pa-ars-note { margin: -0.5rem 0 0.75rem; padding: 0 0.5rem; font-size: 0.8rem; color: var(--text-secondary); }  /* 고른 공 수 안내 */
 #pa-tr-desc { white-space: pre-line; }  /* 지표 설명의 줄바꿈(VAA 계산식)을 그대로 보입니다 */
+#pa-tr-desc b { font-weight: 700; color: var(--text-primary); }  /* 설명의 중요한 문장(trend.js tipHtml) */
 #pitch-arsenal-section .pitch-arsenal-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
 .pa-ars-card { min-width: 0; padding: 0.75rem; text-align: center; }
 .pa-ars-card:hover { transform: none; }

@@ -1301,7 +1301,8 @@
             const cond = [trUnit === 'month' ? '월별' : trUnit === 'game' ? '경기별' : '', opt.type, opt.season ? opt.season + '시즌' : '',
                 trSide === 'R' ? '우타자 상대' : trSide === 'L' ? '좌타자 상대' : '',
                 trCnt ? (/^\d-\d$/.test(trCnt) ? '카운트 ' + trCnt : countSel.selectedOptions[0].textContent) : ''].filter(Boolean).join(' · ');
-            desc.textContent = m.tip + (cond ? ` 고른 조건: ${cond}.` : '') + ' 점에 마우스를 올리면 값이 나옵니다.';
+            // 설명의 **…** 은 굵게 보입니다(T.tipHtml 이 먼저 이스케이프).
+            desc.innerHTML = T.tipHtml(m.tip + (cond ? ` 고른 조건: ${cond}.` : '') + ' 점에 마우스를 올리면 값이 나옵니다.');
             chart.innerHTML = sr.length
                 ? T.chartSvg(sr, agg.seasons, trMetric, trSize(chart), agg) + T.legendHtml(sr)
                 : '<p class="text-secondary pa-ars-empty">고른 조건에 맞는 값이 없습니다.</p>';

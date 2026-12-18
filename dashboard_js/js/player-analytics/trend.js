@@ -117,7 +117,8 @@
     { key: 'spd', group: '투구', label: '평균 구속 (km/h)', tip: '이 구종의 평균 구속입니다.',
       v: function (s) { return ratio(s.spd_sum, s.spd_n); }, note: function (s) { return comma(s.spd_n) + '구'; } },
     { key: 'vaa', group: '투구', label: 'VAA (°)',
-      tip: '수직 진입각입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. 0 에 가까울수록 flat, 멀수록 steep 입니다.\n계산식: vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)\n포심 패스트볼·싱커만 보입니다(Pitches 가 구종별일 때만). KBO 2023~2024 분석에서 포심은 flat 할수록 헛스윙이 많았고, 싱커는 로우존에서 steep 할 때 헛스윙이 많았습니다(야구공작소).\n공 추적값이 있는 공만 셉니다(2016 은 절반쯤).',
+      // **…** 은 설명 문단에서 굵게 보입니다(tipHtml).
+      tip: '**수직 진입각입니다.** 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. **0 에 가까울수록 flat, 멀수록 steep 입니다.**\n계산식: vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)\n**포심 패스트볼·싱커만 보입니다**(Pitches 가 구종별일 때만). KBO 2023~2024 분석에서 **포심은 flat 할수록 헛스윙이 많았고, 싱커는 로우존에서 steep 할 때 헛스윙이 많았습니다**(야구공작소).\n공 추적값이 있는 공만 셉니다(2016 은 절반쯤).',
       v: function (s) { return ratio(s.vaa_sum, s.vaa_n); }, note: function (s) { return comma(s.vaa_n) + '구'; } },
     // 선구(Plate Discipline): FanGraphs·Savant 정의. 존은 투구 분포와 같은 20인치 존(공 반지름 포함)입니다.
     pdm('swing', '스윙% (Swing%)', '스윙 ÷ 공 × 100 입니다. 번트 시도도 스윙으로 셉니다(Savant).', function (s) { return [s.sw, s.pd_n]; }, '구'),
@@ -137,6 +138,8 @@
       v: function (s) { return s.rv_n > 0 ? s.rv : null; }, note: function (s) { return comma(s.rv_n) + '구'; } },
   ];
   function metric(key) { return METRICS.find(function (m) { return m.key === key; }) || METRICS[0]; }
+  /** 설명 글자를 HTML 로 바꿉니다. 먼저 이스케이프하고 **…** 만 굵게(<b>) 합니다. */
+  function tipHtml(text) { return esc(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
 
   // 던지기 전 볼카운트 12가지입니다(볼 3 이상은 3, 스트라이크 2 이상은 2, API bc).
   const COUNTS = ['0-0', '0-1', '0-2', '1-0', '1-1', '1-2', '2-0', '2-1', '2-2', '3-0', '3-1', '3-2'];
@@ -763,7 +766,7 @@
     return html + (group ? '</optgroup>' : '');
   }
 
-  const api = { METRICS, metric, metricOk, aggregate, series, fmt, chartSvg, legendHtml, metricOptionsHtml, countOptionsHtml, tableHtml, rvTableHtml, pdTableHtml, prvTableHtml,
+  const api = { METRICS, metric, tipHtml, metricOk, aggregate, series, fmt, chartSvg, legendHtml, metricOptionsHtml, countOptionsHtml, tableHtml, rvTableHtml, pdTableHtml, prvTableHtml,
     groupOf, groupNoteHtml, typeOptionsHtml, seasonOptionsHtml, fromCols };
   PA.trend = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
