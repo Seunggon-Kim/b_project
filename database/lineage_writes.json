@@ -419,6 +419,7 @@
     "stadium_dim": "구장 정보입니다. migration/restore_derived.py 가 한 번 복원해 채웠고, 정기 작업은 없습니다.",
     "team_stadium_by_season": "시즌별 홈구장입니다. 2026-06-05 백업 덤프에서 한 번 복원했습니다. park_factors/build_wrc_plus.py 가 올 시즌 행을 로컬에서 채우지만 MySQL 에는 올리지 않습니다.",
     "team_logos": "팀 로고 이미지입니다. data_collection/team_logos.py 로 로컬 PNG 와 생성 배지를 한 번 넣었고, 정기 작업은 없습니다.",
+    "player_photos": "선수 사진입니다. data_collection/naver_player_photos.py 를 손으로 돌려 네이버 스포츠 사진을 받아 둡니다(빠진 선수만, --refresh 면 바뀐 것만). 예약 작업은 없습니다(2026-12-18).",
     "statiz_park_factor": "STATIZ 파크팩터 참고값입니다. migration/restore_derived.py 가 다른 DB 에서 한 번 복원했고, 정기 작업은 없습니다.",
     "statiz_yearly_constants": "STATIZ 연도별 상수 참고값입니다. migration/restore_derived.py 가 다른 DB 에서 한 번 복원했고, 정기 작업은 없습니다.",
     "korean_series_champion": "한국시리즈 우승 기록입니다. data_collection/korean_series.py 에 적은 1982~2007 값을 한 번 넣었고, 정기 작업은 없습니다."

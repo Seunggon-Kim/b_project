@@ -55,6 +55,7 @@
         "futures_teams",
         "korean_series_champion",
         "team_logos",
+        "player_photos",
         "team_seasons"
       ]
     },
@@ -624,6 +625,10 @@
     "team_logos": {
       "category": "선수·팀·구장 마스터",
       "table_desc": "팀 로고 이미지(팀 코드·이름·리그·형식·출처·이미지 바이트)를 담아 API 가 팀 코드로 로고를 내줍니다."
+    },
+    "player_photos": {
+      "category": "선수·팀·구장 마스터",
+      "table_desc": "선수 사진(선수 ID·형식·이미지 바이트·크기·sha256·받은 주소·받은 시각)을 담아 API 가 선수 ID 로 사진을 내줍니다. 네이버 스포츠 사진을 받아 둔 것이고, 빅쿼리에는 복사하지 않습니다."
     },
     "team_season_rank": {
       "category": "공식 통계",

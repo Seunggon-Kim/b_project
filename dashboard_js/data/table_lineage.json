@@ -345,6 +345,10 @@
    "to": "table:wrc_plus_comparison"
   },
   {
+   "from": "table:player_photos",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
    "from": "table:players",
    "to": "page:index.html"
   },
@@ -913,6 +917,7 @@
     "pitch_run_value_zone",
     "plate_discipline_league",
     "play_by_play",
+    "player_photos",
     "players",
     "re24_matrix_by_season",
     "run_expectancy",
@@ -953,6 +958,7 @@
     "pitch_run_value_zone",
     "plate_discipline_league",
     "play_by_play",
+    "player_photos",
     "players",
     "re24_matrix_by_season",
     "run_expectancy",
@@ -995,6 +1001,7 @@
     "pitch_run_value_zone",
     "plate_discipline_league",
     "play_by_play",
+    "player_photos",
     "players",
     "re24_matrix_by_season",
     "run_expectancy",
@@ -2530,6 +2537,21 @@
    "written_by": [
     "data_collection/daily_pbp_to_d1.py"
    ]
+  },
+  {
+   "category": "선수·팀·구장 마스터",
+   "derived_from": [],
+   "desc": "선수 사진(선수 ID·형식·이미지 바이트·크기·sha256·받은 주소·받은 시각)을 담아 API 가 선수 ID 로 사진을 내줍니다. 네이버 스포츠 사진을 받아 둔 것이고, 빅쿼리에는 복사하지 않습니다.",
+   "kind": "manual",
+   "manual_note": "선수 사진입니다. data_collection/naver_player_photos.py 를 손으로 돌려 네이버 스포츠 사진을 받아 둡니다(빠진 선수만, --refresh 면 바뀐 것만). 예약 작업은 없습니다(2026-12-18).",
+   "name": "player_photos",
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "routes": [],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
   },
   {
    "category": "선수·팀·구장 마스터",

@@ -1862,5 +1862,38 @@
    ]
   ],
   "renumber": null
+ },
+ "player_photos": {
+  "columns": [
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "mime",
+    "text"
+   ],
+   [
+    "image",
+    "blob"
+   ],
+   [
+    "byte_size",
+    "int"
+   ],
+   [
+    "sha256",
+    "text"
+   ],
+   [
+    "source_url",
+    "text"
+   ],
+   [
+    "fetched_at",
+    "text"
+   ]
+  ],
+  "renumber": null
  }
 }

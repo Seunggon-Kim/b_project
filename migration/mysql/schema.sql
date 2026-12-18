@@ -484,6 +484,18 @@ CREATE TABLE `team_logos` (
   PRIMARY KEY (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- 선수 사진(2026-12-18, migration/mysql/player_photos.sql). Worker GET /photo/:id 가 읽습니다.
+CREATE TABLE `player_photos` (
+  `player_id` INT UNSIGNED NOT NULL,
+  `mime` VARCHAR(32) NOT NULL,
+  `image` MEDIUMBLOB NOT NULL,
+  `byte_size` INT,
+  `sha256` CHAR(64),
+  `source_url` VARCHAR(255),
+  `fetched_at` VARCHAR(32),
+  PRIMARY KEY (`player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `team_season_rank` (
   `franchise_id` VARCHAR(16),
   `season` INT NOT NULL,
