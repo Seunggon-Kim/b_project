@@ -132,6 +132,7 @@
 - `vx0`, `vy0`, `vz0` (REAL) - 초기 속도 벡터
 - `ax`, `ay`, `az` (REAL) - 가속도 벡터
 - `sz_top`, `sz_bot` (REAL) - 스트라이크존 상단/하단
+- `vaa` (DOUBLE, MySQL 생성 칸) - 수직 진입각(도). y0·vy0·vz0·ay·az 로 MySQL 이 계산하고 저장하지 않습니다(`migration/mysql/pbp_vaa.sql`, 2026-12-18)
 
 #### 기타
 

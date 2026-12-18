@@ -402,6 +402,7 @@
         "ax": "좌우 가속도 성분(PITCHf/x, ft/s^2)",
         "ay": "전후 가속도 성분(PITCHf/x, ft/s^2)",
         "az": "상하 가속도 성분(PITCHf/x, 중력 포함, ft/s^2)",
+        "vaa": "수직 진입각(VAA, 도). 공이 홈플레이트 앞면(y=17/12ft)을 지날 때 위아래로 들어오는 각도이고 늘 음수입니다. 0 에 가까울수록 flat. MySQL 이 y0·vy0·vz0·ay·az 로 계산하는 칸(FanGraphs 식)이며 추적값이 없으면 NULL",
         "game_date": "경기 날짜(YYYYMMDD)",
         "home": "홈팀 코드",
         "away": "원정팀 코드",
