@@ -1270,7 +1270,10 @@
             const metricSel = document.getElementById('pa-tr-metric');
             const rvOpt = metricSel.querySelector('option[value="rv"]');
             if (rvOpt) rvOpt.disabled = !T.metricOk('rv', trCnt, trUnit);
-            if (!T.metricOk(trMetric, trCnt, trUnit)) { trMetric = 'pct'; metricSel.value = 'pct'; }
+            // VAA 는 구종별(Pitches)에서만 씁니다. 묶음·모든 공을 고르면 막고 구종 비율로 돌립니다.
+            const vaaOpt = metricSel.querySelector('option[value="vaa"]');
+            if (vaaOpt) vaaOpt.disabled = !T.metricOk('vaa', trCnt, trUnit, trBy);
+            if (!T.metricOk(trMetric, trCnt, trUnit, trBy)) { trMetric = 'pct'; metricSel.value = 'pct'; }
             // 월·경기는 따로 받습니다. 아직이면 받는 동안 돌림표를 둡니다.
             let data = trData;
             if (trUnit !== 'season') {

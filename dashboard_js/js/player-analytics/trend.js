@@ -16,7 +16,9 @@
     // 구종별 시즌 표(wOBA)용입니다. API 가 아직 안 주면 0 입니다.
     'hbp', 'sf',
     // Meatball(Gameday Zone 5) 공 수와 그 공에 스윙한 수입니다(Plate Discipline 표).
-    'mb_n', 'mb_sw'];
+    'mb_n', 'mb_sw',
+    // 포심 패스트볼·싱커의 VAA 합과 공 수입니다. 다른 구종은 0 입니다(API 가 아직 안 주면 0).
+    'vaa_sum', 'vaa_n'];
 
   function num(v) {
     if (v === null || v === undefined || v === '') return null;
@@ -114,6 +116,9 @@
       note: function (s) { return comma(s.ab + s.bb + s.sf + s.hbp) + ' (AB + BB + SF + HBP)'; } },
     { key: 'spd', group: '투구', label: '평균 구속 (km/h)', tip: '이 구종의 평균 구속입니다.',
       v: function (s) { return ratio(s.spd_sum, s.spd_n); }, note: function (s) { return comma(s.spd_n) + '구'; } },
+    { key: 'vaa', group: '투구', label: 'VAA (°)',
+      tip: '수직 진입각입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. 0 에 가까울수록 flat, 멀수록 steep 입니다.\n계산식: vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)\n포심 패스트볼·싱커만 보입니다(Pitches 가 구종별일 때만). KBO 2023~2024 분석에서 포심은 flat 할수록 헛스윙이 많았고, 싱커는 로우존에서 steep 할 때 헛스윙이 많았습니다(야구공작소).\n공 추적값이 있는 공만 셉니다(2016 은 절반쯤).',
+      v: function (s) { return ratio(s.vaa_sum, s.vaa_n); }, note: function (s) { return comma(s.vaa_n) + '구'; } },
     // 선구(Plate Discipline): FanGraphs·Savant 정의. 존은 투구 분포와 같은 20인치 존(공 반지름 포함)입니다.
     pdm('swing', '스윙% (Swing%)', '스윙 ÷ 공 × 100 입니다. 번트 시도도 스윙으로 셉니다(Savant).', function (s) { return [s.sw, s.pd_n]; }, '구'),
     pdm('whiff', '헛스윙/스윙 (Whiff%)', '헛스윙 ÷ 스윙 × 100 입니다(Savant Swing & Miss %).', function (s) { return [s.wh, s.sw]; }, '스윙'),
@@ -152,7 +157,11 @@
   }
 
   /** 이 지표를 지금 고른 카운트·단위로 쓸 수 있는지(구종 가치는 시즌 합계만 있고 카운트별 값이 없음). */
-  function metricOk(key, cnt, unit) { return !(key === 'rv' && (cnt || (unit && unit !== 'season'))); }
+  function metricOk(key, cnt, unit, by) {
+    // VAA 는 구종별에서만 씁니다. 묶음·모든 공은 포심·싱커만 섞인 평균이 되어 뜻이 애매합니다.
+    if (key === 'vaa' && by && by !== 'pitches') return false;
+    return !(key === 'rv' && (cnt || (unit && unit !== 'season')));
+  }
 
   function emptySums() {
     const s = { rv: 0, rv_n: 0, n_r: 0, n_l: 0, ts_n: 0, ts_so: 0 };
@@ -311,6 +320,7 @@
     if (isPct(key)) return v.toFixed(1) + '%';
     if (key === 'ba' || key === 'slg' || key === 'woba') { const s = v.toFixed(3); return s.charAt(0) === '0' ? s.slice(1) : s; }
     if (key === 'rv') return (v > 0 ? '+' : '') + v.toFixed(1);
+    if (key === 'vaa') return v.toFixed(2);   // 투수끼리 차이가 0.1° 단위라 둘째 자리까지
     if (key === 'n' || key === 'h' || key === 'b1' || key === 'b2' || key === 'b3' || key === 'hr' || key === 'bbe') return comma(Math.round(v));
     return v.toFixed(1);
   }
@@ -490,6 +500,7 @@
     ['km/h', 'spd', 'km/h\n평균 구속입니다.', function (s) { return s.spd_n > 0 ? (s.spd_sum / s.spd_n).toFixed(1) : '-'; }],
     ['수직(cm)', 'pfx_z', '수직(cm)\n중력 영향을 뺀 위아래 움직임 평균입니다(Induced). + 는 솟는 쪽입니다.', function (s) { return s.pfx_n > 0 ? (s.pfx_z_sum / s.pfx_n * IN2CM).toFixed(1) : '-'; }],
     ['수평(cm)', 'pfx_x', '수평(cm)\n중력 영향을 뺀 좌우 움직임 평균입니다. 포수 시점, + 는 1루 쪽입니다.', function (s) { return s.pfx_n > 0 ? (s.pfx_x_sum / s.pfx_n * IN2CM).toFixed(1) : '-'; }],
+    ['VAA(°)', 'vaa', 'VAA(°)\n수직 진입각 평균입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고, 0 에 가까울수록 flat 합니다.\n계산식: VAA = -atan(vz_f ÷ vy_f), 홈플레이트 앞면 기준(FanGraphs)\n포심 패스트볼·싱커만 계산합니다(다른 구종은 -).', function (s) { return s.vaa_n > 0 ? (s.vaa_sum / s.vaa_n).toFixed(2) : '-'; }],
     ['PA', null, 'PA\n이 구종으로 끝난 타석 수입니다.', function (s) { return i0(s.pa); }],
     ['AB', null, 'AB\n타수입니다(볼넷·몸에 맞는 볼·희생타 제외).', function (s) { return i0(s.ab); }],
     ['H', 'h', 'H\n안타입니다.', function (s) { return i0(s.h); }],
@@ -521,6 +532,8 @@
     const cols = TCOLS.filter(function (c) {
       if (c[0] === 'PutAway%') return hasBc;
       if (c[0] === 'wOBA') return hasHbp && hasW;
+      // VAA 는 구종별에서만 둡니다(묶음·모든 공이면 포심·싱커만 섞인 평균이라 묶음 값처럼 읽힘).
+      if (c[1] === 'vaa') return !(opt && opt.by && opt.by !== 'pitches');
       return true;
     });
     const agg = aggregate(data, side, cnt, opt);
