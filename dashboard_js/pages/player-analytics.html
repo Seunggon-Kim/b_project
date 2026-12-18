@@ -444,9 +444,9 @@
          */
         function renderHeaderBar(player) {
             const PHOTO_PLACEHOLDER = '../assets/player_no_image.svg';  // 사진이 없을 때(우리가 그린 빈 얼굴)
-            const cdnImg = player.image_url || '';
-            const localImg = `../assets/player_photos/${player.player_id}.jpg`;  // 로컬 미러(CDN 404 폴백)
-            const imageUrl = cdnImg || localImg;  // CDN 우선, 없으면 로컬
+            // 네이버 사진 주소(player.image_url)는 다른 사이트에서 막혀(403) 쓰지 못합니다.
+            // API 가 받아 둔 사진을 씁니다(GET /photo/:id, 2026-12-18). 없으면 404 라 빈 얼굴로 바꿉니다.
+            const imageUrl = `${window.KBO_API_BASE}/photo/${encodeURIComponent(player.player_id)}`;
             const backNum = (player.back_number !== null && player.back_number !== undefined) ? player.back_number : '?';
 
             const Q = window.PlayerAnalytics.quicklook;
@@ -459,8 +459,9 @@
             // 포지션만 오른쪽 끝입니다.
             return `
                     <div class="pa-hdr-photo">
-                        <img src="${imageUrl}" alt="${escapeHtml(player.player_name)}" data-local="${localImg}"
-                             onerror="var l=this.getAttribute('data-local'); if(l && this.src.indexOf('player_photos')===-1){this.src=l;} else {this.onerror=null; this.src='${PHOTO_PLACEHOLDER}';}">
+                        <img src="${imageUrl}" alt="${escapeHtml(player.player_name)}"
+                             onerror="this.onerror=null; this.src='${PHOTO_PLACEHOLDER}'; var s=this.nextElementSibling; if(s){s.remove();}">
+                        <span class="pa-hdr-photo-src">사진: 네이버 스포츠</span>
                     </div>
                     <div class="pa-hdr-info">
                         <div class="pa-hdr-top">
