@@ -97,6 +97,11 @@ const FIRST = 'pbp.balls = 0 AND pbp.strikes = 0';
 // Meatball(Gameday Zone 5): 존을 가로·세로 셋으로 나눈 한가운데 칸(arsenal gameZone 과 같음).
 const MEATBALL = `${LOC} AND ABS(pbp.px) <= 10e0 / 12e0 / 3e0 `
   + `AND pbp.pz >= ${BOT} + (${TOP} - ${BOT}) / 3e0 AND pbp.pz <= ${TOP} - (${TOP} - ${BOT}) / 3e0`;
+// VAA(수직 진입각)는 play_by_play.vaa(MySQL 생성 칸, migration/mysql/pbp_vaa.sql)입니다.
+// 해석 근거(야구공작소 2025-02-24, 포심·투심만 분석)가 있는 직구·투심만 셉니다(evan 2026-12-18).
+// 원천 이름 싱커도 화면에서 투심과 합치므로 함께 셉니다.
+const VAA_TYPES = ['직구', '투심', '싱커'];
+const VAA_OK = `pbp.pitch_type IN (${list(VAA_TYPES)}) AND pbp.vaa IS NOT NULL`;
 // 합은 MySQL 에서 소수 셋째 자리로 맞춥니다(응답을 줄이고 Worker 계산을 없앰).
 const sumIf = (cond, col) => `ROUND(COALESCE(SUM(CASE WHEN ${cond} THEN ${col} END), 0), 3)`;
 
@@ -153,7 +158,9 @@ const groupedSql = (mode) => `
          ${count(inPa(HBP))} AS hbp,
          ${count(inPa(SF))} AS sf,
          ${count(`${PD} AND ${MEATBALL}`)} AS mb_n,
-         ${count(`${SW} AND ${MEATBALL}`)} AS mb_sw${MODES[mode].bc ? `,
+         ${count(`${SW} AND ${MEATBALL}`)} AS mb_sw,
+         ${sumIf(VAA_OK, 'pbp.vaa')} AS vaa_sum,
+         ${count(VAA_OK)} AS vaa_n${MODES[mode].bc ? `,
          ${BC} AS bc` : ''}
   FROM play_by_play pbp
   WHERE pbp.pitcher_ID = ? AND pbp.game_date >= ? AND pbp.game_date < ?
@@ -164,13 +171,14 @@ const groupedSql = (mode) => `
 
 /**
  * 응답 rows 의 키입니다. 질의 열과 JSON 배열도 이 순서입니다.
- * hbp·sf 는 wOBA 용입니다(2026-10-05). `?by=count` 이면 끝에 bc 가 붙습니다.
+ * hbp·sf 는 wOBA 용입니다(2026-10-05). vaa_sum·vaa_n 은 직구·투심의 VAA 합과
+ * 공 수입니다(2026-12-18, 다른 구종은 0). `?by=count` 이면 끝에 bc 가 붙습니다.
  */
 export const TREND_KEYS = ['season', 'pitch_type', 'bat_side', 'cnt', 'n', 'pa', 'ab', 'h',
   'b1', 'b2', 'b3', 'hr', 'bbe', 'bb', 'so', 'spd_sum', 'spd_n', 'pfx_x_sum', 'pfx_z_sum',
   'pfx_n', 'px_sum', 'pz_sum', 'loc_n',
   'pd_n', 'sw', 'wh', 'ct', 'cs', 'z_n', 'o_n', 'z_sw', 'o_sw', 'z_ct', 'o_ct',
-  'edge_n', 'fp_n', 'fp_str', 'hbp', 'sf', 'mb_n', 'mb_sw'];
+  'edge_n', 'fp_n', 'fp_str', 'hbp', 'sf', 'mb_n', 'mb_sw', 'vaa_sum', 'vaa_n'];
 
 /** `?by=count` 의 키입니다. 기본 키 뒤에 bc('0-0' ~ '3-2')가 붙습니다. */
 export const TREND_COUNT_KEYS = [...TREND_KEYS, 'bc'];
