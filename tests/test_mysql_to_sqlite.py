@@ -69,3 +69,12 @@ def test_to_sqlite_values():
     assert m.to_sqlite(datetime.date(2026, 10, 3)) == "2026-10-03"
     import decimal
     assert m.to_sqlite(decimal.Decimal("0.5")) == 0.5
+
+
+def test_sqlite_ddl_keeps_generated_vaa_as_plain_column():
+    # 복사본(SQLite·빅쿼리)에서는 vaa 가 보통 칸입니다.
+    import json
+    from pathlib import Path
+    types = json.loads((Path(m.__file__).parent / "schema_types.json").read_text(encoding="utf-8"))
+    ddl = m.sqlite_ddl("play_by_play", types["play_by_play"], ["pbp_id"])
+    assert '"vaa" REAL' in ddl

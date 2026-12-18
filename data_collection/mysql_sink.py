@@ -67,7 +67,14 @@ def table_spec(table):
 
 
 def table_columns(table):
+    """모든 열입니다(읽기·복사용). 생성 칸도 들어 있습니다."""
     return [c for c, _ in table_spec(table)["columns"]]
+
+
+def writable_columns(table):
+    """INSERT 에 넣을 수 있는 열입니다. MySQL 이 계산하는 생성 칸(vaa 등)은 뺍니다."""
+    gen = set(table_spec(table).get("generated", []))
+    return [c for c in table_columns(table) if c not in gen]
 
 
 class Sink:
@@ -77,7 +84,7 @@ class Sink:
         self.con = con
 
     def columns(self, table):
-        return table_columns(table)
+        return writable_columns(table)
 
     def value(self, table, column, v, raw=False):
         """raw 면 ''·'-' 를 값 없음으로 바꾸지 않습니다(기본 키 열처럼 NULL 을

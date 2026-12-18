@@ -1213,6 +1213,10 @@
     "double"
    ],
    [
+    "vaa",
+    "double"
+   ],
+   [
     "game_date",
     "int"
    ],
@@ -1257,7 +1261,10 @@
     "text"
    ]
   ],
-  "renumber": "pbp_id"
+  "renumber": "pbp_id",
+  "generated": [
+   "vaa"
+  ]
  },
  "players": {
   "columns": [

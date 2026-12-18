@@ -354,6 +354,15 @@ CREATE TABLE `play_by_play` (
   `ax` DOUBLE,
   `ay` DOUBLE,
   `az` DOUBLE,
+  -- VAA(수직 진입각, 도). MySQL 이 계산하는 칸입니다(migration/mysql/pbp_vaa.sql).
+  `vaa` DOUBLE GENERATED ALWAYS AS (
+      CASE WHEN `y0` IS NOT NULL AND `vy0` < 0 AND `vz0` IS NOT NULL
+            AND `ay` IS NOT NULL AND `ay` <> 0 AND `az` IS NOT NULL
+            AND `vy0` * `vy0` - 2e0 * `ay` * (`y0` - 17e0 / 12e0) > 0
+      THEN ROUND(-DEGREES(ATAN(
+             (`vz0` + `az` * ((-SQRT(`vy0` * `vy0` - 2e0 * `ay` * (`y0` - 17e0 / 12e0))) - `vy0`) / `ay`)
+             / (-SQRT(`vy0` * `vy0` - 2e0 * `ay` * (`y0` - 17e0 / 12e0))))), 3)
+      END) VIRTUAL,
   `game_date` INT,
   `home` VARCHAR(16),
   `away` VARCHAR(16),

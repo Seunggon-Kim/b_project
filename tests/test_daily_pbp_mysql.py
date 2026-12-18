@@ -18,6 +18,8 @@ def test_mysql_write_deletes_day_then_inserts_without_pbp_id(fake_sink):
     assert params == [20261003]
     _, table, cols, inserted = fake_sink.calls[1]
     assert table == "play_by_play" and "pbp_id" not in cols and "gameID" in cols
+    # vaa 는 MySQL 생성 칸이라 넣지 않습니다.
+    assert "vaa" not in cols
     assert inserted == rows
 
 

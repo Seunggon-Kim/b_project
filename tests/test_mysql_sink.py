@@ -180,3 +180,11 @@ def test_mirror_has_no_mode_or_required_switch():
     import inspect
     assert not hasattr(ms, "mode") and not hasattr(ms, "MODE_ENV")
     assert list(inspect.signature(ms.mirror).parameters) == ["job", "fn", "connect"]
+
+
+def test_columns_skip_generated_vaa():
+    # vaa 는 MySQL 이 계산하는 생성 칸이라 INSERT 에 넣으면 오류(3105)입니다.
+    assert "vaa" in ms.table_columns("play_by_play")
+    assert "vaa" not in ms.writable_columns("play_by_play")
+    assert "vaa" not in ms.Sink(None).columns("play_by_play")
+    assert ms.writable_columns("games") == ms.table_columns("games")

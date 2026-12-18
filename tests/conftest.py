@@ -11,7 +11,7 @@ class FakeSink:
 
     def columns(self, table):
         from data_collection import mysql_sink
-        return mysql_sink.table_columns(table)
+        return mysql_sink.writable_columns(table)
 
     def value(self, table, column, v):
         from data_collection import mysql_sink
