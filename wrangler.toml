@@ -22,6 +22,12 @@ compatibility_date = "2026-08-17"
 # 압축(minify)을 하지 않아 함수 이름은 그대로 남고, 응답 본문은 바뀌지 않습니다.
 keep_names = false
 
+# 대시보드에서 정한 변수를 배포 때 지우지 않습니다(2026-12-18).
+# 선수 사진을 바로 내릴 때 대시보드에서 PLAYER_PHOTOS = "off" 로 바꿉니다
+# (src/routes/photo.js). 이 값이 다음 wrangler deploy 로 지워지면 사진이 다시
+# 보입니다. 그래서 PLAYER_PHOTOS 는 여기 [vars] 에 적지 않습니다(적으면 덮어씀).
+keep_vars = true
+
 # Workers Cache (2026-07-06 출시). 전 플랜 무료이고 workers.dev 에서도
 # 동작합니다. 캐시에 맞으면 Worker 가 실행되지 않아 DB 읽기가 0 입니다.
 # 응답의 Cache-Control 로 수명을 정합니다 - src/lib/cachepolicy.js

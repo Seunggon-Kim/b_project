@@ -152,7 +152,7 @@ test('dbexplorer: KBO 사이트에서만 받은 표 다섯은 목록·표 보기
     assert.ok(tos.includes(`'${t}'`), t);
   }
   assert.ok(src.includes("from '../lib/tos.js'"));
-  assert.ok(src.includes('names.filter((n) => !KBO_TOS_HIDDEN_TABLES.has(n)).sort()'));
+  assert.ok(src.includes('names.filter((n) => !KBO_TOS_HIDDEN_TABLES.has(n) && !EXPLORER_HIDDEN_TABLES.has(n)).sort()'));
 });
 
 test('TEXT_ID_COLUMNS 에 player_id 가 있습니다', () => {

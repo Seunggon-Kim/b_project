@@ -27,8 +27,9 @@ const LIVE = [
 ];
 
 // 거의 바뀌지 않는 것입니다. 로고는 D1 BLOB 이고 시즌 중에 바뀔 일이
-// 없습니다.
-const STATIC_LONG = ['/logo/'];
+// 없습니다. 선수 사진(player_photos BLOB, 2026-12-18)도 한 번 받아 두고 거의
+// 바꾸지 않습니다. 사진을 내릴 때는 /admin/purge-cache 로 엣지를 비웁니다.
+const STATIC_LONG = ['/logo/', '/photo/'];
 
 // 절대 캐시하면 안 되는 곳입니다.
 //

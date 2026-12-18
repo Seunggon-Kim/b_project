@@ -6,3 +6,8 @@
 export const KBO_TOS_HIDDEN_TABLES = new Set([
   'futures_games', 'futures_season_stats', 'futures_teams', 'kbo_roster', 'kbo_roster_moves',
 ]);
+
+// 약관과 상관없이 데이터 탐색에서만 빼는 표입니다(2026-12-18). 저장소 현황에는 그대로 보입니다.
+// player_photos 는 선수 사진 BLOB 이라 표 보기가 이미지 바이트를 숫자 배열로 쏟아 내고
+// 볼 것도 없습니다. 사진은 GET /photo/:id(routes/photo.js)로 봅니다.
+export const EXPLORER_HIDDEN_TABLES = new Set(['player_photos']);
