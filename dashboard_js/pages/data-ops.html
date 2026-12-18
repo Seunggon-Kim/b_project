@@ -87,14 +87,15 @@ MySQL 용량은 데이터+인덱스의 추정치입니다.">i</span></h2>
 같음: 두 행 수가 같습니다.
 차이 N행: MySQL 행 수 − 빅쿼리 행 수입니다.
 복사 실패: 지난 복사에서 이 표가 실패했습니다. 빅쿼리에는 그 전 사본이 남아 있습니다.
-빅쿼리에 없음: 아직 한 번도 복사되지 않은 새 표입니다.">i</span></th></tr>
+빅쿼리에 없음: 아직 한 번도 복사되지 않은 새 표입니다.
+복사 안 함: 분석에 쓰지 않아 일부러 복사하지 않는 표입니다(선수 사진).">i</span></th></tr>
                     </thead>
                     <tbody id="ops-st-body"></tbody>
                     <tfoot><tr id="ops-st-total"></tr></tfoot>
                 </table>
             </div>
             <button class="foldbtn" type="button" id="ops-st-fold" hidden></button>
-            <div class="legend" id="ops-st-legend"><span><span class="chip same">같음</span> 두 행 수가 같음</span><span><span class="chip diff">차이</span> MySQL − 빅쿼리</span><span><span class="chip bad">복사 실패</span> 지난 복사 실패</span><span><span class="chip none">빅쿼리에 없음</span> 아직 복사 전</span></div>
+            <div class="legend" id="ops-st-legend"><span><span class="chip same">같음</span> 두 행 수가 같음</span><span><span class="chip diff">차이</span> MySQL − 빅쿼리</span><span><span class="chip bad">복사 실패</span> 지난 복사 실패</span><span><span class="chip none">빅쿼리에 없음</span> 아직 복사 전</span><span><span class="chip none">복사 안 함</span> 일부러 복사하지 않는 표</span></div>
         </section>
 
         <section class="ops-sec">

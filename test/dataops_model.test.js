@@ -127,3 +127,8 @@ test('이력은 최근 날짜부터, 같은 날은 파일 순서', () => {
   assert.deepEqual(ev.map(e => e.what), ['b', 'c', 'a']);
   assert.deepEqual([...M.historyEvents(null)], []);
 });
+
+test('빅쿼리에 일부러 복사하지 않는 표는 복사 안 함입니다(빅쿼리에 없음이 아님)', () => {
+  assert.equal(M.compare({ name: 'player_photos', rows: 1750, bq_copy: false }, undefined, true).kind, 'excluded');
+  assert.equal(M.compare({ name: 'player_photos', rows: 1750, bq_copy: false }, undefined, false).kind, 'excluded');
+});

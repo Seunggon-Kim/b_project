@@ -27,6 +27,7 @@
     if (c.kind === 'diff') return '<span class="chip diff">차이 ' + (c.diff > 0 ? '+' : '') + num(c.diff) + '행</span>';
     if (c.kind === 'fail') return '<span class="chip bad">복사 실패</span>';
     if (c.kind === 'missing') return '<span class="chip none">빅쿼리에 없음</span>';
+    if (c.kind === 'excluded') return '<span class="chip none">복사 안 함</span>';
     return '<span class="chip none">정보 없음</span>';
   }
   function storageRow(r, maxBytes, folded) {

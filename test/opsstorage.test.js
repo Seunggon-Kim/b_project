@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { storageBody, SIZE_SQL, COUNT_SQL, BQ_SQL } from '../src/lib/opsstorage.js';
+import { storageBody, SIZE_SQL, COUNT_SQL, BQ_SQL, BQ_NOT_COPIED } from '../src/lib/opsstorage.js';
 import { cacheControlFor } from '../src/lib/cachepolicy.js';
 
 const NOW = new Date(Date.UTC(2026, 9, 18, 12, 40));   // KST 21:40
@@ -93,4 +93,21 @@ test('공개 응답에 DB 오류 원문을 싣지 않고 BQ 읽기 실패는 코
   assert.match(src, /dbError\(err, \{ detail: '저장소 현황을 읽지 못했습니다\.' \}\)/);
   assert.ok(!/dbError\(err\)/.test(src));
   assert.match(src, /console\.warn\('ops\/storage: meta_bq_tables 읽기 실패', err && err\.code\)/);
+});
+
+// --- 빅쿼리에 일부러 복사하지 않는 표(2026-12-18) ---
+
+test('빅쿼리에 복사하지 않는 표는 bq_copy: false 로 표시합니다', () => {
+  const b = storageBody({ sizes: [...sizes, { name: 'player_photos', data_bytes: 100000000, index_bytes: 0 }],
+    counts, bq, tables, now: NOW });
+  const p = b.mysql.tables.find(t => t.name === 'player_photos');
+  assert.equal(p.bq_copy, false);
+  assert.equal(b.mysql.tables.find(t => t.name === 'games').bq_copy, undefined);
+});
+
+test('BQ_NOT_COPIED 는 sqlite_to_bigquery.py 의 NO_COPY 와 같은 표입니다', () => {
+  const py = readFileSync(new URL('../migration/mysql/sqlite_to_bigquery.py', import.meta.url), 'utf8');
+  const block = py.slice(py.indexOf('NO_COPY = {'), py.indexOf('}', py.indexOf('NO_COPY = {')));
+  const names = [...block.matchAll(/"([a-z_]+)":/g)].map(m => m[1]).sort();
+  assert.deepEqual([...BQ_NOT_COPIED].sort(), names);
 });

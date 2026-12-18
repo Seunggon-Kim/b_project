@@ -792,3 +792,11 @@ def test_결과_JSON_을_못_써도_복사_결과대로_끝납니다(tmp_path, m
     bad.mkdir()
     code, _, _ = run_main(bad, monkeypatch, FakeClient(fail={"teams"}), ["--result-json", str(out)])
     assert code == 1
+
+
+def test_plan_skips_player_photos():
+    # 선수 사진 BLOB(약 100MB)은 분석에 쓰지 않아 매주 복사하지 않습니다(2026-12-18).
+    copy, skipped = m.plan({"player_photos": ["player_id"], "games": ["gameID"]}, set())
+    assert ("games", m.MYSQL) in copy
+    assert [t for t, _ in copy] == ["games"]
+    assert [t for t, _ in skipped] == ["player_photos"]

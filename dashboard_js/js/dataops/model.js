@@ -21,6 +21,8 @@
 
   /** MySQL 행 수와 빅쿼리 사본을 견줍니다. 해석은 붙이지 않습니다. */
   function compare(my, bq, hasBq) {
+    // 일부러 복사하지 않는 표(선수 사진 등, API 가 bq_copy: false 로 알림)입니다.
+    if (my && my.bq_copy === false) return { kind: 'excluded', diff: null };
     if (!hasBq) return { kind: 'unknown', diff: null };
     if (!bq) return { kind: 'missing', diff: null };
     if (bq.status !== 'ok') return { kind: 'fail', diff: null };

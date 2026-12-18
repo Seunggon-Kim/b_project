@@ -142,6 +142,10 @@ Result = namedtuple("Result", "table source rows seconds error bytes", defaults=
 # 지난주 스냅샷이 다시 빅쿼리로 가므로 뺍니다.
 SNAPSHOT_TABLE = "meta_bq_tables"
 
+# MySQL 에 있어도 빅쿼리에 복사하지 않는 표와 까닭입니다. 선수 사진은 BLOB 이 약
+# 100MB 이고 분석에 쓰지 않습니다(2026-12-18, data_collection/naver_player_photos.py).
+NO_COPY = {"player_photos": "선수 사진 BLOB 이라 빅쿼리에 복사하지 않습니다"}
+
 
 # --- 타입과 이름 -----------------------------------------------------------
 
@@ -395,6 +399,8 @@ def plan(specs, local, wanted=None):
     for t in names:
         if t == SNAPSHOT_TABLE:
             skipped.append((t, "빅쿼리 현황 표라 복사하지 않습니다"))
+        elif t in NO_COPY:
+            skipped.append((t, NO_COPY[t]))
         elif t not in specs:
             skipped.append((t, "MySQL 에 없는 표입니다(로컬 계산용)"))
         elif t in local and t not in WEEKLY_CHANGED:
