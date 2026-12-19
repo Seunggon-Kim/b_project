@@ -153,7 +153,15 @@
 .pa-help:not(.dismissed):hover::after, .pa-help:not(.dismissed):focus-visible::after, .pa-help.open:not(.dismissed)::after { opacity: 1; visibility: visible; }
 .pa-usage { margin-top: 0.45rem; }  /* 예전 제목과 같은 높이가 되게(카드 높이 그대로, evan) */
 /* 제목: 타격 흐름(.pa-roll-tabs)과 같은 카드 양 끝까지의 파란 탭 줄 */
-.pa-usage-tabs { margin: 0 -0.75rem 0.25rem; border-top: 1px solid var(--border-color); }
+.pa-usage-tabs { margin: 0 -0.75rem 0.25rem; border-top: 1px solid var(--border-color); align-items: center; justify-content: space-between; padding-right: 0.5rem; }
+/* 구사율 연도 고르기: 제목 줄 높이가 늘지 않게 작게(evan: 카드 높이 그대로) */
+.pa-usage-tabs .pa-move-season { font-size: 0.78rem; padding-top: 0.1rem; padding-bottom: 0.1rem; }
+/* 무브먼트 재생 버튼(연도 고르기 왼쪽) */
+.pa-mv-ctrl { display: inline-flex; align-items: center; gap: 0.35rem; }
+.pa-mv-play { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--primary); cursor: pointer; }
+.pa-mv-play .material-symbols-outlined { font-size: 1.25rem; }
+.pa-mv-play.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pa-mv-play[hidden] { display: none; }
 @media (max-width: 640px) { .pa-usage-tabs { margin: 0 -0.5rem 0.25rem; } }
 .pa-usage-head, .pa-usage-row { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 5rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.35rem; }
 .pa-usage-head { margin-bottom: 0.25rem; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }

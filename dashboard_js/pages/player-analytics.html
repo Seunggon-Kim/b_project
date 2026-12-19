@@ -108,7 +108,13 @@
                             <button type="button" class="pa-help" id="pa-move-help" aria-label="무브먼트 설명" aria-describedby="pa-move-help-text">?</button>
                             <span id="pa-move-help-text" class="sr-only"></span>
                         </span>
-                        <select id="pa-move-season" class="pa-move-season" aria-label="무브먼트 시즌"></select>
+                        <span class="pa-mv-ctrl">
+                            <!-- 재생: 첫 시즌부터 연도를 차례로 넘기며 무브먼트·구종 구사율을 바꿉니다(Savant slider-play, evan 26-12-20). -->
+                            <button type="button" class="pa-mv-play" id="pa-move-play" aria-label="연도별로 재생" data-tip="재생&#10;첫 시즌부터 한 해씩 넘기며 무브먼트와 구종 구사율을 보여 줍니다. 다시 누르면 멈춥니다.">
+                                <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+                            </button>
+                            <select id="pa-move-season" class="pa-move-season" aria-label="무브먼트 시즌"></select>
+                        </span>
                     </div>
                     <div class="pa-mv-view" role="group" aria-label="무브먼트 시점">
                         <button type="button" class="pa-mv-view-btn active" data-view="catcher" aria-pressed="true">포수 시점</button>
@@ -207,16 +213,16 @@
                     <div class="section-header-flex">
                         <h3 class="card-title mb-0">구종별 Run Value</h3>
                     </div>
-                    <p class="pa-ars-note">모든 공 기준입니다(위 타자 손·카운트 고르기와 상관없음). Run Value 는 공마다 볼카운트·주자·아웃별 기대 득점이 얼마나 바뀌었는지 더한 값이고, 실점을 막으면 + 입니다. RV/100 은 공 100개당 값입니다.</p>
+                    <p class="pa-ars-note" id="pa-rv-note">모든 공 기준입니다(위 타자 손·카운트 고르기와 상관없음). Run Value 는 공마다 볼카운트·주자·아웃별 기대 득점이 얼마나 바뀌었는지 더한 값이고, 실점을 막으면 + 입니다. RV/100 은 공 100개당 값입니다.</p>
                     <div id="pa-rv-table" class="pa-tr-table"></div>
                 </div>
 
                 <!-- Statcast Pitching Run Value (Savant 참고): 존별 Run Value, 위 고르기와 연동 안 함, 2016 제외(evan) -->
                 <div id="pa-prv-section" class="detailed-stats-container fade-in hidden">
                     <div class="section-header-flex">
-                        <h3 class="card-title mb-0">Pitching Run Value</h3>
+                        <h3 class="card-title mb-0" id="pa-prv-title">Pitching Run Value</h3>
                     </div>
-                    <p class="pa-ars-note">공을 던진 곳(공격 존: Heart·Shadow·Chase·Waste)별 Run Value 합입니다. 모든 공 기준이고 실점을 막으면 + 입니다. All 은 모든 공의 합이라, 위치가 없는 공 몫만큼 네 존 합과 조금 다를 수 있습니다. 2016 은 공 위치 추적이 절반쯤이라 뺍니다.</p>
+                    <p class="pa-ars-note" id="pa-prv-note">공을 던진 곳(공격 존: Heart·Shadow·Chase·Waste)별 Run Value 합입니다. 모든 공 기준이고 실점을 막으면 + 입니다. All 은 모든 공의 합이라, 위치가 없는 공 몫만큼 네 존 합과 조금 다를 수 있습니다. 2016 은 공 위치 추적이 절반쯤이라 뺍니다.</p>
                     <div id="pa-prv-table" class="pa-tr-table"></div>
                 </div>
 
@@ -225,7 +231,7 @@
                     <div class="section-header-flex">
                         <h3 class="card-title mb-0">Plate Discipline</h3>
                     </div>
-                    <p class="pa-ars-note">모든 공 기준입니다(위 타자 손·카운트 고르기와 상관없음). 존은 투구 분포와 같은 20인치 존이고, Meatball 은 존 한가운데(Gameday Zone 5)입니다. 2016 은 공 위치 추적이 절반쯤이라 뺍니다. 맨 아래 통산은 2017~ 합계이고, KBO 는 같은 기간 KBO 모든 투수의 합계입니다.</p>
+                    <p class="pa-ars-note" id="pa-pd-note">모든 공 기준입니다(위 타자 손·카운트 고르기와 상관없음). 존은 투구 분포와 같은 20인치 존이고, Meatball 은 존 한가운데(Gameday Zone 5)입니다. 2016 은 공 위치 추적이 절반쯤이라 뺍니다. 맨 아래 통산은 2017~ 합계이고, KBO 는 같은 기간 KBO 모든 투수의 합계입니다.</p>
                     <div id="pa-pd-table" class="pa-tr-table"></div>
                 </div>
 
@@ -610,6 +616,7 @@
 
         function hideMovementCard() {
             mvToken++;  // 아직 오는 중인 응답을 버립니다.
+            stopMovePlay();
             mvLast = null;
             const card = document.getElementById('pa-move-card');
             if (card) card.classList.add('hidden');
@@ -635,10 +642,51 @@
             const select = document.getElementById('pa-move-season');
             select.innerHTML = seasons.map(y => `<option value="${y}">${y}</option>`).join('');
             select.value = String(seasons[0]);
-            select.onchange = () => loadMovement(playerId, Number(select.value), totals[Number(select.value)]);
+            mvSeasons = seasons;
+            stopMovePlay();
+            select.onchange = () => { stopMovePlay(); loadMovement(playerId, Number(select.value), totals[Number(select.value)]); };
+            // 구종 구사율 제목 줄의 연도 고르기도 무브먼트 연도를 바꿉니다(구사율은 다시 그릴 때마다 새로 만들어져 위임으로 받음).
+            holder.addEventListener('change', e => {
+                if (e.target && e.target.id === 'pa-usage-season') { select.value = e.target.value; select.onchange(); }
+            });
+            const play = document.getElementById('pa-move-play');
+            play.hidden = seasons.length < 2;
+            play.onclick = () => (mvPlayTimer ? stopMovePlay() : startMovePlay(playerId, totals));
             document.getElementById('pa-move-card').classList.remove('hidden');
             document.querySelector('.player-details-grid').classList.add('pa-3col');
             loadMovement(playerId, seasons[0], totals[seasons[0]]);
+        }
+
+        // ----- 무브먼트 재생(Savant slider-play, evan 26-12-20) -----
+        // 첫(가장 옛) 시즌부터 1.6초마다 한 해씩 넘깁니다. 마지막 해에서 멈추고, 버튼·연도 고르기·다른 선수로 멈춥니다.
+        let mvSeasons = [], mvPlayTimer = null;
+        function setPlayIcon(playing) {
+            const b = document.getElementById('pa-move-play');
+            if (!b) return;
+            b.querySelector('.material-symbols-outlined').textContent = playing ? 'pause' : 'play_arrow';
+            b.setAttribute('aria-label', playing ? '재생 멈춤' : '연도별로 재생');
+            b.classList.toggle('active', playing);
+        }
+        function stopMovePlay() {
+            if (mvPlayTimer) clearTimeout(mvPlayTimer);
+            mvPlayTimer = null;
+            setPlayIcon(false);
+        }
+        function startMovePlay(playerId, totals) {
+            const order = mvSeasons.slice().sort((a, b) => a - b);
+            const select = document.getElementById('pa-move-season');
+            let i = 0;
+            const step = () => {
+                const y = order[i];
+                select.value = String(y);
+                loadMovement(playerId, y, totals[y]);
+                i += 1;
+                mvPlayTimer = i < order.length ? setTimeout(step, 1600) : null;
+                if (!mvPlayTimer) setPlayIcon(false);
+            };
+            setPlayIcon(true);
+            mvPlayTimer = setTimeout(() => {}, 0);
+            step();
         }
 
         async function loadMovement(playerId, season, total) {
@@ -673,7 +721,7 @@
             const ctx = label ? { map: M.avgFor(avg, mvHand), label } : null;
             mvLast = { pitches, total, ctx };
             body.innerHTML = M.bodyHtml(pitches, total, mvView, ctx);
-            if (usageBox) usageBox.innerHTML = M.usageHtml(usage, season, pv);
+            if (usageBox) usageBox.innerHTML = M.usageHtml(usage, season, pv, mvSeasons);
         }
 
         // --- 타자 Percentile Rankings(Savant 참고) --------------------------
@@ -1222,6 +1270,8 @@
                     document.getElementById('pa-prv-section').classList.add('hidden');
                     pdsToken++;
                     document.getElementById('pa-pdist-section').classList.add('hidden');
+                    // 타자: 상대한 공의 시즌별 구종 추이·Plate Discipline·구종별 Run Value(Savant 타자 페이지, 2026-12-20).
+                    if (!isPitcher) loadTrend(playerId, 'batter');
                 }
 
                 // Scroll to stats
@@ -1256,11 +1306,13 @@
         let trBy = 'pitches', trType = '', trSeason = '';   // Pitches·구종·연도 고르기(Savant Pitch Tracking, evan)
         // 단위(시즌·월·경기). 월·경기는 처음 고를 때 ?by=month·?by=game 을 받아 선수마다 한 번만 둡니다.
         let trUnit = 'season', trPid = null, trPer = {};
+        // 'pitcher' 는 던진 공, 'batter' 는 그 타자가 상대한 공(API ?role=batter, 2026-12-20)입니다.
+        let trRole = 'pitcher';
 
         function loadTrendPeriod(unit) {
             const token = trToken, pid = trPid;
             trPer[unit] = { loading: true };
-            API.getPitchTrendPeriod(pid, unit).then(res => {
+            API.getPitchTrendPeriod(pid, unit, trRole).then(res => {
                 if (token !== trToken) return;  // 그사이 다른 선수를 골랐습니다.
                 trPer[unit] = { data: window.PlayerAnalytics.trend.fromCols(res) };
                 if (trUnit === unit) renderTrend();
@@ -1319,9 +1371,48 @@
 
         }
 
-        async function loadTrend(playerId) {
+        // 투수·타자 화면마다 다른 글자입니다(타자: 상대 투수 손, 타자 기준 유리·불리, 득점을 만들면 +).
+        const TR_TEXT = {
+            pitcher: {
+                side: '<option value="">모든 타자</option><option value="R">우타자 상대</option><option value="L">좌타자 상대</option>',
+                sideLabel: '타자 손 고르기', sideR: '우타자 상대', sideL: '좌타자 상대',
+                count: '카운트 고르기\n던지기 전 카운트, 투수 기준입니다(FanGraphs). 유리한 카운트 0-1·0-2·1-2, 불리한 카운트 1-0·2-0·3-0·2-1·3-1, 같은 카운트 0-0·1-1·2-2, 풀카운트 3-2.\n카운트별(0-0 … 3-2)도 고를 수 있습니다. 볼 4는 3, 스트라이크 3은 2로 봅니다.',
+                pd: '모든 공 기준입니다(위 타자 손·카운트 고르기와 상관없음). 존은 투구 분포와 같은 20인치 존이고, Meatball 은 존 한가운데(Gameday Zone 5)입니다. 2016 은 공 위치 추적이 절반쯤이라 뺍니다. 맨 아래 통산은 2017~ 합계이고, KBO 는 같은 기간 KBO 모든 투수의 합계입니다.',
+                rv: '모든 공 기준입니다(위 타자 손·카운트 고르기와 상관없음). Run Value 는 공마다 볼카운트·주자·아웃별 기대 득점이 얼마나 바뀌었는지 더한 값이고, 실점을 막으면 + 입니다. RV/100 은 공 100개당 값입니다.',
+                prvTitle: 'Pitching Run Value',
+                prv: '공을 던진 곳(공격 존: Heart·Shadow·Chase·Waste)별 Run Value 합입니다. 모든 공 기준이고 실점을 막으면 + 입니다. All 은 모든 공의 합이라, 위치가 없는 공 몫만큼 네 존 합과 조금 다를 수 있습니다. 2016 은 공 위치 추적이 절반쯤이라 뺍니다.',
+            },
+            batter: {
+                side: '<option value="">모든 투수</option><option value="R">우투수 상대</option><option value="L">좌투수 상대</option>',
+                sideLabel: '투수 손 고르기', sideR: '우투수 상대', sideL: '좌투수 상대',
+                count: '카운트 고르기\n던지기 전 카운트, 타자 기준입니다. 유리한 카운트 1-0·2-0·3-0·2-1·3-1, 불리한 카운트 0-1·0-2·1-2, 같은 카운트 0-0·1-1·2-2, 풀카운트 3-2.\n카운트별(0-0 … 3-2)도 고를 수 있습니다. 볼 4는 3, 스트라이크 3은 2로 봅니다.',
+                pd: '이 타자가 상대한 모든 공 기준입니다(위 투수 손·카운트 고르기와 상관없음). 존은 투구 분포와 같은 20인치 존이고, Meatball 은 존 한가운데(Gameday Zone 5)입니다. 2016 은 공 위치 추적이 절반쯤이라 뺍니다. 맨 아래 통산은 2017~ 합계이고, KBO 는 같은 기간 KBO 모든 공의 합계입니다(타자·투수 합계가 같음).',
+                rv: '이 타자가 상대한 모든 공 기준입니다(위 투수 손·카운트 고르기와 상관없음). Run Value 는 공마다 볼카운트·주자·아웃별 기대 득점이 얼마나 바뀌었는지 더한 값이고, 타자가 득점을 만들면 + 입니다(투수 화면과 부호가 반대). RV/100 은 공 100개당 값입니다.',
+                prvTitle: 'Batting Run Value (존별)',
+                prv: '공이 들어온 곳(공격 존: Heart·Shadow·Chase·Waste)별 Run Value 합입니다(Savant Swing/Take). 이 타자가 상대한 모든 공 기준이고 득점을 만들면 + 입니다. All 은 모든 공의 합이라, 위치가 없는 공 몫만큼 네 존 합과 조금 다를 수 있습니다. 2016 은 공 위치 추적이 절반쯤이라 뺍니다.',
+            },
+        };
+
+        function applyTrendRole(role) {
+            const t = TR_TEXT[role];
+            window.PlayerAnalytics.trend.setRole(role);
+            const side = document.getElementById('pa-tr-side');
+            if (trRole !== role) { trSide = ''; side.innerHTML = t.side; }
+            side.setAttribute('aria-label', t.sideLabel);
+            side.value = trSide;
+            document.getElementById('pa-tr-count').dataset.tip = t.count;
+            document.getElementById('pa-pd-note').textContent = t.pd;
+            document.getElementById('pa-rv-note').textContent = t.rv;
+            document.getElementById('pa-prv-title').textContent = t.prvTitle;
+            document.getElementById('pa-prv-note').textContent = t.prv;
+            trRole = role;
+        }
+
+        /** role 이 'batter' 면 그 타자가 상대한 공으로 그립니다(타자 화면, 2026-12-20). */
+        async function loadTrend(playerId, role = 'pitcher') {
             const section = document.getElementById('pa-trend-section');
             const token = ++trToken;
+            applyTrendRole(role);
             trData = null;
             section.classList.add('hidden');
             document.getElementById('pa-rv-section').classList.add('hidden');
@@ -1330,7 +1421,7 @@
             // 카운트별(bc) 응답 하나로 묶음·카운트별 고르기·PutAway%·wOBA(hbp·sf)를 모두 그립니다.
             trPid = playerId;
             trPer = {};
-            const res = await API.getPitchTrendByCount(playerId);
+            const res = await API.getPitchTrendByCount(playerId, role);
             if (token !== trToken) return;  // 그사이 다른 선수를 골랐습니다.
             // wOBA 는 응답에 몸에 맞는 볼(hbp)이 있을 때만 씁니다. 그때만 가중치 표를 받습니다.
             const hasHbp = !!(res && res.rows && res.rows.some(r => r.hbp !== undefined && r.hbp !== null));
@@ -1442,7 +1533,7 @@
             const sr = T.series(agg, trMetric, trWeightsNow).filter(s => s.points.length);
             const countSel = document.getElementById('pa-tr-count');
             const cond = [trUnit === 'month' ? '월별' : trUnit === 'game' ? '경기별' : '', opt.type, opt.season ? opt.season + '시즌' : '',
-                trSide === 'R' ? '우타자 상대' : trSide === 'L' ? '좌타자 상대' : '',
+                trSide === 'R' ? TR_TEXT[trRole].sideR : trSide === 'L' ? TR_TEXT[trRole].sideL : '',
                 trCnt ? (/^\d-\d$/.test(trCnt) ? '카운트 ' + trCnt : countSel.selectedOptions[0].textContent) : ''].filter(Boolean).join(' · ');
             // 설명의 **…** 은 굵게 보입니다(T.tipHtml 이 먼저 이스케이프).
             desc.innerHTML = T.tipHtml(m.tip + (cond ? ` 고른 조건: ${cond}.` : '') + ' 점에 마우스를 올리면 값이 나옵니다.');

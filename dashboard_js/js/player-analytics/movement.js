@@ -336,9 +336,19 @@
       + ' <b>' + pct + '%</b></span>';
   }
 
-  function usageHtml(data, season, pv) {
+  /**
+   * 구종 구사율입니다. seasons(연도 목록, 내림차순)를 주면 제목 줄 오른쪽에 연도 고르기(#pa-usage-season)를 두고
+   * 제목에서 연도를 뺍니다(evan 26-12-20). 고르기는 무브먼트 연도와 같이 움직입니다(화면이 묶음).
+   */
+  function usageHtml(data, season, pv, seasons) {
     // 제목은 카드 맨 위 '프로필' 과 같은 파란 탭 줄입니다(타자 '타격 흐름' 과 같은 모양, evan 26-12-20).
-    const title = '<div class="pa-card-tabs pa-usage-tabs"><span class="pa-card-tab">' + esc(season) + ' 구종 구사율</span></div>';
+    const pick = seasons && seasons.length
+      ? '<select id="pa-usage-season" class="pa-move-season" aria-label="구종 구사율 연도">'
+        + seasons.map(function (y) { return '<option value="' + esc(y) + '"' + (String(y) === String(season) ? ' selected' : '') + '>' + esc(y) + '</option>'; }).join('')
+        + '</select>'
+      : '';
+    const title = '<div class="pa-card-tabs pa-usage-tabs"><span class="pa-card-tab">'
+      + (pick ? '' : esc(season) + ' ') + '구종 구사율</span>' + pick + '</div>';
     const rows = mergeUsage((data && data.usage) || []).sort(function (a, b) { return pct1(b.usage_all) - pct1(a.usage_all); });
     if (!rows.length) return title + '<p class="pa-mv-empty">이 시즌은 구종 구사율 데이터가 없습니다.</p>';
     const pvRows = mergePv((pv && pv.rows) || []);
