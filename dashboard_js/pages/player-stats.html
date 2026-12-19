@@ -73,10 +73,17 @@
                         <option value="">불러오는 중…</option>
                     </select>
                 </div>
+                <div class="ctrl-group" id="pv-group" hidden>
+                    <label for="pv-select"><strong>보기</strong></label>
+                    <select id="pv-select" class="input" style="max-width:150px;" title="구종별 성적: 한 줄이 투수 × 구종입니다(Savant Pitch Arsenal Stats). 구종 구성: 한 줄이 투수이고 구종마다 한 칸입니다(Savant Pitch Arsenals).">
+                        <option value="stats">구종별 성적</option>
+                        <option value="arsenal">구종 구성</option>
+                    </select>
+                </div>
                 <div class="ctrl-group" id="pt-group" hidden>
                     <label for="pt-select"><strong>구종</strong></label>
-                    <select id="pt-select" class="input" style="max-width:150px;" title="요약은 구종별 구사율과 포심·릴리스를, 구종을 고르면 그 구종의 구속·무브먼트·VAA·릴리스를 보입니다.">
-                        <option value="">요약</option>
+                    <select id="pt-select" class="input" style="max-width:150px;">
+                        <option value="">전체</option>
                         <option value="FF">포심 패스트볼</option>
                         <option value="SI">싱커</option>
                         <option value="FC">커터</option>
@@ -85,6 +92,51 @@
                         <option value="CU">커브</option>
                         <option value="CH">체인지업</option>
                         <option value="FS">스플리터</option>
+                        <option value="KN">너클볼</option>
+                        <option value="SV">슬러브</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="mp-group" hidden>
+                    <label for="mp-select"><strong>최소 투구</strong></label>
+                    <select id="mp-select" class="input" style="max-width:130px;" title="Qualified: 소속팀 경기당 그 구종 2.5구 이상(Savant 와 같은 기준)입니다.">
+                        <option value="q">Qualified</option>
+                        <option value="1">1구</option>
+                        <option value="10">10구</option>
+                        <option value="50">50구</option>
+                        <option value="100">100구</option>
+                        <option value="200">200구</option>
+                        <option value="300">300구</option>
+                        <option value="500">500구</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="mpa-group" hidden>
+                    <label for="mpa-select"><strong>최소 PA</strong></label>
+                    <select id="mpa-select" class="input" style="max-width:110px;" title="그 구종 공으로 끝난 타석 수입니다.">
+                        <option value="1">1</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                        <option value="150">150</option>
+                        <option value="200">200</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="val-group" hidden>
+                    <label for="val-select"><strong>값</strong></label>
+                    <select id="val-select" class="input" style="max-width:170px;">
+                        <option value="pct">구사율(%)</option>
+                        <option value="kmh">구속(km/h)</option>
+                        <option value="ivb">수직 무브먼트(cm)</option>
+                        <option value="hb">수평 무브먼트(cm)</option>
+                        <option value="vaa">VAA(°)</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="hand-group" hidden>
+                    <label for="hand-select"><strong>손</strong></label>
+                    <select id="hand-select" class="input" style="max-width:110px;">
+                        <option value="">전체</option>
+                        <option value="R">우투</option>
+                        <option value="L">좌투</option>
                     </select>
                 </div>
                 <div class="ctrl-group">
@@ -152,6 +204,7 @@
     <script src="../js/stats/columns.js"></script>
     <script src="../js/stats/data.js"></script>
     <script src="../js/stats/season.js"></script>
+    <script src="../js/stats/arsenal.js"></script>
     <script src="../js/stats/table.js"></script>
     <script src="../js/player-stats/page.js"></script>
 </body>

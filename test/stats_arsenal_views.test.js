@@ -106,7 +106,7 @@ const ROWS2 = [{ team: '두산', a: 3, b: 1.5 }, { team: 'LG', a: 1, b: 2.5 }, {
 
 test('선택 항목이 없으면 표가 예전과 같습니다(묶음 줄·농도·칠하기 없음)', () => {
   const h = T.renderTable({ cols: COLS2, rows: ROWS2, sort: { key: 'a', dir: 'desc' } });
-  assert.doesNotMatch(h, /ts-groups|style="background|ts-badge/);
+  assert.doesNotMatch(h, /ts-colgroups|style="background|ts-badge/);
   assert.match(h, /<td class="ts-team">두산<\/td><td>3<\/td><td>1.5<\/td>/);
 });
 
@@ -118,7 +118,7 @@ test('묶음 머리글·앞 칸 html·정렬 칸 농도·칸 칠하기', () => {
     shadeSorted: true,
     heat: (r, c) => (c.key === 'b' && r.b !== null ? (r.b > 2 ? 1 : -0.5) : null),
   });
-  assert.match(h, /<tr class="ts-groups"><th colspan="2"><\/th><th colspan="1">묶음1<\/th><th colspan="1">묶음2<\/th><\/tr>/);
+  assert.match(h, /<tr class="ts-colgroups"><th colspan="2"><\/th><th colspan="1">묶음1<\/th><th colspan="1">묶음2<\/th><\/tr>/);
   assert.match(h, /<td class="ts-team"><i>두산<\/i><\/td>/);
   // 정렬 칸(a): 1위가 가장 짙고(0.85) 마지막이 가장 옅습니다.
   assert.match(h, /<td style="background:rgba\(214, ?39, ?40, ?0\.85\);color:#fff">3<\/td>/);

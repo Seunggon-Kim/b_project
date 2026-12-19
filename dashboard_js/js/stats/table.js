@@ -139,7 +139,7 @@
     let h = '<div class="table-container ts-wrap"><table class="table ts-table"><thead>';
     // 묶음 머리글 줄입니다(opt.groups = [{ label, span }], 데이터 칸 위에만).
     if (opt.groups && opt.groups.length) {
-      h += `<tr class="ts-groups"><th colspan="${(showRank ? 1 : 0) + idColsOf(opt).length}"></th>`
+      h += `<tr class="ts-colgroups"><th colspan="${(showRank ? 1 : 0) + idColsOf(opt).length}"></th>`
         + opt.groups.map(g => `<th colspan="${g.span}">${esc(g.label)}</th>`).join('') + '</tr>';
     }
     h += '<tr>';

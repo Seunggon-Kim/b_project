@@ -176,50 +176,73 @@
   const PORDER = { bat: Object.keys(PBAT), pit: Object.keys(PPIT) };
   const PTABLES = { bat: PBAT, pit: PPIT };
 
-  // ===== 투구 탭 '구종' 묶음 칸(2026-12-19) =====
-  // 값은 GET /stats/pitch_arsenal(투수·시즌·구종 집계)을 metrics.attachArsenal 이 줄에 붙입니다.
-  // 칸이 많아 '사용자 지정' 고르기 목록(PORDER)에는 넣지 않습니다. 구속·무브먼트·VAA·릴리스는
-  // 추적된 공이 50구 이상일 때만 값이 있습니다. 정규시즌만 셉니다.
+  // ===== 투구 탭 '구종' 묶음 칸(Savant 모양, 2026-12-19) =====
+  // 두 보기입니다. 구종별 성적(한 줄 = 투수 × 구종, Pitch Arsenal Stats)과 구종 구성(한 줄 = 투수,
+  // Pitch Arsenals). 줄은 js/stats/arsenal.js 가 만듭니다. 칸이 많아 '사용자 지정' 목록(PORDER)에는
+  // 넣지 않습니다. 추적 칸은 그 구종 추적된 공이 50구 이상일 때만 값이 있습니다. 정규시즌만 셉니다.
+  // Savant 의 Statcast 타구 칸(xBA·xSLG·xwOBA·Hard Hit%)과 회전수는 데이터에 없어 두지 않습니다.
   const PITCH_MIN = 50;
   const MIN_NOTE = '\n그 구종 추적된 공이 ' + PITCH_MIN + '구 미만이면 비웁니다(2016 은 추적이 절반쯤).';
   const REL_NOTE = '\n홈플레이트 뒤 꼭짓점에서 50ft(15.24m) 지점의 공 위치입니다. 실제로 손을 떠나는 곳보다 1m 남짓 앞이고, 익스텐션은 데이터에 없습니다.';
   const VAA_DESC = '수직 진입각입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. 0 에 가까울수록 flat 합니다. 포심은 flat 할수록, 싱커는 로우존에서 steep 할수록 헛스윙이 많았습니다(KBO 2023~2024 분석).';
   const VAA_FORMULA = 'vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)';
-  // 요약의 구사율 칸입니다. [키, 코드, 화면 이름]
-  const PITCH_PCT = [['ff_pct', 'FF', '포심'], ['si_pct', 'SI', '싱커'], ['fc_pct', 'FC', '커터'],
-    ['sl_pct', 'SL', '슬라이더'], ['cu_pct', 'CU', '커브'], ['ch_pct', 'CH', '체인지업'], ['fs_pct', 'FS', '스플리터']];
-  const PITCH = {};
-  PITCH_PCT.forEach(function (p) {
-    PITCH[p[0]] = { label: p[2] + '%', kind: 'f1', range: false,
-      desc: '그 시즌 던진 공 가운데 ' + p[2] + (p[1] === 'FS' ? '(문자중계 포크)' : '') + ' 비율입니다.',
-      formula: p[2] + ' 공 수 ÷ 구종이 있는 모든 공 × 100' };
-  });
-  Object.assign(PITCH, {
-    ff_kmh: { label: '포심 km/h', kind: 'f1', range: false, desc: '포심 패스트볼 평균 구속입니다.' + MIN_NOTE },
-    ff_ivb: { label: '포심 수직', kind: 'f1', range: false, desc: '포심 패스트볼의 중력을 뺀 위아래 움직임 평균(cm)입니다. + 는 솟는 쪽입니다.' + MIN_NOTE },
-    ff_vaa: { label: '포심 VAA', kind: 'f2', range: false, desc: '포심 패스트볼의 ' + VAA_DESC + MIN_NOTE, formula: VAA_FORMULA },
-    rel_z: { label: '릴리스 높이', kind: 'f1', range: false, desc: '모든 구종을 합친 공 위치 높이 평균(cm, 지면 기준)입니다.' + REL_NOTE + '\n모든 구종을 합쳐 추적된 공이 50구 미만이면 비웁니다.' },
-    rel_x: { label: '릴리스 좌우', kind: 'f1', range: false, desc: '모든 구종을 합친 공 위치 좌우 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다.' + REL_NOTE + '\n모든 구종을 합쳐 추적된 공이 50구 미만이면 비웁니다.' },
-    pt_n: { label: '투구 수', kind: 'int', range: false, desc: '고른 구종으로 던진 공 수입니다.' },
-    pt_pct: { label: '%', kind: 'f1', range: false, desc: '그 시즌 던진 공 가운데 고른 구종의 비율입니다.', formula: '구종 공 수 ÷ 구종이 있는 모든 공 × 100' },
-    pt_kmh: { label: 'km/h', kind: 'f1', range: false, desc: '고른 구종의 평균 구속입니다.' + MIN_NOTE },
-    pt_ivb: { label: '수직(cm)', kind: 'f1', range: false, desc: '중력을 뺀 위아래 움직임 평균입니다(Induced). + 는 솟는 쪽입니다.' + MIN_NOTE },
-    pt_hb: { label: '수평(cm)', kind: 'f1', range: false, desc: '중력을 뺀 좌우 움직임 평균입니다. 포수 시점, + 는 1루 쪽입니다.' + MIN_NOTE },
-    pt_vaa: { label: 'VAA(°)', kind: 'f2', range: false, desc: VAA_DESC + '\n포심 패스트볼·싱커만 보입니다.' + MIN_NOTE, formula: VAA_FORMULA },
-    pt_rel_z: { label: '릴리스 높이', kind: 'f1', range: false, desc: '고른 구종의 공 위치 높이 평균(cm, 지면 기준)입니다.' + REL_NOTE + MIN_NOTE },
-    pt_rel_x: { label: '릴리스 좌우', kind: 'f1', range: false, desc: '고른 구종의 공 위치 좌우 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다.' + REL_NOTE + MIN_NOTE },
-  });
-  // 구종 고르기 목록입니다. [코드, 화면 이름] (빈 코드는 요약)
-  const PITCH_TYPES = [['', '요약'], ['FF', '포심 패스트볼'], ['SI', '싱커'], ['FC', '커터'], ['SL', '슬라이더'],
-    ['ST', '스위퍼'], ['CU', '커브'], ['CH', '체인지업'], ['FS', '스플리터']];
-  const VAA_TYPES = ['FF', 'SI'];
+  const PER_PA = '\n그 구종 공으로 끝난 타석으로 셉니다(Savant 와 같음).';
 
-  /** '구종' 묶음에서 보일 칸입니다. pt 가 빈 값이면 요약, 아니면 그 구종 칸(VAA 는 포심·싱커만). */
-  function pitchKeys(pt) {
-    if (!pt) return PITCH_PCT.map(p => p[0]).concat(['ff_kmh', 'ff_ivb', 'ff_vaa', 'rel_z', 'rel_x']);
-    return ['pt_n', 'pt_pct', 'pt_kmh', 'pt_ivb', 'pt_hb']
-      .concat(VAA_TYPES.includes(pt) ? ['pt_vaa'] : [])
-      .concat(['pt_rel_z', 'pt_rel_x']);
+  // 구종별 성적 칸입니다(Savant Pitch Arsenal Stats 순서).
+  const PITCH_STATS = {
+    rv100: { label: 'RV/100', kind: 'f1', range: false, desc: '공 100개당 구종 가치입니다. 실점을 막으면 + 입니다. 볼카운트·주자·아웃별 기대 득점이 그 공으로 얼마나 바뀌었는지로 셉니다(폭투·포일·보크 제외).', formula: 'Run Value ÷ 가치를 잰 공 × 100' },
+    rv: { label: 'Run Value', kind: 'int', range: false, desc: '이 구종으로 던진 공의 구종 가치 합(점)입니다. 실점을 막으면 + 입니다. 선수 분석 구종별 Run Value 와 같은 값입니다.' },
+    n: { label: '투구 수', kind: 'int', range: false, desc: '이 구종으로 던진 공 수입니다(정규시즌).' },
+    pct: { label: '%', kind: 'f1', range: false, desc: '그 투수가 그 시즌 던진 공 가운데 이 구종의 비율입니다.', formula: '구종 공 수 ÷ 구종이 있는 모든 공 × 100' },
+    pa: { label: 'PA', kind: 'int', range: false, desc: '이 구종 공으로 끝난 타석 수입니다.' },
+    ba: { label: 'BA', kind: 'avg3', range: false, better: 'low', desc: '피안타율입니다.' + PER_PA, formula: 'H ÷ AB' },
+    slg: { label: 'SLG', kind: 'avg3', range: false, better: 'low', desc: '피장타율입니다.' + PER_PA, formula: '(1B + 2×2B + 3×3B + 4×HR) ÷ AB' },
+    woba: { label: 'wOBA', kind: 'avg3', range: false, better: 'low', desc: '가중 출루율입니다. 시즌 가중치는 선수 통계와 같습니다.' + PER_PA, formula: '(wBB·BB + wHBP·HBP + w1B·1B + w2B·2B + w3B·3B + wHR·HR) ÷ (AB + BB + SF + HBP)' },
+    whiff: { label: 'Whiff%', kind: 'f1', range: false, desc: '스윙 가운데 헛스윙 비율입니다. 공마다 셉니다. 번트 시도도 스윙입니다.', formula: '헛스윙 ÷ 스윙 × 100' },
+    kpct: { label: 'K%', kind: 'f1', range: false, desc: '이 구종 공으로 끝난 타석 가운데 삼진 비율입니다(낫아웃 포함).', formula: '삼진 ÷ 타석 × 100' },
+    putaway: { label: 'PutAway%', kind: 'f1', range: false, desc: '2스트라이크에서 던진 이 구종 공 가운데 삼진으로 끝난 비율입니다.', formula: '2스트라이크 삼진 ÷ 2스트라이크 공 × 100' },
+    kmh: { label: 'km/h', kind: 'f1', range: false, desc: '평균 구속입니다.' + MIN_NOTE },
+    ivb: { label: '수직', kind: 'f1', range: false, desc: '중력을 뺀 위아래 움직임 평균(cm, Induced)입니다. + 는 솟는 쪽입니다.' + MIN_NOTE },
+    hb: { label: '수평', kind: 'f1', range: false, desc: '중력을 뺀 좌우 움직임 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다.' + MIN_NOTE },
+    vaa: { label: 'VAA', kind: 'f2', range: false, desc: VAA_DESC + '\n포심 패스트볼·싱커만 보입니다.' + MIN_NOTE, formula: VAA_FORMULA },
+    relz: { label: '릴리스 높이', kind: 'f1', range: false, desc: '공 위치 높이 평균(cm, 지면 기준)입니다.' + REL_NOTE + MIN_NOTE },
+    relx: { label: '릴리스 좌우', kind: 'f1', range: false, desc: '공 위치 좌우 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다.' + REL_NOTE + MIN_NOTE },
+  };
+  // 구종별 성적의 묶음 머리글입니다(Savant 의 Usage·Standard·Statcast 자리). [이름, 칸 수]
+  const PITCH_STATS_GROUPS = [['가치', 2], ['사용', 2], ['결과', 7], ['추적', 6]];
+
+  // 구종 구성 칸입니다. 투구 수 다음에 구종마다 한 칸(소문자 코드, 값 고르기에 따라 뜻이 바뀜).
+  const ARSENAL_CODES = ['ff', 'si', 'fc', 'sl', 'st', 'cu', 'ch', 'fs', 'kn', 'sv'];
+  const ARSENAL_NAMES = { ff: '포심', si: '싱커', fc: '커터', sl: '슬라이더', st: '스위퍼', cu: '커브',
+    ch: '체인지업', fs: '스플리터', kn: '너클볼', sv: '슬러브' };
+  const ARSENAL_VAL_DESC = {
+    pct: ['f1', '그 투수가 던진 공 가운데 이 구종의 비율(%)입니다. 1구라도 던졌으면 보입니다.'],
+    kmh: ['f1', '이 구종의 평균 구속(km/h)입니다.' + MIN_NOTE],
+    ivb: ['f1', '이 구종의 중력을 뺀 위아래 움직임 평균(cm)입니다. + 는 솟는 쪽입니다.' + MIN_NOTE],
+    hb: ['f1', '이 구종의 중력을 뺀 좌우 움직임 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다. 칠하기는 같은 손 투수끼리 견줍니다.' + MIN_NOTE],
+    vaa: ['f2', '이 구종의 ' + VAA_DESC + MIN_NOTE],
+  };
+  const HEAT_NOTE = '\n칸 색: 그 구종 리그 투수들의 평균보다 높으면 빨강, 낮으면 파랑입니다(표준편차 2배에서 가장 짙음).';
+
+  /** 구종 구성 칸 정의입니다. val 은 값 고르기(pct·kmh·ivb·hb·vaa). */
+  function arsenalDefs(val) {
+    const v = ARSENAL_VAL_DESC[val] || ARSENAL_VAL_DESC.pct;
+    const out = { n: { label: '투구 수', kind: 'int', range: false, desc: '그 시즌 던진 공 수(구종이 있는 공)입니다.' } };
+    ARSENAL_CODES.forEach(function (k) {
+      out[k] = { label: ARSENAL_NAMES[k], kind: v[0], range: false, desc: ARSENAL_NAMES[k] + ': ' + v[1] + HEAT_NOTE,
+        formula: val === 'vaa' ? VAA_FORMULA : undefined };
+    });
+    return out;
+  }
+
+  // pdef 가 찾는 구종 칸입니다. 구종 구성 칸은 고른 값에 따라 바뀌어 setArsenalVal 로 정합니다.
+  let PITCH = Object.assign({}, PITCH_STATS, arsenalDefs('pct'));
+  function setArsenalVal(val) { PITCH = Object.assign({}, PITCH_STATS, arsenalDefs(val)); }
+
+  /** '구종' 묶음에서 보일 칸입니다. view: 'stats'(구종별 성적) | 'arsenal'(구종 구성). */
+  function pitchKeys(view) {
+    if (view === 'arsenal') return ['n'].concat(ARSENAL_CODES);
+    return Object.keys(PITCH_STATS);
   }
 
   /** 선수 칸 정의를 key 를 붙여 돌려줍니다. 없으면 null. 투구 탭은 구종 칸도 찾습니다. */
@@ -276,7 +299,7 @@
   }
 
   const api = { BAT, PIT, REC, ORDER, GROUPS, REC_KEYS, def, fmt, PBAT, PPIT, PGROUPS, PORDER, pdef,
-    PITCH, PITCH_MIN, PITCH_PCT, PITCH_TYPES, VAA_TYPES, pitchKeys };
+    PITCH_STATS, PITCH_STATS_GROUPS, ARSENAL_CODES, PITCH_MIN, pitchKeys, setArsenalVal, arsenalDefs };
   TS.columns = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -95,6 +95,16 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-table thead th.ts-name { z-index: 6; background: var(--bg-tertiary); }
 .ts-table tr.ts-league td.ts-name { background: var(--bg-tertiary); }
 .ts-table th.ts-pteam, .ts-table td.ts-pteam { text-align: left; white-space: nowrap; }
+/* 투구 탭 구종 묶음(Savant 모양, 2026-12-19): 묶음 머리글, 사진, 팀 로고, 구종 배지 */
+.ts-table tr.ts-colgroups th { text-align: center; font-size: 0.78rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+/* 묶음 줄은 위에 붙이지 않습니다(전역 .table thead th 가 top:0 으로 붙여 칸 이름 줄과 겹침). 첫 칸만 왼쪽에 붙입니다. */
+.ts-table tr.ts-colgroups th { position: static; }
+.ts-table tr.ts-colgroups th:first-child { position: sticky; left: 0; top: auto; z-index: 6; background: var(--bg-tertiary); }
+.ts-table .ts-pl { display: inline-flex; align-items: center; gap: 0.45rem; }
+.ts-table .ts-photo { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--bg-tertiary); flex-shrink: 0; }
+.ts-table .ts-logo { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; }
+.ts-table th.ts-pitch, .ts-table td.ts-pitch, .ts-table th.ts-hand, .ts-table td.ts-hand { text-align: center; white-space: nowrap; }
+.ts-badge { display: inline-block; min-width: 4.2rem; padding: 0.12rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; text-align: center; }
 /* 선수 표 아래 쪽 넘기기 */
 .ts-pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; font-size: 0.85rem; }
 .ts-pager:empty { display: none; }

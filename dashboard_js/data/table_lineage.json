@@ -1345,7 +1345,8 @@
    "path": "/stats/pitch_arsenal",
    "reads_all_tables": false,
    "tables": [
-    "pitch_arsenal_season"
+    "pitch_arsenal_season",
+    "players"
    ]
   },
   {
@@ -2682,6 +2683,7 @@
     "/players/search",
     "/schedule",
     "/stats/batters",
+    "/stats/pitch_arsenal",
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/seasons"
