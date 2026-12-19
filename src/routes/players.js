@@ -154,7 +154,7 @@ export async function playerDetail(request, env, ctx, params) {
   ).bind(dbPid).all();
 
   // 지금 소속은 players.team_id 입니다(currentTeam). 없으면 마지막 시즌 기록의 팀을
-  // 내보내고 is_active 는 0 입니다. 화면은 그때 '마지막 소속 KT (2022)' 로 보입니다.
+  // 내보내고 is_active 는 0 입니다. 화면은 그때 '마지막 소속: KT (2022)' 로 보입니다.
   //
   // 예전에는 KBO 1군 등록 현황(kbo_roster)과 등번호로 판정했습니다. KBO 이용약관
   // (2026-10-14 시행)으로 등록 현황을 더 받지 않아 그 표는 멈춘 옛 값입니다. 네이버

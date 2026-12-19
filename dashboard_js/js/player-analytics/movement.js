@@ -142,6 +142,27 @@
   function f1(v) { return v.toFixed(1); }
   /** 소수 한 자리로 반올림하고 -0.0 을 0.0 으로 만듭니다(화면 표시용). */
   function fd(v) { const r = Math.round(v * 10) / 10; return (r === 0 ? 0 : r).toFixed(1); }
+  /** 부호를 붙인 소수 한 자리입니다(+2.9, -0.8, 0.0). */
+  function fs(v) { const s = fd(v); return Number(s) > 0 ? '+' + s : s; }
+
+  /**
+   * 선수 평균 - 같은 손 투수 평균(cm, 포수 시점)입니다(2026-12-19, evan).
+   * dz + 는 더 솟음, dx + 는 1루 쪽입니다. 같은 손 평균이 없으면 null.
+   */
+  function vsAvg(g, ctx) {
+    const a = ctx && ctx.map && Object.prototype.hasOwnProperty.call(ctx.map, g.type) ? ctx.map[g.type] : null;
+    return a ? { dz: g.z - a.z, dx: g.x - a.x } : null;
+  }
+
+  /** 선수 평균 원 툴팁의 차이 글자입니다. 1루 쪽·3루 쪽은 실제 방향이라 시점과 상관없습니다. */
+  function vsAvgText(g, ctx) {
+    const d = vsAvg(g, ctx);
+    if (!d) return '';
+    const same = (v) => Math.abs(v) < 0.05;
+    const vz = same(d.dz) ? '수직 같음' : fd(Math.abs(d.dz)) + 'cm 더 ' + (d.dz > 0 ? '솟음' : '가라앉음');
+    const vx = same(d.dx) ? '수평 같음' : (d.dx > 0 ? '1루' : '3루') + ' 쪽으로 ' + fd(Math.abs(d.dx)) + 'cm 더';
+    return ctx.label + ' 평균' + (same(d.dz) ? '과 ' : '보다 ') + vz + ' · ' + vx;
+  }
   /** 수평 값을 시점에 맞춰 글자로 만듭니다(-0.0 방지). */
   function fx(v, view) { return fd(v * flipOf(view)); }
   function px(cmX, view) { return f1(C + cmX * flipOf(view) * PX_PER_CM); }
@@ -196,8 +217,10 @@
       });
     }
     (summary || []).forEach(function (g) {
+      const vs = vsAvgText(g, ctx);
       s += '<circle class="pa-mv-avg" cx="' + px(g.x, view) + '" cy="' + py(g.z) + '" r="9" fill="' + g.color + '"'
-        + ' data-tip="' + esc(g.type + '\n구사율 ' + f1(g.pct) + '% · 수직 ' + fd(g.z) + 'cm · 수평 ' + fx(g.x, view) + 'cm') + '"/>';
+        + ' data-tip="' + esc(g.type + '\n구사율 ' + f1(g.pct) + '% · 수직 ' + fd(g.z) + 'cm · 수평 ' + fx(g.x, view) + 'cm'
+          + (vs ? '\n' + vs : '')) + '"/>';
     });
     return s + '</g></svg>';
   }
@@ -207,15 +230,30 @@
     return '<td>' + (!a || a.speed === null ? '-' : f1(a.speed)) + '</td>';
   }
 
-  /** 구종 표입니다(구종·비율·구속, ctx 가 있으면 리그 평균 구속 열 추가). 빈 배열이면 빈 글자입니다. */
+  /** 같은 손 평균과의 무브먼트 차이 두 칸(수직 차·수평 차, cm)입니다. 수평은 그림과 같은 시점 부호입니다. */
+  function diffCells(g, view, ctx) {
+    const d = vsAvg(g, ctx);
+    if (!d) return '<td>-</td><td>-</td>';
+    return '<td>' + fs(d.dz) + '</td><td>' + fs(d.dx * flipOf(view)) + '</td>';
+  }
+
+  /**
+   * 구종 표입니다(구종·비율·구속, ctx 가 있으면 같은 손 평균 구속과 무브먼트 차이 두 칸 추가).
+   * 빈 배열이면 빈 글자입니다.
+   */
   function legendHtml(summary, view, ctx) {
     if (!summary || !summary.length) return '';
+    const side = view === 'pitcher' ? '3루' : '1루';
+    const diffHead = ctx
+      ? '<th data-tip="' + esc('수직 차\n' + ctx.label + ' 평균보다 몇 cm 더 솟는지(+)·가라앉는지(-)입니다.\n계산식: 선수 수직 무브먼트 - ' + ctx.label + ' 평균') + '">수직 차</th>'
+        + '<th data-tip="' + esc('수평 차\n' + ctx.label + ' 평균보다 + 는 ' + side + ' 쪽으로 몇 cm 더 움직이는지입니다(그림과 같은 시점).\n계산식: 선수 수평 무브먼트 - ' + ctx.label + ' 평균') + '">수평 차</th>'
+      : '';
     return '<table class="pa-mv-legend"><thead><tr><th>구종</th><th>비율</th><th>구속(km/h)</th>'
-      + (ctx ? '<th>' + esc(ctx.label) + ' 평균</th>' : '') + '</tr></thead><tbody>'
+      + (ctx ? '<th>' + esc(ctx.label) + ' 평균</th>' + diffHead : '') + '</tr></thead><tbody>'
       + summary.map(function (g) {
         return '<tr><td><span class="pa-mv-dot" style="background:' + g.color + '"></span>' + esc(g.type) + '</td>'
           + '<td>' + f1(g.pct) + '%</td><td>' + (g.speed === null ? '-' : f1(g.speed)) + '</td>'
-          + (ctx ? avgCell(g, ctx) : '') + '</tr>';
+          + (ctx ? avgCell(g, ctx) + diffCells(g, view, ctx) : '') + '</tr>';
       }).join('')
       + '</tbody></table>';
   }
@@ -357,7 +395,7 @@
       + '</div>';
   }
 
-  const api = { COLORS, colorOf, pitchName, pitchCode, summarize, seasonsFor, totalsFor, svgHtml, legendHtml, bodyHtml, avgFor, handLabel, HELP, helpFor, usageHtml };
+  const api = { COLORS, colorOf, pitchName, pitchCode, summarize, seasonsFor, totalsFor, svgHtml, legendHtml, bodyHtml, avgFor, handLabel, HELP, helpFor, usageHtml, vsAvg, vsAvgText };
   PA.movement = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

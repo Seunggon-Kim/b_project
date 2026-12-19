@@ -518,14 +518,14 @@
         /** 프로필 카드 본문입니다. items = [[라벨, 값], ...] */
         /**
          * 지금 소속이 없는 선수(은퇴·올 시즌 기록 없음)는 공식 기록의 가장 최근 시즌 팀을
-         * '마지막 소속 KT (2022)' 처럼 보입니다. 기록이 없으면 '-' 입니다.
+         * '마지막 소속: KT (2022)' 처럼 보입니다. 기록이 없으면 '-' 입니다.
          */
         function lastTeamText(player) {
             const rows = [].concat(player.batter_seasons || [], player.pitcher_seasons || [])
                 .filter(r => r && r.player_team && r.season);
             if (!rows.length) return '-';
             const last = rows.reduce((a, b) => (Number(b.season) > Number(a.season) ? b : a));
-            return `마지막 소속 ${last.player_team} (${last.season})`;
+            return `마지막 소속: ${last.player_team} (${last.season})`;
         }
 
         function profileHtml(items) {
