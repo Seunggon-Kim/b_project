@@ -44,9 +44,31 @@ CODES = {"직구": "FF", "투심": "SI", "싱커": "SI", "커터": "FC", "슬라
          "스위퍼": "ST", "커브": "CU", "체인지업": "CH", "포크": "FS", "너클볼": "KN",
          "슬러브": "SV"}
 
-READ_COLS = ("pitcher_ID", "pitch_type", "speed", "pfx_x", "pfx_z", "x0", "z0", "vaa")
+READ_COLS = ("pitcher_ID", "pitch_type", "speed", "pfx_x", "pfx_z", "x0", "z0", "vaa",
+             "pa_result", "pitch_result", "balls", "strikes")
+
+# 타석·공 결과 분류입니다. 선수 분석 '시즌별 구종 추이'(src/routes/pitchTrend.js)와
+# 글자 그대로 같아야 합니다(tests/test_pitch_arsenal_season.py 가 대조, 2026-12-19).
+B1 = ("안타", "내야안타", "번트 안타")
+BB = ("볼넷", "고의4구", "자동 고의4구", "고의 4구", "자동 고의 4구")
+SO = ("삼진", "낫아웃 출루", "낫아웃 다른 주자 수비")
+HBP = ("몸에 맞는 볼", "몸에 맞는 공")
+SF = ("희생플라이", "희생플라이 실책")
+SAC = ("희생번트", "희생번트 실책", "희생번트 야수선택", "희생플라이", "희생플라이 실책")
+CI = ("타격방해",)
+HIT = B1 + ("2루타", "3루타", "홈런")
+SWING = ("타격", "파울", "헛스윙", "번트파울", "번트헛스윙")
+WHIFF = ("헛스윙", "번트헛스윙")
+LOOK = ("스트라이크",)
+BALL = ("볼",)
+NOT_AB = set(BB + HBP + SAC + CI)
+PD = set(SWING + LOOK + BALL)
+
+# 결과 칸(Savant 구종별 성적, 2026-12-19). 타석 칸은 그 구종 공으로 끝난 타석입니다.
+COUNT_KEYS = ("pa", "ab", "h", "b1", "b2", "b3", "hr", "bb", "hbp", "sf", "so",
+              "pd_n", "sw", "wh", "ts_n", "ts_so")
 COLS = ("season", "pitcher_ID", "pitch_code", "n", "n_trk", "speed", "pfx_x_cm", "pfx_z_cm",
-        "vaa", "rel_x_cm", "rel_z_cm", "updated_at")
+        "vaa", "rel_x_cm", "rel_z_cm") + COUNT_KEYS + ("rv", "rv_n", "updated_at")
 
 
 def code_of(raw):
@@ -69,10 +91,52 @@ def skipped_rows(rows):
     return sum(1 for r in rows if r["pitcher_ID"] is None)
 
 
-def aggregate(season, rows):
+def count_outcomes(c, r):
+    """한 공의 타석 결과·선구·2스트라이크를 c(COUNT_KEYS 셈)에 더합니다. pitchTrend.js 와 같은 규칙입니다."""
+    pa, pr = r.get("pa_result"), r.get("pitch_result")
+    if pa:
+        c["pa"] += 1
+        if pa not in NOT_AB:
+            c["ab"] += 1
+        if pa in HIT:
+            c["h"] += 1
+        if pa in B1:
+            c["b1"] += 1
+        c["b2"] += pa == "2루타"
+        c["b3"] += pa == "3루타"
+        c["hr"] += pa == "홈런"
+        c["bb"] += pa in BB
+        c["hbp"] += pa in HBP
+        c["sf"] += pa in SF
+        c["so"] += pa in SO
+    if pr in PD:
+        c["pd_n"] += 1
+    if pr in SWING:
+        c["sw"] += 1
+    if pr in WHIFF:
+        c["wh"] += 1
+    # 던지기 전 2스트라이크(볼 3·스트라이크 3 은 3·2 로 봄, 선수 분석 bc 의 '-2' 와 같음).
+    b, s = r.get("balls"), r.get("strikes")
+    if b is not None and s is not None and min(int(s), 2) == 2:
+        c["ts_n"] += 1
+        c["ts_so"] += bool(pa) and pa in SO
+
+
+def run_values(rv_rows):
+    """pitch_run_value 행(L·R 따로)을 (투수, 구종 코드) → (공 수, 가치 합)으로 묶습니다."""
+    out = {}
+    for r in rv_rows:
+        key = (int(r["pitcher_ID"]), code_of(r["pitch_type"]))
+        n, v = out.get(key, (0, 0.0))
+        out[key] = (n + int(r["n"]), v + float(r["rv"]))
+    return out
+
+
+def aggregate(season, rows, rv=None):
     """PBP 행(READ_COLS 키의 dict)을 (투수, 구종 코드)마다 한 줄로 묶습니다.
 
     투수 ID 가 빈 공은 누구 공인지 이을 수 없어 뺍니다(skipped_rows 로 셉니다).
+    rv 는 run_values() 결과입니다(없으면 구종 가치 칸이 NULL).
     """
     acc = {}
     for r in rows:
@@ -82,8 +146,10 @@ def aggregate(season, rows):
         a = acc.get(key)
         if a is None:
             a = acc[key] = {"n": 0, "trk": 0, "spd": [0.0, 0], "mx": [0.0, 0], "mz": [0.0, 0],
-                            "vaa": [0.0, 0], "rx": [0.0, 0], "rz": [0.0, 0]}
+                            "vaa": [0.0, 0], "rx": [0.0, 0], "rz": [0.0, 0],
+                            "c": dict.fromkeys(COUNT_KEYS, 0)}
         a["n"] += 1
+        count_outcomes(a["c"], r)
         spd, px, pz, x0, z0, vaa = (r["speed"], r["pfx_x"], r["pfx_z"], r["x0"], r["z0"], r["vaa"])
         has_spd = spd is not None and spd > 0
         has_mov = px is not None and pz is not None
@@ -109,14 +175,18 @@ def aggregate(season, rows):
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     out = []
     for (pid, code), a in sorted(acc.items()):
-        out.append({
+        rv_n, rv_sum = (rv or {}).get((pid, code), (None, None))
+        row = {
             "season": season, "pitcher_ID": pid, "pitch_code": code, "n": a["n"], "n_trk": a["trk"],
             "speed": _avg(*a["spd"]),
             "pfx_x_cm": _avg(*a["mx"], IN2CM), "pfx_z_cm": _avg(*a["mz"], IN2CM),
             "vaa": _avg(*a["vaa"]),
             "rel_x_cm": _avg(*a["rx"], FT2CM), "rel_z_cm": _avg(*a["rz"], FT2CM),
+            "rv": None if rv_sum is None else round(rv_sum, 3), "rv_n": rv_n,
             "updated_at": now,
-        })
+        }
+        row.update({k: int(v) for k, v in a["c"].items()})
+        out.append(row)
     return out
 
 
@@ -137,11 +207,17 @@ def write_season(con, season, out):
         raise
 
 
+RV_SQL = "SELECT pitcher_ID, pitch_type, n, rv FROM pitch_run_value WHERE season = %s"
+
+
 def compute(con, season):
     cur = con.cursor()
     cur.execute(fetch_sql(), (season * 10000, (season + 1) * 10000))
     rows = [dict(zip(READ_COLS, r)) for r in cur.fetchall()]
-    return rows, aggregate(season, rows)
+    # 구종 가치는 pitch_run_value.py 가 매일 먼저 만듭니다(daily 순서: 구종 가치 → 구종 집계).
+    cur.execute(RV_SQL, (season,))
+    rv = run_values([dict(zip(("pitcher_ID", "pitch_type", "n", "rv"), r)) for r in cur.fetchall()])
+    return rows, aggregate(season, rows, rv)
 
 
 def main(argv=None):
