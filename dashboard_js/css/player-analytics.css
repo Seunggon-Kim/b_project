@@ -55,13 +55,16 @@
 .pa-tile-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .pa-card-tabs { display: flex; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary); }
 .pa-card-tab { padding: 0.55rem 1rem; font-size: 0.9rem; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -1px; }
-/* 롤링 카드(2026-12-19): 위 세 카드 아래 줄 전폭(evan: 위 카드 높이 그대로). 제목 줄 오른쪽에 고르기 셋,
-   선 그래프는 그리는 자리 실제 폭의 SVG, 아래 설명 */
-.pa-card--roll { grid-column: 1 / -1; }
-.pa-card--roll .pa-card-tabs { align-items: center; justify-content: space-between; padding-right: 0.5rem; }
-.pa-roll-ctrl { display: flex; gap: 0.4rem; }
-.pa-roll-chart { width: 100%; }
-.pa-roll-svg { display: block; width: 100%; height: auto; }
+/* 롤링(2026-12-19): 타자 프로필 카드 아래 빈자리(evan: 카드 높이 그대로). 제목 줄 오른쪽에 고르기 셋,
+   그래프 자리는 남는 높이만큼 늘고 SVG 는 그 위에 띄워 카드 높이 계산에 들지 않습니다. */
+.pa-roll { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); }
+.pa-roll-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pa-roll-title { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
+.pa-roll-ctrl { display: flex; gap: 0.3rem; }
+.pa-roll-ctrl .pa-move-season { font-size: 0.75rem; padding: 0.1rem 1.5rem 0.1rem 0.4rem; }
+.pa-roll-chart { position: relative; flex: 1 1 auto; min-height: 150px; margin-top: 0.25rem; }
+.pa-roll-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+@media (max-width: 1024px) { .pa-roll-chart { min-height: 220px; } }
 .pa-roll-grid { stroke: var(--border-color); stroke-width: 1; }
 .pa-roll-tick { font-size: 10px; fill: var(--text-muted); }
 .pa-roll-lg { stroke: var(--text-secondary); stroke-width: 1.2; stroke-dasharray: 4 4; }
@@ -69,8 +72,7 @@
 .pa-roll-line { fill: none; stroke: #d22d49; stroke-width: 2; stroke-linejoin: round; }
 .pa-roll-pt { fill: transparent; stroke: none; cursor: default; }
 .pa-roll-pt:hover { fill: #d22d49; }
-.pa-roll-last { margin: 0.35rem 0 0; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); text-align: right; }
-.pa-roll-desc { margin: 0.5rem 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--text-muted); }
+.pa-roll-desc { margin: 0.35rem 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--text-muted); }
 .pa-card-body { flex: 1 1 auto; padding: 0.5rem 0.75rem 0.75rem; overflow-x: auto; }
 /* style.css 의 #player-card { height: 100%; overflow: hidden } 을 이 카드 안에서만 풉니다. */
 #player-card.pa-card-body { height: auto; overflow: visible; }
