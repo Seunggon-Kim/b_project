@@ -436,3 +436,40 @@ test('VAA 는 직구·투심·싱커만, vaa 칸(MySQL 생성 칸)이 있는 공
     assert.doesNotMatch(sql, /SQRT|ATAN/);
   }
 });
+
+// --- 타자 화면(?role=batter, 2026-12-20) ---
+
+test('?role=batter: 그 타자가 상대한 공, bat_side 칸은 상대 투수 손, 유리·불리는 타자 기준', async () => {
+  const db = fakeDb((sql) => {
+    if (sql.includes('FROM players')) return [PLAYER];
+    if (sql.includes('FROM pitch_run_value')) throw new Error('타자 응답은 구종 가치 표를 읽지 않습니다');
+    if (sql.includes('GROUP_CONCAT')) return [{ n: 1, j: JSON.stringify(TREND_KEYS.map((k) => OBJ[k])) }];
+    throw new Error(`예상 밖 질의: ${sql}`);
+  });
+  const res = await pitchTrend(req('/players/65933/pitch_trend?role=batter'), { MYSQL: db }, {}, { id: '65933' });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.rows, [OBJ]);
+  assert.deepEqual(body.values, []);
+  assert.deepEqual(body.zones, []);
+  const q = db.calls.find((c) => c.sql.includes('GROUP_CONCAT')).sql;
+  assert.match(q, /WHERE pbp\.batter_ID = \?/);
+  assert.doesNotMatch(q, /pbp\.pitcher_ID = \?/);
+  assert.match(q, /CASE pbp\.throws WHEN '좌' THEN 'L' WHEN '우' THEN 'R' END AS bat_side/);
+  assert.match(q, /LEAST\(pbp\.strikes, 2\) > LEAST\(pbp\.balls, 3\) THEN 'behind'/);
+  assert.match(q, /LEAST\(pbp\.balls, 3\) > LEAST\(pbp\.strikes, 2\) THEN 'ahead'/);
+  // 투수 질의는 그대로입니다.
+  assert.match(PITCH_TREND_JSON_SQL, /WHERE pbp\.pitcher_ID = \?/);
+  assert.match(PITCH_TREND_SQL, /LEAST\(pbp\.strikes, 2\) > LEAST\(pbp\.balls, 3\) THEN 'ahead'/);
+});
+
+test('?role=batter&by=game 도 batter_ID 로 묶고, role 은 batter 만 받습니다', async () => {
+  const db = fakeDb((sql) => (sql.includes('FROM players') ? [PLAYER] : []));
+  const res = await pitchTrend(req('/players/65933/pitch_trend?role=batter&by=game'), { MYSQL: db }, {}, { id: '65933' });
+  assert.equal(res.status, 200);
+  assert.ok(db.calls.some((c) => /WHERE pbp\.batter_ID = \?/.test(c.sql)));
+  for (const r of ['pitcher', 'x', '']) {
+    const bad = await pitchTrend(req(`/players/65933/pitch_trend?role=${r}`), { MYSQL: db }, {}, { id: '65933' });
+    assert.equal(bad.status, 400, r);
+  }
+});

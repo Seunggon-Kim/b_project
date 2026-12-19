@@ -50,6 +50,8 @@ const count = (cond) => `SUM(CASE WHEN ${cond} THEN 1 ELSE 0 END)`;
 // 타자 손은 arsenal 과 같은 규칙입니다(src/routes/players.js ARSENAL_EXPR).
 const BAT_SIDE = "CASE pbp.stands WHEN '좌' THEN 'L' WHEN '우' THEN 'R' "
   + "WHEN '양' THEN (CASE pbp.throws WHEN '우' THEN 'L' WHEN '좌' THEN 'R' END) END";
+// 타자 화면(?role=batter)은 같은 칸(bat_side)에 상대 투수의 손을 넣습니다(2026-12-20).
+const PIT_SIDE = "CASE pbp.throws WHEN '좌' THEN 'L' WHEN '우' THEN 'R' END";
 
 // 던지기 전 카운트. 원천에 드물게 있는 볼 4·스트라이크 3 은 3·2 로 봅니다.
 const B = 'LEAST(pbp.balls, 3)';
@@ -59,6 +61,9 @@ const CNT = 'CASE WHEN pbp.balls IS NULL OR pbp.strikes IS NULL THEN NULL '
   + `WHEN ${S} > ${B} THEN 'ahead' `
   + `WHEN ${B} > ${S} THEN 'behind' `
   + "ELSE 'even' END";
+// 타자 화면은 유리·불리를 타자 기준으로 뒤집습니다(볼이 많으면 타자 유리, 2026-12-20).
+const CNT_BATTER = CNT.replace("THEN 'ahead'", "THEN 'tmp'").replace("THEN 'behind'", "THEN 'ahead'")
+  .replace("THEN 'tmp'", "THEN 'behind'");
 
 // 던지기 전 볼카운트 12가지('0-0' ~ '3-2'). cnt 와 같은 자르기를 씁니다(2026-10-05).
 const BC = 'CASE WHEN pbp.balls IS NULL OR pbp.strikes IS NULL THEN NULL '
@@ -116,12 +121,13 @@ const MODES = {
 };
 
 // 묶는 값은 (투수 ID, 첫 시즌 첫날, 올해 다음 해 첫날)입니다.
-const groupedSql = (mode) => `
+// role 은 'pitcher'(던진 공, 기본) 또는 'batter'(상대한 공, 2026-12-20)입니다.
+const groupedSql = (mode, role = 'pitcher') => `
   SELECT CAST(FLOOR(pbp.game_date / 10000) AS SIGNED) AS season,${MODES[mode].period.map(([k, e]) => `
          ${e} AS ${k},`).join('')}
          pbp.pitch_type AS pitch_type,
-         ${BAT_SIDE} AS bat_side,
-         ${CNT} AS cnt,
+         ${role === 'batter' ? PIT_SIDE : BAT_SIDE} AS bat_side,
+         ${role === 'batter' ? CNT_BATTER : CNT} AS cnt,
          COUNT(*) AS n,
          ${count(PA)} AS pa,
          ${count(`${PA} AND pbp.pa_result NOT IN (${list([...BB, ...HBP, ...SAC, ...CI])})`)} AS ab,
@@ -163,7 +169,7 @@ const groupedSql = (mode) => `
          ${count(VAA_OK)} AS vaa_n${MODES[mode].bc ? `,
          ${BC} AS bc` : ''}
   FROM play_by_play pbp
-  WHERE pbp.pitcher_ID = ? AND pbp.game_date >= ? AND pbp.game_date < ?
+  WHERE pbp.${role === 'batter' ? 'batter_ID' : 'pitcher_ID'} = ? AND pbp.game_date >= ? AND pbp.game_date < ?
   AND ${regularSeasonSql('pbp')}
   AND pbp.pitch_type IS NOT NULL
   AND pbp.pitch_type NOT IN ('', '-', 'null')
@@ -195,7 +201,7 @@ const orderOf = (mode) => `season, ${MODES[mode].period.map(([k]) => `${k}, `).j
   + `pitch_type, bat_side, cnt${MODES[mode].bc ? ', bc' : ''}`;
 
 /** 보통 질의(묶은 글자를 못 풀 때 물러서는 길)입니다. */
-const plainSql = (mode) => `${groupedSql(mode)}
+const plainSql = (mode, role) => `${groupedSql(mode, role)}
   ORDER BY ${orderOf(mode)}
 `;
 
@@ -207,12 +213,12 @@ const TREND_JSON_MAX = 8 * 1024 * 1024;
  * 해석하면(약 300행 x 23칸) Worker CPU 를 많이 써서, arsenal 처럼 한 번의
  * JSON.parse 로 받습니다. GROUP_CONCAT 의 ORDER BY 는 순서가 보장됩니다.
  */
-const jsonSql = (mode) => `
+const jsonSql = (mode, role) => `
   SELECT /*+ SET_VAR(group_concat_max_len = ${TREND_JSON_MAX}) */
     COUNT(*) AS n,
     GROUP_CONCAT(JSON_ARRAY(${KEYS_OF[mode].map((k) => `g.${k}`).join(', ')})
                  ORDER BY ${orderOf(mode).split(', ').map((k) => `g.${k}`).join(', ')} SEPARATOR ',') AS j
-  FROM (${groupedSql(mode)}) AS g
+  FROM (${groupedSql(mode, role)}) AS g
 `;
 
 /**
@@ -220,13 +226,13 @@ const jsonSql = (mode) => `
  * MySQL 이 ',' 로 줄입니다(응답 약 20% 감소). Worker 에서 줄이면 1MB 글자에
  * 15~60ms 가 들었습니다(2026-10-11). 값 글자(구종·카운트·경기 ID)에는 ', ' 가 없습니다.
  */
-const seasonJsonSql = (mode) => `
+const seasonJsonSql = (mode, role) => `
   SELECT /*+ SET_VAR(group_concat_max_len = ${TREND_JSON_MAX}) */
     g.season AS season,
     COUNT(*) AS n,
     REPLACE(GROUP_CONCAT(JSON_ARRAY(${KEYS_OF[mode].map((k) => `g.${k}`).join(', ')})
                  ORDER BY ${orderOf(mode).split(', ').map((k) => `g.${k}`).join(', ')} SEPARATOR ','), ', ', ',') AS j
-  FROM (${groupedSql(mode)}) AS g
+  FROM (${groupedSql(mode, role)}) AS g
   GROUP BY g.season
   ORDER BY g.season
 `;
@@ -350,18 +356,31 @@ const SQL_OF = {
   game: [PITCH_TREND_GAME_JSON_SQL, PITCH_TREND_GAME_SQL],
 };
 
+// 타자 화면(?role=batter): 그 타자가 상대한 공을 같은 키로 묶습니다(2026-12-20).
+export const BATTER_SQL_OF = {
+  season: [jsonSql('season', 'batter'), plainSql('season', 'batter')],
+  count: [jsonSql('count', 'batter'), plainSql('count', 'batter')],
+  month: [seasonJsonSql('month', 'batter'), plainSql('month', 'batter')],
+  game: [seasonJsonSql('game', 'batter'), plainSql('game', 'batter')],
+};
+
 export async function pitchTrend(request, env, ctx, params) {
   // ?by=count 일 때만 볼카운트 12가지로 나눕니다(행 약 2.6배, CPU 약 2배).
   // 기본 응답은 가볍게 둡니다(Workers 무료 CPU 10ms, evan 2026-10-05).
   // ?by=month·game 은 볼카운트에 월·경기까지 나눕니다(2026-10-11). 구종 가치는
   // 시즌 합계 표만 있어 월·경기로 나눌 수 없으므로 values·zones 를 싣지 않습니다.
-  const by = new URL(request.url).searchParams.get('by');
+  const q = new URL(request.url).searchParams;
+  const by = q.get('by');
   if (by !== null && !['count', 'month', 'game'].includes(by)) {
     return json({ detail: "by 는 'count'·'month'·'game' 만 받습니다" }, 400);
   }
+  // ?role=batter 는 타자가 상대한 공입니다(bat_side 칸 = 상대 투수 손, 유리·불리 = 타자 기준).
+  // 구종 가치는 투수 기준 표뿐이라 타자 응답의 values·zones 는 빈 배열입니다(2026-12-20).
+  const role = q.get('role');
+  if (role !== null && role !== 'batter') return json({ detail: "role 은 'batter' 만 받습니다" }, 400);
   const mode = by || 'season';
   const keys = KEYS_OF[mode];
-  const [jsonQ, plainQ] = SQL_OF[mode];
+  const [jsonQ, plainQ] = (role === 'batter' ? BATTER_SQL_OF : SQL_OF)[mode];
   try {
     const db = env.MYSQL;
     const player = await robustPlayerLookup(db, params.id);
@@ -393,8 +412,9 @@ export async function pitchTrend(request, env, ctx, params) {
       console.warn('pitch_trend: GROUP_CONCAT 결과를 못 풀어 보통 질의로 읽습니다', pid);
       rows = shapeTrendRows((await db.prepare(plainQ).bind(...binds).all()).results, keys);
     }
-    const values = await db.prepare(PITCH_TREND_VALUES_SQL).bind(pid).all();
-    const zones = await db.prepare(PITCH_TREND_ZONES_SQL).bind(pid).all();
+    const batter = role === 'batter';
+    const values = batter ? { results: [] } : await db.prepare(PITCH_TREND_VALUES_SQL).bind(pid).all();
+    const zones = batter ? { results: [] } : await db.prepare(PITCH_TREND_ZONES_SQL).bind(pid).all();
     const res = json({
       player_id: params.id,
       rows,

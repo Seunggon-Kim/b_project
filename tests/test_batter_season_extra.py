@@ -34,6 +34,10 @@ def test_steal_patterns_and_runner_ids():
         d("1루주자 안치영 : 이중도루 실패시 2루까지 진루;", b1=7),
         # 주자 칸이 비면 누구인지 모르므로 세지 않습니다.
         d("1루주자 누구 : 도루로 2루까지 진루;"),
+        d("1루주자 누구 : 도루로 2루까지 진루;", b1=-1),
+        # 2019 까지는 콜론 뒤가 두 칸입니다.
+        d("1루주자 이종욱 :  도루로 2루까지 진루", b1=8),
+        d("2루주자 김현수 :  도루실패아웃 (포수->3루수 태그아웃)", b1=1, b2=9),
     ]
     s = m.steals(rows)
     assert s[52605] == [2, 0]
@@ -41,7 +45,8 @@ def test_steal_patterns_and_runner_ids():
     assert s[1] == [1, 0] and s[2] == [1, 0] and s[3] == [1, 0]
     assert s[4] == [0, 1] and s[5] == [0, 1]
     assert 6 not in s and 7 not in s
-    assert len(s) == 7
+    assert s[8] == [1, 0] and s[9] == [0, 1]
+    assert len(s) == 9
 
 
 def test_aggregate_counts():
@@ -52,6 +57,7 @@ def test_aggregate_counts():
         p(10, "타격", pa="플라이 아웃", on_1b=True, outs=2),   # 2아웃은 병살 기회가 아님
         p(10, None),                                          # 공이 아닌 행(도루 등)
         p(None, "볼"),                                        # 타자 ID 없음
+        p(-1, "볼", pa="삼진"),                               # 자리 채움 ID(2026 에 1행)
         p(10, None, pa="자동 고의4구"),                       # 공 없이 끝난 타석
         p(10, "타격", pa="희생번트 실책", on_1b=True, outs=0),
     ]

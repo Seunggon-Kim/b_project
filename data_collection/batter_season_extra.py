@@ -41,8 +41,9 @@ from data_collection.pitch_run_value import NON_REGULAR  # noqa: E402
 KST = datetime.timezone(datetime.timedelta(hours=9))
 FIRST_SEASON = 2008  # play_by_play 가 있는 첫 해
 
-SB_RE = re.compile(r"^([123])루주자 \S+ : (?:도루로|이중도루로|삼중도루로) .*(?:진루|홈인)")
-CS_RE = re.compile(r"^([123])루주자 \S+ : 도루실패")
+# 2019 까지는 콜론 뒤가 두 칸("이종욱 :  도루로")이라 \s+ 로 받습니다.
+SB_RE = re.compile(r"^([123])루주자 \S+ :\s+(?:도루로|이중도루로|삼중도루로) .*(?:진루|홈인)")
+CS_RE = re.compile(r"^([123])루주자 \S+ :\s+도루실패")
 
 COUNT_KEYS = ("sb", "cs", "np", "pa", "roe", "gidpo")
 COLS = ("season", "player_id") + COUNT_KEYS + ("updated_at",)
@@ -66,7 +67,7 @@ def steal_sql():
 def steals(desc_rows):
     """설명 글 행(description, on_1b_id, on_2b_id, on_3b_id)에서 주자 ID → [도루, 도루 실패] 입니다.
 
-    주자 칸이 빈 행(누구인지 모름)은 셀 수 없어 뺍니다.
+    주자 칸이 빈 행·0 이하 ID(누구인지 모름)는 셀 수 없어 뺍니다.
     """
     out = {}
     for r in desc_rows:
@@ -78,7 +79,7 @@ def steals(desc_rows):
                 if not m:
                     continue
                 pid = runners[m.group(1)]
-                if pid is None:
+                if pid is None or int(pid) <= 0:
                     continue
                 out.setdefault(int(pid), [0, 0])[k] += 1
     return out
@@ -95,7 +96,8 @@ def aggregate(season, pitch_rows, desc_rows):
         return a
 
     for r in pitch_rows:
-        if r["batter_ID"] is None:
+        # ID 가 비었거나 자리 채움 값(-1, 2026 에 1행)이면 누구인지 몰라 뺍니다.
+        if r["batter_ID"] is None or int(r["batter_ID"]) <= 0:
             continue
         a = row(int(r["batter_ID"]))
         if r["pitch_result"]:
