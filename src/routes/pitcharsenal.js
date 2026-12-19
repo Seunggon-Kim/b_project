@@ -12,11 +12,16 @@
 // (엣지 1시간, lib/cachepolicy.js)입니다.
 import { json, dbError } from '../lib/respond.js';
 
+// 앞 10칸은 추적값(2026-12-19 첫판), 뒤 18칸은 구종별 성적(타석 결과·선구·2스트라이크·구종 가치)입니다.
 export const ARSENAL_SEASON_COLS = ['pitcher_ID', 'pitch_code', 'n', 'n_trk', 'speed', 'pfx_x_cm',
-  'pfx_z_cm', 'vaa', 'rel_x_cm', 'rel_z_cm'];
+  'pfx_z_cm', 'vaa', 'rel_x_cm', 'rel_z_cm',
+  'pa', 'ab', 'h', 'b1', 'b2', 'b3', 'hr', 'bb', 'hbp', 'sf', 'so', 'pd_n', 'sw', 'wh', 'ts_n', 'ts_so',
+  'rv', 'rv_n', 'throws'];
 
-const SQL = `SELECT ${ARSENAL_SEASON_COLS.join(', ')} FROM pitch_arsenal_season WHERE season = ? `
-  + 'ORDER BY pitcher_ID, pitch_code';
+// throws 는 players.throw(R·L·NULL)입니다. 구종 구성 보기의 투수 손 고르기가 씁니다.
+const SQL = `SELECT ${ARSENAL_SEASON_COLS.slice(0, -1).map((c) => `s.${c}`).join(', ')}, p.throw AS throws `
+  + 'FROM pitch_arsenal_season s LEFT JOIN players p ON p.player_id = s.pitcher_ID WHERE s.season = ? '
+  + 'ORDER BY s.pitcher_ID, s.pitch_code';
 
 export async function pitchArsenal(request, env) {
   const raw = new URL(request.url).searchParams.get('season') || '';
