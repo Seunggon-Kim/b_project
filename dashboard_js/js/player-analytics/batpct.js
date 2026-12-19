@@ -39,12 +39,13 @@
     ['obp', 'Batting', 'OBP', 'pa', 420, 'high', r3, '출루율입니다. 계산식: (H + BB + HBP) ÷ (AB + BB + HBP + SF)'],
     ['slg', 'Batting', 'SLG', 'ab', 300, 'high', r3, '장타율입니다. 계산식: 루타 ÷ AB'],
     ['iso', 'Batting', 'ISO', 'ab', 240, 'high', r3, '순장타율입니다. 계산식: SLG − AVG'],
-    ['bb', 'Plate Discipline', 'BB%', 'pa', 400, 'high', pct1, '볼넷 ÷ 타석 × 100 입니다(고의4구 포함).'],
-    ['k', 'Plate Discipline', 'K%', 'pa', 200, 'low', pct1, '삼진 ÷ 타석 × 100 입니다. 낮을수록 좋습니다.'],
-    ['chase', 'Plate Discipline', 'Chase%', 'o_n', 240, 'low', pct1, '존 밖 공에 스윙 ÷ 존 밖 공 × 100 입니다(O-Swing%). 존은 공 반지름을 더한 20인치입니다. 낮을수록 좋습니다.'],
-    ['whiff', 'Plate Discipline', 'Whiff%', 'sw', 120, 'low', pct1, '헛스윙 ÷ 스윙 × 100 입니다. 낮을수록 좋습니다.'],
+    ['bb', 'Batting', 'BB%', 'pa', 400, 'high', pct1, '볼넷 ÷ 타석 × 100 입니다(고의4구 포함).'],
+    ['k', 'Batting', 'K%', 'pa', 200, 'low', pct1, '삼진 ÷ 타석 × 100 입니다. 낮을수록 좋습니다.'],
+    ['chase', 'Batting', 'Chase%', 'o_n', 240, 'low', pct1, '존 밖 공에 스윙 ÷ 존 밖 공 × 100 입니다(O-Swing%). 존은 공 반지름을 더한 20인치입니다. 낮을수록 좋습니다.'],
+    ['whiff', 'Batting', 'Whiff%', 'sw', 120, 'low', pct1, '헛스윙 ÷ 스윙 × 100 입니다. 낮을수록 좋습니다.'],
   ].map(function (a) { return { key: a[0], group: a[1], label: a[2], unit: a[3], min: a[4], better: a[5], fmt: a[6], tip: a[7] }; });
-  const GROUPS = ['Value', 'Batting', 'Plate Discipline'];
+  // 선구 지표(BB%·K%·Chase%·Whiff%)도 Batting 묶음에 둡니다(evan 2026-12-19, Plate Discipline 묶음 뺌).
+  const GROUPS = ['Value', 'Batting'];
   // 2016 은 공 위치 추적이 절반쯤이라 존이 필요한 Chase% 를 막습니다(투수 Plate Discipline 과 같음).
   const CHASE_FIRST = 2017;
 
@@ -143,7 +144,7 @@
   }
 
   /**
-   * 카드 본문입니다. 묶음(Value·Batting·Plate Discipline) 순, 값이 있는 지표만.
+   * 카드 본문입니다. 묶음(Value·Batting) 순, 값이 있는 지표만.
    * pace = { teamGames, fullGames } 이면(진행 중 시즌에 기준을 낮췄을 때) 위에 안내 한 줄을 둡니다.
    */
   function cardHtml(results, season, pace) {
