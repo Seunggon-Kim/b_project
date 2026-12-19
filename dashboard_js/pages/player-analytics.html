@@ -797,7 +797,7 @@
             const w = weights ? weights[season] || null : null;
             const label = R.METRICS[metric];
             const pa = log && log.codes ? log.codes.length : 0;
-            desc.textContent = `최근 ${win}타석 ${label} 입니다. 점선은 리그 평균, 정규시즌 ${pa}타석.`;
+            desc.textContent = `최근 ${win}타석 ${label} 입니다. 점선은 리그 평균입니다.`;
             if (!log) { chart.innerHTML = '<p class="pa-bp-empty">타석 기록을 불러오지 못했습니다.</p>'; return; }
             if (metric === 'woba' && !w) { chart.innerHTML = '<p class="pa-bp-empty">이 시즌 wOBA 가중치가 없습니다.</p>'; return; }
             const points = R.series(log.codes, log.days, w, { window: win, metric: metric });
@@ -806,7 +806,6 @@
                 return;
             }
             rollLast = { points, line: R.leagueLine(metric, w, league), metric, win };
-            desc.textContent += ` 마지막 값 ${R.fmt(points[points.length - 1].value)}.`;
             drawRollChart();
         }
 
