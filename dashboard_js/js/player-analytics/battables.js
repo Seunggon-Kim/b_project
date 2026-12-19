@@ -1,0 +1,121 @@
+/*
+ * 선수 분석 타자 Standard·Advanced 표(Savant 선수 페이지 Standard·Advanced Batting 모양, 2026-12-20)를
+ * 만드는 순수 함수입니다. 화면(DOM)에는 손대지 않습니다.
+ *
+ * 공식 시즌 기록(player.batter_seasons)에 PBP 보탬 기록(GET /players/:id/bat_extra:
+ * 도루·도루 실패·본 공·실책 출루·병살 기회)과 wOBA·wRC+(선수 통계와 같은 계산)를 붙입니다.
+ * 공식 기록의 single 칸은 이름과 달리 안타 전체(H)입니다(stats/metrics.js 의 h: 'single').
+ * LOB·WO(끝내기)는 기준이 애매해 넣지 않습니다(evan 26-12-20).
+ */
+(function (root) {
+  'use strict';
+  const PA = root.PlayerAnalytics = root.PlayerAnalytics || {};
+
+  function num(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function div(a, b) { return a === null || b === null || !(b > 0) ? null : a / b; }
+  /** .347 처럼 앞 0 을 뺀 소수 셋째 자리. 1 이상은 1.032 그대로. */
+  function rate(v) {
+    if (v === null || !Number.isFinite(v)) return '-';
+    const s = v.toFixed(3);
+    return s.charAt(0) === '0' ? s.slice(1) : s;
+  }
+  function int(v) { return v === null ? '-' : String(Math.round(v)); }
+
+  /**
+   * 시즌 행 하나의 값들입니다. s = batter_seasons 한 줄, x = bat_extra 한 줄(없으면 null),
+   * c = { woba, wrcp }(없으면 null).
+   */
+  function values(s, x, c) {
+    const pa = num(s.plate_appearance), ab = num(s.at_bat);
+    const h = num(s.hits) !== null ? num(s.hits) : num(s.single);
+    const hr = num(s.home_run), so = num(s.strikeout), bb = num(s.base_on_balls), sf = num(s.sacrifice_fly);
+    const tb = num(s.total_bases), hbp = num(s.hit_by_pitch);
+    const obp = num(s.on_base_percentage), slg = num(s.slugging_percentage), avg = num(s.batting_average);
+    const babipDen = ab === null || so === null || hr === null || sf === null ? null : ab - so - hr + sf;
+    return {
+      season: num(s.season), team: s.player_team || '-',
+      g: num(s.games), pa: pa, ab: ab, r: num(s.run), h: h, b2: num(s.double), b3: num(s.triple), hr: hr,
+      rbi: num(s.run_batted_in), bb: bb, so: so, hbp: hbp,
+      sb: x ? num(x.sb) : null, cs: x ? num(x.cs) : null,
+      avg: avg, obp: obp, slg: slg,
+      ops: num(s.on_base_plus_slugging) !== null ? num(s.on_base_plus_slugging) : (obp !== null && slg !== null ? obp + slg : null),
+      woba: c ? num(c.woba) : null, wrcp: c ? num(c.wrcp) : null,
+      tb: tb, sac: num(s.sacrifice_bunts), sf: sf,
+      babip: div(h === null || hr === null ? null : h - hr, babipDen),
+      xbh: num(s.extra_base_hits), gidp: num(s.ground_into_double_play),
+      gidpo: x ? num(x.gidpo) : null, np: x ? num(x.np) : null,
+      ppa: x ? div(num(x.np), num(x.pa)) : null,
+      kpa: div(so, pa), hrpa: div(hr, pa), bbk: div(bb, so),
+      iso: avg !== null && slg !== null ? slg - avg : div(tb === null || h === null ? null : tb - h, ab),
+      roe: x ? num(x.roe) : null,
+    };
+  }
+
+  // 칸: [키, 제목, 툴팁(정의·계산식), 글자 만들기]
+  const PBP = 'PBP 문자중계에서 센 값입니다(공식 기록에 없음).';
+  const STD = [
+    ['season', 'Season', '시즌', int], ['team', 'Team', '그 시즌 소속', null],
+    ['g', 'G', '경기', int], ['pa', 'PA', '타석', int], ['ab', 'AB', '타수', int], ['r', 'R', '득점', int],
+    ['h', 'H', '안타', int], ['b2', '2B', '2루타', int], ['b3', '3B', '3루타', int], ['hr', 'HR', '홈런', int],
+    ['rbi', 'RBI', '타점', int], ['bb', 'BB', '볼넷(고의4구 포함)', int], ['so', 'SO', '삼진', int],
+    ['sb', 'SB', '도루. ' + PBP, int], ['cs', 'CS', '도루 실패. ' + PBP, int],
+    ['hbp', 'HBP', '몸에 맞는 볼', int],
+    ['avg', 'AVG', '타율 = H ÷ AB', rate], ['obp', 'OBP', '출루율 = (H + BB + HBP) ÷ (AB + BB + HBP + SF)', rate],
+    ['slg', 'SLG', '장타율 = 루타 ÷ AB', rate], ['ops', 'OPS', 'OBP + SLG', rate],
+    ['woba', 'wOBA', '가중 출루율. 선수 통계와 같은 계산(그 시즌 가중치)', rate],
+    ['wrcp', 'wRC+', '조정 득점 창출력. 리그 평균 100, 구장 보정. 선수 통계와 같은 계산', int],
+  ];
+  const ADV = [
+    ['season', 'Season', '시즌', int], ['team', 'Team', '그 시즌 소속', null],
+    ['pa', 'PA', '타석', int], ['tb', 'TB', '루타', int], ['sac', 'SAC', '희생번트', int], ['sf', 'SF', '희생플라이', int],
+    ['babip', 'BABIP', '인플레이 타율 = (H − HR) ÷ (AB − SO − HR + SF)', rate],
+    ['xbh', 'XBH', '장타(2루타 + 3루타 + 홈런)', int], ['gidp', 'GIDP', '병살타', int],
+    ['gidpo', 'GIDPO', '병살 기회: 1루 주자가 있고 2아웃 전인 타석. ' + PBP, int],
+    ['np', 'NP', '본 공 수(고의 볼 포함). ' + PBP, int],
+    ['ppa', 'P/PA', '타석당 본 공 = NP ÷ PBP 타석', rate],
+    ['kpa', 'K/PA', 'SO ÷ PA', rate], ['hrpa', 'HR/PA', 'HR ÷ PA', rate], ['bbk', 'BB/K', 'BB ÷ SO', rate],
+    ['iso', 'ISO', '순장타율 = SLG − AVG', rate],
+    ['roe', 'ROE', '실책으로 출루한 타석. ' + PBP, int],
+  ];
+
+  /** 시즌 오름차순 값 목록입니다. 타석이 없는 시즌은 뺍니다. extra = bat_extra rows, calc = 시즌 → 선수 → { woba, wrcp }. */
+  function build(player, extra, calc) {
+    const ex = {};
+    (extra || []).forEach(function (x) { ex[num(x.season)] = x; });
+    return (player.batter_seasons || [])
+      .filter(function (s) { return num(s.plate_appearance) > 0; })
+      .slice().sort(function (a, b) { return num(a.season) - num(b.season); })
+      .map(function (s) {
+        const y = num(s.season);
+        const c = calc && calc[y] ? calc[y][String(player.player_id)] || null : null;
+        return values(s, ex[y] || null, c);
+      });
+  }
+
+  /** 표 HTML 입니다(components.js createTable 과 같은 table-container·table 모양, 칸 제목에 툴팁). */
+  function tableHtml(kind, rows) {
+    const cols = kind === 'adv' ? ADV : STD;
+    const head = cols.map(function (c) { return '<th data-tip="' + esc(c[1] + '\n' + c[2]) + '">' + esc(c[1]) + '</th>'; }).join('');
+    const body = rows.map(function (v) {
+      return '<tr>' + cols.map(function (c) {
+        const raw = v[c[0]];
+        return '<td>' + esc(c[3] ? c[3](raw) : (raw === null || raw === undefined ? '-' : raw)) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<div class="table-container"><table class="table pa-bat-table"><thead><tr>' + head
+      + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+  }
+
+  const api = { STD, ADV, values, build, tableHtml, rate };
+  PA.battables = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

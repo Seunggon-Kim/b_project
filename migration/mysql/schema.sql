@@ -668,3 +668,18 @@ CREATE TABLE `batter_run_value` (
   `o_sw` INT NOT NULL,
   PRIMARY KEY (`season`, `batter_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 타자·시즌 PBP 보탬 기록(2026-12-20, migration/mysql/batter_season_extra.sql).
+CREATE TABLE `batter_season_extra` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `sb` INT NOT NULL,
+  `cs` INT NOT NULL,
+  `np` INT NOT NULL,
+  `pa` INT NOT NULL,
+  `roe` INT NOT NULL,
+  `gidpo` INT NOT NULL,
+  `updated_at` VARCHAR(32),
+  PRIMARY KEY (`season`, `player_id`),
+  KEY `idx_player` (`player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

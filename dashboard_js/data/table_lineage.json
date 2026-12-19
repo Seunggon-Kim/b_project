@@ -6,6 +6,10 @@
   },
   {
    "from": "job:daily",
+   "to": "table:batter_season_extra"
+  },
+  {
+   "from": "job:daily",
    "to": "table:games"
   },
   {
@@ -114,6 +118,10 @@
   },
   {
    "from": "table:batter_run_value",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:batter_season_extra",
    "to": "page:pages/player-analytics.html"
   },
   {
@@ -303,6 +311,10 @@
   {
    "from": "table:play_by_play",
    "to": "table:batter_run_value"
+  },
+  {
+   "from": "table:play_by_play",
+   "to": "table:batter_season_extra"
   },
   {
    "from": "table:play_by_play",
@@ -570,6 +582,16 @@
     },
     {
      "name": "구종 집계 결과 기록",
+     "script": "data_collection/record_job_run.py",
+     "status_key": null
+    },
+    {
+     "name": "타자 보탬 기록 계산",
+     "script": "data_collection/batter_season_extra.py",
+     "status_key": "batter_extra"
+    },
+    {
+     "name": "타자 보탬 기록 결과 기록",
      "script": "data_collection/record_job_run.py",
      "status_key": null
     },
@@ -844,6 +866,7 @@
     "/photo/:id",
     "/players/:id",
     "/players/:id/arsenal",
+    "/players/:id/bat_extra",
     "/players/:id/pa_log",
     "/players/:id/pitch_trend",
     "/players/:id/pitch_values",
@@ -931,6 +954,7 @@
    "reads_all_tables": true,
    "tables": [
     "batter_run_value",
+    "batter_season_extra",
     "franchises",
     "futures_games",
     "futures_season_stats",
@@ -973,6 +997,7 @@
    "reads_all_tables": true,
    "tables": [
     "batter_run_value",
+    "batter_season_extra",
     "franchises",
     "futures_games",
     "futures_season_stats",
@@ -1017,6 +1042,7 @@
    "reads_all_tables": true,
    "tables": [
     "batter_run_value",
+    "batter_season_extra",
     "franchises",
     "futures_games",
     "futures_season_stats",
@@ -1185,6 +1211,18 @@
     "kbo_official_pitcher_stats",
     "play_by_play",
     "players"
+   ]
+  },
+  {
+   "file": "src/routes/batextra.js",
+   "live": false,
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "path": "/players/:id/bat_extra",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_season_extra"
    ]
   },
   {
@@ -1604,6 +1642,26 @@
     "kbo_roster",
     "kbo_roster_moves",
     "players"
+   ]
+  },
+  {
+   "desc": "올 시즌 정규시즌 PBP 에서 타자마다 도루·도루 실패·본 공·실책 출루·병살 기회를 세어 MySQL 에 넣습니다. 선수 분석 타자 Standard·Advanced 표가 씁니다. 2008~2026 은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
+   "jobs": [
+    "daily"
+   ],
+   "note": "MySQL 에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "path": "data_collection/batter_season_extra.py",
+   "reads": [
+    "play_by_play"
+   ],
+   "sources": [],
+   "status_keys": {
+    "daily": "batter_extra"
+   },
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "writes": [
+    "batter_season_extra"
    ]
   },
   {
@@ -2208,6 +2266,27 @@
    "stopped": true,
    "written_by": [
     "data_collection/pitch_run_value.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "play_by_play"
+   ],
+   "desc": "타자·시즌마다 공식 기록에 없는 도루·도루 실패·본 공·실책 출루·병살 기회를 정규시즌 PBP 에서 미리 센 표입니다(2008~). 선수 분석 타자 Standard·Advanced 표가 읽습니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "batter_season_extra",
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "routes": [
+    "/players/:id/bat_extra"
+   ],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "data_collection/batter_season_extra.py"
    ]
   },
   {

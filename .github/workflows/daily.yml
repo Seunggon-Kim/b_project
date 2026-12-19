@@ -153,6 +153,22 @@ jobs:
           python data_collection/record_job_run.py --job pitch_arsenal \
             --status ${{ steps.pitch_arsenal.outcome == 'success' && 'ok' || (steps.pitch_arsenal.outcome == 'skipped' && 'skip' || 'fail') }}
 
+      # --- 2-5. 타자 PBP 보탬 기록 ------------------------------------
+      # 올 시즌 정규시즌 PBP 에서 타자마다 도루·도루 실패·본 공·실책 출루·병살
+      # 기회를 셉니다(MySQL batter_season_extra, 시즌 단위로 지우고 넣음).
+      # 선수 분석 타자 Standard·Advanced 표가 읽습니다(2026-12-20).
+      - name: 타자 보탬 기록 계산
+        id: batter_extra
+        continue-on-error: true
+        run: python data_collection/batter_season_extra.py --current
+
+      - name: 타자 보탬 기록 결과 기록
+        if: always()
+        continue-on-error: true
+        run: |
+          python data_collection/record_job_run.py --job batter_extra \
+            --status ${{ steps.batter_extra.outcome == 'success' && 'ok' || (steps.batter_extra.outcome == 'skipped' && 'skip' || 'fail') }}
+
       # --- KBO 사이트 수집: 멈춤, 네이버로 대신함 ---------------------
       # 2026-10-14 시행 KBO 이용약관 제14조 차항(크롤링 등 자동화 수집 금지)에
       # 따라 KBO 사이트(koreabaseball.com)를 읽는 단계를 뺐습니다: 퓨처스 일정,

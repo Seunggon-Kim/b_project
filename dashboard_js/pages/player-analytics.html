@@ -129,6 +129,17 @@
                     <div id="advanced-stats-content"></div>
                 </div>
 
+                <!-- 타자 Standard·Advanced 표(Savant 선수 페이지 모양, 2026-12-20). 1군 타자만 켭니다(setupBatTables).
+                     SB·CS·NP·GIDPO·ROE 는 PBP 에서 미리 센 값(GET /players/:id/bat_extra)입니다. -->
+                <div id="pa-bstd-section" class="detailed-stats-container fade-in hidden">
+                    <h3 class="card-title mb-3">Standard</h3>
+                    <div id="pa-bstd-content"></div>
+                </div>
+                <div id="pa-badv-section" class="detailed-stats-container fade-in hidden">
+                    <h3 class="card-title mb-3">Advanced</h3>
+                    <div id="pa-badv-content"></div>
+                </div>
+
                 <!-- Pitch Arsenal Grid (Pitching) -->
                 <div id="pitch-arsenal-section" class="detailed-stats-container fade-in hidden">
                     <div class="section-header-flex">
@@ -245,6 +256,7 @@
     <script src="../js/player-analytics/percentile.js"></script>
     <script src="../js/player-analytics/batpct.js"></script>
     <script src="../js/player-analytics/rolling.js"></script>
+    <script src="../js/player-analytics/battables.js"></script>
     <script src="../js/player-analytics/movement.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-contour@4/dist/d3-contour.min.js"></script>
@@ -830,6 +842,43 @@
             loadRolling(playerId, seasons[0]);
         }
 
+        // ===== 타자 Standard·Advanced 표(Savant 선수 페이지 모양, 2026-12-20) =====
+        // 공식 기록으로 먼저 그리고, PBP 보탬 기록(SB·CS·NP·GIDPO·ROE)과 시즌별 wOBA·wRC+ 가
+        // 오면 다시 그립니다(js/player-analytics/battables.js). 못 받은 칸은 '-' 입니다.
+        let btToken = 0;
+
+        function hideBatTables() {
+            btToken++;  // 아직 오는 중인 응답을 버립니다.
+            ['pa-bstd-section', 'pa-badv-section'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        }
+
+        function setupBatTables(player, playerId) {
+            const T = window.PlayerAnalytics.battables;
+            const token = ++btToken;
+            let extra = [], calc = {};
+            const draw = () => {
+                const rows = T.build(player, extra, calc);
+                if (!rows.length) { hideBatTables(); return; }
+                document.getElementById('pa-bstd-content').innerHTML = T.tableHtml('std', rows);
+                document.getElementById('pa-badv-content').innerHTML = T.tableHtml('adv', rows);
+                document.getElementById('pa-bstd-section').classList.remove('hidden');
+                document.getElementById('pa-badv-section').classList.remove('hidden');
+            };
+            draw();
+            const seasons = [...new Set((player.batter_seasons || [])
+                .filter(s => Number(s.plate_appearance) > 0).map(s => Number(s.season)))];
+            API.getBatExtra(playerId).then(res => {
+                if (token !== btToken) return;
+                extra = (res && res.rows) || [];
+                draw();
+            });
+            Promise.all(seasons.map(y => leagueBatCalc(y).then(m => [y, m]))).then(pairs => {
+                if (token !== btToken) return;
+                pairs.forEach(([y, m]) => { if (m) calc[y] = m; });
+                draw();
+            });
+        }
+
         // 진행 중인 시즌이면 { teamGames: 팀 평균 치른 경기, fullGames: 정규 경기 수 }, 아니면 null 입니다.
         // 진행 중 판단은 season.js(정규시즌이 끝났는지), 경기 수는 순위표·규정 표입니다(evan: Savant 처럼 진도 기준).
         const bpPaceCache = new Map();
@@ -958,6 +1007,7 @@
             section.classList.remove('hidden');
             hideMovementCard();
             hideBatPctCard();
+            hideBatTables();
             headerBar.innerHTML = '';
             cardDiv.innerHTML = createLoadingSpinner();
             statsDiv.innerHTML = createLoadingSpinner();
@@ -1025,6 +1075,8 @@
                 setupMovementCard(player, playerId);
                 // Percentile Rankings 카드(1군 타자만). 투수면 끕니다.
                 if (isPitcher) hideBatPctCard(); else setupBatPctCard(player, playerId);
+                // 타자 Standard·Advanced 표(1군 타자만).
+                if (!isPitcher) setupBatTables(player, playerId);
 
                 // Detailed Stats Section (Pitching)
                 const detailedSection = document.getElementById('detailed-stats-section');
