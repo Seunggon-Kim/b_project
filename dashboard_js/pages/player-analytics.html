@@ -762,17 +762,16 @@
             const holder = document.createElement('div');
             holder.className = 'pa-roll';
             holder.id = 'pa-roll';
-            holder.innerHTML = `<div class="pa-roll-head">
-                    <span class="pa-roll-title">타격 흐름</span>
-                    <span class="pa-roll-ctrl">
-                        <select id="pa-roll-window" class="pa-move-season" aria-label="타격 흐름 구간">
-                            <option value="50">50타석</option><option value="100" selected>100타석</option><option value="250">250타석</option>
-                        </select>
-                        <select id="pa-roll-metric" class="pa-move-season" aria-label="타격 흐름 지표">
-                            <option value="woba">wOBA</option><option value="ops">OPS</option>
-                        </select>
-                        <select id="pa-roll-season" class="pa-move-season" aria-label="타격 흐름 시즌">${seasonOptions}</select>
-                    </span>
+            // 제목은 카드 맨 위 '프로필'·'한눈에 보기' 와 같은 파란 탭 글씨, 고르기는 그 아래 줄입니다(evan).
+            holder.innerHTML = `<div class="pa-card-tabs pa-roll-tabs"><span class="pa-card-tab">타격 흐름</span></div>
+                <div class="pa-roll-ctrl">
+                    <select id="pa-roll-window" class="pa-move-season" aria-label="타격 흐름 구간">
+                        <option value="50">50타석</option><option value="100" selected>100타석</option><option value="250">250타석</option>
+                    </select>
+                    <select id="pa-roll-metric" class="pa-move-season" aria-label="타격 흐름 지표">
+                        <option value="woba">wOBA</option><option value="ops">OPS</option>
+                    </select>
+                    <select id="pa-roll-season" class="pa-move-season" aria-label="타격 흐름 시즌">${seasonOptions}</select>
                 </div>
                 <div id="pa-roll-chart" class="pa-roll-chart"></div>
                 <p id="pa-roll-desc" class="pa-roll-desc"></p>`;
