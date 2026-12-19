@@ -268,7 +268,7 @@ class API {
     }
 
     /**
-     * Get KBO team standings (Naver 스포츠 팀 순위)
+     * Get KBO team standings (네이버 스포츠 팀 순위)
      */
     static async getStandings() {
         try {

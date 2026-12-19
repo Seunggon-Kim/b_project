@@ -895,7 +895,7 @@
                 headerBar.innerHTML = renderHeaderBar(player);
 
                 const money = (v) => formatMoney(v, isForeign ? 'USD' : 'KRW');
-                // 입단년도·지명순위·경력은 Naver 스포츠 선수 정보입니다(경력은 마지막 학교).
+                // 입단년도·지명순위·경력은 네이버 스포츠 선수 정보입니다(경력은 마지막 학교).
                 // 입단 계약금은 Naver 에 없어 보이지 않습니다(KBO 이용약관 2026-10-14 시행).
                 const draft = (player.draft_year || '')
                     + (player.draft_year && player.draft_order ? ' / ' : '')
@@ -906,7 +906,7 @@
                 ];
                 if (draft) profile.push(['입단년도 / 지명순위', draft]);
                 if (player.career) profile.push(['경력(최종 학교)', player.career]);
-                profile.push(['선수 정보 출처', 'Naver 스포츠']);
+                profile.push(['선수 정보 출처', '네이버 스포츠']);
                 cardDiv.innerHTML = profileHtml(profile);
 
                 // 한눈에 보기: 최근 3시즌 + 통산. 계산은 quicklook.js 입니다.
