@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>선수 통계 - Bstats</title>
-    <meta name="description" content="KBO 선수별 타격·투구 기록 (규정 이상, wOBA·wRC+·FIP·상황 기록)">
+    <meta name="description" content="KBO 선수별 타격·투구 기록 (규정 타석·이닝 이상, wOBA·wRC+·FIP·상황 기록)">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,31 +96,6 @@
                         <option value="SV">슬러브</option>
                     </select>
                 </div>
-                <div class="ctrl-group" id="mp-group" hidden>
-                    <label for="mp-select"><strong>최소 투구</strong></label>
-                    <select id="mp-select" class="input" style="max-width:130px;" title="Qualified: 소속팀 경기당 그 구종 2.5구 이상(Savant 와 같은 기준)입니다.">
-                        <option value="q">Qualified</option>
-                        <option value="1">1구</option>
-                        <option value="10">10구</option>
-                        <option value="50">50구</option>
-                        <option value="100">100구</option>
-                        <option value="200">200구</option>
-                        <option value="300">300구</option>
-                        <option value="500">500구</option>
-                    </select>
-                </div>
-                <div class="ctrl-group" id="mpa-group" hidden>
-                    <label for="mpa-select"><strong>최소 PA</strong></label>
-                    <select id="mpa-select" class="input" style="max-width:110px;" title="그 구종 공으로 끝난 타석 수입니다.">
-                        <option value="1">1</option>
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
-                        <option value="150">150</option>
-                        <option value="200">200</option>
-                    </select>
-                </div>
                 <div class="ctrl-group" id="val-group" hidden>
                     <label for="val-select"><strong>값</strong></label>
                     <select id="val-select" class="input" style="max-width:170px;">
@@ -154,8 +129,34 @@
                 <div class="ctrl-divider" aria-hidden="true"></div>
                 <div class="ctrl-group">
                     <label for="min-select"><strong>최소</strong></label>
-                    <select id="min-select" class="input" style="max-width:140px;">
-                        <option value="q">규정 이상</option>
+                    <select id="min-select" class="input" style="max-width:170px;">
+                        <option value="q">규정 타석 이상</option>
+                    </select>
+                </div>
+                <!-- 최소 투구·최소 PA 는 최소(이닝) 다음입니다(evan 26-12-20: 최소를 먼저 고름). -->
+                <div class="ctrl-group" id="mp-group" hidden>
+                    <label for="mp-select"><strong>최소 투구</strong></label>
+                    <select id="mp-select" class="input" style="max-width:130px;" title="Qualified: 소속팀 경기당 그 구종 2.5구 이상(Savant 와 같은 기준)입니다.">
+                        <option value="q">Qualified</option>
+                        <option value="1">1구</option>
+                        <option value="10">10구</option>
+                        <option value="50">50구</option>
+                        <option value="100">100구</option>
+                        <option value="200">200구</option>
+                        <option value="300">300구</option>
+                        <option value="500">500구</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="mpa-group" hidden>
+                    <label for="mpa-select"><strong>최소 PA</strong></label>
+                    <select id="mpa-select" class="input" style="max-width:110px;" title="그 구종 공으로 끝난 타석 수입니다.">
+                        <option value="1">1</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                        <option value="150">150</option>
+                        <option value="200">200</option>
                     </select>
                 </div>
                 <div id="col-panel" class="col-panel hidden">
@@ -186,13 +187,6 @@
                 <div class="card-body">
                     <div id="ts-table"></div>
                     <div id="ts-pager" class="ts-pager"></div>
-                </div>
-            </div>
-
-            <div class="card mt-3"
-                style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);">
-                <div class="card-body">
-                    <p class="text-muted" style="font-size:0.85rem;margin:0;" id="caveat-note"></p>
                 </div>
             </div>
         </section>

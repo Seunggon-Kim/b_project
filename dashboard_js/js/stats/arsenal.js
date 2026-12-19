@@ -100,7 +100,7 @@
           kpct: r.pa > 0 ? 100 * r.so / r.pa : null,
           putaway: r.ts_n > 0 ? 100 * r.ts_so / r.ts_n : null,
           kmh: tracked(r, 'speed', code), ivb: tracked(r, 'pfx_z_cm', code), hb: tracked(r, 'pfx_x_cm', code),
-          vaa: tracked(r, 'vaa', code), relz: tracked(r, 'rel_z_cm', code), relx: tracked(r, 'rel_x_cm', code),
+          vaa: tracked(r, 'vaa', code),
         });
       });
     });

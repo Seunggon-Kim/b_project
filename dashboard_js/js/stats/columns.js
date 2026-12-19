@@ -183,7 +183,7 @@
   // Savant 의 Statcast 타구 칸(xBA·xSLG·xwOBA·Hard Hit%)과 회전수는 데이터에 없어 두지 않습니다.
   const PITCH_MIN = 50;
   const MIN_NOTE = '\n그 구종 추적된 공이 ' + PITCH_MIN + '구 미만이면 비웁니다(2016 은 추적이 절반쯤).';
-  const REL_NOTE = '\n홈플레이트 뒤 꼭짓점에서 50ft(15.24m) 지점의 공 위치입니다. 실제로 손을 떠나는 곳보다 1m 남짓 앞이고, 익스텐션은 데이터에 없습니다.';
+  // 릴리스(홈에서 50ft 지점 공 위치)는 실제 릴리스와 달라 칸으로 두지 않습니다(evan 26-12-20).
   const VAA_DESC = '수직 진입각입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. 0 에 가까울수록 flat 합니다. 포심은 flat 할수록, 싱커는 로우존에서 steep 할수록 헛스윙이 많았습니다(KBO 2023~2024 분석).';
   const VAA_FORMULA = 'vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)';
   const PER_PA = '\n그 구종 공으로 끝난 타석으로 셉니다(Savant 와 같음).';
@@ -205,11 +205,9 @@
     ivb: { label: '수직', kind: 'f1', range: false, desc: '중력을 뺀 위아래 움직임 평균(cm, Induced)입니다. + 는 솟는 쪽입니다.' + MIN_NOTE },
     hb: { label: '수평', kind: 'f1', range: false, desc: '중력을 뺀 좌우 움직임 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다.' + MIN_NOTE },
     vaa: { label: 'VAA', kind: 'f2', range: false, desc: VAA_DESC + '\n포심 패스트볼·싱커만 보입니다.' + MIN_NOTE, formula: VAA_FORMULA },
-    relz: { label: '릴리스 높이', kind: 'f1', range: false, desc: '공 위치 높이 평균(cm, 지면 기준)입니다.' + REL_NOTE + MIN_NOTE },
-    relx: { label: '릴리스 좌우', kind: 'f1', range: false, desc: '공 위치 좌우 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다.' + REL_NOTE + MIN_NOTE },
   };
   // 구종별 성적의 묶음 머리글입니다(Savant 의 Usage·Standard·Statcast 자리). [이름, 칸 수]
-  const PITCH_STATS_GROUPS = [['가치', 2], ['사용', 2], ['결과', 7], ['추적', 6]];
+  const PITCH_STATS_GROUPS = [['가치', 2], ['사용', 2], ['결과', 7], ['추적', 4]];
 
   // 구종 구성 칸입니다. 투구 수 다음에 구종마다 한 칸(소문자 코드, 값 고르기에 따라 뜻이 바뀜).
   const ARSENAL_CODES = ['ff', 'si', 'fc', 'sl', 'st', 'cu', 'ch', 'fs', 'kn', 'sv'];

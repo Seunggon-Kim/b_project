@@ -23,8 +23,6 @@
   const MP_STEPS = [1, 10, 50, 100, 200, 300, 500];
   const MPA_STEPS = [1, 10, 25, 50, 100, 150, 200];
   const VAL_KEYS = ['pct', 'kmh', 'ivb', 'hb', 'vaa'];
-  // 구종 집계(pitch_arsenal_season)는 2016 부터 있습니다.
-  const PITCH_FIRST = 2016;
   const MIN_STEPS = { bat: [50, 100, 200, 300], pit: [10, 30, 50, 100] };
   const SIZES = [50, 100, 0];
   const POS_ORDER = ['포수', '내야수', '외야수', '지명타자', '투수'];
@@ -34,13 +32,7 @@
   const okKey = k => /^[a-z0-9_]+$/.test(k || '');
 
   // 앞 칸입니다. 이름은 선수 분석 페이지로 갑니다(같은 pages/ 폴더).
-  const ID_COLS = [
-    {
-      key: 'name', label: '이름', cls: 'ts-name',
-      href: r => (r.id === null || r.id === undefined || r.id === '' ? null : 'player-analytics?id=' + encodeURIComponent(r.id)),
-    },
-    { key: 'team', label: '팀', cls: 'ts-pteam' },
-  ];
+  // 이름·팀 칸은 모든 묶음에서 선수 얼굴·팀 이름 + 로고를 함께 보입니다(evan 26-12-20). 정의는 idCols()(아래).
 
   /** 주소의 ?… 를 상태로 읽습니다. 잘못된 값은 기본값으로 둡니다. */
   function parseState(search) {
@@ -178,19 +170,22 @@
       .sort((a, b) => order(a) - order(b) || a.localeCompare(b, 'ko'));
   }
 
+  /** 규정 최소의 이름입니다. 타자는 규정 타석, 투수는 규정 이닝입니다(evan 26-12-20). */
+  function qualLabel(tab) { return tab === 'bat' ? '규정 타석 이상' : '규정 이닝 이상'; }
+
   function minOptions(tab) {
     const unit = tab === 'bat' ? '타석' : '이닝';
-    return [{ v: 'q', label: '규정 이상' }, { v: 'all', label: '전체' }]
+    return [{ v: 'q', label: qualLabel(tab) }, { v: 'all', label: '전체' }]
       .concat(MIN_STEPS[tab].map(n => ({ v: n, label: `${n}${unit}` })));
   }
 
   function minLabel(tab, min) {
-    if (min === 'q') return '규정 이상';
+    if (min === 'q') return qualLabel(tab);
     if (min === 'all') return '전체';
     return `${min}${tab === 'bat' ? '타석' : '이닝'} 이상`;
   }
 
-  /** 표 제목입니다. 예: 타자 (2026, 규정 이상 62명) */
+  /** 표 제목입니다. 예: 타자 (2026, 규정 타석 이상 62명) */
   function titleText(st, n) {
     const parts = [String(st.season)];
     if (st.team) parts.push(st.team);
@@ -199,7 +194,7 @@
     return `${st.tab === 'bat' ? '타자' : '투수'} (${parts.join(', ')})`;
   }
 
-  /** 구종 묶음 표 제목입니다. 예: 구종별 성적 (2026, 30이닝 이상, 포심, Qualified 412줄) */
+  /** 구종 묶음 표 제목입니다. n 은 투수 수입니다(구종별 성적도 줄 수가 아니라 사람 수, evan 26-12-20). 예: 구종별 성적 (2026, 30이닝 이상, 포심, Qualified, 54명) */
   function pitchTitleText(st, n) {
     const parts = [String(st.season)];
     if (st.team) parts.push(st.team);
@@ -211,7 +206,7 @@
     if (st.pt) parts.push(TS.arsenal.LONG[st.pt] || st.pt);
     parts.push(st.mp === 'q' ? 'Qualified' : `${st.mp}구 이상`);
     if (st.mpa > 1) parts.push(`${st.mpa}타석 이상`);
-    return `구종별 성적 (${parts.join(', ')}, ${n}줄)`;
+    return `구종별 성적 (${parts.join(', ')}, ${n}명)`;
   }
 
   /** 표 아래 쪽 넘기기 줄입니다. pg 는 table.pageOf 결과, size 는 한 쪽 인원(0 = 전체)입니다. */
@@ -229,32 +224,7 @@
     return h;
   }
 
-  const CAVEAT = '출처: 네이버 스포츠 선수 기록과 경기 기록(박스스코어·문자중계)으로 셉니다. 비율 지표는 성분에서 다시 계산합니다. 리그 평균 행은 고른 조건과 상관없이 그 시즌 리그 전체 선수의 합으로 셉니다.';
-  const TRADE_CAVEAT = ' 시즌 중 트레이드된 선수는 공식 기록이 한 줄이라 마지막 팀으로 보이고, 구장 보정도 마지막 팀 홈구장 기준입니다.';
-  const QUAL_CAVEAT = ' 규정 이상은 타석이 소속팀 경기 수 × 3.1(반올림) 이상, 이닝이 소속팀 경기 수 이상인 선수입니다.';
-  const LIVE_QUAL_CAVEAT = ' 진행 중인 시즌의 소속팀 경기 수는 네이버 스포츠 실시간 순위입니다.';
-  const LIVE_SEASON_CAVEAT = ' 진행 중인 시즌은 최신 일일 갱신 기준이라 실시간 순위와 1~2경기 차이가 날 수 있습니다.';
-  const OLD_CAVEAT = ' 2007년 이전은 파크팩터가 없어 OPS+·ERA-·FIP-를 구장 보정 없이 계산했고, wOBA·wRC+는 2008년부터 있습니다.';
-  const SIT_CAVEAT = ' 상황 묶음(득점권·대타·결승타·멀티히트·XR·GPA)은 선수 값만 계산해 리그 평균은 비워 둡니다. 경기 기록으로 검증하지 못한 시즌은 칸을 비워 둡니다. 대타로 나온 적이 없는 선수도 대타 타율이 .000으로 보입니다.';
-  const PITCH_CAVEAT = ' 구종 묶음은 Baseball Savant 의 Pitch Arsenal Stats·Pitch Arsenals 모양이고, 네이버 문자중계의 정규시즌 공으로 셉니다. Savant 의 xBA·xSLG·xwOBA·Hard Hit%·회전수는 타구 속도·회전 데이터가 없어 두지 않았습니다. 구속·무브먼트·VAA·릴리스는 그 구종 추적된 공이 50구 이상일 때만 보이고, VAA는 포심 패스트볼·싱커만 보입니다. 릴리스는 홈에서 50ft 지점의 공 위치라 실제로 손을 떠나는 곳보다 1m 남짓 앞입니다.';
-  const PITCH_STATS_CAVEAT = ' 구종별 성적의 Qualified 는 Savant 처럼 소속팀 경기당 그 구종 2.5구 이상입니다. Run Value·Whiff% 는 공마다, 나머지는 그 구종 공으로 끝난 타석마다 셉니다.';
-  const PITCH_ARSENAL_CAVEAT = ' 구종 구성의 칸 색은 그 구종을 던진 리그 투수들의 평균보다 높으면 빨강, 낮으면 파랑입니다(수평 무브먼트는 같은 손끼리).';
-  const PITCH_2016_CAVEAT = ' 2016년은 공 추적이 절반쯤이라 일부 공으로만 계산됩니다.';
-  const PITCH_OLD_CAVEAT = ' 구종 집계는 2016년부터 있습니다.';
-
-  /**
-   * 표 아래 출처·주의 문구입니다. liveSeason 은 진행 중인 시즌(없으면 null, js/stats/season.js 판단),
-   * live 는 실시간 순위로 규정을 셌는지입니다.
-   */
-  function caveatText(st, liveSeason, live) {
-    return CAVEAT + TRADE_CAVEAT
-      + (st.min === 'q' ? QUAL_CAVEAT + (live ? LIVE_QUAL_CAVEAT : '') : '')
-      + (liveSeason && st.season === liveSeason ? LIVE_SEASON_CAVEAT : '')
-      + (st.season < PBP_MIN ? OLD_CAVEAT : '')
-      + (st.group === 'sit' ? SIT_CAVEAT : '')
-      + (isPitchGroup(st) ? PITCH_CAVEAT + (st.view === 'arsenal' ? PITCH_ARSENAL_CAVEAT : PITCH_STATS_CAVEAT)
-        + (st.season === PITCH_FIRST ? PITCH_2016_CAVEAT : st.season < PITCH_FIRST ? PITCH_OLD_CAVEAT : '') : '');
-  }
+  // 표 아래 출처·주의 문구 카드는 지웠습니다(evan 26-12-20). 칸 뜻은 칸 제목 툴팁에 있습니다.
 
   function isPitchGroup(st) { return st.tab === 'pit' && st.group === 'pitch'; }
 
@@ -417,20 +387,31 @@
     'SSG': 'SK', 'SK': 'SK', '삼성': 'SS', '키움': 'WO', '넥센': 'WO' };
 
   /** 구종 묶음 앞 칸입니다(사진+이름, 팀 로고, 구종 배지 또는 손). HTML 은 여기서 이스케이프합니다. */
-  function pitchIdCols(view) {
-    const esc = TS.table.esc, A = TS.arsenal, base = root.KBO_API_BASE;
+  /**
+   * 이름(얼굴 사진 + 이름, 선수 분석으로 가는 링크)·팀(팀 이름 + 로고) 칸입니다. 모든 묶음이 씁니다.
+   * 사진은 원(.ts-ph) 안에서 얼굴 쪽을 키워 보입니다(원본 210×262, 모자·어깨까지 찍힘). 사진이 없으면 원을 지웁니다.
+   */
+  function idCols() {
+    const esc = TS.table.esc, base = root.KBO_API_BASE;
     const name = {
       key: 'name', label: '이름', cls: 'ts-name',
-      html: r => `<a class="player-link ts-pl" href="player-analytics?id=${encodeURIComponent(r.id)}">`
-        + `<img class="ts-photo" src="${esc(base)}/photo/${encodeURIComponent(r.id)}" alt="" loading="lazy" onerror="this.remove()">`
-        + `${esc(r.name)}</a>`,
+      html: r => (r.id === null || r.id === undefined || r.id === '' ? esc(r.name)
+        : `<a class="player-link ts-pl" href="player-analytics?id=${encodeURIComponent(r.id)}">`
+          + `<span class="ts-ph"><img src="${esc(base)}/photo/${encodeURIComponent(r.id)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`
+          + `${esc(r.name)}</a>`),
     };
     const team = {
       key: 'team', label: '팀', cls: 'ts-pteam',
-      html: r => (TEAM_LOGO[r.team]
-        ? `<img class="ts-logo" src="${esc(base)}/logo/${TEAM_LOGO[r.team]}" alt="${esc(r.team)}" title="${esc(r.team)}" loading="lazy">`
-        : esc(r.team)),
+      html: r => `<span class="ts-tm">${esc(r.team)}`
+        + (TEAM_LOGO[r.team] ? `<img class="ts-logo" src="${esc(base)}/logo/${TEAM_LOGO[r.team]}" alt="" loading="lazy">` : '')
+        + '</span>',
     };
+    return [name, team];
+  }
+
+  function pitchIdCols(view) {
+    const esc = TS.table.esc, A = TS.arsenal;
+    const [name, team] = idCols();
     if (view === 'arsenal') {
       return [name, team, { key: 'hand', label: '손', cls: 'ts-hand', html: r => (r.hand === 'L' ? '좌투' : r.hand === 'R' ? '우투' : '-') }];
     }
@@ -471,7 +452,7 @@
     if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
     const idCols = pitchIdCols(st.view);
     S.last = { cols: cols, rows: rows, league: null, sort: sort, idCols: idCols, all: rows };
-    $('ts-title').textContent = pitchTitleText(st, rows.length);
+    $('ts-title').textContent = pitchTitleText(st, new Set(rows.map(r => r.id)).size);
     if (!tbl.rows.length) {
       $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
     } else if (!(ars.arsenal.rows || []).length) {
@@ -504,10 +485,8 @@
     const ix = M.indexRefs(S.refs);
     const tbl = st.tab === 'bat' ? M.playerBatting(sd.batters, y, ix) : M.playerPitching(sd.pitchers, y, ix);
     let qualOf = () => null;
-    let live = false;
     if (st.min === 'q') {
       const rk = rankNow(alerts);
-      live = rk.live;
       const reg = S.reg && S.reg.regulation ? S.reg.regulation[String(y)] || null : null;
       const miss = teamsOf(tbl.rows).filter(t => !(rk.rank[t] && rk.rank[t].g > 0));
       // 규정 기준은 순위표에 없는 팀이 있어 실제로 필요할 때만 알립니다.
@@ -526,7 +505,6 @@
 
     if (isPitchGroup(st)) {
       renderPitchGroup(tbl, filterRows(tbl.rows, st, qualOf), ix, alerts);
-      $('caveat-note').textContent = caveatText(st, liveYear(), live);
       renderAlerts(alerts);
       return;
     }
@@ -539,16 +517,16 @@
     const pg = T.pageOf(shown.length, { size: st.size, index: st.page });
     if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
 
-    S.last = { cols: cols, rows: shown, league: league, sort: sort, idCols: ID_COLS, all: tbl.rows };
+    const ids = idCols();
+    S.last = { cols: cols, rows: shown, league: league, sort: sort, idCols: ids, all: tbl.rows };
     $('ts-title').textContent = titleText(st, shown.length);
     if (!tbl.rows.length) {
       $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
     } else {
       $('ts-table').innerHTML = (shown.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다.</p>')
-        + T.renderTable({ cols: cols, rows: shown, league: league, sort: sort, idCols: ID_COLS, page: { size: st.size, index: st.page } });
+        + T.renderTable({ cols: cols, rows: shown, league: league, sort: sort, idCols: ids, page: { size: st.size, index: st.page } });
     }
     $('ts-pager').innerHTML = shown.length ? pagerHtml(pg, shown.length, st.size) : '';
-    $('caveat-note').textContent = caveatText(st, liveYear(), live);
     renderAlerts(alerts);
     if (!$('col-panel').classList.contains('hidden')) renderColPanel();
   }
@@ -797,8 +775,8 @@
   }
 
   const api = {
-    ID_COLS, parseState, toSearch, visibleKeys, defaultSort, pickSort, filterRows, needRegulation,
-    teamsOf, positionsOf, minOptions, minLabel, titleText, pagerHtml, caveatText, dataReady,
+    idCols, parseState, toSearch, visibleKeys, defaultSort, pickSort, filterRows, needRegulation,
+    teamsOf, positionsOf, minOptions, minLabel, titleText, pagerHtml, dataReady,
     isPitchGroup, PT_CODES, VIEWS, MP_STEPS, MPA_STEPS, VAL_KEYS, pitchTitleText, TEAM_LOGO,
   };
   TS.playerPage = api;

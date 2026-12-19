@@ -21,7 +21,7 @@ const P = ctx.TeamStats.playerPage;
 
 test('칸: 구종별 성적은 Savant 순서(Statcast 대신 추적 묶음), 구종 구성은 투구 수 + 구종 칸', () => {
   assert.deepEqual([...C.pitchKeys('stats')], ['rv100', 'rv', 'n', 'pct', 'pa', 'ba', 'slg', 'woba', 'whiff', 'kpct',
-    'putaway', 'kmh', 'ivb', 'hb', 'vaa', 'relz', 'relx']);
+    'putaway', 'kmh', 'ivb', 'hb', 'vaa']);
   assert.equal(C.PITCH_STATS_GROUPS.reduce((s, g) => s + g[1], 0), C.pitchKeys('stats').length);
   assert.deepEqual([...C.pitchKeys('arsenal')], ['n', 'ff', 'si', 'fc', 'sl', 'st', 'cu', 'ch', 'fs', 'kn', 'sv']);
   for (const k of [...C.pitchKeys('stats'), ...C.pitchKeys('arsenal')]) assert.ok(C.pdef('pit', k), k);
@@ -86,13 +86,9 @@ test('칸·정렬: 구종별 성적은 Run Value, 구종 구성은 포심 칸', 
 
 test('제목과 안내', () => {
   const s = Object.assign(P.parseState('?tab=pit&group=pitch&min=30&pt=FF'), { season: 2026 });
-  assert.equal(P.pitchTitleText(s, 120), '구종별 성적 (2026, 30이닝 이상, 포심 패스트볼, Qualified, 120줄)');
+  assert.equal(P.pitchTitleText(s, 120), '구종별 성적 (2026, 30이닝 이상, 포심 패스트볼, Qualified, 120명)');
   const a = Object.assign(P.parseState('?tab=pit&group=pitch&view=arsenal&hand=L'), { season: 2025 });
-  assert.equal(P.pitchTitleText(a, 80), '구종 구성 (2025, 규정 이상, 좌투, 80명)');
-  assert.match(P.caveatText(s, null, false), /Hard Hit%/);
-  assert.match(P.caveatText(s, null, false), /경기당 그 구종 2\.5구/);
-  assert.match(P.caveatText(a, null, false), /빨강/);
-  assert.match(P.caveatText(Object.assign({}, s, { season: 2016 }), null, false), /2016년은 공 추적이 절반쯤/);
+  assert.equal(P.pitchTitleText(a, 80), '구종 구성 (2025, 규정 이닝 이상, 좌투, 80명)');
 });
 
 test('구종 묶음은 구종 집계까지 와야 그립니다', () => {
