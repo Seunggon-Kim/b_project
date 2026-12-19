@@ -684,7 +684,105 @@
     return null;
   }
 
+  // ===== 투구 탭 '구종' 묶음(2026-12-19) =====
+
+  /** 값이 없으면 null 인 숫자입니다(0 으로 바꾸지 않음). */
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  /**
+   * /stats/pitch_arsenal 응답(cols + rows)을 투수 ID(글자) → { total, by: { 코드: 한 줄 } } 로 바꿉니다.
+   * total 은 구종이 있는 공 전부(구사율 분모)입니다.
+   */
+  function arsenalIndex(arsenal) {
+    const cols = (arsenal && arsenal.cols) || [];
+    const at = {};
+    cols.forEach((c, i) => { at[c] = i; });
+    const out = {};
+    ((arsenal && arsenal.rows) || []).forEach(function (a) {
+      const id = String(a[at.pitcher_ID]);
+      const p = out[id] || (out[id] = { total: 0, by: {} });
+      const r = {
+        n: num(a[at.n]), trk: num(a[at.n_trk]), kmh: numOrNull(a[at.speed]),
+        hb: numOrNull(a[at.pfx_x_cm]), ivb: numOrNull(a[at.pfx_z_cm]), vaa: numOrNull(a[at.vaa]),
+        rx: numOrNull(a[at.rel_x_cm]), rz: numOrNull(a[at.rel_z_cm]),
+      };
+      p.by[a[at.pitch_code]] = r;
+      p.total += r.n;
+    });
+    return out;
+  }
+
+  /** 추적된 공 수(trk) 가중 평균입니다. 합친 추적 공이 min 미만이면 null. */
+  function trkAvg(list, key, min) {
+    let s = 0, w = 0;
+    list.forEach(function (r) { if (r && r[key] !== null && r.trk > 0) { s += r[key] * r.trk; w += r.trk; } });
+    return w >= min && w > 0 ? s / w : null;
+  }
+
+  /** 한 투수(또는 리그 합)의 구종 칸 값입니다. p 는 arsenalIndex 의 한 투수, pt 는 고른 구종 코드('' 는 요약). */
+  function pitchValues(p, pt) {
+    const C = TS.columns, MIN = C.PITCH_MIN;
+    const out = {};
+    C.pitchKeys('').concat(C.pitchKeys('FF')).forEach(k => { out[k] = null; });
+    if (!p || !(p.total > 0)) return out;
+    const one = (code, key) => { const r = p.by[code]; return r && r.trk >= MIN ? r[key] : null; };
+    C.PITCH_PCT.forEach(function (x) { const r = p.by[x[1]]; out[x[0]] = 100 * (r ? r.n : 0) / p.total; });
+    out.ff_kmh = one('FF', 'kmh');
+    out.ff_ivb = one('FF', 'ivb');
+    out.ff_vaa = one('FF', 'vaa');
+    const all = Object.keys(p.by).map(c => p.by[c]);
+    out.rel_z = trkAvg(all, 'rz', MIN);
+    out.rel_x = trkAvg(all, 'rx', MIN);
+    if (pt) {
+      const r = p.by[pt];
+      out.pt_n = r ? r.n : null;
+      out.pt_pct = r ? 100 * r.n / p.total : null;
+      out.pt_kmh = one(pt, 'kmh');
+      out.pt_ivb = one(pt, 'ivb');
+      out.pt_hb = one(pt, 'hb');
+      out.pt_vaa = C.VAA_TYPES.includes(pt) ? one(pt, 'vaa') : null;
+      out.pt_rel_z = one(pt, 'rz');
+      out.pt_rel_x = one(pt, 'rx');
+    }
+    return out;
+  }
+
+  /**
+   * 선수 투구 표(playerPitching 결과)의 줄과 리그 평균 줄에 구종 칸 값을 붙입니다.
+   * 리그 평균은 모든 투수의 같은 구종을 추적된 공 수로 가중한 값이고, 구사율은 리그 전체 공 대비입니다.
+   */
+  function attachArsenal(tbl, arsenal, pt) {
+    const ix = arsenalIndex(arsenal);
+    (tbl.rows || []).forEach(function (row) { Object.assign(row, pitchValues(ix[String(row.id)], pt)); });
+    if (tbl.league) {
+      const lg = { total: 0, by: {} };
+      Object.keys(ix).forEach(function (id) {
+        const p = ix[id];
+        lg.total += p.total;
+        Object.keys(p.by).forEach(function (code) {
+          const r = p.by[code], a = lg.by[code] || (lg.by[code] = { n: 0, trk: 0, parts: [] });
+          a.n += r.n;
+          a.trk += r.trk;
+          a.parts.push(r);
+        });
+      });
+      Object.keys(lg.by).forEach(function (code) {
+        const a = lg.by[code];
+        ['kmh', 'ivb', 'hb', 'vaa', 'rx', 'rz'].forEach(k => { a[k] = trkAvg(a.parts, k, 1); });
+      });
+      Object.assign(tbl.league, pitchValues(lg, pt));
+      // 리그 줄에는 투구 수(한 투수 값)가 뜻이 없습니다.
+      tbl.league.pt_n = null;
+    }
+    return tbl;
+  }
+
   const api = {
+    attachArsenal, arsenalIndex,
     num, div, clean, ipOuts, BAT_SUM, BAT_KEYS, sumBy, sumBatting, battingRates,
     indexRefs, pfHalf, wobaOf, sumObjects, battingTable,
     PIT_SUM, PIT_KEYS, sumPitching, pitchingRates, fipCore, pitchingTable,

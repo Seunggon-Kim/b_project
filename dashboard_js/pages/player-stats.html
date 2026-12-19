@@ -61,6 +61,7 @@
             <button type="button" class="tabbtn" data-group="std">표준</button>
             <button type="button" class="tabbtn" data-group="adv">고급</button>
             <button type="button" class="tabbtn" data-group="sit" id="group-sit">상황</button>
+            <button type="button" class="tabbtn" data-group="pitch" id="group-pitch" hidden>구종</button>
             <button type="button" class="tabbtn" data-group="custom">사용자 지정</button>
         </div>
 
@@ -70,6 +71,20 @@
                     <label for="season-select"><strong>시즌</strong></label>
                     <select id="season-select" class="input" style="max-width:120px;">
                         <option value="">불러오는 중…</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="pt-group" hidden>
+                    <label for="pt-select"><strong>구종</strong></label>
+                    <select id="pt-select" class="input" style="max-width:150px;" title="요약은 구종별 구사율과 포심·릴리스를, 구종을 고르면 그 구종의 구속·무브먼트·VAA·릴리스를 보입니다.">
+                        <option value="">요약</option>
+                        <option value="FF">포심 패스트볼</option>
+                        <option value="SI">싱커</option>
+                        <option value="FC">커터</option>
+                        <option value="SL">슬라이더</option>
+                        <option value="ST">스위퍼</option>
+                        <option value="CU">커브</option>
+                        <option value="CH">체인지업</option>
+                        <option value="FS">스플리터</option>
                     </select>
                 </div>
                 <div class="ctrl-group">

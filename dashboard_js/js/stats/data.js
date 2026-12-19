@@ -137,6 +137,19 @@
     return { batters: b.ok ? b.data.batters : [], pitchers: p.ok ? p.data.pitchers : [], errors: errors };
   }
 
+  /**
+   * 투수·구종 시즌 집계입니다(GET /stats/pitch_arsenal, 선수 통계 투구 탭 '구종' 묶음).
+   * 집계가 없는 시즌(2015 이전 등)은 rows 가 빈 배열이고 오류가 아닙니다.
+   */
+  async function loadArsenal(base, season, opts) {
+    opts = opts || {};
+    const r = await getJson(`${base}/stats/pitch_arsenal?season=${season}`, null, opts.fetch);
+    if (r.ok && Array.isArray(r.data.rows) && Array.isArray(r.data.cols)) {
+      return { arsenal: { cols: r.data.cols, rows: r.data.rows }, errors: [] };
+    }
+    return { arsenal: { cols: [], rows: [] }, errors: [{ what: '구종 집계', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
+  }
+
   async function loadGames(base, season, opts) {
     const r = await getJson(`${base}/games?season=${season}&limit=1000`, 'games', (opts || {}).fetch);
     return { games: r.ok ? r.data.games : [], errors: r.ok ? [] : [{ what: '경기 결과', error: r.error }] };
@@ -197,7 +210,7 @@
     return { regulation: {}, errors: [{ what: '규정 기준', error: r.ok ? 'regulation 이 없습니다' : r.error }] };
   }
 
-  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
+  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
   TS.data = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

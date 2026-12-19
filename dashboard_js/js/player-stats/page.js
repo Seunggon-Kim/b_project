@@ -14,13 +14,18 @@
   const TS = root.TeamStats = root.TeamStats || {};
 
   const TABS = ['bat', 'pit'];
-  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'custom'], pit: ['dash', 'std', 'adv', 'custom'] };
+  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'custom'] };
+  // '구종' 묶음의 구종 고르기 값입니다(빈 값은 요약). columns.js PITCH_TYPES 와 같은 코드입니다.
+  const PT_CODES = ['FF', 'SI', 'FC', 'SL', 'ST', 'CU', 'CH', 'FS'];
+  // 구종 집계(pitch_arsenal_season)는 2016 부터 있습니다.
+  const PITCH_FIRST = 2016;
   const MIN_STEPS = { bat: [50, 100, 200, 300], pit: [10, 30, 50, 100] };
   const SIZES = [50, 100, 0];
   const POS_ORDER = ['포수', '내야수', '외야수', '지명타자', '투수'];
   const PBP_MIN = 2008;
 
-  const okKey = k => /^[a-z0-9]+$/.test(k || '');
+  // 칸 키입니다. 구종 묶음 키(ff_kmh·pt_vaa 등)에 밑줄이 있습니다.
+  const okKey = k => /^[a-z0-9_]+$/.test(k || '');
 
   // 앞 칸입니다. 이름은 선수 분석 페이지로 갑니다(같은 pages/ 폴더).
   const ID_COLS = [
@@ -41,9 +46,11 @@
     if (m === 'all') min = 'all';
     else if (/^\d+$/.test(m) && MIN_STEPS[tab].includes(Number(m))) min = Number(m);
     const pageNo = /^\d{1,4}$/.test(g('page')) ? Number(g('page')) : 1;
+    const group = GROUPS_BY_TAB[tab].includes(g('group')) ? g('group') : 'dash';
     return {
       tab: tab,
-      group: GROUPS_BY_TAB[tab].includes(g('group')) ? g('group') : 'dash',
+      group: group,
+      pt: group === 'pitch' && PT_CODES.includes(g('pt')) ? g('pt') : '',
       season: /^\d{4}$/.test(g('season')) ? Number(g('season')) : null,
       team: g('team'),
       pos: tab === 'bat' ? g('pos') : '',
@@ -61,6 +68,7 @@
     const p = new URLSearchParams();
     p.set('tab', s.tab);
     p.set('group', s.group);
+    if (s.group === 'pitch' && s.pt) p.set('pt', s.pt);
     if (s.season) p.set('season', String(s.season));
     if (s.team) p.set('team', s.team);
     if (s.tab === 'bat' && s.pos) p.set('pos', s.pos);
@@ -72,11 +80,12 @@
     return '?' + p.toString();
   }
 
-  /** 지금 보일 칸입니다. */
-  function visibleKeys(tab, group, season, custom) {
+  /** 지금 보일 칸입니다. pt 는 '구종' 묶음의 구종 고르기(빈 값은 요약)입니다. */
+  function visibleKeys(tab, group, season, custom, pt) {
     const C = TS.columns;
     const G = C.PGROUPS[tab];
     let keys;
+    if (tab === 'pit' && group === 'pitch') return C.pitchKeys(pt || '').filter(k => C.pdef(tab, k));
     if (group === 'custom') keys = (custom && custom.length ? custom : G.dash).slice();
     else keys = (G[group] || G.dash).slice();
     // 2007 이전은 wRC+ 가 비므로 대시보드에 OPS+ 를 붙입니다(팀 통계와 같음).
@@ -91,6 +100,8 @@
     bat: [['wrcp', 'desc'], ['opsp', 'desc'], ['avg', 'desc'], ['ops', 'desc']],
     sit: [['risp', 'desc'], ['pa', 'desc']],
     pit: [['era', 'asc'], ['fip', 'asc'], ['whip', 'asc']],
+    // 구종 묶음: 요약은 포심 구속, 구종을 고르면 그 구종 구속(없으면 투구 수) 순입니다.
+    pitch: [['ff_kmh', 'desc'], ['pt_kmh', 'desc'], ['pt_n', 'desc']],
   };
 
   // rows 를 주면 모든 선수가 값 없음(null)인 칸(예: 2007년 이전 wRC+)은 기본 정렬에서 건너뜁니다.
@@ -100,7 +111,8 @@
 
   function defaultSort(tab, group, keys, rows) {
     const has = k => hasValue(rows, k);
-    const pref = tab === 'bat' && group === 'sit' ? SORT_PREF.sit : SORT_PREF[tab];
+    const pref = tab === 'bat' && group === 'sit' ? SORT_PREF.sit
+      : tab === 'pit' && group === 'pitch' ? SORT_PREF.pitch : SORT_PREF[tab];
     for (const [k, d] of pref) if (keys.includes(k) && has(k)) return { key: k, dir: d };
     return { key: keys[0], dir: 'desc' };
   }
@@ -186,6 +198,9 @@
   const LIVE_SEASON_CAVEAT = ' 진행 중인 시즌은 최신 일일 갱신 기준이라 실시간 순위와 1~2경기 차이가 날 수 있습니다.';
   const OLD_CAVEAT = ' 2007년 이전은 파크팩터가 없어 OPS+·ERA-·FIP-를 구장 보정 없이 계산했고, wOBA·wRC+는 2008년부터 있습니다.';
   const SIT_CAVEAT = ' 상황 묶음(득점권·대타·결승타·멀티히트·XR·GPA)은 선수 값만 계산해 리그 평균은 비워 둡니다. 경기 기록으로 검증하지 못한 시즌은 칸을 비워 둡니다. 대타로 나온 적이 없는 선수도 대타 타율이 .000으로 보입니다.';
+  const PITCH_CAVEAT = ' 구종 묶음은 네이버 문자중계의 공 추적값(정규시즌)으로 셉니다. 구속·무브먼트·VAA·릴리스는 그 구종 추적된 공이 50구 이상일 때만 보이고, VAA는 포심 패스트볼·싱커만 보입니다. 릴리스는 홈에서 50ft 지점의 공 위치라 실제로 손을 떠나는 곳보다 1m 남짓 앞입니다. 리그 평균 행은 그 시즌 모든 투수의 공을 합쳐 셉니다.';
+  const PITCH_2016_CAVEAT = ' 2016년은 공 추적이 절반쯤이라 일부 공으로만 계산됩니다.';
+  const PITCH_OLD_CAVEAT = ' 구종 집계는 2016년부터 있습니다.';
 
   /**
    * 표 아래 출처·주의 문구입니다. liveSeason 은 진행 중인 시즌(없으면 null, js/stats/season.js 판단),
@@ -196,12 +211,17 @@
       + (st.min === 'q' ? QUAL_CAVEAT + (live ? LIVE_QUAL_CAVEAT : '') : '')
       + (liveSeason && st.season === liveSeason ? LIVE_SEASON_CAVEAT : '')
       + (st.season < PBP_MIN ? OLD_CAVEAT : '')
-      + (st.group === 'sit' ? SIT_CAVEAT : '');
+      + (st.group === 'sit' ? SIT_CAVEAT : '')
+      + (isPitchGroup(st) ? PITCH_CAVEAT + (st.season === PITCH_FIRST ? PITCH_2016_CAVEAT
+        : st.season < PITCH_FIRST ? PITCH_OLD_CAVEAT : '') : '');
   }
 
-  /** 지금 상태를 그리는 데 필요한 시즌 기록이 왔는지 봅니다. */
+  function isPitchGroup(st) { return st.tab === 'pit' && st.group === 'pitch'; }
+
+  /** 지금 상태를 그리는 데 필요한 시즌 기록(구종 묶음이면 구종 집계까지)이 왔는지 봅니다. */
   function dataReady(st, store) {
-    return !!(store.season && store.season[st.season]);
+    if (!(store.season && store.season[st.season])) return false;
+    return !isPitchGroup(st) || !!(store.arsenal && store.arsenal[st.season]);
   }
 
   // ===== 화면(브라우저에서만) =====
@@ -209,6 +229,8 @@
   const S = {
     st: null, seasons: [], refs: { errors: [] },
     season: {}, standings: null, reg: null,
+    // 시즌별 구종 집계(loadArsenal 결과)입니다. 구종 묶음을 열 때만 받습니다.
+    arsenal: {},
     custom: { bat: null, pit: null }, panelOpen: false,
     seasonErrors: [], seq: 0, last: null,
     // 한국 시각 올해 시즌의 진행 중 판단(js/stats/season.js loadSeasonState 결과)입니다. init 에서 채웁니다.
@@ -218,7 +240,7 @@
   let tipHide = function () {};
 
   function $(id) { return document.getElementById(id); }
-  function keysNow() { return visibleKeys(S.st.tab, S.st.group, S.st.season, S.custom[S.st.tab]); }
+  function keysNow() { return visibleKeys(S.st.tab, S.st.group, S.st.season, S.custom[S.st.tab], S.st.pt); }
 
   /** 진행 중인 시즌(없으면 null)입니다. 한국 시각 올해 시즌만 진행 중일 수 있습니다. */
   function liveYear() {
@@ -275,6 +297,8 @@
     const stale = x => !x || x.errors.length > 0;
     const jobs = [];
     if (stale(S.season[y])) jobs.push(D.loadSeason(base, y).then(r => { S.season[y] = r; }));
+    // 구종 묶음을 볼 때만 그 시즌 구종 집계를 받습니다(GET /stats/pitch_arsenal).
+    if (isPitchGroup(st) && stale(S.arsenal[y])) jobs.push(D.loadArsenal(base, y).then(r => { S.arsenal[y] = r; }));
     if (st.min === 'q' && y === liveYear() && stale(S.standings)) jobs.push(D.loadStandings(base).then(r => { S.standings = r; }));
     await Promise.all(jobs);
     // 순위표에 경기 수가 없는 팀이 있을 때만 시즌 공통 규정을 받습니다.
@@ -313,6 +337,9 @@
     document.querySelectorAll('#ts-tabs [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === st.tab));
     document.querySelectorAll('#ts-groups [data-group]').forEach(b => b.classList.toggle('active', b.dataset.group === st.group));
     $('group-sit').hidden = st.tab !== 'bat';
+    $('group-pitch').hidden = st.tab !== 'pit';
+    $('pt-group').hidden = !isPitchGroup(st);
+    $('pt-select').value = st.pt || '';
     $('pos-group').hidden = st.tab !== 'bat';
     $('col-panel').classList.toggle('hidden', !(st.group === 'custom' && S.panelOpen));
   }
@@ -351,6 +378,11 @@
 
     const ix = M.indexRefs(S.refs);
     const tbl = st.tab === 'bat' ? M.playerBatting(sd.batters, y, ix) : M.playerPitching(sd.pitchers, y, ix);
+    if (isPitchGroup(st)) {
+      const ars = S.arsenal[y];
+      errAlerts(alerts, ars.errors);
+      M.attachArsenal(tbl, ars.arsenal, st.pt);
+    }
     let qualOf = () => null;
     let live = false;
     if (st.min === 'q') {
@@ -467,6 +499,7 @@
       const st = S.st;
       st.tab = b.dataset.tab;
       if (!GROUPS_BY_TAB[st.tab].includes(st.group)) st.group = 'dash';
+      if (!isPitchGroup(st)) st.pt = '';
       // 숫자 최소값(50타석 등)은 탭마다 뜻이 달라 규정 이상으로 돌립니다.
       if (typeof st.min === 'number') st.min = 'q';
       if (st.tab !== 'bat') st.pos = '';
@@ -478,7 +511,20 @@
       if (!b) return;
       const g = b.dataset.group;
       if (g === 'custom') S.panelOpen = S.st.group === 'custom' ? !S.panelOpen : true;
-      if (g !== S.st.group) { S.st.group = g; resetView(); writeUrl(); }
+      if (g !== S.st.group) {
+        S.st.group = g;
+        if (g !== 'pitch') S.st.pt = '';
+        resetView();
+        // 구종 묶음은 구종 집계를 따로 받아야 해서 refresh 로 갑니다(이미 받았으면 바로 그림).
+        if (isPitchGroup(S.st)) { refresh(); return; }
+        writeUrl();
+      }
+      render();
+    });
+    $('pt-select').addEventListener('change', function (e) {
+      S.st.pt = PT_CODES.includes(e.target.value) ? e.target.value : '';
+      resetView();
+      writeUrl();
       render();
     });
     $('season-select').addEventListener('change', function (e) {
@@ -596,6 +642,7 @@
   const api = {
     ID_COLS, parseState, toSearch, visibleKeys, defaultSort, pickSort, filterRows, needRegulation,
     teamsOf, positionsOf, minOptions, minLabel, titleText, pagerHtml, caveatText, dataReady,
+    isPitchGroup, PT_CODES,
   };
   TS.playerPage = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

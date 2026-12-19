@@ -15,6 +15,7 @@ import {
 import {
   statsSeasons, statsRegulation, statsBatters, statsPitchers,
 } from './routes/stats.js';
+import { pitchArsenal } from './routes/pitcharsenal.js';
 import { dbTables, dbTable, dbTableCsv } from './routes/dbexplorer.js';
 import { purgeCache } from './routes/admin.js';
 import { jobsStatus } from './routes/jobs.js';
@@ -94,6 +95,7 @@ router.add('GET', '/stats/plate_discipline', plateDiscipline);
 router.add('GET', '/stats/batter_values', batterValues);
 router.add('GET', '/stats/batters', statsBatters);
 router.add('GET', '/stats/pitchers', statsPitchers);
+router.add('GET', '/stats/pitch_arsenal', pitchArsenal);
 router.add('GET', '/games', games);
 // 1군 등록·말소입니다. KBO 는 오늘 것만 보여 줘서 daily 가 매일 쌓습니다.
 router.add('GET', '/roster', roster);

@@ -265,6 +265,14 @@
    "to": "page:pages/team-record.html"
   },
   {
+   "from": "table:pitch_arsenal_season",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:pitch_arsenal_season",
+   "to": "page:pages/player-stats.html"
+  },
+  {
    "from": "table:pitch_run_value",
    "to": "page:pages/player-analytics.html"
   },
@@ -844,6 +852,7 @@
     "/stats/batter_values",
     "/stats/batters",
     "/stats/movement_avg",
+    "/stats/pitch_arsenal",
     "/stats/pitchers",
     "/stats/plate_discipline",
     "/stats/regulation",
@@ -859,6 +868,7 @@
     "/games",
     "/standings",
     "/stats/batters",
+    "/stats/pitch_arsenal",
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/seasons"
@@ -1323,6 +1333,19 @@
    "reads_all_tables": false,
    "tables": [
     "play_by_play"
+   ]
+  },
+  {
+   "file": "src/routes/pitcharsenal.js",
+   "live": false,
+   "pages": [
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
+   ],
+   "path": "/stats/pitch_arsenal",
+   "reads_all_tables": false,
+   "tables": [
+    "pitch_arsenal_season"
    ]
   },
   {
@@ -2502,8 +2525,13 @@
    "kind": "derived",
    "manual_note": null,
    "name": "pitch_arsenal_season",
-   "pages": [],
-   "routes": [],
+   "pages": [
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
+   ],
+   "routes": [
+    "/stats/pitch_arsenal"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [

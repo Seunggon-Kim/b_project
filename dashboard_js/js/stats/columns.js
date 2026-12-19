@@ -176,10 +176,57 @@
   const PORDER = { bat: Object.keys(PBAT), pit: Object.keys(PPIT) };
   const PTABLES = { bat: PBAT, pit: PPIT };
 
-  /** 선수 칸 정의를 key 를 붙여 돌려줍니다. 없으면 null. */
+  // ===== 투구 탭 '구종' 묶음 칸(2026-12-19) =====
+  // 값은 GET /stats/pitch_arsenal(투수·시즌·구종 집계)을 metrics.attachArsenal 이 줄에 붙입니다.
+  // 칸이 많아 '사용자 지정' 고르기 목록(PORDER)에는 넣지 않습니다. 구속·무브먼트·VAA·릴리스는
+  // 추적된 공이 50구 이상일 때만 값이 있습니다. 정규시즌만 셉니다.
+  const PITCH_MIN = 50;
+  const MIN_NOTE = '\n그 구종 추적된 공이 ' + PITCH_MIN + '구 미만이면 비웁니다(2016 은 추적이 절반쯤).';
+  const REL_NOTE = '\n홈플레이트 뒤 꼭짓점에서 50ft(15.24m) 지점의 공 위치입니다. 실제로 손을 떠나는 곳보다 1m 남짓 앞이고, 익스텐션은 데이터에 없습니다.';
+  const VAA_DESC = '수직 진입각입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. 0 에 가까울수록 flat 합니다. 포심은 flat 할수록, 싱커는 로우존에서 steep 할수록 헛스윙이 많았습니다(야구공작소, KBO 2023~2024).';
+  const VAA_FORMULA = 'vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)';
+  // 요약의 구사율 칸입니다. [키, 코드, 화면 이름]
+  const PITCH_PCT = [['ff_pct', 'FF', '포심'], ['si_pct', 'SI', '싱커'], ['fc_pct', 'FC', '커터'],
+    ['sl_pct', 'SL', '슬라이더'], ['cu_pct', 'CU', '커브'], ['ch_pct', 'CH', '체인지업'], ['fs_pct', 'FS', '스플리터']];
+  const PITCH = {};
+  PITCH_PCT.forEach(function (p) {
+    PITCH[p[0]] = { label: p[2] + '%', kind: 'f1', range: false,
+      desc: '그 시즌 던진 공 가운데 ' + p[2] + (p[1] === 'FS' ? '(문자중계 포크)' : '') + ' 비율입니다.',
+      formula: p[2] + ' 공 수 ÷ 구종이 있는 모든 공 × 100' };
+  });
+  Object.assign(PITCH, {
+    ff_kmh: { label: '포심 km/h', kind: 'f1', range: false, desc: '포심 패스트볼 평균 구속입니다.' + MIN_NOTE },
+    ff_ivb: { label: '포심 수직', kind: 'f1', range: false, desc: '포심 패스트볼의 중력을 뺀 위아래 움직임 평균(cm)입니다. + 는 솟는 쪽입니다.' + MIN_NOTE },
+    ff_vaa: { label: '포심 VAA', kind: 'f2', range: false, desc: '포심 패스트볼의 ' + VAA_DESC + MIN_NOTE, formula: VAA_FORMULA },
+    rel_z: { label: '릴리스 높이', kind: 'f1', range: false, desc: '모든 구종을 합친 공 위치 높이 평균(cm, 지면 기준)입니다.' + REL_NOTE + '\n모든 구종을 합쳐 추적된 공이 50구 미만이면 비웁니다.' },
+    rel_x: { label: '릴리스 좌우', kind: 'f1', range: false, desc: '모든 구종을 합친 공 위치 좌우 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다.' + REL_NOTE + '\n모든 구종을 합쳐 추적된 공이 50구 미만이면 비웁니다.' },
+    pt_n: { label: '투구 수', kind: 'int', range: false, desc: '고른 구종으로 던진 공 수입니다.' },
+    pt_pct: { label: '%', kind: 'f1', range: false, desc: '그 시즌 던진 공 가운데 고른 구종의 비율입니다.', formula: '구종 공 수 ÷ 구종이 있는 모든 공 × 100' },
+    pt_kmh: { label: 'km/h', kind: 'f1', range: false, desc: '고른 구종의 평균 구속입니다.' + MIN_NOTE },
+    pt_ivb: { label: '수직(cm)', kind: 'f1', range: false, desc: '중력을 뺀 위아래 움직임 평균입니다(Induced). + 는 솟는 쪽입니다.' + MIN_NOTE },
+    pt_hb: { label: '수평(cm)', kind: 'f1', range: false, desc: '중력을 뺀 좌우 움직임 평균입니다. 포수 시점, + 는 1루 쪽입니다.' + MIN_NOTE },
+    pt_vaa: { label: 'VAA(°)', kind: 'f2', range: false, desc: VAA_DESC + '\n포심 패스트볼·싱커만 보입니다.' + MIN_NOTE, formula: VAA_FORMULA },
+    pt_rel_z: { label: '릴리스 높이', kind: 'f1', range: false, desc: '고른 구종의 공 위치 높이 평균(cm, 지면 기준)입니다.' + REL_NOTE + MIN_NOTE },
+    pt_rel_x: { label: '릴리스 좌우', kind: 'f1', range: false, desc: '고른 구종의 공 위치 좌우 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다.' + REL_NOTE + MIN_NOTE },
+  });
+  // 구종 고르기 목록입니다. [코드, 화면 이름] (빈 코드는 요약)
+  const PITCH_TYPES = [['', '요약'], ['FF', '포심 패스트볼'], ['SI', '싱커'], ['FC', '커터'], ['SL', '슬라이더'],
+    ['ST', '스위퍼'], ['CU', '커브'], ['CH', '체인지업'], ['FS', '스플리터']];
+  const VAA_TYPES = ['FF', 'SI'];
+
+  /** '구종' 묶음에서 보일 칸입니다. pt 가 빈 값이면 요약, 아니면 그 구종 칸(VAA 는 포심·싱커만). */
+  function pitchKeys(pt) {
+    if (!pt) return PITCH_PCT.map(p => p[0]).concat(['ff_kmh', 'ff_ivb', 'ff_vaa', 'rel_z', 'rel_x']);
+    return ['pt_n', 'pt_pct', 'pt_kmh', 'pt_ivb', 'pt_hb']
+      .concat(VAA_TYPES.includes(pt) ? ['pt_vaa'] : [])
+      .concat(['pt_rel_z', 'pt_rel_x']);
+  }
+
+  /** 선수 칸 정의를 key 를 붙여 돌려줍니다. 없으면 null. 투구 탭은 구종 칸도 찾습니다. */
   function pdef(tab, key) {
     const t = PTABLES[tab];
-    const d = t && Object.prototype.hasOwnProperty.call(t, key) ? t[key] : null;
+    let d = t && Object.prototype.hasOwnProperty.call(t, key) ? t[key] : null;
+    if (!d && tab === 'pit' && Object.prototype.hasOwnProperty.call(PITCH, key)) d = PITCH[key];
     return d ? Object.assign({ key: key }, d) : null;
   }
 
@@ -228,7 +275,8 @@
     }
   }
 
-  const api = { BAT, PIT, REC, ORDER, GROUPS, REC_KEYS, def, fmt, PBAT, PPIT, PGROUPS, PORDER, pdef };
+  const api = { BAT, PIT, REC, ORDER, GROUPS, REC_KEYS, def, fmt, PBAT, PPIT, PGROUPS, PORDER, pdef,
+    PITCH, PITCH_MIN, PITCH_PCT, PITCH_TYPES, VAA_TYPES, pitchKeys };
   TS.columns = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
