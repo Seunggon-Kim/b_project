@@ -1,5 +1,5 @@
 /*
- * 선수 분석 Percentile Rankings 카드의 '롤링' 탭(Savant Rolling xwOBA 모양, 2026-12-19)을 만드는
+ * 선수 분석 타자 프로필 카드 아래 '타격 흐름'(Savant Rolling xwOBA 모양, 2026-12-19)을 만드는
  * 순수 함수입니다. GET /players/:id/pa_log 의 타석 글자(codes)와 날짜(days)로 최근 N타석 wOBA·OPS 를
  * 한 타석씩 밀며 셉니다. 화면(DOM)에는 손대지 않습니다.
  * Savant 의 xwOBA 는 타구 속도·발사각이 없어 못 만들어 wOBA 를 씁니다. wRC+ 는 넣지 않습니다(evan).
