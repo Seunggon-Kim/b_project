@@ -94,16 +94,15 @@
                 <!-- Savant 식 Percentile Rankings 카드입니다. 1군 타자만 켭니다(setupBatPctCard). -->
                 <div class="pa-card pa-card--pct hidden" id="pa-pct-card">
                     <div class="pa-card-tabs">
-                        <!-- 두 탭이 시즌 고르기를 함께 씁니다. 롤링은 Savant Rolling xwOBA 모양(2026-12-19). -->
-                        <span class="pa-card-tabs-left" role="tablist">
-                            <button type="button" class="pa-card-tab pa-tab-btn active" data-pct-tab="pct" role="tab" aria-selected="true">Percentile Rankings</button>
-                            <button type="button" class="pa-card-tab pa-tab-btn" data-pct-tab="roll" role="tab" aria-selected="false">롤링</button>
-                        </span>
+                        <span class="pa-card-tab">Percentile Rankings</span>
                         <select id="pa-pct-season" class="pa-move-season" aria-label="Percentile Rankings·롤링 시즌"></select>
                     </div>
                     <div class="pa-card-body" id="pa-pct-body"></div>
-                    <div class="pa-card-body hidden" id="pa-roll-body">
-                        <div class="pa-roll-ctrl">
+                    <!-- 롤링 구역(Savant Rolling xwOBA 모양, 2026-12-19). 위 목록과 시즌 고르기를 함께 씁니다. -->
+                    <div class="pa-card-body pa-roll-body" id="pa-roll-body">
+                        <div class="pa-bp-group pa-roll-head">
+                            <span>롤링</span>
+                            <span class="pa-roll-ctrl">
                             <select id="pa-roll-window" class="pa-move-season" aria-label="롤링 구간">
                                 <option value="50">50타석</option>
                                 <option value="100" selected>100타석</option>
@@ -113,6 +112,7 @@
                                 <option value="woba">wOBA</option>
                                 <option value="ops">OPS</option>
                             </select>
+                            </span>
                         </div>
                         <div id="pa-roll-chart" class="pa-roll-chart"></div>
                         <p id="pa-roll-desc" class="pa-roll-desc"></p>
@@ -747,29 +747,11 @@
             }
         }
 
-        // ===== 롤링 탭(Savant Rolling xwOBA 모양, 2026-12-19) =====
-        // 고른 시즌 안의 타석만 이어서 최근 N타석 wOBA·OPS 를 그립니다(js/player-analytics/rolling.js).
-        // 탭은 주소에 남기지 않습니다(새로 고침하면 Percentile Rankings).
+        // ===== 롤링 구역(Savant Rolling xwOBA 모양, 2026-12-19) =====
+        // Percentile 목록 아래에 고른 시즌 안의 타석만 이어서 최근 N타석 wOBA·OPS 를 그립니다(js/player-analytics/rolling.js).
         let rollToken = 0;
-        const pctCard = { tab: 'pct', playerId: null };
-
-        function setPctTab(tab) {
-            pctCard.tab = tab === 'roll' ? 'roll' : 'pct';
-            document.querySelectorAll('#pa-pct-card [data-pct-tab]').forEach(b => {
-                const on = b.dataset.pctTab === pctCard.tab;
-                b.classList.toggle('active', on);
-                b.setAttribute('aria-selected', on ? 'true' : 'false');
-            });
-            document.getElementById('pa-pct-body').classList.toggle('hidden', pctCard.tab !== 'pct');
-            document.getElementById('pa-roll-body').classList.toggle('hidden', pctCard.tab !== 'roll');
-        }
-
-        /** 지금 탭을 고른 시즌으로 그립니다. 다른 탭은 그 탭을 열 때 그립니다. */
-        function loadPctTab() {
-            const season = Number(document.getElementById('pa-pct-season').value);
-            if (pctCard.tab === 'roll') loadRolling(pctCard.playerId, season);
-            else loadBatPct(pctCard.playerId, season);
-        }
+        let rollPlayerId = null;
+        const pctSeason = () => Number(document.getElementById('pa-pct-season').value);
 
         async function loadRolling(playerId, season) {
             const chart = document.getElementById('pa-roll-chart');
@@ -785,9 +767,7 @@
             const w = weights ? weights[season] || null : null;
             const label = R.METRICS[metric];
             const pa = log && log.codes ? log.codes.length : 0;
-            desc.textContent = metric === 'woba'
-                ? `최근 ${win}타석 wOBA 입니다. 계산식: (wBB·BB + wHBP·HBP + w1B·1B + w2B·2B + w3B·3B + wHR·HR) ÷ (AB + BB + SF + HBP), 가중치는 그 시즌 값(선수 통계와 같음). Savant 는 타구 속도로 만든 xwOBA 를 쓰지만 그 데이터가 없어 wOBA 로 그립니다. 점선은 그 시즌 리그 평균입니다. 정규시즌 ${pa}타석.`
-                : `최근 ${win}타석 OPS 입니다. 계산식: OBP + SLG, OBP = (H + BB + HBP) ÷ (AB + BB + HBP + SF), SLG = 루타 ÷ AB. 점선은 그 시즌 리그 평균입니다. 정규시즌 ${pa}타석.`;
+            desc.textContent = `최근 ${win}타석 ${label} 입니다. 점선은 그 시즌 리그 평균입니다. 정규시즌 ${pa}타석.`;
             if (!log) { chart.innerHTML = '<p class="pa-bp-empty">타석 기록을 불러오지 못했습니다.</p>'; return; }
             if (metric === 'woba' && !w) { chart.innerHTML = '<p class="pa-bp-empty">이 시즌 wOBA 가중치가 없습니다.</p>'; return; }
             const points = R.series(log.codes, log.days, w, { window: win, metric: metric });
@@ -807,17 +787,14 @@
             const select = document.getElementById('pa-pct-season');
             select.innerHTML = seasons.map(y => `<option value="${y}">${y}</option>`).join('');
             select.value = String(seasons[0]);
-            pctCard.playerId = playerId;
-            setPctTab('pct');
-            select.onchange = loadPctTab;
-            document.querySelectorAll('#pa-pct-card [data-pct-tab]').forEach(b => {
-                b.onclick = () => { if (b.dataset.pctTab !== pctCard.tab) { setPctTab(b.dataset.pctTab); loadPctTab(); } };
-            });
-            document.getElementById('pa-roll-window').onchange = loadPctTab;
-            document.getElementById('pa-roll-metric').onchange = loadPctTab;
+            rollPlayerId = playerId;
+            select.onchange = () => { loadBatPct(playerId, pctSeason()); loadRolling(playerId, pctSeason()); };
+            document.getElementById('pa-roll-window').onchange = () => loadRolling(rollPlayerId, pctSeason());
+            document.getElementById('pa-roll-metric').onchange = () => loadRolling(rollPlayerId, pctSeason());
             document.getElementById('pa-pct-card').classList.remove('hidden');
             document.querySelector('.player-details-grid').classList.add('pa-3col');
             loadBatPct(playerId, seasons[0]);
+            loadRolling(playerId, seasons[0]);
         }
 
         // 진행 중인 시즌이면 { teamGames: 팀 평균 치른 경기, fullGames: 정규 경기 수 }, 아니면 null 입니다.

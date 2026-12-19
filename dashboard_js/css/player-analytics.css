@@ -55,12 +55,11 @@
 .pa-tile-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .pa-card-tabs { display: flex; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary); }
 .pa-card-tab { padding: 0.55rem 1rem; font-size: 0.9rem; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -1px; }
-/* 카드 안 탭 버튼(Percentile Rankings · 롤링, 2026-12-19). 고르지 않은 탭은 흐린 글자·밑줄 없음 */
-button.pa-tab-btn { background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; font-family: inherit; color: var(--text-secondary); }
-button.pa-tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-button.pa-tab-btn:not(.active):hover { color: var(--text-primary); }
-/* 롤링 탭: 고르기 줄, 선 그래프(SVG, 카드 폭에 맞춤), 설명 */
-.pa-roll-ctrl { display: flex; gap: 0.5rem; justify-content: flex-end; margin-bottom: 0.25rem; }
+/* 롤링 구역(Percentile 목록 아래, 2026-12-19): 제목 줄(제목 + 고르기), 선 그래프(SVG, 카드 폭에 맞춤), 설명 */
+.pa-card-body.pa-roll-body { flex: 0 0 auto; padding-top: 0; }
+.pa-roll-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pa-roll-ctrl { display: flex; gap: 0.4rem; }
+.pa-roll-ctrl select { font-size: 0.75rem; padding-top: 0.1rem; padding-bottom: 0.1rem; }
 .pa-roll-chart { width: 100%; }
 .pa-roll-svg { display: block; width: 100%; height: auto; }
 .pa-roll-grid { stroke: var(--border-color); stroke-width: 1; }
