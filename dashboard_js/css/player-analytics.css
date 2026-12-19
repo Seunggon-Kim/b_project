@@ -57,7 +57,7 @@
 .pa-card-tab { padding: 0.55rem 1rem; font-size: 0.9rem; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -1px; }
 /* 타격 흐름(2026-12-19): 타자 프로필 카드 아래 빈자리(evan: 카드 높이 그대로). 제목은 카드 맨 위와 같은 파란 탭 줄
    (카드 양 끝까지), 그 아래 고르기 셋. 그래프 자리는 남는 높이만큼 늘고 SVG 는 그 위에 띄워 카드 높이 계산에 들지 않습니다. */
-.pa-roll { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin-top: 0.5rem; }
+.pa-roll { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin-top: 0.25rem; }
 .pa-roll-tabs { margin: 0 -0.75rem; border-top: 1px solid var(--border-color); }
 .pa-roll-ctrl { display: flex; gap: 0.35rem; margin-top: 0.5rem; }
 .pa-roll-ctrl .pa-move-season { flex: 1 1 0; min-width: 0; font-size: 0.78rem; padding: 0.15rem 1.5rem 0.15rem 0.45rem; }
@@ -151,8 +151,10 @@
 .pa-help { position: static; margin-left: 0.35rem; width: 1.15rem; height: 1.15rem; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1; cursor: help; }
 .pa-help::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 0.5rem; right: 0.5rem; z-index: 20; padding: 0.5rem 0.6rem; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); font-size: 0.82rem; font-weight: 400; line-height: 1.45; text-align: left; white-space: pre-line; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.12s; }
 .pa-help:not(.dismissed):hover::after, .pa-help:not(.dismissed):focus-visible::after, .pa-help.open:not(.dismissed)::after { opacity: 1; visibility: visible; }
-.pa-usage { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); }
-.pa-usage-title { margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
+.pa-usage { margin-top: 0.45rem; }  /* 예전 제목과 같은 높이가 되게(카드 높이 그대로, evan) */
+/* 제목: 타격 흐름(.pa-roll-tabs)과 같은 카드 양 끝까지의 파란 탭 줄 */
+.pa-usage-tabs { margin: 0 -0.75rem 0.25rem; border-top: 1px solid var(--border-color); }
+@media (max-width: 640px) { .pa-usage-tabs { margin: 0 -0.5rem 0.25rem; } }
 .pa-usage-head, .pa-usage-row { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 5rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.35rem; }
 .pa-usage-head { margin-bottom: 0.25rem; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
 .pa-usage-head span:first-child { text-align: right; }
