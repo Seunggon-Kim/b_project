@@ -53,9 +53,10 @@ test('타석이 구간보다 적으면 점이 없습니다', () => {
 
 test('리그 평균선: wOBA 는 그 시즌 리그 OBP, OPS 는 리그 타자 기록 합', () => {
   assert.equal(R.leagueLine('woba', W, null), 0.35);
+  // API 의 single 은 이름과 달리 안타 전체(H)입니다(metrics.js h: 'single'). 2루타 등을 또 더하면 안 됩니다.
   const lg = [
-    { single: 60, double: 20, triple: 2, home_run: 10, at_bat: 400, base_on_balls: 40, hit_by_pitch: 5, sacrifice_fly: 5, total_bases: 160 },
-    { single: 40, double: 10, triple: 0, home_run: 5, at_bat: 300, base_on_balls: 30, hit_by_pitch: 2, sacrifice_fly: 3, total_bases: 90 },
+    { single: 92, double: 20, triple: 2, home_run: 10, at_bat: 400, base_on_balls: 40, hit_by_pitch: 5, sacrifice_fly: 5, total_bases: 160 },
+    { single: 55, double: 10, triple: 0, home_run: 5, at_bat: 300, base_on_balls: 30, hit_by_pitch: 2, sacrifice_fly: 3, total_bases: 90 },
   ];
   const obp = (92 + 55 + 70 + 7) / (700 + 70 + 7 + 8);
   assert.equal(R.leagueLine('ops', W, lg).toFixed(6), (obp + 250 / 700).toFixed(6));

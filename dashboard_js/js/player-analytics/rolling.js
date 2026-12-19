@@ -89,13 +89,16 @@
     return out;
   }
 
-  /** 리그 평균선입니다. wOBA 는 그 시즌 리그 OBP(이 사이트 wOBA 는 리그 OBP 에 맞춤), OPS 는 리그 타자 기록 합. */
+  /**
+   * 리그 평균선입니다. wOBA 는 그 시즌 리그 OBP(이 사이트 wOBA 는 리그 OBP 에 맞춤), OPS 는 그 시즌 전체 타자 기록 합.
+   * API 의 single 은 이름과 달리 안타 전체(H)입니다(stats/metrics.js 의 h: 'single'). 2루타·3루타·홈런을 또 더하지 않습니다.
+   */
   function leagueLine(metric, w, leagueBatters) {
     if (metric !== 'ops') return w ? num(w.OBP) : null;
     if (!leagueBatters || !leagueBatters.length) return null;
     const t = { h: 0, ab: 0, bb: 0, hbp: 0, sf: 0, tb: 0 };
     leagueBatters.forEach(function (r) {
-      t.h += (num(r.single) || 0) + (num(r.double) || 0) + (num(r.triple) || 0) + (num(r.home_run) || 0);
+      t.h += num(r.single) || 0;
       t.ab += num(r.at_bat) || 0;
       t.bb += num(r.base_on_balls) || 0;
       t.hbp += num(r.hit_by_pitch) || 0;
