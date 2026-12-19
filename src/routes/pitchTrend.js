@@ -262,6 +262,22 @@ export const PITCH_TREND_ZONES_SQL = `
   WHERE pitcher_ID = ?
 `;
 
+// 타자 화면(?role=batter)의 구종·존 가치입니다(2026-12-20, batter_pitch_run_value.py 가 매일 계산).
+// 같은 공·같은 계산이고 부호는 타자 쪽(득점을 만들면 +)입니다. throws(상대 투수 손)를 stands
+// 자리에 넣어 shapeTrendValues 가 그대로 n_l·rv_l(좌투 상대)·n_r·rv_r(우투 상대)로 묶습니다.
+export const BATTER_TREND_VALUES_SQL = `
+  SELECT season, pitch_type, throws AS stands, n, rv
+  FROM batter_pitch_run_value
+  WHERE batter_ID = ?
+  ORDER BY season, pitch_type, stands
+`;
+
+export const BATTER_TREND_ZONES_SQL = `
+  SELECT season, zone, n, rv
+  FROM batter_pitch_run_value_zone
+  WHERE batter_ID = ?
+`;
+
 const ZONE_ORDER = { heart: 0, shadow: 1, chase: 2, waste: 3 };
 
 /** 존 행을 시즌, heart·shadow·chase·waste 순으로, rv 는 소수 첫째 자리로 냅니다. */
@@ -375,7 +391,7 @@ export async function pitchTrend(request, env, ctx, params) {
     return json({ detail: "by 는 'count'·'month'·'game' 만 받습니다" }, 400);
   }
   // ?role=batter 는 타자가 상대한 공입니다(bat_side 칸 = 상대 투수 손, 유리·불리 = 타자 기준).
-  // 구종 가치는 투수 기준 표뿐이라 타자 응답의 values·zones 는 빈 배열입니다(2026-12-20).
+  // 타자 응답의 values·zones 는 타자 쪽 구종 가치 표(batter_pitch_run_value·_zone)입니다(2026-12-20).
   const role = q.get('role');
   if (role !== null && role !== 'batter') return json({ detail: "role 은 'batter' 만 받습니다" }, 400);
   const mode = by || 'season';
@@ -413,8 +429,8 @@ export async function pitchTrend(request, env, ctx, params) {
       rows = shapeTrendRows((await db.prepare(plainQ).bind(...binds).all()).results, keys);
     }
     const batter = role === 'batter';
-    const values = batter ? { results: [] } : await db.prepare(PITCH_TREND_VALUES_SQL).bind(pid).all();
-    const zones = batter ? { results: [] } : await db.prepare(PITCH_TREND_ZONES_SQL).bind(pid).all();
+    const values = await db.prepare(batter ? BATTER_TREND_VALUES_SQL : PITCH_TREND_VALUES_SQL).bind(pid).all();
+    const zones = await db.prepare(batter ? BATTER_TREND_ZONES_SQL : PITCH_TREND_ZONES_SQL).bind(pid).all();
     const res = json({
       player_id: params.id,
       rows,

@@ -137,7 +137,33 @@
     { key: 'rv', group: '구종 가치', label: '구종 가치 (점)', tip: '이 구종으로 던진 공의 득점 가치 합입니다. 실점을 막으면 + 입니다. 카운트를 고르면 쓸 수 없습니다.',
       v: function (s) { return s.rv_n > 0 ? s.rv : null; }, note: function (s) { return comma(s.rv_n) + '구'; } },
   ];
-  function metric(key) { return METRICS.find(function (m) { return m.key === key; }) || METRICS[0]; }
+  // 타자 화면(선수 분석 타자 '시즌별 구종 추이', 2026-12-20): 같은 합계를 '그 타자가 상대한 공'으로 읽습니다.
+  // 응답의 bat_side 칸은 상대 투수 손, 카운트 유리·불리는 타자 기준입니다(API ?role=batter). setRole 로 바꿉니다.
+  let ROLE = 'pitcher';
+  function setRole(r) { ROLE = r === 'batter' ? 'batter' : 'pitcher'; }
+  const BATTER_METRIC = {
+    pct: { tip: '그 시즌(월·경기 단위면 그 달·그 경기, 고른 투수 손·카운트 안) 이 타자가 상대한 모든 공 가운데 이 구종의 비율입니다.' },
+    n: { label: '본 공 수', tip: '이 타자가 상대한 이 구종 공 수입니다.' },
+    h: { tip: '이 구종으로 끝난 타석에서 친 안타 수입니다(1루타·2루타·3루타·홈런).' },
+    b1: { tip: '이 구종으로 끝난 타석에서 친 1루타 수입니다(내야안타·번트 안타 포함).' },
+    b2: { tip: '이 구종으로 끝난 타석에서 친 2루타 수입니다.' },
+    b3: { tip: '이 구종으로 끝난 타석에서 친 3루타 수입니다.' },
+    hr: { tip: '이 구종으로 끝난 타석에서 친 홈런 수입니다.' },
+    spd: { tip: '이 타자가 상대한 이 구종의 평균 구속입니다.' },
+  };
+  /** 타자 화면이면 표·설명의 투수 쪽 말을 타자 쪽으로 바꿉니다(던진 공 → 상대한 공, 부호는 득점을 만들면 +). */
+  function rt(text) {
+    if (ROLE !== 'batter' || !text) return text;
+    return text.replace(/이 구종으로 던진 공/g, '상대한 이 구종 공').replace(/(으로|로) 던진 공/g, '$1 들어온 공')
+      .replace(/던진 공/g, '상대한 공')
+      .replace(/실점을 막으면 \+/g, '득점을 만들면 +');
+  }
+  function adj(m) {
+    const o = ROLE === 'batter' && BATTER_METRIC[m.key];
+    const r = o ? Object.assign({}, m, o) : m;
+    return ROLE === 'batter' ? Object.assign({}, r, { tip: rt(r.tip) }) : r;
+  }
+  function metric(key) { return adj(METRICS.find(function (m) { return m.key === key; }) || METRICS[0]); }
   /** 설명 글자를 HTML 로 바꿉니다. 먼저 이스케이프하고 **…** 만 굵게(<b>) 합니다. */
   function tipHtml(text) { return esc(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
 
@@ -519,6 +545,18 @@
     ['Whiff%', 'whiff', 'Whiff%\n헛스윙 ÷ 스윙 × 100 입니다.', function (s) { return p1(s.wh, s.sw); }],
     ['PutAway%', null, 'PutAway%\n2스트라이크에서 던진 공 가운데 삼진으로 끝난 비율입니다(Savant).\n계산식: 2스트라이크 삼진 ÷ 2스트라이크 공 × 100', function (s) { return p1(s.ts_so, s.ts_n); }],
   ];
+  // 타자 화면 머리글입니다(상대 투수 손·받은 공).
+  const BATTER_TCOL = {
+    '#': ['#', '#\n이 타자가 상대한 이 구종 공 수입니다.'],
+    '# RHB': ['# RHP', '# RHP\n우투수에게 받은 공 수입니다.'],
+    '# LHB': ['# LHP', '# LHP\n좌투수에게 받은 공 수입니다.'],
+    '%': ['%', '%\n그 시즌 이 타자가 상대한 모든 공 가운데 이 구종의 비율입니다.'],
+    'PutAway%': ['PutAway%', 'PutAway%\n2스트라이크에서 받은 공 가운데 삼진으로 끝난 비율입니다.\n계산식: 2스트라이크 삼진 ÷ 2스트라이크 공 × 100'],
+  };
+  function tcols() {
+    if (ROLE !== 'batter') return TCOLS;
+    return TCOLS.map(function (c) { const o = BATTER_TCOL[c[0]]; return o ? [o[0], c[1], o[1], c[3]] : c; });
+  }
   const TB_SEASONS = 3;
 
   /**
@@ -532,7 +570,7 @@
     const hasBc = rows.some(function (r) { return r.bc; });
     const hasHbp = rows.some(function (r) { return r.hbp !== undefined && r.hbp !== null; });
     const hasW = !!weights && Object.keys(weights).length > 0;
-    const cols = TCOLS.filter(function (c) {
+    const cols = tcols().filter(function (c) {
       if (c[0] === 'PutAway%') return hasBc;
       if (c[0] === 'wOBA') return hasHbp && hasW;
       // VAA 는 구종별에서만 둡니다(묶음·모든 공이면 포심·싱커만 섞인 평균이라 묶음 값처럼 읽힘).
@@ -703,7 +741,8 @@
         if (!(num(r.season) >= PD_FIRST)) return;
         Object.keys(L).forEach(function (f) { L[f] += num(r[f]) || 0; });
       });
-      h += '<tr class="pa-tb-league"><td data-tip="KBO\n2017~ KBO 모든 투수의 공을 같은 기준으로 합친 값입니다(Savant 의 MLB 줄).">KBO</td>';
+      h += '<tr class="pa-tb-league"><td data-tip="KBO\n2017~ KBO 모든 ' + (ROLE === 'batter' ? '타자' : '투수')
+        + '의 공을 같은 기준으로 합친 값입니다(Savant 의 MLB 줄).">KBO</td>';
       cols.forEach(function (c, i) { h += '<td>' + (i === 0 ? '' : esc(c[2](L))) + '</td>'; });
       h += '</tr>';
     }
@@ -753,7 +792,7 @@
   /** 지표 고르기 칸의 option 글자입니다(묶음은 optgroup). */
   function metricOptionsHtml(hasWoba) {
     let html = '', group = null;
-    METRICS.forEach(function (m) {
+    METRICS.map(adj).forEach(function (m) {
       if (m.needsW && !hasWoba) return;  // wOBA: 응답에 hbp 가 있고 시즌 가중치를 받았을 때만
       if (m.group !== group) {
         if (group) html += '</optgroup>';
@@ -766,7 +805,10 @@
     return html + (group ? '</optgroup>' : '');
   }
 
-  const api = { METRICS, metric, tipHtml, metricOk, aggregate, series, fmt, chartSvg, legendHtml, metricOptionsHtml, countOptionsHtml, tableHtml, rvTableHtml, pdTableHtml, prvTableHtml,
+  // 표 글자는 타자 화면이면 rt 로 말을 바꿉니다.
+  const wrap = function (f) { return function () { return rt(f.apply(null, arguments)); }; };
+  const api = { METRICS, metric, setRole, tipHtml, metricOk, aggregate, series, fmt, chartSvg, legendHtml, metricOptionsHtml, countOptionsHtml,
+    tableHtml: wrap(tableHtml), rvTableHtml: wrap(rvTableHtml), pdTableHtml: wrap(pdTableHtml), prvTableHtml: wrap(prvTableHtml),
     groupOf, groupNoteHtml, typeOptionsHtml, seasonOptionsHtml, fromCols };
   PA.trend = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

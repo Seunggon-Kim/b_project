@@ -52,6 +52,8 @@ ENTRYPOINTS = {
         "data_collection/pitch_arsenal_season.py",
         # 타자 PBP 보탬 기록(도루·본 공 등, 선수 분석 타자 표, 2026-12-20).
         "data_collection/batter_season_extra.py",
+        # 타자 쪽 구종 가치(구종별·존별 Run Value, 2026-12-20).
+        "data_collection/batter_pitch_run_value.py",
         # 공식 기록은 브라우저 없이 HTTP 로 읽습니다.
         "data_collection/official_stats_http.py",
         "data_collection/csv_to_d1.py",

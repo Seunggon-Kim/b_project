@@ -196,6 +196,45 @@ def add_discipline(d, r):
 
 
 # 타자별 시즌 합계입니다(2026-10-11, /stats/batter_values, 타자 Percentile Rankings).
+def pitcher_hand(throws):
+    """상대 투수 손입니다(원천 '좌'·'우', 빈 값은 우투로 봄, bat_side 와 같은 기본)."""
+    return "L" if throws == "좌" else "R"
+
+
+def batter_pitch_values(halves, re):
+    """타자 x 구종 x 상대 투수 손 가치입니다(2026-12-20, 선수 분석 타자 구종별 Run Value).
+
+    pitch_values 와 같은 공·같은 값을 타자 쪽 부호(득점을 만들면 +)로 더합니다. 타자 ID 가
+    비었거나 0 이하(자리 채움)인 공은 누구 몫인지 몰라 뺍니다. 한 타자의 구종·손 합은
+    batter_values 의 rv 와 같습니다(0 이하 ID 만 다름).
+    """
+    out = {}
+    for r, delta in pitch_deltas(halves, re):
+        b = r.get("batter_ID")
+        if b is None or int(b) <= 0:
+            continue
+        acc = out.setdefault((int(b), r["pitch_type"], pitcher_hand(r.get("throws"))), [0, 0.0])
+        acc[0] += 1
+        acc[1] += delta
+    return out
+
+
+def batter_zone_values(halves, re):
+    """타자 x 공격 존 가치입니다(타자 쪽 부호). 위치 없는 공은 뺍니다(zone_values 와 같은 규칙)."""
+    out = {}
+    for r, delta in pitch_deltas(halves, re):
+        b = r.get("batter_ID")
+        if b is None or int(b) <= 0:
+            continue
+        z = zone_of(r)
+        if z is None:
+            continue
+        acc = out.setdefault((int(b), z), [0, 0.0])
+        acc[0] += 1
+        acc[1] += delta
+    return out
+
+
 BATTER_KEYS = ("pa_n", "n", "rv", "pd_n", "sw", "wh", "z_n", "o_n", "z_sw", "o_sw")
 
 

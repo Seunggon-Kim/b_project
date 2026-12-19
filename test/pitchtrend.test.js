@@ -442,7 +442,9 @@ test('VAA 는 직구·투심·싱커만, vaa 칸(MySQL 생성 칸)이 있는 공
 test('?role=batter: 그 타자가 상대한 공, bat_side 칸은 상대 투수 손, 유리·불리는 타자 기준', async () => {
   const db = fakeDb((sql) => {
     if (sql.includes('FROM players')) return [PLAYER];
-    if (sql.includes('FROM pitch_run_value')) throw new Error('타자 응답은 구종 가치 표를 읽지 않습니다');
+    if (sql.includes('FROM batter_pitch_run_value_zone')) return [{ season: 2026, zone: 'heart', n: 10, rv: 1.26 }];
+    if (sql.includes('FROM batter_pitch_run_value')) return [{ season: 2026, pitch_type: '직구', stands: 'L', n: 4, rv: 0.52 }];
+    if (sql.includes('FROM pitch_run_value')) throw new Error('타자 응답은 투수 구종 가치 표를 읽지 않습니다');
     if (sql.includes('GROUP_CONCAT')) return [{ n: 1, j: JSON.stringify(TREND_KEYS.map((k) => OBJ[k])) }];
     throw new Error(`예상 밖 질의: ${sql}`);
   });
@@ -450,8 +452,9 @@ test('?role=batter: 그 타자가 상대한 공, bat_side 칸은 상대 투수 �
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.deepEqual(body.rows, [OBJ]);
-  assert.deepEqual(body.values, []);
-  assert.deepEqual(body.zones, []);
+  assert.deepEqual(body.values, [{ season: 2026, pitch_type: '직구', n_l: 4, rv_l: 0.5, n_r: 0, rv_r: 0 }]);
+  assert.equal(body.zones.length, 1);
+  assert.ok(db.calls.some((c) => /FROM batter_pitch_run_value\s+WHERE batter_ID = \?/.test(c.sql)));
   const q = db.calls.find((c) => c.sql.includes('GROUP_CONCAT')).sql;
   assert.match(q, /WHERE pbp\.batter_ID = \?/);
   assert.doesNotMatch(q, /pbp\.pitcher_ID = \?/);

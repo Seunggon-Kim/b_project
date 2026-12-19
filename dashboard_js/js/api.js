@@ -163,9 +163,11 @@ class API {
     }
 
     /** 시즌별 구종 추이 합계를 볼카운트(bc '0-0'…'3-2')까지 나눠 받습니다(?by=count). 묶음 cnt·hbp·sf 도 들어 있습니다. */
-    static async getPitchTrendByCount(playerId) {
+    // role 이 'batter' 면 그 타자가 상대한 공입니다(bat_side = 상대 투수 손, 타자 기준 유리·불리, 2026-12-20).
+    static async getPitchTrendByCount(playerId, role) {
         try {
-            const response = await fetch(`${API_BASE_URL}/players/${playerId}/pitch_trend?by=count`);
+            const r = role === 'batter' ? '&role=batter' : '';
+            const response = await fetch(`${API_BASE_URL}/players/${playerId}/pitch_trend?by=count${r}`);
             if (!response.ok) return { rows: [], values: [] };
             return await response.json();
         } catch (error) {
@@ -199,9 +201,10 @@ class API {
     }
 
     /** 월·경기 단위 구종 추이입니다(by = 'month' | 'game'). 응답은 cols(키 목록) + rows(값 배열) 모양입니다. */
-    static async getPitchTrendPeriod(playerId, by) {
+    static async getPitchTrendPeriod(playerId, by, role) {
         try {
-            const response = await fetch(`${API_BASE_URL}/players/${playerId}/pitch_trend?by=${encodeURIComponent(by)}`);
+            const r = role === 'batter' ? '&role=batter' : '';
+            const response = await fetch(`${API_BASE_URL}/players/${playerId}/pitch_trend?by=${encodeURIComponent(by)}${r}`);
             if (!response.ok) return { cols: [], rows: [] };
             return await response.json();
         } catch (error) {

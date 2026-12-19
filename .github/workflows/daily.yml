@@ -169,6 +169,22 @@ jobs:
           python data_collection/record_job_run.py --job batter_extra \
             --status ${{ steps.batter_extra.outcome == 'success' && 'ok' || (steps.batter_extra.outcome == 'skipped' && 'skip' || 'fail') }}
 
+      # --- 2-6. 타자 쪽 구종 가치 ----------------------------------------
+      # 구종 가치와 같은 계산으로 타자 x 구종 x 상대 투수 손, 타자 x 공격 존 합을
+      # 만듭니다(MySQL batter_pitch_run_value·_zone, 시즌 단위로 지우고 넣음).
+      # 선수 분석 타자 구종별·존별 Run Value 가 읽습니다(2026-12-20).
+      - name: 타자 구종 가치 계산
+        id: batter_values_pitch
+        continue-on-error: true
+        run: python data_collection/batter_pitch_run_value.py --current
+
+      - name: 타자 구종 가치 결과 기록
+        if: always()
+        continue-on-error: true
+        run: |
+          python data_collection/record_job_run.py --job batter_values_pitch \
+            --status ${{ steps.batter_values_pitch.outcome == 'success' && 'ok' || (steps.batter_values_pitch.outcome == 'skipped' && 'skip' || 'fail') }}
+
       # --- KBO 사이트 수집: 멈춤, 네이버로 대신함 ---------------------
       # 2026-10-14 시행 KBO 이용약관 제14조 차항(크롤링 등 자동화 수집 금지)에
       # 따라 KBO 사이트(koreabaseball.com)를 읽는 단계를 뺐습니다: 퓨처스 일정,

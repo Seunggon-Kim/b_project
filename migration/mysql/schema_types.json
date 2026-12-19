@@ -2061,5 +2061,59 @@
    ]
   ],
   "renumber": null
+ },
+ "batter_pitch_run_value": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "batter_ID",
+    "int"
+   ],
+   [
+    "pitch_type",
+    "text"
+   ],
+   [
+    "throws",
+    "text"
+   ],
+   [
+    "n",
+    "int"
+   ],
+   [
+    "rv",
+    "double"
+   ]
+  ],
+  "renumber": null
+ },
+ "batter_pitch_run_value_zone": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "batter_ID",
+    "int"
+   ],
+   [
+    "zone",
+    "text"
+   ],
+   [
+    "n",
+    "int"
+   ],
+   [
+    "rv",
+    "double"
+   ]
+  ],
+  "renumber": null
  }
 }

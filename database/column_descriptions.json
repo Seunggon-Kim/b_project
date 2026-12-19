@@ -38,7 +38,9 @@
         "pitch_run_value_zone",
         "plate_discipline_league",
         "batter_run_value",
-        "batter_season_extra"
+        "batter_season_extra",
+        "batter_pitch_run_value",
+        "batter_pitch_run_value_zone"
       ]
     },
     {
@@ -830,6 +832,31 @@
         "roe": "실책으로 출루한 타석(타석 결과 '실책', 희생 실책 제외)",
         "gidpo": "병살 기회(타석이 끝난 행 기준 1루 주자 있고 2아웃 전)",
         "updated_at": "계산한 때(UTC)"
+      }
+    },
+    "batter_pitch_run_value": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "타자·시즌·구종·상대 투수 손마다 구종 가치(Run Value) 합입니다(2016~). pitch_run_value 와 같은 공·같은 계산이고 부호는 타자 쪽(득점을 만들면 +)입니다. 선수 분석 타자 '구종별 Run Value' 가 읽습니다.",
+      "update_freq": "매일 03:33 (daily, 올 시즌)",
+      "columns": {
+        "season": "시즌 연도",
+        "batter_ID": "타자 선수 ID",
+        "pitch_type": "원천 구종 이름(직구·슬라이더 등)",
+        "throws": "상대 투수 손(L 좌투, R 우투)",
+        "n": "가치를 잰 공 수",
+        "rv": "가치 합(점, 득점을 만들면 +)"
+      }
+    },
+    "batter_pitch_run_value_zone": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "타자·시즌·공격 존(heart·shadow·chase·waste)마다 구종 가치 합입니다(2016~, 위치 없는 공 제외). 선수 분석 타자 'Batting Run Value (존별)' 가 읽습니다.",
+      "update_freq": "매일 03:33 (daily, 올 시즌)",
+      "columns": {
+        "season": "시즌 연도",
+        "batter_ID": "타자 선수 ID",
+        "zone": "공격 존(heart·shadow·chase·waste)",
+        "n": "가치를 잰 공 수",
+        "rv": "가치 합(점, 득점을 만들면 +)"
       }
     }
   }

@@ -683,3 +683,25 @@ CREATE TABLE `batter_season_extra` (
   PRIMARY KEY (`season`, `player_id`),
   KEY `idx_player` (`player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 타자 쪽 구종 가치(2026-12-20, migration/mysql/batter_pitch_run_value.sql).
+CREATE TABLE `batter_pitch_run_value` (
+  `season` SMALLINT NOT NULL,
+  `batter_ID` INT NOT NULL,
+  `pitch_type` VARCHAR(20) NOT NULL,
+  `throws` CHAR(1) NOT NULL,
+  `n` INT NOT NULL,
+  `rv` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `batter_ID`, `pitch_type`, `throws`),
+  KEY `idx_batter` (`batter_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `batter_pitch_run_value_zone` (
+  `season` SMALLINT NOT NULL,
+  `batter_ID` INT NOT NULL,
+  `zone` VARCHAR(8) NOT NULL,
+  `n` INT NOT NULL,
+  `rv` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `batter_ID`, `zone`),
+  KEY `idx_batter` (`batter_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
