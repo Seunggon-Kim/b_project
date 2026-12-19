@@ -126,6 +126,18 @@ class API {
         }
     }
 
+    /** 타자의 시즌 타석 결과(글자 codes, 날짜 days, 롤링 탭). 실패하면 null. */
+    static async getPaLog(playerId, season) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/players/${encodeURIComponent(playerId)}/pa_log?season=${season}`);
+            if (!response.ok) return null;
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching PA log:', error);
+            return null;
+        }
+    }
+
     /** 시즌별 구종 추이 합계(시즌 × 구종 × 타자 손 × 카운트). 없거나 실패하면 빈 rows. */
     static async getPitchTrend(playerId) {
         try {

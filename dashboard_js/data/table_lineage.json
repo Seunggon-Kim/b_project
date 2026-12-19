@@ -844,6 +844,7 @@
     "/photo/:id",
     "/players/:id",
     "/players/:id/arsenal",
+    "/players/:id/pa_log",
     "/players/:id/pitch_trend",
     "/players/:id/pitch_values",
     "/players/:id/usage",
@@ -1184,6 +1185,18 @@
     "kbo_official_pitcher_stats",
     "play_by_play",
     "players"
+   ]
+  },
+  {
+   "file": "src/routes/palog.js",
+   "live": false,
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "path": "/players/:id/pa_log",
+   "reads_all_tables": false,
+   "tables": [
+    "play_by_play"
    ]
   },
   {
@@ -2619,6 +2632,7 @@
    "routes": [
     "/players/:id",
     "/players/:id/arsenal",
+    "/players/:id/pa_log",
     "/players/:id/pitch_trend",
     "/players/:id/usage",
     "/players/search",

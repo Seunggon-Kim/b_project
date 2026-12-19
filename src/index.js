@@ -16,6 +16,7 @@ import {
   statsSeasons, statsRegulation, statsBatters, statsPitchers,
 } from './routes/stats.js';
 import { pitchArsenal } from './routes/pitcharsenal.js';
+import { paLog } from './routes/palog.js';
 import { dbTables, dbTable, dbTableCsv } from './routes/dbexplorer.js';
 import { purgeCache } from './routes/admin.js';
 import { jobsStatus } from './routes/jobs.js';
@@ -86,6 +87,7 @@ router.add('GET', '/players/:id/usage', playerUsage);
 router.add('GET', '/players/:id/pitch_values', pitchValues);
 // 시즌별 구종 추이(시즌·구종·타자 손·카운트 합계 + 구종 가치). 선수 분석 선 그래프 카드.
 router.add('GET', '/players/:id/pitch_trend', pitchTrend);
+router.add('GET', '/players/:id/pa_log', paLog);
 router.add('GET', '/stats/team_range', statsTeamRange);
 // 투수 손별 리그 평균 무브먼트입니다. 선수 분석 무브먼트 카드의 비교 기준입니다.
 // 캐시 수명은 라우트가 시즌을 보고 직접 붙입니다(지난 시즌 30일, 올해 하루).
