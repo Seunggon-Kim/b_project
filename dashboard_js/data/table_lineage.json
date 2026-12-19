@@ -18,6 +18,10 @@
   },
   {
    "from": "job:daily",
+   "to": "table:pitch_arsenal_season"
+  },
+  {
+   "from": "job:daily",
    "to": "table:pitch_run_value"
   },
   {
@@ -310,6 +314,10 @@
   },
   {
    "from": "table:play_by_play",
+   "to": "table:pitch_arsenal_season"
+  },
+  {
+   "from": "table:play_by_play",
    "to": "table:pitch_run_value"
   },
   {
@@ -544,6 +552,16 @@
     },
     {
      "name": "구종 가치 결과 기록",
+     "script": "data_collection/record_job_run.py",
+     "status_key": null
+    },
+    {
+     "name": "구종 집계 계산",
+     "script": "data_collection/pitch_arsenal_season.py",
+     "status_key": "pitch_arsenal"
+    },
+    {
+     "name": "구종 집계 결과 기록",
      "script": "data_collection/record_job_run.py",
      "status_key": null
     },
@@ -815,6 +833,7 @@
    "routes": [
     "/db/table/:name",
     "/games",
+    "/photo/:id",
     "/players/:id",
     "/players/:id/arsenal",
     "/players/:id/pitch_trend",
@@ -913,6 +932,7 @@
     "kbo_run_values_by_season",
     "kbo_woba_weights_by_season",
     "korean_series_champion",
+    "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
     "plate_discipline_league",
@@ -954,6 +974,7 @@
     "kbo_run_values_by_season",
     "kbo_woba_weights_by_season",
     "korean_series_champion",
+    "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
     "plate_discipline_league",
@@ -997,6 +1018,7 @@
     "kbo_run_values_by_season",
     "kbo_woba_weights_by_season",
     "korean_series_champion",
+    "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
     "plate_discipline_league",
@@ -1111,6 +1133,18 @@
    "path": "/ops/storage",
    "reads_all_tables": false,
    "tables": []
+  },
+  {
+   "file": "src/routes/photo.js",
+   "live": false,
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "path": "/photo/:id",
+   "reads_all_tables": false,
+   "tables": [
+    "player_photos"
+   ]
   },
   {
    "file": "src/routes/players.js",
@@ -1731,6 +1765,26 @@
    "stop_reason": "2026-10-14 시행 KBO 이용약관 제14조 차항(크롤링 등 자동화 수집 금지)에 따라 KBO 사이트(koreabaseball.com)를 읽는 수집을 멈췄습니다. 표에는 멈추기 전까지 받은 값이 남아 있습니다.",
    "stopped": true,
    "writes": []
+  },
+  {
+   "desc": "올 시즌 정규시즌 PBP 를 투수·구종마다 묶어 공 수·평균 구속·무브먼트·VAA·릴리스 위치(홈에서 50ft)를 MySQL 에 넣습니다. 선수 통계 투구 탭 구종 묶음이 읽습니다. 2016~2026 은 처음 만들 때(2026-12-19) 한 번 채운 값입니다.",
+   "jobs": [
+    "daily"
+   ],
+   "note": "MySQL 에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "path": "data_collection/pitch_arsenal_season.py",
+   "reads": [
+    "play_by_play"
+   ],
+   "sources": [],
+   "status_keys": {
+    "daily": "pitch_arsenal"
+   },
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "writes": [
+    "pitch_arsenal_season"
+   ]
   },
   {
    "desc": "올 시즌 정규시즌 PBP 로 기대 득점 표(주자·아웃·볼카운트 288가지)를 만들고, 공 하나마다 기대 득점이 얼마나 바뀌었는지로 투수·구종·타자 손별 구종 가치와 공격 존(Heart·Shadow·Chase·Waste)별 가치, 리그 선구(Plate Discipline) 시즌 합계, 타자별 시즌 가치(Batting Run Value)·선구 개수를 계산해 MySQL 에 넣습니다. 2016~2025는 처음 만들 때(구종 가치 2026-10-04, 타자 표 2026-10-11) 한 번 채운 값입니다.",
@@ -2444,6 +2498,23 @@
    "derived_from": [
     "play_by_play"
    ],
+   "desc": "투수·시즌·구종마다 공 수와 평균 구속·무브먼트·VAA·릴리스 위치를 미리 묶은 표로, 2016년부터 정규시즌만 셉니다. 선수 통계 구종 묶음이 읽습니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "pitch_arsenal_season",
+   "pages": [],
+   "routes": [],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "data_collection/pitch_arsenal_season.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "play_by_play"
+   ],
    "desc": "투수·구종·타자 손별로 공 하나하나가 실점을 얼마나 막았는지(던진 뒤 기대 득점 변화 + 그 공의 득점)를 더한 구종 가치 표로, 2016년부터 정규시즌만 셉니다.",
    "kind": "derived",
    "manual_note": null,
@@ -2548,7 +2619,9 @@
    "pages": [
     "pages/player-analytics.html"
    ],
-   "routes": [],
+   "routes": [
+    "/photo/:id"
+   ],
    "stop_reason": null,
    "stopped": false,
    "written_by": []

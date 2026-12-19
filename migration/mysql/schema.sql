@@ -589,6 +589,23 @@ CREATE TABLE `pitch_run_value` (
   `rv` DOUBLE NOT NULL,
   PRIMARY KEY (`season`, `pitcher_ID`, `pitch_type`, `stands`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 투수·시즌·구종 집계(2026-12-19, migration/mysql/pitch_arsenal_season.sql).
+CREATE TABLE `pitch_arsenal_season` (
+  `season` SMALLINT NOT NULL,
+  `pitcher_ID` INT UNSIGNED NOT NULL,
+  `pitch_code` VARCHAR(4) NOT NULL,
+  `n` INT NOT NULL,
+  `n_trk` INT NOT NULL,
+  `speed` DOUBLE,
+  `pfx_x_cm` DOUBLE,
+  `pfx_z_cm` DOUBLE,
+  `vaa` DOUBLE,
+  `rel_x_cm` DOUBLE,
+  `rel_z_cm` DOUBLE,
+  `updated_at` VARCHAR(32),
+  PRIMARY KEY (`season`, `pitcher_ID`, `pitch_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE `pitch_run_value_zone` (
   `season` SMALLINT NOT NULL,
   `pitcher_ID` INT NOT NULL,

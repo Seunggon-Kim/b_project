@@ -1895,5 +1895,58 @@
    ]
   ],
   "renumber": null
+ },
+ "pitch_arsenal_season": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "pitcher_ID",
+    "int"
+   ],
+   [
+    "pitch_code",
+    "text"
+   ],
+   [
+    "n",
+    "int"
+   ],
+   [
+    "n_trk",
+    "int"
+   ],
+   [
+    "speed",
+    "double"
+   ],
+   [
+    "pfx_x_cm",
+    "double"
+   ],
+   [
+    "pfx_z_cm",
+    "double"
+   ],
+   [
+    "vaa",
+    "double"
+   ],
+   [
+    "rel_x_cm",
+    "double"
+   ],
+   [
+    "rel_z_cm",
+    "double"
+   ],
+   [
+    "updated_at",
+    "text"
+   ]
+  ],
+  "renumber": null
  }
 }

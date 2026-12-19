@@ -34,6 +34,7 @@
         "re24_matrix_by_season",
         "run_expectancy",
         "pitch_run_value",
+        "pitch_arsenal_season",
         "pitch_run_value_zone",
         "plate_discipline_league",
         "batter_run_value"
@@ -719,6 +720,25 @@
         "stands": "타자 타석(L 좌타, R 우타, 스위치 타자는 투수 반대쪽)",
         "n": "공 수",
         "rv": "구종 가치 합(점, +면 실점을 막음)"
+      }
+    },
+    "pitch_arsenal_season": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "투수·시즌·구종마다 공 수와 평균 구속·무브먼트·VAA·릴리스 위치를 미리 묶은 표로, 2016년부터 정규시즌만 셉니다. 선수 통계 구종 묶음이 읽습니다.",
+      "update_freq": "매일 03:33 (daily, 올 시즌)",
+      "columns": {
+        "season": "시즌 연도",
+        "pitcher_ID": "투수 고유 ID",
+        "pitch_code": "구종 코드(FF 포심·SI 싱커·FC 커터·SL 슬라이더·ST 스위퍼·CU 커브·CH 체인지업·FS 스플리터·KN 너클볼·SV 슬러브·OT 그 밖)",
+        "n": "공 수(정규시즌, 구종이 있는 공)",
+        "n_trk": "구속·무브먼트·릴리스가 모두 잡힌 공 수",
+        "speed": "평균 구속(km/h)",
+        "pfx_x_cm": "평균 수평 무브먼트(cm, 중력 뺌, 포수 시점 + 는 1루 쪽)",
+        "pfx_z_cm": "평균 수직 무브먼트(cm, 중력 뺌, + 는 솟는 쪽)",
+        "vaa": "평균 수직 진입각(도, play_by_play.vaa)",
+        "rel_x_cm": "홈에서 50ft 지점의 평균 좌우 위치(cm, 실제 릴리스보다 1m 남짓 앞)",
+        "rel_z_cm": "홈에서 50ft 지점의 평균 높이(cm, 실제 릴리스보다 1m 남짓 앞)",
+        "updated_at": "계산 시각(UTC)"
       }
     },
     "pitch_run_value_zone": {

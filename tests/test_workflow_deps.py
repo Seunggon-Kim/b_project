@@ -48,6 +48,8 @@ ENTRYPOINTS = {
         # 올 시즌 팀 순위(팀 기록실).
         "data_collection/team_ranks.py",
         "data_collection/pitch_run_value.py",
+        # 투수·구종 시즌 집계(선수 통계 구종 묶음, 2026-12-19).
+        "data_collection/pitch_arsenal_season.py",
         # 공식 기록은 브라우저 없이 HTTP 로 읽습니다.
         "data_collection/official_stats_http.py",
         "data_collection/csv_to_d1.py",
