@@ -920,11 +920,18 @@
                 extra = (res && res.rows) || [];
                 draw();
             });
-            Promise.all(seasons.map(y => leagueBatCalc(y).then(m => [y, m]))).then(pairs => {
-                if (token !== btToken) return;
-                pairs.forEach(([y, m]) => { if (m) calc[y] = m; });
-                draw();
-            });
+            // 시즌마다 받는 대로 채웁니다(통산 19시즌이면 리그 자료 19번, 다 기다리면 늦음).
+            let pending = false;
+            const redraw = () => {
+                if (pending) return;
+                pending = true;
+                requestAnimationFrame(() => { pending = false; if (token === btToken) draw(); });
+            };
+            seasons.forEach(y => leagueBatCalc(y).then(m => {
+                if (token !== btToken || !m) return;
+                calc[y] = m;
+                redraw();
+            }));
         }
 
         // 진행 중인 시즌이면 { teamGames: 팀 평균 치른 경기, fullGames: 정규 경기 수 }, 아니면 null 입니다.
