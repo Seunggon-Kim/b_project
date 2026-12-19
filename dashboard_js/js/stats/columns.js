@@ -183,7 +183,7 @@
   const PITCH_MIN = 50;
   const MIN_NOTE = '\n그 구종 추적된 공이 ' + PITCH_MIN + '구 미만이면 비웁니다(2016 은 추적이 절반쯤).';
   const REL_NOTE = '\n홈플레이트 뒤 꼭짓점에서 50ft(15.24m) 지점의 공 위치입니다. 실제로 손을 떠나는 곳보다 1m 남짓 앞이고, 익스텐션은 데이터에 없습니다.';
-  const VAA_DESC = '수직 진입각입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. 0 에 가까울수록 flat 합니다. 포심은 flat 할수록, 싱커는 로우존에서 steep 할수록 헛스윙이 많았습니다(야구공작소, KBO 2023~2024).';
+  const VAA_DESC = '수직 진입각입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. 0 에 가까울수록 flat 합니다. 포심은 flat 할수록, 싱커는 로우존에서 steep 할수록 헛스윙이 많았습니다(KBO 2023~2024 분석).';
   const VAA_FORMULA = 'vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)';
   // 요약의 구사율 칸입니다. [키, 코드, 화면 이름]
   const PITCH_PCT = [['ff_pct', 'FF', '포심'], ['si_pct', 'SI', '싱커'], ['fc_pct', 'FC', '커터'],

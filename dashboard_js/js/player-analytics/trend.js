@@ -118,7 +118,7 @@
       v: function (s) { return ratio(s.spd_sum, s.spd_n); }, note: function (s) { return comma(s.spd_n) + '구'; } },
     { key: 'vaa', group: '투구', label: 'VAA (°)',
       // **…** 은 설명 문단에서 굵게 보입니다(tipHtml).
-      tip: '**수직 진입각입니다.** 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. **0 에 가까울수록 flat, 멀수록 steep 입니다.**\n계산식: vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)\n**포심 패스트볼·싱커만 보입니다**(Pitches 가 구종별일 때만). KBO 2023~2024 분석에서 **포심은 flat 할수록 헛스윙이 많았고, 싱커는 로우존에서 steep 할 때 헛스윙이 많았습니다**(야구공작소).\n공 추적값이 있는 공만 셉니다(2016 은 절반쯤).',
+      tip: '**수직 진입각입니다.** 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. **0 에 가까울수록 flat, 멀수록 steep 입니다.**\n계산식: vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)\n**포심 패스트볼·싱커만 보입니다**(Pitches 가 구종별일 때만). KBO 2023~2024 분석에서 **포심은 flat 할수록 헛스윙이 많았고, 싱커는 로우존에서 steep 할 때 헛스윙이 많았습니다**.\n공 추적값이 있는 공만 셉니다(2016 은 절반쯤).',
       v: function (s) { return ratio(s.vaa_sum, s.vaa_n); }, note: function (s) { return comma(s.vaa_n) + '구'; } },
     // 선구(Plate Discipline): FanGraphs·Savant 정의. 존은 투구 분포와 같은 20인치 존(공 반지름 포함)입니다.
     pdm('swing', '스윙% (Swing%)', '스윙 ÷ 공 × 100 입니다. 번트 시도도 스윙으로 셉니다(Savant).', function (s) { return [s.sw, s.pd_n]; }, '구'),
