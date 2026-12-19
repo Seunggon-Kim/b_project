@@ -64,10 +64,20 @@ def _avg(s, n, k=1.0):
     return None if n == 0 else round(s / n * k, 3)
 
 
+def skipped_rows(rows):
+    """투수 ID 가 빈 공 수입니다. 원천에 이름만 있고 ID 가 빈 공이 있습니다(2019 1구·2020 11구)."""
+    return sum(1 for r in rows if r["pitcher_ID"] is None)
+
+
 def aggregate(season, rows):
-    """PBP 행(READ_COLS 키의 dict)을 (투수, 구종 코드)마다 한 줄로 묶습니다."""
+    """PBP 행(READ_COLS 키의 dict)을 (투수, 구종 코드)마다 한 줄로 묶습니다.
+
+    투수 ID 가 빈 공은 누구 공인지 이을 수 없어 뺍니다(skipped_rows 로 셉니다).
+    """
     acc = {}
     for r in rows:
+        if r["pitcher_ID"] is None:
+            continue
         key = (int(r["pitcher_ID"]), code_of(r["pitch_type"]))
         a = acc.get(key)
         if a is None:
@@ -157,9 +167,9 @@ def main(argv=None):
                 print("%d: 정규시즌 PBP 가 없어 건너뜁니다" % season, flush=True)
                 continue
             pitchers = len({r["pitcher_ID"] for r in out})
-            print("%d: PBP %d행, 투수 %d명, 줄 %d, 추적 %d구, %.1f초"
+            print("%d: PBP %d행, 투수 %d명, 줄 %d, 추적 %d구, 투수 ID 없어 뺀 공 %d, %.1f초"
                   % (season, len(rows), pitchers, len(out), sum(r["n_trk"] for r in out),
-                     time.time() - t), flush=True)
+                     skipped_rows(rows), time.time() - t), flush=True)
             if not args.dry_run:
                 write_season(con, season, out)
                 print("%d: 썼습니다" % season, flush=True)

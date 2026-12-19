@@ -59,3 +59,11 @@ def test_no_tracking_gives_nulls():
 def test_insert_rows_follow_cols():
     out = m.aggregate(2026, [row(1, "직구")])
     assert m.insert_rows(out) == [tuple(out[0][c] for c in m.COLS)]
+
+
+def test_rows_without_pitcher_id_are_skipped():
+    # 원천에 투수 ID 가 빈 공이 있습니다(2019 1구·2020 11구, 이름만 있음). 누구 공인지 이을 수 없어 뺍니다.
+    rows = [row(None, "직구"), row(1, "직구")]
+    out = m.aggregate(2020, rows)
+    assert [(r["pitcher_ID"], r["n"]) for r in out] == [(1, 1)]
+    assert m.skipped_rows(rows) == 1
