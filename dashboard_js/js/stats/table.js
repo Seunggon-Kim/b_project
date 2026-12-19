@@ -86,7 +86,22 @@
     return { start: index * size, end: Math.min(total, (index + 1) * size), index: index, count: count };
   }
 
-  function rowHtml(r, rank, opt, isLeague) {
+  // 칸 칠하기 색입니다(Savant: 높으면 빨강, 낮으면 파랑). 진하기는 0~0.85, 진하면 글자를 흰색으로.
+  const HOT = '214, 39, 40';
+  const COLD = '41, 98, 255';
+  function bg(rgb, a) {
+    const al = Math.max(0, Math.min(0.85, a));
+    if (al < 0.02) return '';
+    return ` style="background:rgba(${rgb}, ${al.toFixed(2)})${al > 0.5 ? ';color:#fff' : ''}"`;
+  }
+
+  /**
+   * 줄 하나입니다. at 은 정렬한 전체 줄에서의 자리(0부터)와 줄 수 { i, n } 입니다.
+   * opt.shadeSorted 면 정렬한 칸을 위에서부터 빨간 농도로, opt.heat(줄, 칸) 이 -1~1 을 주면
+   * 그 칸을 빨강(+)·파랑(-)으로 칠합니다(선수 통계 구종 묶음, Savant 모양, 2026-12-19).
+   * 앞 칸에 html(줄) 이 있으면 그 HTML 을 그대로 씁니다(사진·로고·구종 배지, 부르는 쪽이 이스케이프).
+   */
+  function rowHtml(r, rank, opt, isLeague, at) {
     const showRank = opt.rank !== false;
     const cls = isLeague ? ' class="ts-league"' : (opt.highlight && opt.highlight === r.team ? ' class="ts-hl"' : '');
     let h = `<tr${cls}>`;
@@ -94,6 +109,7 @@
     idColsOf(opt).forEach(function (c, i) {
       let cell;
       if (isLeague) cell = i === 0 ? '리그 평균' : '';
+      else if (c.html) cell = c.html(r);
       else {
         const href = c.href ? c.href(r) : null;
         cell = href ? `<a class="player-link" href="${esc(href)}">${esc(r[c.key])}</a>` : esc(r[c.key]);
@@ -106,7 +122,13 @@
       if (c.index && !isLeague) k.push(indexClass(v, c.index));
       if ((c.kind === 'signed0' || c.kind === 'signed1') && !missing(v)) k.push(v > 0 ? 'ts-pos' : v < 0 ? 'ts-neg' : '');
       const cl = k.filter(Boolean).join(' ');
-      h += `<td${cl ? ` class="${cl}"` : ''}>${esc(C().fmt(v, c.kind))}</td>`;
+      let st = '';
+      const ht = !isLeague && opt.heat && !missing(v) ? opt.heat(r, c) : null;
+      if (ht !== null && ht !== undefined) st = bg(ht >= 0 ? HOT : COLD, Math.abs(ht) * 0.8);
+      else if (!isLeague && opt.shadeSorted && at && opt.sort && opt.sort.key === c.key && !missing(v)) {
+        st = bg(HOT, 0.85 * (at.n > 1 ? 1 - at.i / (at.n - 1) : 1));
+      }
+      h += `<td${cl ? ` class="${cl}"` : ''}${st}>${esc(C().fmt(v, c.kind))}</td>`;
     }
     return h + '</tr>';
   }
@@ -114,7 +136,13 @@
   /** 표 HTML 입니다. 리그 평균 행은 정렬·쪽과 상관없이 맨 아래입니다. */
   function renderTable(opt) {
     const showRank = opt.rank !== false;
-    let h = '<div class="table-container ts-wrap"><table class="table ts-table"><thead><tr>';
+    let h = '<div class="table-container ts-wrap"><table class="table ts-table"><thead>';
+    // 묶음 머리글 줄입니다(opt.groups = [{ label, span }], 데이터 칸 위에만).
+    if (opt.groups && opt.groups.length) {
+      h += `<tr class="ts-groups"><th colspan="${(showRank ? 1 : 0) + idColsOf(opt).length}"></th>`
+        + opt.groups.map(g => `<th colspan="${g.span}">${esc(g.label)}</th>`).join('') + '</tr>';
+    }
+    h += '<tr>';
     if (showRank) h += '<th class="ts-rank">#</th>';
     for (const c of idColsOf(opt)) h += `<th class="${c.cls}">${esc(c.label)}</th>`;
     for (const c of opt.cols) {
@@ -126,7 +154,11 @@
     h += '</tr></thead><tbody>';
     const all = sorted(opt);
     const pg = pageOf(all.length, opt.page);
-    all.slice(pg.start, pg.end).forEach(function (r, i) { h += rowHtml(r, rankNo(opt, r, pg.start + i), opt, false); });
+    // 정렬 칸 농도는 값이 있는 줄 수로 나눠 셉니다(값 없는 줄은 정렬에서 맨 아래).
+    const nVal = opt.shadeSorted && opt.sort ? all.filter(r => !missing(r[opt.sort.key])).length : 0;
+    all.slice(pg.start, pg.end).forEach(function (r, i) {
+      h += rowHtml(r, rankNo(opt, r, pg.start + i), opt, false, { i: pg.start + i, n: nVal });
+    });
     if (opt.league) h += rowHtml(opt.league, '', opt, true);
     return h + '</tbody></table></div>';
   }

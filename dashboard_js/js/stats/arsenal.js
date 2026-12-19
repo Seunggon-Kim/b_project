@@ -153,7 +153,7 @@
 
   /**
    * 구종 구성 줄입니다. opt: { val: VALS 키, hand: ''|'R'|'L' }
-   * 줄마다 구종 코드 칸에 값, heat 에 칠하기 값을 둡니다. 쓰인 구종(codes)도 돌려줍니다(너클볼·슬러브는 던진 투수가 있을 때만).
+   * 줄마다 소문자 구종 코드 칸(ff·si…)에 값, heat 에 칠하기 값을 둡니다. 쓰인 구종(codes)도 돌려줍니다(너클볼·슬러브는 던진 투수가 있을 때만).
    */
   function arsenalRows(pitchRows, arsenal, opt) {
     opt = opt || {};
@@ -167,12 +167,13 @@
       if (!p || !(p.total > 0)) return;
       if (opt.hand && p.hand !== opt.hand) return;
       const row = { id: pr.id, name: pr.name, team: pr.team, hand: p.hand, n: p.total, heat: {} };
+      // 칸 키는 소문자 코드입니다(ff·si…, 주소의 정렬 키가 소문자만 받음).
       CODES.forEach(function (code) {
-        const v = arsenalValue(p, code, val);
-        row[code] = v;
+        const k = code.toLowerCase(), v = arsenalValue(p, code, val);
+        row[k] = v;
         if (v !== null) {
           used[code] = true;
-          row.heat[code] = heat(v, st[val === 'hb' ? code + '|' + (p.hand || '') : code]);
+          row.heat[k] = heat(v, st[val === 'hb' ? code + '|' + (p.hand || '') : code]);
         }
       });
       rows.push(row);
