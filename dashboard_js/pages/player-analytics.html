@@ -95,14 +95,17 @@
                 <div class="pa-card pa-card--pct hidden" id="pa-pct-card">
                     <div class="pa-card-tabs">
                         <span class="pa-card-tab">Percentile Rankings</span>
-                        <select id="pa-pct-season" class="pa-move-season" aria-label="Percentile Rankings·롤링 시즌"></select>
+                        <select id="pa-pct-season" class="pa-move-season" aria-label="Percentile Rankings 시즌"></select>
                     </div>
                     <div class="pa-card-body" id="pa-pct-body"></div>
-                    <!-- 롤링 구역(Savant Rolling xwOBA 모양, 2026-12-19). 위 목록과 시즌 고르기를 함께 씁니다. -->
-                    <div class="pa-card-body pa-roll-body" id="pa-roll-body">
-                        <div class="pa-bp-group pa-roll-head">
-                            <span>롤링</span>
-                            <span class="pa-roll-ctrl">
+                </div>
+
+                <!-- 롤링 카드(Savant Rolling xwOBA 모양, 2026-12-19)입니다. 위 세 카드 높이를 바꾸지 않게 아래 줄 전폭에 둡니다(evan).
+                     Percentile 카드와 함께 1군 타자만 켭니다(setupBatPctCard). -->
+                <div class="pa-card pa-card--roll hidden" id="pa-roll-card">
+                    <div class="pa-card-tabs">
+                        <span class="pa-card-tab">롤링</span>
+                        <span class="pa-roll-ctrl">
                             <select id="pa-roll-window" class="pa-move-season" aria-label="롤링 구간">
                                 <option value="50">50타석</option>
                                 <option value="100" selected>100타석</option>
@@ -112,8 +115,10 @@
                                 <option value="woba">wOBA</option>
                                 <option value="ops">OPS</option>
                             </select>
-                            </span>
-                        </div>
+                            <select id="pa-roll-season" class="pa-move-season" aria-label="롤링 시즌"></select>
+                        </span>
+                    </div>
+                    <div class="pa-card-body">
                         <div id="pa-roll-chart" class="pa-roll-chart"></div>
                         <p id="pa-roll-desc" class="pa-roll-desc"></p>
                     </div>
@@ -740,6 +745,8 @@
         function hideBatPctCard() {
             bpToken++;  // 아직 오는 중인 응답을 버립니다.
             rollToken++;
+            rollLast = null;
+            document.getElementById('pa-roll-card').classList.add('hidden');
             const card = document.getElementById('pa-pct-card');
             if (card && !card.classList.contains('hidden')) {
                 card.classList.add('hidden');
@@ -747,11 +754,30 @@
             }
         }
 
-        // ===== 롤링 구역(Savant Rolling xwOBA 모양, 2026-12-19) =====
-        // Percentile 목록 아래에 고른 시즌 안의 타석만 이어서 최근 N타석 wOBA·OPS 를 그립니다(js/player-analytics/rolling.js).
+        // ===== 롤링 카드(Savant Rolling xwOBA 모양, 2026-12-19) =====
+        // 고른 시즌 안의 타석만 이어서 최근 N타석 wOBA·OPS 를 그립니다(js/player-analytics/rolling.js).
+        // 카드가 전폭이라 그래프는 그리는 자리의 실제 폭으로 그리고, 창 폭이 바뀌면 다시 그립니다(글자 크기 유지).
         let rollToken = 0;
         let rollPlayerId = null;
-        const pctSeason = () => Number(document.getElementById('pa-pct-season').value);
+        let rollLast = null;  // 마지막으로 그린 { points, line, metric, win, width }
+        const rollSeason = () => Number(document.getElementById('pa-roll-season').value);
+
+        function drawRollChart() {
+            if (!rollLast) return;
+            const chart = document.getElementById('pa-roll-chart');
+            const R = window.PlayerAnalytics.rolling;
+            const { points, line, metric, win } = rollLast;
+            rollLast.width = chart.clientWidth;
+            chart.innerHTML = R.chartSvg(points, line, { metric: metric, window: win, width: rollLast.width, height: 260 })
+                + `<p class="pa-roll-last">마지막 값: ${R.METRICS[metric]} ${R.fmt(points[points.length - 1].value)} (최근 ${win}타석)</p>`;
+        }
+        let rollResizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(rollResizeTimer);
+            rollResizeTimer = setTimeout(() => {
+                if (rollLast && document.getElementById('pa-roll-chart').clientWidth !== rollLast.width) drawRollChart();
+            }, 150);
+        });
 
         async function loadRolling(playerId, season) {
             const chart = document.getElementById('pa-roll-chart');
@@ -760,6 +786,7 @@
             const token = ++rollToken;
             const win = Number(document.getElementById('pa-roll-window').value) || 100;
             const metric = document.getElementById('pa-roll-metric').value === 'ops' ? 'ops' : 'woba';
+            rollLast = null;
             chart.innerHTML = createLoadingSpinner();
             const [log, weights, league] = await Promise.all([API.getPaLog(playerId, season), trWeights(),
                 metric === 'ops' ? getLeagueBatters(season) : Promise.resolve(null)]);
@@ -775,8 +802,8 @@
                 chart.innerHTML = `<p class="pa-bp-empty">이 시즌 타석이 ${win}타석이 안 됩니다(${pa}타석). 구간을 줄여 보십시오.</p>`;
                 return;
             }
-            chart.innerHTML = R.chartSvg(points, R.leagueLine(metric, w, league), { metric: metric, window: win })
-                + `<p class="pa-roll-last">마지막 값: ${label} ${R.fmt(points[points.length - 1].value)} (최근 ${win}타석)</p>`;
+            rollLast = { points, line: R.leagueLine(metric, w, league), metric, win };
+            drawRollChart();
         }
 
         function setupBatPctCard(player, playerId) {
@@ -787,11 +814,18 @@
             const select = document.getElementById('pa-pct-season');
             select.innerHTML = seasons.map(y => `<option value="${y}">${y}</option>`).join('');
             select.value = String(seasons[0]);
+            select.onchange = () => loadBatPct(playerId, Number(select.value));
+            // 롤링 카드는 시즌을 따로 고릅니다(목록은 같은 시즌들).
+            const rollSel = document.getElementById('pa-roll-season');
+            rollSel.innerHTML = select.innerHTML;
+            rollSel.value = String(seasons[0]);
             rollPlayerId = playerId;
-            select.onchange = () => { loadBatPct(playerId, pctSeason()); loadRolling(playerId, pctSeason()); };
-            document.getElementById('pa-roll-window').onchange = () => loadRolling(rollPlayerId, pctSeason());
-            document.getElementById('pa-roll-metric').onchange = () => loadRolling(rollPlayerId, pctSeason());
+            const reloadRoll = () => loadRolling(rollPlayerId, rollSeason());
+            rollSel.onchange = reloadRoll;
+            document.getElementById('pa-roll-window').onchange = reloadRoll;
+            document.getElementById('pa-roll-metric').onchange = reloadRoll;
             document.getElementById('pa-pct-card').classList.remove('hidden');
+            document.getElementById('pa-roll-card').classList.remove('hidden');
             document.querySelector('.player-details-grid').classList.add('pa-3col');
             loadBatPct(playerId, seasons[0]);
             loadRolling(playerId, seasons[0]);

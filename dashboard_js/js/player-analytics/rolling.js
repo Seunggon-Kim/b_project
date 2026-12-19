@@ -107,15 +107,17 @@
     return (t.h + t.bb + t.hbp) / oden + t.tb / t.ab;
   }
 
-  const W = 400, H = 220, ML = 40, MR = 12, MT = 12, MB = 26;
+  const ML = 40, MR = 12, MT = 12, MB = 26;
 
   /**
-   * 선 그래프 SVG 글자입니다(viewBox 400×220, 카드 폭에 맞춰 늘거나 줆). 점마다 data-tip(공용 툴팁 chart-tip.js).
+   * 선 그래프 SVG 글자입니다. viewBox 는 opt.width × opt.height(기본 400×220)라, 그리는 자리의 실제 폭을 넘기면
+   * 글자 크기가 그대로 유지됩니다. 점마다 data-tip(공용 툴팁 chart-tip.js).
    * 세로축은 Savant 처럼 wOBA .200~.500(OPS .400~1.200)을 기본으로, 자료가 넘으면 넓힙니다.
    */
   function chartSvg(points, line, opt) {
     opt = opt || {};
     if (!points || !points.length) return '';
+    const W = Math.max(240, Math.round(opt.width || 400)), H = Math.max(140, Math.round(opt.height || 220));
     const metric = opt.metric === 'ops' ? 'ops' : 'woba';
     const step = metric === 'ops' ? 0.2 : 0.1;
     let lo = metric === 'ops' ? 0.4 : 0.2, hi = metric === 'ops' ? 1.2 : 0.5;
