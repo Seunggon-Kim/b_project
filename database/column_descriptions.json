@@ -18,7 +18,9 @@
         "kbo_official_batter_stats",
         "kbo_official_pitcher_stats",
         "futures_season_stats",
-        "team_season_rank"
+        "team_season_rank",
+        "salary_cap_season",
+        "salary_cap_team"
       ]
     },
     {
@@ -900,6 +902,32 @@
         "rv_sw": "스윙한 공의 가치 합(그 역할 쪽 부호)",
         "n_tk": "보낸(테이크) 공 수",
         "rv_tk": "보낸 공의 가치 합(그 역할 쪽 부호)"
+      }
+    },
+    "salary_cap_season": {
+      "category": "공식 통계",
+      "table_desc": "경쟁균형세(샐러리캡) 시즌별 상한액·하한액(만원)과 비고·출처입니다. KBO 보도자료의 숫자를 사람이 옮겨 넣으며 자동 수집은 없습니다. 2028년 하한은 발표 전이라 2027년의 105%로 계산한 값입니다(floor_estimated=1).",
+      "columns": {
+        "season": "시즌 연도(PK)",
+        "cap_manwon": "상한액(만원). 구단별 연봉 상위 40명 합계가 이 금액을 넘으면 제재금을 냅니다",
+        "floor_manwon": "하한액(만원). 2027년부터 있고 그 전은 NULL",
+        "floor_estimated": "하한액이 발표 값이 아니라 계산한 값이면 1",
+        "note": "그 시즌 상한·하한이 정해진 방식",
+        "source_title": "값을 옮겨 온 KBO 보도자료 제목",
+        "source_date": "보도자료 날짜(YYYY-MM-DD)",
+        "source_url": "보도자료 주소(koreabaseball.com 공지, bdSe 번호)"
+      }
+    },
+    "salary_cap_team": {
+      "category": "공식 통계",
+      "table_desc": "KBO가 시즌마다 발표하는 구단별 연봉 상위 40명 합계(만원)입니다. 외국인·신인을 빼고 연봉, 옵션 실지급액, FA 계약금 연평균을 더한 값입니다. 보도자료의 숫자를 사람이 옮겨 넣습니다(2023~2026).",
+      "columns": {
+        "season": "시즌 연도(PK)",
+        "team_id": "구단 이름(PK, players.team_id 와 같은 표기 예: SSG, 키움)",
+        "top40_total_manwon": "구단별 연봉 상위 40명 합계(만원)",
+        "source_title": "값을 옮겨 온 KBO 보도자료 제목",
+        "source_date": "보도자료 날짜(YYYY-MM-DD)",
+        "source_url": "보도자료 주소(koreabaseball.com 공지, bdSe 번호)"
       }
     }
   }

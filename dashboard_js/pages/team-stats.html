@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>팀 통계 - Bstats</title>
-    <meta name="description" content="KBO 팀별 타격·투구·팀 성적 (시즌 누적·기간별, wOBA·wRC+·FIP·상대 전적)">
+    <meta name="description" content="KBO 팀별 타격·투구·팀 성적 (시즌 누적·기간별, wOBA·wRC+·FIP·상대 전적)과 샐러리캡(경쟁균형세)">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,12 +49,13 @@
 
     <main class="container">
         <h1 class="fade-in">팀 통계</h1>
-        <p class="text-secondary mb-3">KBO 팀별 기록입니다. 묶음 탭으로 지표 묶음을 바꿉니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
+        <p class="text-secondary mb-3">KBO 팀별 기록입니다. 묶음 탭으로 지표 묶음을 바꾸고, 샐러리캡 탭에서 구단별 연봉 상위 40명 합계와 상한액을 봅니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
 
         <div class="fs-tabs" id="ts-tabs">
             <button type="button" class="fs-tab active" data-tab="bat">타격</button>
             <button type="button" class="fs-tab" data-tab="pit">투구</button>
             <button type="button" class="fs-tab" data-tab="rec">팀 성적</button>
+            <button type="button" class="fs-tab" data-tab="cap">샐러리캡</button>
         </div>
 
         <div class="ts-groups" id="ts-groups">
@@ -78,8 +79,8 @@
                         <option value="">전체</option>
                     </select>
                 </div>
-                <div class="ctrl-divider" aria-hidden="true"></div>
-                <div class="ctrl-group">
+                <div class="ctrl-divider" id="ts-range-div" aria-hidden="true"></div>
+                <div class="ctrl-group" id="ts-range-ctrl">
                     <label for="range-start"><strong>기간</strong></label>
                     <input type="date" id="range-start" class="input" style="max-width:185px;">
                     <span class="text-muted">~</span>
@@ -106,7 +107,9 @@
         <div id="ts-alerts" class="ts-alerts"></div>
 
         <section>
-            <div class="card ts-card">
+            <div id="ts-cap" hidden></div>
+
+            <div class="card ts-card" id="ts-main-card">
                 <div class="card-header">
                     <h3 class="card-title" id="ts-title">팀 타격</h3>
                     <div class="ts-actions">
@@ -156,6 +159,7 @@
     <script src="../js/stats/season.js"></script>
     <script src="../js/stats/table.js"></script>
     <script src="../js/team-stats/record.js"></script>
+    <script src="../js/team-stats/cap.js"></script>
     <script src="../js/team-stats/page.js"></script>
 </body>
 

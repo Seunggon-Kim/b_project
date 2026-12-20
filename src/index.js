@@ -35,6 +35,7 @@ import { pitchTrend } from './routes/pitchTrend.js';
 import { plateDiscipline } from './routes/plateDiscipline.js';
 import { batterValues } from './routes/batterValues.js';
 import { rollingBoard } from './routes/rollingBoard.js';
+import { salaryCap } from './routes/salaryCap.js';
 import { swingTake } from './routes/swingTake.js';
 import {
   wrcSeasons, wrcByStadium, wrcLeaderboard,
@@ -100,6 +101,8 @@ router.add('GET', '/stats/movement_avg', movementAvg);
 router.add('GET', '/stats/plate_discipline', plateDiscipline);
 router.add('GET', '/stats/batter_values', batterValues);
 router.add('GET', '/stats/rolling', rollingBoard);
+// 경쟁균형세(샐러리캡). 상한·구단 합계는 KBO 보도자료를 손으로 넣은 표, 추정은 players 연봉입니다.
+router.add('GET', '/stats/salary_cap', salaryCap);
 router.add('GET', '/stats/swing_take', swingTake);
 router.add('GET', '/stats/batters', statsBatters);
 router.add('GET', '/stats/pitchers', statsPitchers);

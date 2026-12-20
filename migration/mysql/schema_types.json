@@ -2233,5 +2233,71 @@
    ]
   ],
   "renumber": null
+ },
+ "salary_cap_season": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "cap_manwon",
+    "int"
+   ],
+   [
+    "floor_manwon",
+    "int"
+   ],
+   [
+    "floor_estimated",
+    "int"
+   ],
+   [
+    "note",
+    "text"
+   ],
+   [
+    "source_title",
+    "text"
+   ],
+   [
+    "source_date",
+    "text"
+   ],
+   [
+    "source_url",
+    "text"
+   ]
+  ],
+  "renumber": null
+ },
+ "salary_cap_team": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "team_id",
+    "text"
+   ],
+   [
+    "top40_total_manwon",
+    "int"
+   ],
+   [
+    "source_title",
+    "text"
+   ],
+   [
+    "source_date",
+    "text"
+   ],
+   [
+    "source_url",
+    "text"
+   ]
+  ],
+  "renumber": null
  }
 }

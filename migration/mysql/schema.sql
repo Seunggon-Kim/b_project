@@ -743,3 +743,26 @@ CREATE TABLE `swing_take` (
   PRIMARY KEY (`season`, `role`, `player_id`, `pitch_code`, `zone`),
   KEY `idx_role_player` (`role`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 경쟁균형세(샐러리캡) 상한·하한과 구단별 상위 40명 합계(2026-12-21, migration/mysql/salary_cap.sql).
+CREATE TABLE `salary_cap_season` (
+  `season` SMALLINT NOT NULL,
+  `cap_manwon` INT NOT NULL,
+  `floor_manwon` INT,
+  `floor_estimated` TINYINT NOT NULL DEFAULT 0,
+  `note` VARCHAR(255),
+  `source_title` VARCHAR(255),
+  `source_date` VARCHAR(10),
+  `source_url` VARCHAR(255),
+  PRIMARY KEY (`season`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `salary_cap_team` (
+  `season` SMALLINT NOT NULL,
+  `team_id` VARCHAR(16) NOT NULL,
+  `top40_total_manwon` INT NOT NULL,
+  `source_title` VARCHAR(255),
+  `source_date` VARCHAR(10),
+  `source_url` VARCHAR(255),
+  PRIMARY KEY (`season`, `team_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

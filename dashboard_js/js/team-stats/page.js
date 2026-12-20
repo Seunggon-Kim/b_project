@@ -3,14 +3,16 @@
  * 화면 그리기, 이벤트를 맡습니다.
  *
  * 계산은 metrics.js, 칸 정의는 columns.js, 데이터는 data.js, 표는
- * table.js, 상대 전적·월별은 record.js 가 합니다. 위쪽 순수 함수는 Node
+ * table.js, 상대 전적·월별은 record.js, 샐러리캡 탭은 cap.js 가 합니다. 위쪽 순수 함수는 Node
  * 로 검증하고, 아래 화면 부분은 브라우저에서만 돕니다.
  */
 (function (root) {
   'use strict';
   const TS = root.TeamStats = root.TeamStats || {};
 
-  const TABS = ['bat', 'pit', 'rec'];
+  const TABS = ['bat', 'pit', 'rec', 'cap'];
+  // 지표 묶음(대시보드·표준·고급·사용자 지정)이 없는 탭입니다.
+  const NO_GROUP = ['rec', 'cap'];
   const GROUP_KEYS = ['dash', 'std', 'adv', 'custom'];
   const PBP_MIN = 2008;
 
@@ -38,12 +40,12 @@
   function toSearch(s) {
     const p = new URLSearchParams();
     p.set('tab', s.tab);
-    if (s.tab !== 'rec') p.set('group', s.group);
+    if (!NO_GROUP.includes(s.tab)) p.set('group', s.group);
     if (s.season) p.set('season', String(s.season));
     if (s.team) p.set('team', s.team);
-    if (s.start && s.end) { p.set('start', s.start); p.set('end', s.end); }
-    if (s.sort) { p.set('sort', s.sort); p.set('dir', s.dir || 'desc'); }
-    if (s.tab !== 'rec' && s.group === 'custom' && s.cols && s.cols.length) p.set('cols', s.cols.join(','));
+    if (s.start && s.end && s.tab !== 'cap') { p.set('start', s.start); p.set('end', s.end); }
+    if (s.sort && s.tab !== 'cap') { p.set('sort', s.sort); p.set('dir', s.dir || 'desc'); }
+    if (!NO_GROUP.includes(s.tab) && s.group === 'custom' && s.cols && s.cols.length) p.set('cols', s.cols.join(','));
     return '?' + p.toString();
   }
 
@@ -116,14 +118,14 @@
     custom: { bat: null, pit: null }, panelOpen: false,
     // pbpMax: 기록이 있는 가장 최근 시즌(시즌 목록 맨 앞). '기록 있음' 판단에만 씁니다.
     // kst: 한국 시각 오늘. state: 시즌 → season.js loadSeasonState 결과(진행 중 판단·기간 기본값).
-    seasonErrors: [], seq: 0, last: null, pbpMax: 0,
+    seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null,
     kst: null, state: {}, stateLoading: {},
   };
 
   let tipHide = function () {};
 
   function $(id) { return document.getElementById(id); }
-  function mode() { return S.st.start && S.st.end ? 'range' : 'season'; }
+  function mode() { return S.st.tab !== 'cap' && S.st.start && S.st.end ? 'range' : 'season'; }
   function ymd(d) { return Number(String(d).replace(/-/g, '')); }
   function fmtYmd(n) {
     const s = String(n === null || n === undefined ? '' : n);
@@ -144,7 +146,7 @@
 
   function writeUrl(replace) {
     const st = S.st;
-    st.cols = st.tab !== 'rec' && st.group === 'custom' ? (S.custom[st.tab] || []) : [];
+    st.cols = !NO_GROUP.includes(st.tab) && st.group === 'custom' ? (S.custom[st.tab] || []) : [];
     const url = location.pathname + toSearch(st);
     if (replace) history.replaceState(null, '', url);
     else history.pushState(null, '', url);
@@ -206,6 +208,10 @@
   /** 지금 화면에 필요한 데이터를 받습니다. 받은 것은 기억하고, 실패한 것은 다시 받습니다. */
   async function ensureData() {
     const st = S.st, y = st.season, D = TS.data, base = root.KBO_API_BASE;
+    if (st.tab === 'cap') {
+      if (!S.cap || !S.cap.ok) S.cap = await TS.cap.load(base);
+      return;
+    }
     const need = { season: false, games: false, range: false };
     if (mode() === 'range') {
       if (st.tab === 'rec') need.games = true; else need.range = true;
@@ -275,9 +281,15 @@
     const st = S.st;
     document.querySelectorAll('#ts-tabs [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === st.tab));
     document.querySelectorAll('#ts-groups [data-group]').forEach(b => b.classList.toggle('active', b.dataset.group === st.group));
-    $('ts-groups').hidden = st.tab === 'rec';
+    const cap = st.tab === 'cap';
+    $('ts-groups').hidden = NO_GROUP.includes(st.tab);
     $('ts-rec-extra').hidden = st.tab !== 'rec';
-    $('col-panel').classList.toggle('hidden', !(st.tab !== 'rec' && st.group === 'custom' && S.panelOpen));
+    $('ts-range-ctrl').hidden = cap;
+    $('ts-range-div').hidden = cap;
+    $('ts-main-card').hidden = cap;
+    $('ts-cap').hidden = !cap;
+    if (cap) $('range-note').textContent = '';
+    $('col-panel').classList.toggle('hidden', !(!NO_GROUP.includes(st.tab) && st.group === 'custom' && S.panelOpen));
   }
 
   function syncRecordLink() {
@@ -290,7 +302,7 @@
 
   function renderColPanel() {
     const tab = S.st.tab;
-    if (tab === 'rec') return;
+    if (NO_GROUP.includes(tab)) return;
     const C = TS.columns, esc = TS.table.esc;
     const on = new Set(S.custom[tab] || C.GROUPS[tab].dash);
     const defs = C.ORDER[tab].map(k => C.def(tab, k));
@@ -306,6 +318,7 @@
 
   /** 지금 상태를 그리는 데 필요한 데이터가 다 왔는지 봅니다. */
   function dataReady(st, store) {
+    if (st.tab === 'cap') return !!store.cap;
     const y = st.season;
     if (st.start && st.end) {
       return st.tab === 'rec' ? !!store.games[y] : !!store.range[st.start + '|' + st.end];
@@ -318,6 +331,7 @@
   function render() {
     if (!dataReady(S.st, S)) return;
     tipHide();
+    if (S.st.tab === 'cap') { renderCap(); return; }
     const st = S.st, C = TS.columns, M = TS.metrics, T = TS.table, R = TS.record;
     const y = st.season, m = mode();
     const alerts = [];
@@ -427,12 +441,48 @@
     if (!$('col-panel').classList.contains('hidden')) renderColPanel();
   }
 
+  /**
+   * 샐러리캡 탭을 그립니다. 시즌 목록은 구단 합계가 있는 시즌(2023~)으로 바꿔 끼우고,
+   * 다른 탭으로 돌아가면 fillSeasons 가 원래 목록으로 되돌립니다.
+   */
+  function renderCap() {
+    const st = S.st, K = TS.cap, c = S.cap;
+    syncTabs();
+    const alerts = [];
+    if (!c.ok) {
+      $('ts-cap').innerHTML = createErrorMessage('샐러리캡 자료를 불러오지 못했습니다.');
+      alerts.push({ kind: 'warn', text: `샐러리캡 자료를 받지 못했습니다 (${c.error}).` });
+      renderAlerts(alerts);
+      return;
+    }
+    const years = K.seasonsWithTotals(c.data);
+    if (!years.length) {
+      $('ts-cap').innerHTML = createEmptyState('샐러리캡 자료가 없습니다.');
+      renderAlerts(alerts);
+      return;
+    }
+    if (!years.includes(st.season)) st.season = years[0];
+    const sel = $('season-select');
+    sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+    sel.value = String(st.season);
+    const m = K.model(c.data, st.season);
+    fillTeams(m.teams.map(t => t.team));
+    const one = st.team ? K.teamHtml(m, st.team) : null;
+    $('ts-cap').innerHTML = one || K.allHtml(m);
+    if (m.est) {
+      alerts.push({ kind: 'info', text: `bstats 추정은 선수 표 연봉 칸(${m.est.as_of || '날짜 모름'} 기준)으로 셉니다. 발표 합계에 들어가는 옵션 실지급액과 FA 계약금 연평균은 빠져 있어 실제보다 작게 나옵니다.` });
+    }
+    $('caveat-note').textContent = K.CAVEAT;
+    renderAlerts(alerts);
+  }
+
   /** 주소를 쓰고, 필요한 데이터를 받은 뒤 그립니다. 늦게 온 이전 응답은 버립니다. */
   async function refresh(opt) {
     opt = opt || {};
     const seq = ++S.seq;
     if (!opt.noUrl) writeUrl(opt.replace);
-    $('ts-table').innerHTML = createLoadingSpinner();
+    syncTabs();
+    $(S.st.tab === 'cap' ? 'ts-cap' : 'ts-table').innerHTML = createLoadingSpinner();
     try {
       await ensureData();
     } catch (e) {
@@ -465,9 +515,9 @@
       if (!(e.target.closest && e.target.closest('.ts-term'))) hideTip();
     }, { passive: true });
     document.addEventListener('mouseover', function (e) {
-      const el = e.target.closest && e.target.closest('.ts-term[data-col]');
+      const el = e.target.closest && e.target.closest('.ts-term[data-col], .ts-term[data-tip]');
       if (!el) return;
-      const d = TS.columns.def(S.st.tab, el.dataset.col);
+      const d = el.dataset.tip ? TS.cap.TIPS[el.dataset.tip] : TS.columns.def(S.st.tab, el.dataset.col);
       if (!d) return;
       if (!box) {
         box = document.createElement('div');
@@ -481,7 +531,7 @@
       box.style.top = (r.bottom + 6) + 'px';
     });
     document.addEventListener('mouseout', function (e) {
-      if (e.target.closest && e.target.closest('.ts-term[data-col]')) hideTip();
+      if (e.target.closest && e.target.closest('.ts-term[data-col], .ts-term[data-tip]')) hideTip();
     });
   }
 
@@ -489,9 +539,11 @@
     $('ts-tabs').addEventListener('click', function (e) {
       const b = e.target.closest('[data-tab]');
       if (!b || b.dataset.tab === S.st.tab) return;
+      const fromCap = S.st.tab === 'cap';
       S.st.tab = b.dataset.tab;
       S.st.sort = '';
       S.st.dir = '';
+      if (fromCap) { normalize(); fillSeasons(); syncRange(); }
       refresh();
     });
     $('ts-groups').addEventListener('click', function (e) {
@@ -537,6 +589,16 @@
       refresh();
     });
     $('link-btn').addEventListener('click', copyLink);
+    // 샐러리캡 탭: 구단 이름(표·막대)을 누르면 그 구단 화면, '구단 전체'를 누르면 돌아갑니다.
+    $('ts-cap').addEventListener('click', function (e) {
+      const a = e.target.closest('[data-team]');
+      if (!a) return;
+      e.preventDefault();
+      S.st.team = a.dataset.team;
+      writeUrl();
+      render();
+      if (a.dataset.team) $('ts-cap').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
     $('ts-table').addEventListener('click', function (e) {
       const th = e.target.closest('th.sortable');
       if (!th) return;

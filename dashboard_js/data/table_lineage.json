@@ -453,6 +453,14 @@
    "to": "page:pages/player-stats.html"
   },
   {
+   "from": "table:salary_cap_season",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:salary_cap_team",
+   "to": "page:pages/team-stats.html"
+  },
+  {
    "from": "table:self_park_factor",
    "to": "page:pages/factor-stats.html"
   },
@@ -1010,6 +1018,7 @@
     "/standings",
     "/stats/batters",
     "/stats/pitchers",
+    "/stats/salary_cap",
     "/stats/seasons",
     "/stats/team_range"
    ],
@@ -1073,6 +1082,8 @@
     "re24_matrix_by_season",
     "rolling_leaderboard",
     "run_expectancy",
+    "salary_cap_season",
+    "salary_cap_team",
     "self_park_factor",
     "stadium_dim",
     "statiz_park_factor",
@@ -1120,6 +1131,8 @@
     "re24_matrix_by_season",
     "rolling_leaderboard",
     "run_expectancy",
+    "salary_cap_season",
+    "salary_cap_team",
     "self_park_factor",
     "stadium_dim",
     "statiz_park_factor",
@@ -1169,6 +1182,8 @@
     "re24_matrix_by_season",
     "rolling_leaderboard",
     "run_expectancy",
+    "salary_cap_season",
+    "salary_cap_team",
     "self_park_factor",
     "stadium_dim",
     "statiz_park_factor",
@@ -1565,6 +1580,20 @@
    "reads_all_tables": false,
    "tables": [
     "rolling_leaderboard"
+   ]
+  },
+  {
+   "file": "src/routes/salaryCap.js",
+   "live": false,
+   "pages": [
+    "pages/team-stats.html"
+   ],
+   "path": "/stats/salary_cap",
+   "reads_all_tables": false,
+   "tables": [
+    "players",
+    "salary_cap_season",
+    "salary_cap_team"
    ]
   },
   {
@@ -3019,6 +3048,7 @@
     "/stats/pitch_arsenal",
     "/stats/pitchers",
     "/stats/regulation",
+    "/stats/salary_cap",
     "/stats/seasons",
     "/stats/swing_take"
    ],
@@ -3091,6 +3121,40 @@
    "written_by": [
     "data_collection/pitch_run_value.py"
    ]
+  },
+  {
+   "category": "공식 통계",
+   "derived_from": [],
+   "desc": "경쟁균형세(샐러리캡) 시즌별 상한액·하한액(만원)과 비고·출처입니다. KBO 보도자료의 숫자를 사람이 옮겨 넣으며 자동 수집은 없습니다. 2028년 하한은 발표 전이라 2027년의 105%로 계산한 값입니다(floor_estimated=1).",
+   "kind": "manual",
+   "manual_note": "경쟁균형세 상한·하한입니다. KBO 보도자료(2023-12-20 bdSe=9920, 2024-12-18 bdSe=10338, 2025-12-18 bdSe=11791, 2026-12-15 bdSe=12273)의 숫자를 사람이 읽어 migration/mysql/salary_cap.sql 로 넣었고, 정기 작업은 없습니다.",
+   "name": "salary_cap_season",
+   "pages": [
+    "pages/team-stats.html"
+   ],
+   "routes": [
+    "/stats/salary_cap"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
+  },
+  {
+   "category": "공식 통계",
+   "derived_from": [],
+   "desc": "KBO가 시즌마다 발표하는 구단별 연봉 상위 40명 합계(만원)입니다. 외국인·신인을 빼고 연봉, 옵션 실지급액, FA 계약금 연평균을 더한 값입니다. 보도자료의 숫자를 사람이 옮겨 넣습니다(2023~2026).",
+   "kind": "manual",
+   "manual_note": "구단별 연봉 상위 40명 합계입니다. salary_cap_season 과 같은 KBO 보도자료 4건의 붙임 숫자를 사람이 옮겨 migration/mysql/salary_cap.sql 로 넣었습니다. 새 시즌 발표가 나오면 같은 방식으로 10줄을 더합니다.",
+   "name": "salary_cap_team",
+   "pages": [
+    "pages/team-stats.html"
+   ],
+   "routes": [
+    "/stats/salary_cap"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
   },
   {
    "category": "세이버메트릭스 분석",
