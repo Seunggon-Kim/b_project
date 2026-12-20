@@ -708,7 +708,7 @@ CREATE TABLE `batter_pitch_run_value_zone` (
   KEY `idx_batter` (`batter_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- 롤링 순위표(2026-12-20, migration/mysql/rolling_leaderboard.sql).
+-- 롤링 순위표(2026-12-20, migration/mysql/rolling_leaderboard.sql, THEN 칸 t_* 는 rolling_leaderboard_v2.sql).
 CREATE TABLE `rolling_leaderboard` (
   `season` SMALLINT NOT NULL,
   `role` CHAR(1) NOT NULL,
@@ -723,6 +723,9 @@ CREATE TABLE `rolling_leaderboard` (
   `s_slg` DOUBLE,
   `last_date` INT,
   `updated_at` VARCHAR(32),
+  `t_woba` DOUBLE,
+  `t_ba` DOUBLE,
+  `t_slg` DOUBLE,
   PRIMARY KEY (`season`, `role`, `win`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

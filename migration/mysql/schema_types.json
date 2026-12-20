@@ -2177,6 +2177,18 @@
    [
     "updated_at",
     "text"
+   ],
+   [
+    "t_woba",
+    "double"
+   ],
+   [
+    "t_ba",
+    "double"
+   ],
+   [
+    "t_slg",
+    "double"
    ]
   ],
   "renumber": null

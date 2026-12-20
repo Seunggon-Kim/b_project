@@ -161,15 +161,14 @@
     return { values: {}, errors: [{ what: '타자 가치', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
   }
 
-  /** 롤링 순위표(/stats/rolling)를 { 선수 ID: 행 } 으로 받습니다. role 'B'|'P', win 50·100·250(2026-12-20). */
-  async function loadRolling(base, season, role, win, opts) {
-    const r = await getJson(`${base}/stats/rolling?season=${season}&role=${role}&window=${win}`, null, (opts || {}).fetch);
-    if (r.ok && Array.isArray(r.data.rows)) {
-      const m = {};
-      r.data.rows.forEach(x => { m[String(x.player_id)] = x; });
-      return { values: m, errors: [] };
-    }
-    return { values: {}, errors: [{ what: '롤링 순위표', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
+  /**
+   * 롤링 순위표(/stats/rolling)의 세 구간(50·100·250) 줄을 한 번에 받습니다. role 'B'|'P'(2026-12-20).
+   * values 는 API 줄 목록이고, 카드는 rollboard.byWin 으로 구간 × 선수로 묶습니다(2026-12-21).
+   */
+  async function loadRolling(base, season, role, opts) {
+    const r = await getJson(`${base}/stats/rolling?season=${season}&role=${role}`, null, (opts || {}).fetch);
+    if (r.ok && Array.isArray(r.data.rows)) return { values: r.data.rows, errors: [] };
+    return { values: [], errors: [{ what: '롤링 순위표', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
   }
 
   /** Swing/Take(/stats/swing_take)입니다. season 은 연도·'all'·'career', role 'B'|'P', pt 구종 고르기(2026-12-20). */

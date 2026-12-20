@@ -121,3 +121,29 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-pager select { width: auto; max-width: 110px; }
 .ts-pager-top { margin-top: 0; }
 .ts-empty { margin: 0 0 0.6rem; font-size: 0.9rem; }
+/* 롤링 묶음(Savant Rolling Windows 모양, 2026-12-21): 카드 세 장(50·100·250타석), 줄마다 THEN·NOW·Δ.
+   위 5명(좋아짐) · 점선 · 아래 5명(나빠짐). '전체 보기'는 카드 높이(열 줄 + 점선)를 그대로 두고 안에서 스크롤합니다. */
+.rl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 1100px) { .rl-cards { grid-template-columns: minmax(0, 1fr); } }
+.rl-card { border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem 0.75rem 0.5rem; background: var(--bg-secondary); min-width: 0; }
+.rl-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+.rl-title { font-weight: 700; font-size: 1rem; }
+.rl-btn { height: 30px; padding: 0.2rem 0.7rem; font-size: 0.82rem; }
+.rl-scroll { overflow-x: auto; }
+.rl-open .rl-scroll { max-height: 438px; overflow-y: auto; }
+.rl-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rl-table thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-secondary); font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--border-color); }
+.rl-table td { height: 40px; padding: 0 0.4rem; font-size: 0.9rem; white-space: nowrap; }
+.rl-table th.rl-v, .rl-table td.rl-v { text-align: right; width: 3.4rem; color: var(--text-secondary); }
+.rl-table th.rl-d, .rl-table td.rl-d { text-align: center; width: 5.2rem; font-weight: 600; }
+.rl-table td.rl-d { border-bottom: 2px solid var(--bg-secondary); }
+.rl-table td.rl-who { display: flex; align-items: center; gap: 0.35rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rl-table .rl-tm { display: inline-flex; width: 24px; flex-shrink: 0; }
+.rl-table .ts-logo { width: 24px; height: 24px; object-fit: contain; }
+.rl-table .ts-pl { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.rl-table .ts-ph { position: relative; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: var(--bg-tertiary); }
+.rl-table .ts-ph img { position: absolute; width: 131.25%; height: auto; left: -15.625%; top: -5%; }
+/* 점선은 줄 가운데에 그립니다(위 5명과 아래 5명 사이). */
+.rl-table tr.rl-gap td { height: 18px; padding: 0; background: repeating-linear-gradient(to right, var(--primary) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat; opacity: 0.7; }
+.rl-empty { margin: 0.5rem 0; font-size: 0.9rem; }
+.rl-note { margin: 0.75rem 0 0; font-size: 0.85rem; }

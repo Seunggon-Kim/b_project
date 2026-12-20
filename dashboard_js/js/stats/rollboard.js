@@ -1,94 +1,177 @@
 /*
- * 선수 통계 '롤링' 묶음(Savant Rolling Windows 순위표 모양, 2026-12-20)의 순수 함수입니다.
- * 화면(DOM)에는 손대지 않습니다.
+ * 선수 통계 '롤링' 묶음(Savant Rolling Windows 모양, 2026-12-20, THEN·NOW·Δ 카드로 바꿈 2026-12-21)의
+ * 순수 함수입니다. 화면(DOM)에는 손대지 않고 카드 HTML 문자열만 만듭니다.
  *
- * 한 줄이 선수 한 명이고, wOBA·타율·장타율마다 '최근 N타석'(시즌 마지막 N타석, 투수는 마지막 N타자)·
- * '시즌'·'차이(최근 − 시즌)' 칸을 둡니다. 값은 GET /stats/rolling(rolling_leaderboard, 미리 셈)이고
- * 계산은 선수 분석 '타격 흐름'과 같습니다. 타자는 높을수록, 투수는 낮을수록 좋습니다.
- * 칸 키는 'rl_' 로 시작해 다른 묶음의 칸(woba 등)과 겹치지 않습니다.
+ * 카드 한 장이 구간 하나(50·100·250타석, 투수는 상대한 타자 수)입니다. 줄마다 THEN(직전 N타석)·NOW(시즌
+ * 마지막 N타석)·Δ(NOW − THEN)를 보이고, 많이 좋아진 5명 · 점선 · 많이 나빠진 5명을 보입니다. '전체 보기'는
+ * 카드 높이를 그대로 두고 안에서 모든 줄을 스크롤합니다. 타석은 시즌을 넘어 잇지 않아 시즌 타석이 2N 이상인
+ * 선수만 카드에 듭니다(evan). 값은 GET /stats/rolling(rolling_leaderboard, 미리 셈)이고 계산은 선수 분석
+ * '타격 흐름'과 같습니다. 타자는 높을수록, 투수는 낮을수록 좋습니다.
  */
 (function (root) {
   'use strict';
   const TS = root.TeamStats = root.TeamStats || {};
 
   const WINDOWS = [50, 100, 250];
-  // [키, 이름, 차이 색의 기준 폭(이만큼 차이 나면 가장 진함)]
-  const METRICS = [['woba', 'wOBA', 0.1], ['ba', '타율', 0.1], ['slg', '장타율', 0.2]];
+  // [키, 이름, 투수 이름, Δ 색의 기준 폭(이만큼 차이 나면 가장 진함)]
+  const METRICS = [['woba', 'wOBA', '피wOBA', 0.1], ['ba', '타율', '피안타율', 0.1], ['slg', '장타율', '피장타율', 0.2]];
+  const SHOW = 5;
 
   function num(v) {
     if (v === null || v === undefined || v === '') return null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
   }
-
-  /** 칸 키 목록입니다: 시즌 타석, 그다음 지표마다 최근·시즌·차이. */
-  function keys() {
-    const k = ['rl_spa'];
-    METRICS.forEach(function (m) { k.push('rl_' + m[0], 'rl_s_' + m[0], 'rl_d_' + m[0]); });
-    return k;
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
   }
+  function metric(key) { return METRICS.find(m => m[0] === key) || METRICS[0]; }
 
-  /** 머리글 묶음(table.renderTable opt.groups)입니다. */
-  function groups() {
-    return [{ label: '', span: 1 }].concat(METRICS.map(function (m) { return { label: m[1], span: 3 }; }));
-  }
+  /** URL 의 지표 값입니다. 모르는 값은 wOBA 입니다. */
+  function metricOf(v) { return metric(v)[0]; }
 
-  /** 칸 정의입니다(표·머리글 설명 창). tab = 'bat' | 'pit', win = 구간. */
-  function def(tab, key, win) {
-    const pit = tab === 'pit';
-    const who = pit ? '상대한 타자' : '타석';
-    const good = pit ? '낮을수록 좋습니다.' : '높을수록 좋습니다.';
-    if (key === 'rl_spa') {
-      return { key: key, label: pit ? '상대 타자' : '타석', kind: 'idx', range: false, better: 'high',
-        desc: '시즌 정규시즌 ' + who + ' 수(문자중계 기준)입니다.' };
-    }
-    const m = METRICS.find(function (x) { return key === 'rl_' + x[0] || key === 'rl_s_' + x[0] || key === 'rl_d_' + x[0]; });
-    if (!m) return null;
-    const what = pit ? (m[0] === 'ba' ? '피안타율' : m[0] === 'slg' ? '피장타율' : '피wOBA') : m[1];
-    const calc = m[0] === 'woba' ? '가중치는 선수 통계와 같습니다.' : m[0] === 'ba' ? '안타 ÷ 타수.' : '루타 ÷ 타수.';
-    if (key === 'rl_' + m[0]) {
-      return { key: key, label: '최근 ' + win, kind: 'avg3', range: false, better: pit ? 'low' : 'high',
-        desc: '시즌 마지막 ' + win + (pit ? '타자' : '타석') + '의 ' + what + '입니다. ' + calc + ' ' + good };
-    }
-    if (key === 'rl_s_' + m[0]) {
-      return { key: key, label: '시즌', kind: 'avg3', range: false, better: pit ? 'low' : 'high',
-        desc: '시즌 전체 ' + what + '입니다(문자중계 기준). ' + good };
-    }
-    return { key: key, label: '차이', kind: 'signed3', range: false, better: pit ? 'low' : 'high',
-      desc: '최근 ' + win + ' − 시즌 입니다. ' + (pit ? '− 면 요즘 더 잘 막고 있습니다.' : '+ 면 요즘 더 잘 치고 있습니다.')
-        + '\n빨강은 요즘 좋아짐, 파랑은 나빠짐입니다.' };
-  }
+  /** 카드 제목·설명에 쓰는 지표 이름입니다(투수는 피안타율처럼). */
+  function metricName(tab, key) { const m = metric(key); return tab === 'pit' ? m[2] : m[1]; }
 
-  /**
-   * 롤링 줄입니다. shown = 선수 통계 줄(id·name·team, 최소·팀 고르기로 거른 것),
-   * data = { 선수 ID: /stats/rolling 행 }. 그 구간 기록이 없는 선수(타석이 N 보다 적음)는 뺍니다.
-   */
-  function rows(shown, data) {
-    const out = [];
-    (shown || []).forEach(function (r) {
-      const x = data ? data[String(r.id)] : null;
-      if (!x) return;
-      const o = Object.assign({}, r, { rl_spa: num(x.s_pa) });
-      METRICS.forEach(function (m) {
-        const a = num(x[m[0]]), s = num(x['s_' + m[0]]);
-        o['rl_' + m[0]] = a;
-        o['rl_s_' + m[0]] = s;
-        o['rl_d_' + m[0]] = a !== null && s !== null ? a - s : null;
-      });
-      out.push(o);
+  /** /stats/rolling 줄(세 구간)을 { 구간: { 선수 ID: 줄 } } 로 묶습니다. */
+  function byWin(rows) {
+    const out = {};
+    WINDOWS.forEach(w => { out[w] = {}; });
+    (rows || []).forEach(function (r) {
+      const w = Number(r.win);
+      if (out[w]) out[w][String(r.player_id)] = r;
     });
     return out;
   }
 
-  /** 차이 칸 색(-1~1, + 가 빨강)입니다. 좋아지면 빨강: 타자는 +, 투수는 − 차이. 다른 칸은 칠하지 않습니다. */
+  /**
+   * 카드 한 장의 줄입니다. shown = 선수 통계 줄(id·name·team, 팀·포지션으로 거른 것),
+   * data = 그 구간 { 선수 ID: /stats/rolling 줄 }. THEN·NOW 가 다 있는 선수만 두고, 좋아진 순(타자는 Δ 큰 순,
+   * 투수는 Δ 작은 순)으로 늘어놓습니다. 같으면 이름순입니다.
+   */
+  function cardRows(shown, data, key, tab) {
+    const k = metricOf(key);
+    const out = [];
+    (shown || []).forEach(function (r) {
+      const x = data ? data[String(r.id)] : null;
+      if (!x) return;
+      const now = num(x[k]), then = num(x['t_' + k]);
+      if (now === null || then === null) return;
+      out.push(Object.assign({}, r, { then: then, now: now, d: now - then }));
+    });
+    const sign = tab === 'pit' ? 1 : -1;
+    return out.sort((a, b) => sign * (a.d - b.d) || String(a.name).localeCompare(String(b.name), 'ko'));
+  }
+
+  /** 위(좋아진) 5명과 아래(나빠진) 5명입니다. 열 줄 이하면 반씩 겹치지 않게 나눕니다. */
+  function split(rows) {
+    const n = (rows || []).length;
+    const top = rows.slice(0, Math.min(SHOW, Math.ceil(n / 2)));
+    return { top: top, bottom: rows.slice(Math.max(top.length, n - SHOW)) };
+  }
+
+  /** 값 글자입니다. .456 처럼 앞 0 을 빼고, 1 이상(장타율)은 1.032 그대로입니다. */
+  function fmtVal(v) {
+    const n = num(v);
+    if (n === null) return '-';
+    const s = n.toFixed(3);
+    return s.charAt(0) === '0' ? s.slice(1) : s;
+  }
+  function round3(v) { return Math.round(v * 1000) / 1000; }
+  /** Δ 글자입니다(+.280, -.173). 셋째 자리로 반올림해 0 이면 .000 입니다. */
+  function fmtDelta(v) {
+    const n = num(v);
+    if (n === null) return '-';
+    const r = round3(n);
+    if (r === 0) return '.000';
+    const s = Math.abs(r).toFixed(3);
+    return (r > 0 ? '+' : '-') + (s.charAt(0) === '0' ? s.slice(1) : s);
+  }
+  /** Δ 화살표입니다. 값의 방향(오름 ↑, 내림 ↓) 그대로이고, 0 이면 – 입니다. */
+  function arrow(v) {
+    const n = num(v);
+    if (n === null) return '';
+    const r = round3(n);
+    return r > 0 ? '↑' : r < 0 ? '↓' : '–';
+  }
+
+  /** Δ 칸 색(-1~1, + 가 빨강)입니다. 좋아지면 빨강: 타자는 +, 투수는 − Δ 입니다. */
   function heat(tab, key, v) {
-    const m = METRICS.find(function (x) { return key === 'rl_d_' + x[0]; });
-    if (!m || v === null || v === undefined) return null;
-    const h = Math.max(-1, Math.min(1, v / m[2]));
+    const n = num(v);
+    if (n === null) return null;
+    const h = Math.max(-1, Math.min(1, n / metric(key)[3]));
     return tab === 'pit' ? -h : h;
   }
 
-  const api = { WINDOWS, METRICS, keys, groups, def, rows, heat };
+  /** 설명 창 칸 키입니다(카드 머리글 THEN·NOW·Δ). */
+  function keys() { return ['rl_then', 'rl_now', 'rl_d']; }
+
+  /** 칸 정의입니다(머리글 설명 창). tab = 'bat' | 'pit', key = 지표 키. */
+  function def(tab, col, key) {
+    const pit = tab === 'pit';
+    const unit = pit ? '타자' : '타석';
+    const what = metricName(tab, key);
+    const calc = metricOf(key) === 'woba' ? '가중치는 선수 통계와 같습니다.' : metricOf(key) === 'ba' ? '안타 ÷ 타수입니다.' : '루타 ÷ 타수입니다.';
+    const good = pit ? '낮을수록 좋습니다.' : '높을수록 좋습니다.';
+    if (col === 'rl_then') {
+      return { key: col, label: 'THEN', desc: 'NOW 바로 앞 N' + unit + '(시즌 끝에서 N+1~2N번째)의 ' + what + '입니다. '
+        + '타석은 시즌을 넘어 잇지 않아 시즌 ' + (pit ? '상대 타자' : '타석') + ' 수가 2N 이상인 선수만 나옵니다.' };
+    }
+    if (col === 'rl_now') {
+      return { key: col, label: 'NOW', desc: '시즌 마지막 N' + unit + '의 ' + what + '입니다. ' + calc + ' ' + good };
+    }
+    if (col === 'rl_d') {
+      return { key: col, label: 'Δ', desc: 'NOW − THEN 입니다. ' + (pit ? '− 면 요즘 더 잘 막고 있습니다.' : '+ 면 요즘 더 잘 치고 있습니다.')
+        + '\n빨강은 좋아짐, 파랑은 나빠짐입니다. 화살표는 값이 오르면 ↑, 내리면 ↓ 입니다.' };
+    }
+    return null;
+  }
+
+  // Δ 칸 색입니다(선수 통계 표 칠하기 table.js 와 같은 색·진하기: 빨강 높음, 파랑 낮음, 진하면 흰 글자).
+  const HOT = '214, 39, 40';
+  const COLD = '41, 98, 255';
+  function bg(h) {
+    if (h === null) return '';
+    const al = Math.max(0, Math.min(0.85, Math.abs(h) * 0.8));
+    if (al < 0.02) return '';
+    return ` style="background:rgba(${h >= 0 ? HOT : COLD}, ${al.toFixed(2)})${al > 0.5 ? ';color:#fff' : ''}"`;
+  }
+
+  function rowHtml(o, r) {
+    return `<tr><td class="rl-who">${o.who(r)}</td><td class="rl-v">${fmtVal(r.then)}</td><td class="rl-v">${fmtVal(r.now)}</td>`
+      + `<td class="rl-d"${bg(heat(o.tab, o.metric, r.d))}>${fmtDelta(r.d)} ${arrow(r.d)}</td></tr>`;
+  }
+
+  /**
+   * 카드 한 장 HTML 입니다. o = { tab, win, metric, rows(cardRows 결과), open(전체 보기), who(줄) → 이름 칸 HTML }.
+   * who 는 부르는 쪽이 이스케이프합니다(사진·로고·링크).
+   */
+  function cardHtml(o) {
+    const unit = o.tab === 'pit' ? '타자' : '타석';
+    const rows = o.rows || [];
+    const more = rows.length > SHOW * 2;
+    let h = `<div class="rl-card${o.open ? ' rl-open' : ''}"><div class="rl-head"><span class="rl-title">${o.win}${unit} ${esc(metricName(o.tab, o.metric))}</span>`;
+    if (more) h += `<button type="button" class="tabbtn rl-btn" data-rl-toggle="${o.win}">${o.open ? '접기' : '전체 보기'}</button>`;
+    h += '</div>';
+    if (!rows.length) {
+      return h + `<p class="text-muted rl-empty">조건에 맞고 ${o.win * 2}${unit} 이상인 선수가 없습니다.</p></div>`;
+    }
+    h += '<div class="rl-scroll"><table class="rl-table"><thead><tr><th></th>'
+      + keys().map(k => `<th class="rl-${k === 'rl_d' ? 'd' : 'v'}"><span class="ts-term" data-col="${k}">${esc(def(o.tab, k, o.metric).label)}</span></th>`).join('')
+      + '</tr></thead><tbody>';
+    if (o.open) {
+      rows.forEach(r => { h += rowHtml(o, r); });
+    } else {
+      const s = split(rows);
+      s.top.forEach(r => { h += rowHtml(o, r); });
+      if (s.bottom.length) h += '<tr class="rl-gap" aria-hidden="true"><td colspan="4"></td></tr>';
+      s.bottom.forEach(r => { h += rowHtml(o, r); });
+    }
+    return h + '</tbody></table></div></div>';
+  }
+
+  const api = { WINDOWS, METRICS, metricOf, metricName, byWin, cardRows, split, fmtVal, fmtDelta, arrow, heat, keys, def, cardHtml };
   TS.rollboard = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

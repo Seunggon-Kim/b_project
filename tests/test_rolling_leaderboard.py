@@ -59,11 +59,30 @@ def test_마지막_N타석_과_시즌():
     assert p9[5]["s_pa"] == 6
 
 
+def test_직전_N타석_THEN():
+    # 1번 타자: 삼진 4 → 홈런 2 → 안타 2 (8타석). 구간 2: NOW=안타 2, THEN=홈런 2. 구간 4: NOW=홈런·안타, THEN=삼진 4.
+    rows = [pa(1, 9, "삼진")] * 4 + [pa(1, 9, "홈런")] * 2 + [pa(1, 9, "안타")] * 2
+    out = m.aggregate(2024, rows, W, windows=(2, 4, 5))
+    b1 = {r["win"]: r for r in out if r["role"] == "B" and r["player_id"] == 1}
+    assert b1[2]["slg"] == 1.0 and b1[2]["t_slg"] == 4.0 and b1[2]["t_ba"] == 1.0
+    assert b1[2]["t_woba"] == round(2.0, 4)
+    assert b1[4]["ba"] == 1.0 and b1[4]["t_ba"] == 0.0 and b1[4]["t_woba"] == 0.0
+    # 2N(10)타석이 안 되면 THEN 은 비웁니다. NOW 줄은 그대로 있습니다.
+    assert b1[5]["ba"] == round(4 / 5, 4)
+    assert b1[5]["t_woba"] is None and b1[5]["t_ba"] is None and b1[5]["t_slg"] is None
+
+
 def test_ID_없거나_자리채움이면_뺍니다():
     out = m.aggregate(2024, [pa(None, -1, "삼진")] * 3, W, windows=(1,))
     assert out == []
 
 
 def test_ddl_칸은_COLS_와_같습니다():
+    # 처음 만든 표 칸 + 끝에 더한 THEN 칸(rolling_leaderboard_v2.sql) 순서가 COLS 와 같습니다.
     ddl = (ROOT / "migration/mysql/rolling_leaderboard.sql").read_text(encoding="utf-8")
-    assert tuple(re.findall(r"^\s+`(\w+)`", ddl, re.M)) == m.COLS
+    alter = (ROOT / "migration/mysql/rolling_leaderboard_v2.sql").read_text(encoding="utf-8")
+    cols = re.findall(r"^\s+`(\w+)`", ddl, re.M) + re.findall(r"ADD COLUMN `(\w+)`", alter)
+    assert tuple(cols) == m.COLS
+    schema = (ROOT / "migration/mysql/schema.sql").read_text(encoding="utf-8")
+    body = re.search(r"CREATE TABLE `rolling_leaderboard` \((.*?)\n\)", schema, re.S).group(1)
+    assert tuple(re.findall(r"^\s+`(\w+)`", body, re.M)) == m.COLS

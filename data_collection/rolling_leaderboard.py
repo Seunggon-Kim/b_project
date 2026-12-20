@@ -2,8 +2,9 @@
 """롤링 순위표(rolling_leaderboard)를 만듭니다(2026-12-20).
 
 선수 통계 '롤링' 묶음(Savant Rolling Windows 모양, GET /stats/rolling)이 읽습니다. 선수마다
-정규시즌 타석을 순서대로(pbp_id) 놓고, 시즌 마지막 50·100·250타석(투수는 마지막 50·100·250타자)의
-wOBA·타율·장타율과 시즌 전체 값을 둡니다. 리그 전체 선수의 타석을 화면을 열 때마다 훑으면
+정규시즌 타석을 순서대로(pbp_id) 놓고, 시즌 마지막 50·100·250타석(투수는 마지막 50·100·250타자, NOW)과
+그 바로 앞 같은 수의 타석(THEN, t_*, 2026-12-21)의 wOBA·타율·장타율, 시즌 전체 값을 둡니다. 타석은 시즌을
+넘어 잇지 않습니다(evan). 시즌 타석이 2N 보다 적으면 THEN 은 비웁니다. 리그 전체 선수의 타석을 화면을 열 때마다 훑으면
 Worker 계산 한도를 넘어 미리 셉니다. 그 시즌 행을 한 트랜잭션에서 바꿉니다.
 
     py data_collection/rolling_leaderboard.py --season 2024 --dry-run
@@ -65,8 +66,9 @@ for _r in SO:
 AB_CODES = "123HKO"
 TB = {"1": 1, "2": 2, "3": 3, "H": 4}
 W_KEY = {"B": "fg_wBB", "P": "fg_wHBP", "1": "fg_w1B", "2": "fg_w2B", "3": "fg_w3B", "H": "fg_wHR"}
+# 끝 세 칸(t_*)은 표를 만든 뒤 ALTER 로 더했습니다(migration/mysql/rolling_leaderboard_v2.sql).
 COLS = ("season", "role", "player_id", "win", "woba", "ba", "slg", "s_pa", "s_woba", "s_ba", "s_slg",
-        "last_date", "updated_at")
+        "last_date", "updated_at", "t_woba", "t_ba", "t_slg")
 
 
 def code_of(result):
@@ -109,11 +111,14 @@ def aggregate(season, rows, w, windows=WINDOWS):
                 if len(codes) < win:
                     continue
                 woba, ba, slg = stats(codes[-win:], w)
+                # THEN: NOW 바로 앞 win 타석(끝에서 win+1 ~ 2·win 번째)입니다.
+                t_woba, t_ba, t_slg = (stats(codes[-2 * win:-win], w) if len(codes) >= 2 * win
+                                       else (None, None, None))
                 out.append({"season": season, "role": role, "player_id": pid, "win": win,
                             "woba": woba, "ba": ba, "slg": slg, "s_pa": len(codes),
                             "s_woba": s_woba, "s_ba": s_ba, "s_slg": s_slg,
                             "last_date": int(last[role][pid]) if last[role][pid] is not None else None,
-                            "updated_at": now})
+                            "updated_at": now, "t_woba": t_woba, "t_ba": t_ba, "t_slg": t_slg})
     return out
 
 

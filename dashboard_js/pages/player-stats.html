@@ -115,12 +115,12 @@
                     <label for="smin-select"><strong>최소</strong></label>
                     <select id="smin-select" class="input" style="max-width:140px;" title="여러 시즌 보기는 시즌마다 규정이 달라 타석(투수는 상대 타자) 수로 고릅니다."></select>
                 </div>
-                <div class="ctrl-group" id="rw-group" hidden>
-                    <label for="rw-select"><strong>구간</strong></label>
-                    <select id="rw-select" class="input" style="max-width:130px;" title="시즌 마지막 N타석(투수는 마지막 N타자)입니다.">
-                        <option value="50">최근 50타석</option>
-                        <option value="100">최근 100타석</option>
-                        <option value="250">최근 250타석</option>
+                <div class="ctrl-group" id="rm-group" hidden>
+                    <label for="rm-select"><strong>지표</strong></label>
+                    <select id="rm-select" class="input" style="max-width:130px;" title="카드 세 장(50·100·250타석)에 보일 지표입니다. 투수는 피안타율처럼 상대 타자 기록입니다.">
+                        <option value="woba">wOBA</option>
+                        <option value="ba">타율</option>
+                        <option value="slg">장타율</option>
                     </select>
                 </div>
                 <div class="ctrl-group" id="val-group" hidden>
@@ -153,7 +153,7 @@
                         <option value="">전체</option>
                     </select>
                 </div>
-                <div class="ctrl-divider" aria-hidden="true"></div>
+                <div class="ctrl-divider" id="min-divider" aria-hidden="true"></div>
                 <div class="ctrl-group" id="min-group">
                     <label for="min-select"><strong>최소</strong></label>
                     <select id="min-select" class="input" style="max-width:170px;">
