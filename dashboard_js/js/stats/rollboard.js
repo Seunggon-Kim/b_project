@@ -128,6 +128,23 @@
     return null;
   }
 
+  /** 카드 위 설명 상자입니다(Savant Rolling Windows 머리 안내문 모양, evan 26-12-21). tab = 'bat' | 'pit'. */
+  function infoHtml(tab) {
+    const pit = tab === 'pit';
+    const n = pit ? 'N타자' : 'N타석';
+    const line = (k, t) => `<p><b>${k}</b> ${t}</p>`;
+    return '<div class="rl-info"><p class="rl-info-lead">바로 앞 구간과 비교해 성적이 크게 오르거나 떨어진 '
+      + (pit ? '투수' : '선수') + '를 찾는 표입니다.</p>'
+      + line('THEN', `NOW 바로 앞 ${n}의 기록입니다. N은 카드 제목의 ${pit ? '타자' : '타석'} 수(50·100·250)입니다.`)
+      + line('NOW', `시즌 마지막 ${n}의 기록입니다.`)
+      + line('Δ', 'NOW에서 THEN을 뺀 값입니다. 좋아지면 빨강, 나빠지면 파랑으로 칠합니다.'
+        + (pit ? ' 투수는 수치가 내려가야 좋아진 것이라 Δ가 음수면 빨강입니다.' : ''))
+      + line('참고', '타석은 시즌을 넘겨 이어 세지 않습니다. 그래서 그 시즌에 '
+        + (pit ? '타자 2N명 이상을 상대한 투수' : '2N타석 이상 나온 선수') + '만 보입니다. '
+        + '이름을 누르면 선수 분석 화면으로 갑니다. 2016년부터 볼 수 있습니다.')
+      + '</div>';
+  }
+
   // Δ 칸 색입니다(선수 통계 표 칠하기 table.js 와 같은 색·진하기: 빨강 높음, 파랑 낮음, 진하면 흰 글자).
   const HOT = '214, 39, 40';
   const COLD = '41, 98, 255';
@@ -171,7 +188,7 @@
     return h + '</tbody></table></div></div>';
   }
 
-  const api = { WINDOWS, METRICS, metricOf, metricName, byWin, cardRows, split, fmtVal, fmtDelta, arrow, heat, keys, def, cardHtml };
+  const api = { WINDOWS, METRICS, metricOf, metricName, byWin, cardRows, split, fmtVal, fmtDelta, arrow, heat, keys, def, cardHtml, infoHtml };
   TS.rollboard = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

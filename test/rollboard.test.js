@@ -116,3 +116,16 @@ test('카드 HTML: 제목·버튼·THEN NOW Δ, 점선 줄, 펼치면 전체', (
   assert.match(none, /500타석 이상인 선수가 없습니다/);
   assert.doesNotMatch(none, /data-rl-toggle/);
 });
+
+test('설명 상자(Savant 안내문 모양): 타자는 타석, 투수는 상대 타자·음수 빨강', () => {
+  const bat = B.infoHtml('bat');
+  assert.match(bat, /class="rl-info"/);
+  for (const w of ['THEN', 'NOW', 'Δ', '참고']) assert.match(bat, new RegExp('<b>' + w + '</b>'));
+  assert.match(bat, /바로 앞 N타석/);
+  assert.match(bat, /2N타석 이상/);
+  assert.doesNotMatch(bat, /음수면/);
+  const pit = B.infoHtml('pit');
+  assert.match(pit, /바로 앞 N타자/);
+  assert.match(pit, /2N명 이상/);
+  assert.match(pit, /음수면 빨강/);
+});

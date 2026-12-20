@@ -689,12 +689,11 @@
     if (!tbl.rows.length) {
       $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
     } else {
-      $('ts-table').innerHTML = '<div class="rl-cards">'
+      // 카드 위 설명 상자는 Savant 머리 안내문 모양입니다(evan 26-12-21).
+      $('ts-table').innerHTML = B.infoHtml(st.tab) + '<div class="rl-cards">'
         + B.WINDOWS.map(w => B.cardHtml({ tab: st.tab, win: w, metric: st.rm, open: !!S.rollOpen[w],
           rows: B.cardRows(shown, wins[w], st.rm, st.tab), who: who })).join('')
-        + '</div><p class="text-muted rl-note">THEN 은 직전 N' + esc(st.tab === 'pit' ? '타자' : '타석')
-        + ', NOW 는 시즌 마지막 N' + esc(st.tab === 'pit' ? '타자' : '타석')
-        + ', Δ 는 NOW − THEN 입니다. 타석은 시즌을 넘어 잇지 않습니다(롤링은 2016년부터 있습니다).</p>';
+        + '</div>';
     }
     setPager('');
   }
