@@ -95,7 +95,13 @@
                 <div class="pa-card pa-card--pct hidden" id="pa-pct-card">
                     <div class="pa-card-tabs">
                         <span class="pa-card-tab">Percentile Rankings</span>
-                        <select id="pa-pct-season" class="pa-move-season" aria-label="Percentile Rankings 시즌"></select>
+                        <span class="pa-mv-ctrl">
+                            <!-- 재생: 첫 시즌부터 연도를 차례로 넘기며 Percentile·타격 흐름을 바꿉니다(투수 무브먼트 재생과 같음, evan 26-12-20). -->
+                            <button type="button" class="pa-mv-play" id="pa-pct-play" aria-label="연도별로 재생" data-tip="재생&#10;첫 시즌부터 한 해씩 넘기며 Percentile Rankings 와 타격 흐름을 보여 줍니다. 다시 누르면 멈춥니다.">
+                                <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+                            </button>
+                            <select id="pa-pct-season" class="pa-move-season" aria-label="Percentile Rankings 시즌"></select>
+                        </span>
                     </div>
                     <div class="pa-card-body" id="pa-pct-body"></div>
                 </div>
@@ -660,8 +666,8 @@
         // ----- 무브먼트 재생(Savant slider-play, evan 26-12-20) -----
         // 첫(가장 옛) 시즌부터 1.6초마다 한 해씩 넘깁니다. 마지막 해에서 멈추고, 버튼·연도 고르기·다른 선수로 멈춥니다.
         let mvSeasons = [], mvPlayTimer = null;
-        function setPlayIcon(playing) {
-            const b = document.getElementById('pa-move-play');
+        function setPlayIcon(playing, id = 'pa-move-play') {
+            const b = document.getElementById(id);
             if (!b) return;
             b.querySelector('.material-symbols-outlined').textContent = playing ? 'pause' : 'play_arrow';
             b.setAttribute('aria-label', playing ? '재생 멈춤' : '연도별로 재생');
@@ -780,6 +786,7 @@
 
         function hideBatPctCard() {
             bpToken++;  // 아직 오는 중인 응답을 버립니다.
+            stopBatPlay();
             rollToken++;
             rollLast = null;
             rollObserver.disconnect();
@@ -876,18 +883,49 @@
             const select = document.getElementById('pa-pct-season');
             select.innerHTML = seasons.map(y => `<option value="${y}">${y}</option>`).join('');
             select.value = String(seasons[0]);
-            select.onchange = () => loadBatPct(playerId, Number(select.value));
+            stopBatPlay();
+            select.onchange = () => { stopBatPlay(); loadBatPct(playerId, Number(select.value)); };
             // 롤링은 프로필 카드 아래에서 시즌을 따로 고릅니다(목록은 같은 시즌들).
             mountRolling(select.innerHTML, seasons[0]);
             rollPlayerId = playerId;
             const reloadRoll = () => loadRolling(rollPlayerId, rollSeason());
-            document.getElementById('pa-roll-season').onchange = reloadRoll;
+            document.getElementById('pa-roll-season').onchange = () => { stopBatPlay(); reloadRoll(); };
+            const play = document.getElementById('pa-pct-play');
+            play.hidden = seasons.length < 2;
+            play.onclick = () => (bpPlayTimer ? stopBatPlay() : startBatPlay(playerId, seasons));
             document.getElementById('pa-roll-window').onchange = reloadRoll;
             document.getElementById('pa-roll-metric').onchange = reloadRoll;
             document.getElementById('pa-pct-card').classList.remove('hidden');
             document.querySelector('.player-details-grid').classList.add('pa-3col');
             loadBatPct(playerId, seasons[0]);
             loadRolling(playerId, seasons[0]);
+        }
+
+        // ----- 타자 재생(투수 무브먼트 재생과 같은 모양, evan 26-12-20) -----
+        // 첫 시즌부터 1.6초마다 한 해씩 Percentile 카드와 타격 흐름을 같은 해로 넘깁니다. 마지막 해에서 멈춥니다.
+        let bpPlayTimer = null;
+        function stopBatPlay() {
+            if (bpPlayTimer) clearTimeout(bpPlayTimer);
+            bpPlayTimer = null;
+            setPlayIcon(false, 'pa-pct-play');
+        }
+        function startBatPlay(playerId, seasons) {
+            const order = seasons.slice().sort((a, b) => a - b);
+            const pct = document.getElementById('pa-pct-season');
+            let i = 0;
+            const step = () => {
+                const y = order[i];
+                pct.value = String(y);
+                loadBatPct(playerId, y);
+                const roll = document.getElementById('pa-roll-season');
+                if (roll) { roll.value = String(y); loadRolling(playerId, y); }
+                i += 1;
+                bpPlayTimer = i < order.length ? setTimeout(step, 1600) : null;
+                if (!bpPlayTimer) setPlayIcon(false, 'pa-pct-play');
+            };
+            setPlayIcon(true, 'pa-pct-play');
+            bpPlayTimer = setTimeout(() => {}, 0);
+            step();
         }
 
         // ===== 타자 Standard·Advanced 표(Savant 선수 페이지 모양, 2026-12-20) =====
