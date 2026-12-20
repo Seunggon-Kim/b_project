@@ -216,6 +216,12 @@
     return `구종별 성적 (${parts.join(', ')}, ${n}명)`;
   }
 
+  /** 표 위(제목 줄)·아래 쪽 넘기기를 같은 내용으로 그립니다(evan 26-12-20: 위에서도 넘기기). */
+  function setPager(html) {
+    $('ts-pager').innerHTML = html;
+    $('ts-pager-top').innerHTML = html;
+  }
+
   /** 표 아래 쪽 넘기기 줄입니다. pg 는 table.pageOf 결과, size 는 한 쪽 인원(0 = 전체)입니다. */
   function pagerHtml(pg, total, size) {
     const btn = (k, label, off) => `<button type="button" class="tabbtn" data-page="${k}"${off ? ' disabled' : ''}>${label}</button>`;
@@ -225,9 +231,9 @@
         + `<span class="ts-pager-no">${pg.index + 1} / ${pg.count}쪽</span>`
         + btn('next', '다음', pg.index >= pg.count - 1);
     }
-    h += '<label for="page-size">한 쪽</label><select id="page-size" class="input">'
+    h += '<label>한 쪽 <select class="input ts-page-size">'
       + SIZES.map(v => `<option value="${v}"${v === size ? ' selected' : ''}>${v ? v + '명' : '전체'}</option>`).join('')
-      + '</select>';
+      + '</select></label>';
     return h;
   }
 
@@ -477,7 +483,7 @@
         + T.renderTable(Object.assign({ cols: cols, rows: rows, league: null, sort: sort, idCols: idCols,
           page: { size: st.size, index: st.page } }, opt));
     }
-    $('ts-pager').innerHTML = rows.length ? pagerHtml(pg, rows.length, st.size).replace(/명/g, st.view === 'stats' ? '줄' : '명') : '';
+    setPager(rows.length ? pagerHtml(pg, rows.length, st.size).replace(/명/g, st.view === 'stats' ? '줄' : '명') : '');
   }
 
   /** 받은 데이터로 지금 탭을 그립니다. 서버를 부르지 않습니다. 데이터가 아직이면 그리지 않습니다. */
@@ -546,7 +552,7 @@
       $('ts-table').innerHTML = (shown.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다.</p>')
         + T.renderTable({ cols: cols, rows: shown, league: league, sort: sort, idCols: ids, page: { size: st.size, index: st.page } });
     }
-    $('ts-pager').innerHTML = shown.length ? pagerHtml(pg, shown.length, st.size) : '';
+    setPager(shown.length ? pagerHtml(pg, shown.length, st.size) : '');
     renderAlerts(alerts);
     if (!$('col-panel').classList.contains('hidden')) renderColPanel();
   }
@@ -578,7 +584,7 @@
         + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids,
           page: { size: st.size, index: st.page }, heat: (r, c) => B.heat(r[c.key]) });
     }
-    $('ts-pager').innerHTML = rows.length ? pagerHtml(pg, rows.length, st.size) : '';
+    setPager(rows.length ? pagerHtml(pg, rows.length, st.size) : '');
   }
 
   /** 주소를 쓰고, 필요한 데이터를 받은 뒤 그립니다. 늦게 온 이전 응답은 버립니다. */
@@ -587,7 +593,7 @@
     const seq = ++S.seq;
     if (!opt.noUrl) writeUrl(opt.replace);
     $('ts-table').innerHTML = createLoadingSpinner();
-    $('ts-pager').innerHTML = '';
+    setPager('');
     try {
       await ensureData();
     } catch (e) {
@@ -752,7 +758,7 @@
       render();
       writeUrl(true);
     });
-    $('ts-pager').addEventListener('click', function (e) {
+    const onPage = function (e) {
       const b = e.target.closest('[data-page]');
       if (!b || b.disabled) return;
       S.st.page += b.dataset.page === 'next' ? 1 : -1;
@@ -761,13 +767,17 @@
       // 표 위가 화면 밖이면 표 제목이 보이게 올립니다(위 고정 머리 높이만큼 띄움).
       const top = $('ts-title').getBoundingClientRect().top;
       if (top < 0) window.scrollBy(0, top - 80);
-    });
-    $('ts-pager').addEventListener('change', function (e) {
-      if (e.target.id !== 'page-size') return;
+    };
+    const onSize = function (e) {
+      if (!e.target.classList.contains('ts-page-size')) return;
       S.st.size = Number(e.target.value);
       S.st.page = 0;
       writeUrl();
       render();
+    };
+    ['ts-pager', 'ts-pager-top'].forEach(id => {
+      $(id).addEventListener('click', onPage);
+      $(id).addEventListener('change', onSize);
     });
     $('col-list').addEventListener('change', function (e) {
       const k = e.target.getAttribute('data-col');
