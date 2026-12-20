@@ -33,9 +33,10 @@
     return k.concat(['st_sw', 'st_tk', 'st_all']);
   }
 
+  // 존 묶음(Heart·Shadow·Chase·Waste)과 전체 묶음 앞에 세로선을 긋습니다(sep, evan 26-12-21: 네 존 구분).
   function groups() {
-    return [{ label: '', span: 2 }].concat(ZONES.map(function (z) { return { label: z[1], span: 3 }; }),
-      [{ label: '전체', span: 3 }]);
+    return [{ label: '', span: 2 }].concat(ZONES.map(function (z) { return { label: z[1], span: 3, sep: true }; }),
+      [{ label: '전체', span: 3, sep: true }]);
   }
 
   function def(tab, key) {
@@ -51,7 +52,7 @@
     const part = m[2] === 'sw' ? 'Swing' : m[2] === 'tk' ? 'Take' : '합계';
     const where = zone ? zone[1] + '(' + zone[2] + ')' : '모든 존';
     const what = part === 'Swing' ? '타자가 스윙한 공' : part === 'Take' ? '타자가 보낸(스윙하지 않은) 공' : '모든 공';
-    return Object.assign(base, { label: part === '합계' && !zone ? 'Runs' : part, kind: 'signed1',
+    return Object.assign(base, { label: part === '합계' && !zone ? 'Runs' : part, kind: 'signed1', sep: m[2] === 'sw',
       desc: where + '에 들어온 ' + what + '의 Run Value 합계(점)입니다. ' + sign
         + '\n공마다 볼카운트·주자·아웃별 기대 득점 변화를 더한 값입니다(Savant Swing/Take).' });
   }

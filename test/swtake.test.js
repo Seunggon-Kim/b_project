@@ -48,3 +48,19 @@ test('색: Run Value 칸만, 칸에서 가장 큰 절댓값이 가장 진함(기
   assert.equal(B.heat('st_pa', 500), null);
   assert.equal(B.heat('st_n', 500), null);
 });
+
+test('존 구분선: 존마다 첫 칸(Swing)과 전체 묶음 앞에 세로선(sep), 표 HTML 에 ts-sep', () => {
+  const sepKeys = B.keys().filter((k) => B.def('bat', k).sep);
+  assert.deepEqual([...sepKeys], ['st_heart_sw', 'st_shadow_sw', 'st_chase_sw', 'st_waste_sw', 'st_sw']);
+  assert.deepEqual([...B.groups().map((g) => !!g.sep)], [false, true, true, true, true, true]);
+  const t = {};
+  t.window = t;
+  vm.createContext(t);
+  vm.runInContext(readFileSync('dashboard_js/js/stats/columns.js', 'utf8'), t);
+  vm.runInContext(readFileSync('dashboard_js/js/stats/table.js', 'utf8'), t);
+  const cols = B.keys().map((k) => B.def('bat', k));
+  const html = t.TeamStats.table.renderTable({ cols, rows: [{ team: 'LG', st_heart_sw: 1.2 }], groups: B.groups(), sort: { key: 'st_all', dir: 'desc' } });
+  // 묶음 머리글 5개 + 칸 이름 5개 + 줄 칸 5개
+  assert.equal((html.match(/ts-sep/g) || []).length, 15);
+  assert.match(html, /<th class="ts-sep" colspan="3">Heart<\/th>/);
+});

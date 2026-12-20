@@ -100,6 +100,7 @@
    * opt.shadeSorted 면 정렬한 칸을 위에서부터 빨간 농도로, opt.heat(줄, 칸) 이 -1~1 을 주면
    * 그 칸을 빨강(+)·파랑(-)으로 칠합니다(선수 통계 구종 묶음, Savant 모양, 2026-12-19).
    * 앞 칸에 html(줄) 이 있으면 그 HTML 을 그대로 씁니다(사진·로고·구종 배지, 부르는 쪽이 이스케이프).
+   * 칸 정의·묶음 머리글에 sep 이 있으면 그 칸 왼쪽에 세로선(ts-sep)을 긋습니다(Swing/Take 존 구분, 2026-12-21).
    */
   function rowHtml(r, rank, opt, isLeague, at) {
     const showRank = opt.rank !== false;
@@ -121,6 +122,7 @@
       const k = [];
       if (c.index && !isLeague) k.push(indexClass(v, c.index));
       if ((c.kind === 'signed0' || c.kind === 'signed1') && !missing(v)) k.push(v > 0 ? 'ts-pos' : v < 0 ? 'ts-neg' : '');
+      if (c.sep) k.push('ts-sep');
       const cl = k.filter(Boolean).join(' ');
       let st = '';
       const ht = !isLeague && opt.heat && !missing(v) ? opt.heat(r, c) : null;
@@ -140,7 +142,7 @@
     // 묶음 머리글 줄입니다(opt.groups = [{ label, span }], 데이터 칸 위에만).
     if (opt.groups && opt.groups.length) {
       h += `<tr class="ts-colgroups"><th colspan="${(showRank ? 1 : 0) + idColsOf(opt).length}"></th>`
-        + opt.groups.map(g => `<th colspan="${g.span}">${esc(g.label)}</th>`).join('') + '</tr>';
+        + opt.groups.map(g => `<th${g.sep ? ' class="ts-sep"' : ''} colspan="${g.span}">${esc(g.label)}</th>`).join('') + '</tr>';
     }
     h += '<tr>';
     if (showRank) h += '<th class="ts-rank">#</th>';
@@ -148,7 +150,7 @@
     for (const c of opt.cols) {
       const on = opt.sort && opt.sort.key === c.key;
       const ind = on ? `<span class="sort-ind">${opt.sort.dir === 'asc' ? '▲' : '▼'}</span>` : '';
-      h += `<th class="sortable${on ? ' sorted' : ''}" data-key="${esc(c.key)}">`
+      h += `<th class="sortable${on ? ' sorted' : ''}${c.sep ? ' ts-sep' : ''}" data-key="${esc(c.key)}">`
         + `<span class="ts-term" data-col="${esc(c.key)}">${esc(c.label)}</span>${ind}</th>`;
     }
     h += '</tr></thead><tbody>';

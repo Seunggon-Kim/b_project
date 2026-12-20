@@ -110,6 +110,8 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-table .ts-tm { display: inline-flex; align-items: center; gap: 0.35rem; }
 .ts-table .ts-logo { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; }
 .ts-table th.ts-pitch, .ts-table td.ts-pitch, .ts-table th.ts-hand, .ts-table td.ts-hand { text-align: center; white-space: nowrap; }
+/* 묶음 구분 세로선(Swing/Take 존 Heart·Shadow·Chase·Waste·전체, 2026-12-21). 칠한 칸 위에서도 보이게 진한 선입니다. */
+.ts-table th.ts-sep, .ts-table td.ts-sep { border-left: 2px solid var(--text-secondary); }
 .ts-badge { display: inline-block; min-width: 4.2rem; padding: 0.12rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; text-align: center; }
 /* 선수 표 아래 쪽 넘기기 */
 .ts-pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; font-size: 0.85rem; }
