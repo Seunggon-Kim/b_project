@@ -501,8 +501,8 @@
         <!-- ===== 탭: 데이터 탐색 ===== -->
         <div id="tab-explorer" class="atab-panel">
         <h1 class="fade-in"><span class="material-symbols-outlined h1-icon">table_view</span>데이터 탐색</h1>
-        <p class="text-secondary mb-3">KBO 데이터의 현황과 수집 작업의 구성을 한눈에 확인하고, DB 테이블과
-            데이터를 SQLite 없이 바로 탐색합니다. 테이블을 클릭하면 컬럼 구조와 데이터를 볼 수 있습니다.
+        <p class="text-secondary mb-3">KBO 데이터가 얼마나 쌓였고 수집 작업이 어떻게 짜여 있는지 보여 줍니다. DB 테이블과
+            데이터도 SQLite 없이 바로 찾아볼 수 있습니다. 테이블을 누르면 컬럼 구조와 데이터가 나옵니다.
             표 전체 내려받기는 데이터 출처 이용약관에 따라 제공하지 않습니다.</p>
 
         <!-- 데이터 현황 -->
@@ -623,8 +623,8 @@
         <!-- ===== 탭: 사이트맵 ===== -->
         <div id="tab-sitemap" class="atab-panel hidden">
         <h1 class="fade-in"><span class="material-symbols-outlined h1-icon">account_tree</span>사이트맵</h1>
-        <p class="text-secondary mb-3">사이트 전체 페이지 구조입니다. 상단 네비게이션 메뉴를 기준으로 자동 생성되므로,
-            새 페이지가 메뉴에 추가되면 이 사이트맵에도 자동으로 반영됩니다.</p>
+        <p class="text-secondary mb-3">사이트 전체 페이지 구조입니다. 위쪽 메뉴를 그대로 따라 만들어서,
+            메뉴에 새 페이지가 생기면 이 사이트맵에도 바로 들어갑니다.</p>
 
         <section>
             <div class="card">
@@ -830,7 +830,7 @@
                     ${createStatCard('투수', `${formatNumber(data.pitchers)}명`, '공식 기록(네이버 스포츠)', '<span class="material-symbols-outlined">sports_baseball</span>')}
                 `;
             } catch (error) {
-                statsGrid.innerHTML = createErrorMessage('데이터를 불러오는데 실패했습니다. API 서버가 실행 중인지 확인해주세요.');
+                statsGrid.innerHTML = createErrorMessage('데이터를 불러오지 못했습니다. API 서버가 실행 중인지 확인해 주세요.');
             }
         }
 
