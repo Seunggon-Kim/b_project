@@ -271,6 +271,11 @@
     const noNegZero = s => (/^-[0.]+$/.test(s) ? s.slice(1) : s);
     switch (kind) {
       case 'avg3': return noNegZero(n.toFixed(3).replace(/^(-?)0\./, '$1.'));
+      // 부호 있는 셋째 자리(+.032, 롤링 묶음 차이 칸, 2026-12-20). 0 은 부호 없이 .000.
+      case 'signed3': {
+        const t = noNegZero(n.toFixed(3).replace(/^(-?)0\./, '$1.'));
+        return n > 0 && t !== '.000' ? '+' + t : t;
+      }
       case 'f1': return noNegZero(n.toFixed(1));
       case 'f2': return noNegZero(n.toFixed(2));
       case 'idx': return String(Math.round(n));

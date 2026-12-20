@@ -2123,5 +2123,62 @@
    ]
   ],
   "renumber": null
+ },
+ "rolling_leaderboard": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "role",
+    "text"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "win",
+    "int"
+   ],
+   [
+    "woba",
+    "double"
+   ],
+   [
+    "ba",
+    "double"
+   ],
+   [
+    "slg",
+    "double"
+   ],
+   [
+    "s_pa",
+    "int"
+   ],
+   [
+    "s_woba",
+    "double"
+   ],
+   [
+    "s_ba",
+    "double"
+   ],
+   [
+    "s_slg",
+    "double"
+   ],
+   [
+    "last_date",
+    "int"
+   ],
+   [
+    "updated_at",
+    "text"
+   ]
+  ],
+  "renumber": null
  }
 }

@@ -15,7 +15,9 @@
 
   const TABS = ['bat', 'pit'];
   // 'pct' 는 백분위 묶음(Savant Percentile Rankings 순위표, js/stats/pctboard.js, 2026-12-20)입니다.
-  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'pct', 'custom'] };
+  // 'roll' 은 롤링 묶음(Savant Rolling Windows 순위표, js/stats/rollboard.js, 2026-12-20)입니다.
+  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'roll', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'roll', 'pct', 'custom'] };
+  const RW_STEPS = [50, 100, 250];
   // '구종' 묶음(Savant 모양, 2026-12-19)입니다. 보기 두 개와 보기별 고르기 값입니다.
   //   구종별 성적(view=stats): 구종 거르기 pt, 최소 투구 수 mp(q = 팀 경기당 2.5구), 최소 PA mpa
   //   구종 구성(view=arsenal): 값 val, 투수 손 hand
@@ -66,6 +68,7 @@
       page: pageNo >= 1 ? pageNo - 1 : 0,
       size: g('size') === '100' ? 100 : g('size') === 'all' ? 0 : 50,
       cols: g('cols').split(',').filter(okKey),
+      rw: group === 'roll' && RW_STEPS.includes(Number(g('rw'))) ? Number(g('rw')) : 100,
     };
   }
 
@@ -85,6 +88,7 @@
         if (s.hand) p.set('hand', s.hand);
       }
     }
+    if (s.group === 'roll' && s.rw && s.rw !== 100) p.set('rw', String(s.rw));
     if (s.season) p.set('season', String(s.season));
     if (s.team) p.set('team', s.team);
     if (s.tab === 'bat' && s.pos) p.set('pos', s.pos);
@@ -103,6 +107,7 @@
     let keys;
     if (tab === 'pit' && group === 'pitch') return C.pitchKeys(view || 'stats').filter(k => C.pdef(tab, k));
     if (group === 'pct') return TS.pctboard.keys(tab);
+    if (group === 'roll') return TS.rollboard.keys();
     if (group === 'custom') keys = (custom && custom.length ? custom : G.dash).slice();
     else keys = (G[group] || G.dash).slice();
     // 2007 이전은 wRC+ 가 비므로 대시보드에 OPS+ 를 붙입니다(팀 통계와 같음).
@@ -121,6 +126,9 @@
     pitch: [['rv', 'desc'], ['ff', 'desc'], ['n', 'desc']],
     // 백분위 묶음: Run Value 백분위(Savant 기본과 비슷하게 가장 앞 칸).
     pct: [['pr_prv', 'desc'], ['pr_brv', 'desc']],
+    // 롤링 묶음: wOBA 차이(요즘 좋아진 순). 투수는 낮아진 순.
+    rollBat: [['rl_d_woba', 'desc']],
+    rollPit: [['rl_d_woba', 'asc']],
   };
 
   // rows 를 주면 모든 선수가 값 없음(null)인 칸(예: 2007년 이전 wRC+)은 기본 정렬에서 건너뜁니다.
@@ -132,7 +140,8 @@
     const has = k => hasValue(rows, k);
     const pref = tab === 'bat' && group === 'sit' ? SORT_PREF.sit
       : tab === 'pit' && group === 'pitch' ? SORT_PREF.pitch
-        : group === 'pct' ? SORT_PREF.pct : SORT_PREF[tab];
+        : group === 'pct' ? SORT_PREF.pct
+          : group === 'roll' ? (tab === 'pit' ? SORT_PREF.rollPit : SORT_PREF.rollBat) : SORT_PREF[tab];
     for (const [k, d] of pref) if (keys.includes(k) && has(k)) return { key: k, dir: d };
     return { key: keys[0], dir: 'desc' };
   }
@@ -248,8 +257,12 @@
       return st.tab === 'pit' ? !!(store.arsenal && store.arsenal[st.season])
         : !!(store.batVals && store.batVals[st.season]);
     }
+    if (st.group === 'roll') return !!(store.rolls && store.rolls[rollKey(st)]);
     return !isPitchGroup(st) || !!(store.arsenal && store.arsenal[st.season]);
   }
+
+  /** 롤링 묶음 데이터 키입니다(시즌·역할·구간). */
+  function rollKey(st) { return st.season + ':' + (st.tab === 'pit' ? 'P' : 'B') + ':' + st.rw; }
 
   // ===== 화면(브라우저에서만) =====
 
@@ -260,6 +273,8 @@
     arsenal: {},
     // 시즌별 타자 가치·선구(loadBatterValues 결과)입니다. 타자 백분위를 열 때만 받습니다.
     batVals: {},
+    // 롤링 순위표(loadRolling 결과)입니다. 키는 rollKey(시즌:역할:구간)입니다.
+    rolls: {},
     custom: { bat: null, pit: null }, panelOpen: false,
     seasonErrors: [], seq: 0, last: null,
     // 한국 시각 올해 시즌의 진행 중 판단(js/stats/season.js loadSeasonState 결과)입니다. init 에서 채웁니다.
@@ -330,6 +345,10 @@
     const pctPit = st.group === 'pct' && st.tab === 'pit', pctBat = st.group === 'pct' && st.tab === 'bat';
     if ((isPitchGroup(st) || pctPit) && stale(S.arsenal[y])) jobs.push(D.loadArsenal(base, y).then(r => { S.arsenal[y] = r; }));
     if (pctBat && stale(S.batVals[y])) jobs.push(D.loadBatterValues(base, y).then(r => { S.batVals[y] = r; }));
+    if (st.group === 'roll') {
+      const rk = rollKey(st);
+      if (stale(S.rolls[rk])) jobs.push(D.loadRolling(base, y, st.tab === 'pit' ? 'P' : 'B', st.rw).then(r => { S.rolls[rk] = r; }));
+    }
     const needGames = st.min === 'q' || (isPitchGroup(st) && st.view === 'stats' && st.mp === 'q');
     if (needGames && y === liveYear() && stale(S.standings)) jobs.push(D.loadStandings(base).then(r => { S.standings = r; }));
     await Promise.all(jobs);
@@ -385,6 +404,8 @@
     $('hand-group').hidden = !ars;
     $('hand-select').value = st.hand;
     $('pos-group').hidden = st.tab !== 'bat';
+    $('rw-group').hidden = st.group !== 'roll';
+    $('rw-select').value = String(st.rw || 100);
     $('col-panel').classList.toggle('hidden', !(st.group === 'custom' && S.panelOpen));
   }
 
@@ -534,6 +555,11 @@
       renderAlerts(alerts);
       return;
     }
+    if (st.group === 'roll') {
+      renderRollGroup(tbl, qualOf, alerts);
+      renderAlerts(alerts);
+      return;
+    }
 
     const keys = keysNow();
     const cols = keys.map(k => C.pdef(st.tab, k));
@@ -587,6 +613,40 @@
     setPager(rows.length ? pagerHtml(pg, rows.length, st.size) : '');
   }
 
+  /**
+   * 롤링 묶음(Savant Rolling Windows 순위표)을 그립니다. 보이는 줄은 최소·팀·포지션으로 거른 선수 가운데
+   * 그 구간(마지막 N타석) 기록이 있는 선수입니다. 차이 칸은 요즘 좋아지면 빨강, 나빠지면 파랑입니다.
+   */
+  function renderRollGroup(tbl, qualOf, alerts) {
+    const st = S.st, T = TS.table, B = TS.rollboard;
+    const data = S.rolls[rollKey(st)];
+    errAlerts(alerts, (data && data.errors) || []);
+    const rows = B.rows(filterRows(tbl.rows, st, qualOf), data ? data.values : null);
+    const keys = B.keys();
+    const cols = keys.map(k => B.def(st.tab, k, st.rw));
+    const sort = pickSort(st, keys, rows);
+    const pg = T.pageOf(rows.length, { size: st.size, index: st.page });
+    if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
+    const ids = idCols();
+    S.last = { cols: cols, rows: rows, league: null, sort: sort, idCols: ids, all: rows };
+    $('ts-title').textContent = titleText(st, rows.length).replace(/^(타자|투수) \(/, `$1 롤링 최근 ${st.rw}${st.tab === 'pit' ? '타자' : '타석'} (`);
+    if (!tbl.rows.length) {
+      $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
+    } else {
+      $('ts-table').innerHTML = (rows.length ? '' : `<p class="text-muted ts-empty">조건에 맞고 ${st.rw}${st.tab === 'pit' ? '타자' : '타석'} 이상인 선수가 없습니다(롤링은 2016년부터 있습니다).</p>`)
+        + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids, groups: B.groups(),
+          page: { size: st.size, index: st.page }, heat: (r, c) => B.heat(st.tab, c.key, r[c.key]) });
+    }
+    setPager(rows.length ? pagerHtml(pg, rows.length, st.size) : '');
+  }
+
+  /** 다른 묶음 칸 정의(columns.pdef)에 없는 백분위·롤링 칸 정의입니다. */
+  function extraDef(key) {
+    if (S.st.group === 'pct' && TS.pctboard) return TS.pctboard.def(S.st.tab, key);
+    if (S.st.group === 'roll' && TS.rollboard) return TS.rollboard.def(S.st.tab, key, S.st.rw);
+    return null;
+  }
+
   /** 주소를 쓰고, 필요한 데이터를 받은 뒤 그립니다. 늦게 온 이전 응답은 버립니다. */
   async function refresh(opt) {
     opt = opt || {};
@@ -628,8 +688,7 @@
     document.addEventListener('mouseover', function (e) {
       const el = e.target.closest && e.target.closest('.ts-term[data-col]');
       if (!el) return;
-      const d = TS.columns.pdef(S.st.tab, el.dataset.col)
-        || (S.st.group === 'pct' && TS.pctboard ? TS.pctboard.def(S.st.tab, el.dataset.col) : null);
+      const d = TS.columns.pdef(S.st.tab, el.dataset.col) || extraDef(el.dataset.col);
       if (!d) return;
       if (!box) {
         box = document.createElement('div');
@@ -678,7 +737,7 @@
         if (g !== 'pitch') Object.assign(S.st, { view: 'stats', pt: '', mp: 'q', mpa: 1, val: 'pct', hand: '' });
         resetView();
         // 구종 묶음은 구종 집계를 따로 받아야 해서 refresh 로 갑니다(이미 받았으면 바로 그림).
-        if (isPitchGroup(S.st) || g === 'pct') { refresh(); return; }
+        if (isPitchGroup(S.st) || g === 'pct' || g === 'roll') { refresh(); return; }
         writeUrl();
       }
       render();
@@ -706,6 +765,11 @@
       S.st.page = 0;
       writeUrl();
       render();
+    });
+    $('rw-select').addEventListener('change', function (e) {
+      S.st.rw = RW_STEPS.includes(Number(e.target.value)) ? Number(e.target.value) : 100;
+      S.st.page = 0;
+      refresh();
     });
     $('val-select').addEventListener('change', function (e) {
       S.st.val = VAL_KEYS.includes(e.target.value) ? e.target.value : 'pct';
@@ -750,7 +814,7 @@
       const cur = pickSort(S.st, keysNow(), S.last && S.last.all);
       if (cur.key === k) S.st.dir = cur.dir === 'asc' ? 'desc' : 'asc';
       else {
-        const d = TS.columns.pdef(S.st.tab, k);
+        const d = TS.columns.pdef(S.st.tab, k) || extraDef(k);
         S.st.dir = d && d.better === 'low' ? 'asc' : 'desc';
       }
       S.st.sort = k;

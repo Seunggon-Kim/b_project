@@ -62,6 +62,7 @@
             <button type="button" class="tabbtn" data-group="adv">고급</button>
             <button type="button" class="tabbtn" data-group="sit" id="group-sit">상황</button>
             <button type="button" class="tabbtn" data-group="pitch" id="group-pitch" hidden>구종</button>
+            <button type="button" class="tabbtn" data-group="roll" title="Savant Rolling Windows 모양: 시즌 마지막 N타석과 시즌 전체의 wOBA·타율·장타율">롤링</button>
             <button type="button" class="tabbtn" data-group="pct" title="Savant Percentile Rankings 모양: 그 시즌 비교 대상 가운데 백분위(높을수록 좋음)">백분위</button>
             <button type="button" class="tabbtn" data-group="custom">사용자 지정</button>
         </div>
@@ -95,6 +96,14 @@
                         <option value="FS">스플리터</option>
                         <option value="KN">너클볼</option>
                         <option value="SV">슬러브</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="rw-group" hidden>
+                    <label for="rw-select"><strong>구간</strong></label>
+                    <select id="rw-select" class="input" style="max-width:130px;" title="시즌 마지막 N타석(투수는 마지막 N타자)입니다.">
+                        <option value="50">최근 50타석</option>
+                        <option value="100">최근 100타석</option>
+                        <option value="250">최근 250타석</option>
                     </select>
                 </div>
                 <div class="ctrl-group" id="val-group" hidden>
@@ -203,6 +212,7 @@
     <script src="../js/stats/season.js"></script>
     <script src="../js/stats/arsenal.js"></script>
     <script src="../js/stats/pctboard.js"></script>
+    <script src="../js/stats/rollboard.js"></script>
     <script src="../js/stats/table.js"></script>
     <script src="../js/player-stats/page.js"></script>
 </body>

@@ -40,7 +40,8 @@
         "batter_run_value",
         "batter_season_extra",
         "batter_pitch_run_value",
-        "batter_pitch_run_value_zone"
+        "batter_pitch_run_value_zone",
+        "rolling_leaderboard"
       ]
     },
     {
@@ -859,6 +860,26 @@
         "zone": "공격 존(heart·shadow·chase·waste)",
         "n": "가치를 잰 공 수",
         "rv": "가치 합(점, 득점을 만들면 +)"
+      }
+    },
+    "rolling_leaderboard": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "선수마다 정규시즌 타석 순서대로 시즌 마지막 50·100·250타석(투수는 상대한 타자)과 시즌 전체의 wOBA·타율·장타율입니다(2016~). 선수 통계 '롤링' 묶음이 읽습니다.",
+      "update_freq": "매일 03:33 (daily, 올 시즌)",
+      "columns": {
+        "season": "시즌 연도",
+        "role": "B 타자, P 투수(상대한 타석)",
+        "player_id": "선수 ID",
+        "win": "구간(마지막 N타석)",
+        "woba": "구간 wOBA(선수 통계와 같은 가중치)",
+        "ba": "구간 타율",
+        "slg": "구간 장타율",
+        "s_pa": "시즌 타석 수(PBP)",
+        "s_woba": "시즌 wOBA",
+        "s_ba": "시즌 타율",
+        "s_slg": "시즌 장타율",
+        "last_date": "마지막 타석 날짜(YYYYMMDD)",
+        "updated_at": "계산한 때(UTC)"
       }
     }
   }
