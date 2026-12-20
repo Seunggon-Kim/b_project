@@ -35,6 +35,7 @@ import { pitchTrend } from './routes/pitchTrend.js';
 import { plateDiscipline } from './routes/plateDiscipline.js';
 import { batterValues } from './routes/batterValues.js';
 import { rollingBoard } from './routes/rollingBoard.js';
+import { swingTake } from './routes/swingTake.js';
 import {
   wrcSeasons, wrcByStadium, wrcLeaderboard,
   wrcTopChanges, wrcBatter, wrcBatterSearch, wrcDistribution,
@@ -99,6 +100,7 @@ router.add('GET', '/stats/movement_avg', movementAvg);
 router.add('GET', '/stats/plate_discipline', plateDiscipline);
 router.add('GET', '/stats/batter_values', batterValues);
 router.add('GET', '/stats/rolling', rollingBoard);
+router.add('GET', '/stats/swing_take', swingTake);
 router.add('GET', '/stats/batters', statsBatters);
 router.add('GET', '/stats/pitchers', statsPitchers);
 router.add('GET', '/stats/pitch_arsenal', pitchArsenal);

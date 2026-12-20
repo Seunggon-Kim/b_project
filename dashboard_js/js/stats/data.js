@@ -172,6 +172,13 @@
     return { values: {}, errors: [{ what: '롤링 순위표', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
   }
 
+  /** Swing/Take(/stats/swing_take)입니다. season 은 연도·'all'·'career', role 'B'|'P', pt 구종 고르기(2026-12-20). */
+  async function loadSwingTake(base, season, role, pt, opts) {
+    const r = await getJson(`${base}/stats/swing_take?season=${season}&role=${role}&pt=${encodeURIComponent(pt || '')}`, null, (opts || {}).fetch);
+    if (r.ok && Array.isArray(r.data.rows) && Array.isArray(r.data.cols)) return { data: r.data, errors: [] };
+    return { data: { cols: [], rows: [] }, errors: [{ what: 'Swing/Take', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
+  }
+
   async function loadGames(base, season, opts) {
     const r = await getJson(`${base}/games?season=${season}&limit=1000`, 'games', (opts || {}).fetch);
     return { games: r.ok ? r.data.games : [], errors: r.ok ? [] : [{ what: '경기 결과', error: r.error }] };
@@ -232,7 +239,7 @@
     return { regulation: {}, errors: [{ what: '규정 기준', error: r.ok ? 'regulation 이 없습니다' : r.error }] };
   }
 
-  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadBatterValues, loadRolling, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
+  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadBatterValues, loadRolling, loadSwingTake, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
   TS.data = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

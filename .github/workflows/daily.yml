@@ -200,6 +200,21 @@ jobs:
           python data_collection/record_job_run.py --job rolling \
             --status ${{ steps.rolling.outcome == 'success' && 'ok' || (steps.rolling.outcome == 'skipped' && 'skip' || 'fail') }}
 
+      # --- 2-8. Swing/Take ----------------------------------------------
+      # 공마다 구종 가치를 공격 존 × 스윙/테이크로 나눠 더합니다(MySQL swing_take, 시즌 단위로
+      # 지우고 넣음). 선수 통계 'Swing/Take' 묶음이 읽습니다(2026-12-20).
+      - name: Swing/Take 계산
+        id: swing_take
+        continue-on-error: true
+        run: python data_collection/swing_take.py --current
+
+      - name: Swing/Take 결과 기록
+        if: always()
+        continue-on-error: true
+        run: |
+          python data_collection/record_job_run.py --job swing_take \
+            --status ${{ steps.swing_take.outcome == 'success' && 'ok' || (steps.swing_take.outcome == 'skipped' && 'skip' || 'fail') }}
+
       # --- KBO 사이트 수집: 멈춤, 네이버로 대신함 ---------------------
       # 2026-10-14 시행 KBO 이용약관 제14조 차항(크롤링 등 자동화 수집 금지)에
       # 따라 KBO 사이트(koreabaseball.com)를 읽는 단계를 뺐습니다: 퓨처스 일정,

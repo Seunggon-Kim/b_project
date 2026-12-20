@@ -41,7 +41,8 @@
         "batter_season_extra",
         "batter_pitch_run_value",
         "batter_pitch_run_value_zone",
-        "rolling_leaderboard"
+        "rolling_leaderboard",
+        "swing_take"
       ]
     },
     {
@@ -880,6 +881,22 @@
         "s_slg": "시즌 장타율",
         "last_date": "마지막 타석 날짜(YYYYMMDD)",
         "updated_at": "계산한 때(UTC)"
+      }
+    },
+    "swing_take": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "시즌 × 역할(타자·투수) × 선수 × 구종 × 공격 존마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 통계 'Swing/Take' 묶음이 읽습니다.",
+      "update_freq": "매일 03:33 (daily, 올 시즌)",
+      "columns": {
+        "season": "시즌 연도",
+        "role": "B 타자, P 투수",
+        "player_id": "선수 ID",
+        "pitch_code": "구종 코드(FF·SI·FC·SL·ST·CU·CH·FS·KN·SV·OT)",
+        "zone": "공격 존(heart·shadow·chase·waste)",
+        "n_sw": "스윙한 공 수",
+        "rv_sw": "스윙한 공의 가치 합(그 역할 쪽 부호)",
+        "n_tk": "보낸(테이크) 공 수",
+        "rv_tk": "보낸 공의 가치 합(그 역할 쪽 부호)"
       }
     }
   }

@@ -2180,5 +2180,46 @@
    ]
   ],
   "renumber": null
+ },
+ "swing_take": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "role",
+    "text"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "pitch_code",
+    "text"
+   ],
+   [
+    "zone",
+    "text"
+   ],
+   [
+    "n_sw",
+    "int"
+   ],
+   [
+    "rv_sw",
+    "double"
+   ],
+   [
+    "n_tk",
+    "int"
+   ],
+   [
+    "rv_tk",
+    "double"
+   ]
+  ],
+  "renumber": null
  }
 }

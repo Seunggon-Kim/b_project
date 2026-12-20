@@ -16,7 +16,12 @@
   const TABS = ['bat', 'pit'];
   // 'pct' 는 백분위 묶음(Savant Percentile Rankings 순위표, js/stats/pctboard.js, 2026-12-20)입니다.
   // 'roll' 은 롤링 묶음(Savant Rolling Windows 순위표, js/stats/rollboard.js, 2026-12-20)입니다.
-  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'roll', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'roll', 'pct', 'custom'] };
+  // 'swtk' 는 Swing/Take 묶음(Savant Swing/Take 순위표, js/stats/swtake.js, 2026-12-20)입니다.
+  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'roll', 'swtk', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'roll', 'swtk', 'pct', 'custom'] };
+  const SY_MODES = ['season', 'all', 'career'];
+  const SPT_KEYS = ['', 'fb', 'br', 'os', 'FF', 'SI', 'FC', 'SL', 'ST', 'CU', 'CH', 'FS', 'KN', 'SV'];
+  const SMIN_STEPS = [1, 100, 250, 500, 1000, 2000];
+  const SMIN_DEFAULT = { all: 250, career: 1000 };
   const RW_STEPS = [50, 100, 250];
   // '구종' 묶음(Savant 모양, 2026-12-19)입니다. 보기 두 개와 보기별 고르기 값입니다.
   //   구종별 성적(view=stats): 구종 거르기 pt, 최소 투구 수 mp(q = 팀 경기당 2.5구), 최소 PA mpa
@@ -69,6 +74,9 @@
       size: g('size') === '100' ? 100 : g('size') === 'all' ? 0 : 50,
       cols: g('cols').split(',').filter(okKey),
       rw: group === 'roll' && RW_STEPS.includes(Number(g('rw'))) ? Number(g('rw')) : 100,
+      sy: group === 'swtk' && SY_MODES.includes(g('sy')) ? g('sy') : 'season',
+      spt: group === 'swtk' && SPT_KEYS.includes(g('spt')) ? g('spt') : '',
+      smin: group === 'swtk' && SMIN_STEPS.includes(Number(g('smin'))) ? Number(g('smin')) : 0,
     };
   }
 
@@ -89,6 +97,11 @@
       }
     }
     if (s.group === 'roll' && s.rw && s.rw !== 100) p.set('rw', String(s.rw));
+    if (s.group === 'swtk') {
+      if (s.sy && s.sy !== 'season') p.set('sy', s.sy);
+      if (s.spt) p.set('spt', s.spt);
+      if (s.sy !== 'season' && s.smin) p.set('smin', String(s.smin));
+    }
     if (s.season) p.set('season', String(s.season));
     if (s.team) p.set('team', s.team);
     if (s.tab === 'bat' && s.pos) p.set('pos', s.pos);
@@ -108,6 +121,7 @@
     if (tab === 'pit' && group === 'pitch') return C.pitchKeys(view || 'stats').filter(k => C.pdef(tab, k));
     if (group === 'pct') return TS.pctboard.keys(tab);
     if (group === 'roll') return TS.rollboard.keys();
+    if (group === 'swtk') return TS.swtake.keys();
     if (group === 'custom') keys = (custom && custom.length ? custom : G.dash).slice();
     else keys = (G[group] || G.dash).slice();
     // 2007 이전은 wRC+ 가 비므로 대시보드에 OPS+ 를 붙입니다(팀 통계와 같음).
@@ -129,6 +143,7 @@
     // 롤링 묶음: wOBA 차이(요즘 좋아진 순). 투수는 낮아진 순.
     rollBat: [['rl_d_woba', 'desc']],
     rollPit: [['rl_d_woba', 'asc']],
+    swtk: [['st_all', 'desc']],
   };
 
   // rows 를 주면 모든 선수가 값 없음(null)인 칸(예: 2007년 이전 wRC+)은 기본 정렬에서 건너뜁니다.
@@ -141,7 +156,8 @@
     const pref = tab === 'bat' && group === 'sit' ? SORT_PREF.sit
       : tab === 'pit' && group === 'pitch' ? SORT_PREF.pitch
         : group === 'pct' ? SORT_PREF.pct
-          : group === 'roll' ? (tab === 'pit' ? SORT_PREF.rollPit : SORT_PREF.rollBat) : SORT_PREF[tab];
+          : group === 'roll' ? (tab === 'pit' ? SORT_PREF.rollPit : SORT_PREF.rollBat)
+            : group === 'swtk' ? SORT_PREF.swtk : SORT_PREF[tab];
     for (const [k, d] of pref) if (keys.includes(k) && has(k)) return { key: k, dir: d };
     return { key: keys[0], dir: 'desc' };
   }
@@ -258,11 +274,17 @@
         : !!(store.batVals && store.batVals[st.season]);
     }
     if (st.group === 'roll') return !!(store.rolls && store.rolls[rollKey(st)]);
+    if (st.group === 'swtk') return !!(store.swtk && store.swtk[swtkKey(st)]);
     return !isPitchGroup(st) || !!(store.arsenal && store.arsenal[st.season]);
   }
 
   /** 롤링 묶음 데이터 키입니다(시즌·역할·구간). */
   function rollKey(st) { return st.season + ':' + (st.tab === 'pit' ? 'P' : 'B') + ':' + st.rw; }
+
+  /** Swing/Take 데이터 키입니다(연도 또는 all·career, 역할, 구종). */
+  function swtkKey(st) { return (st.sy === 'season' ? st.season : st.sy) + ':' + (st.tab === 'pit' ? 'P' : 'B') + ':' + (st.spt || ''); }
+  /** 여러 시즌 보기의 최소 타석(고르지 않았으면 모드 기본값). */
+  function sminNow(st) { return st.smin || SMIN_DEFAULT[st.sy] || 1; }
 
   // ===== 화면(브라우저에서만) =====
 
@@ -275,6 +297,8 @@
     batVals: {},
     // 롤링 순위표(loadRolling 결과)입니다. 키는 rollKey(시즌:역할:구간)입니다.
     rolls: {},
+    // Swing/Take(loadSwingTake 결과)입니다. 키는 swtkKey(연도:역할:구종)입니다.
+    swtk: {},
     custom: { bat: null, pit: null }, panelOpen: false,
     seasonErrors: [], seq: 0, last: null,
     // 한국 시각 올해 시즌의 진행 중 판단(js/stats/season.js loadSeasonState 결과)입니다. init 에서 채웁니다.
@@ -345,6 +369,12 @@
     const pctPit = st.group === 'pct' && st.tab === 'pit', pctBat = st.group === 'pct' && st.tab === 'bat';
     if ((isPitchGroup(st) || pctPit) && stale(S.arsenal[y])) jobs.push(D.loadArsenal(base, y).then(r => { S.arsenal[y] = r; }));
     if (pctBat && stale(S.batVals[y])) jobs.push(D.loadBatterValues(base, y).then(r => { S.batVals[y] = r; }));
+    if (st.group === 'swtk') {
+      const sk = swtkKey(st);
+      if (stale(S.swtk[sk])) {
+        jobs.push(D.loadSwingTake(base, st.sy === 'season' ? y : st.sy, st.tab === 'pit' ? 'P' : 'B', st.spt).then(r => { S.swtk[sk] = r; }));
+      }
+    }
     if (st.group === 'roll') {
       const rk = rollKey(st);
       if (stale(S.rolls[rk])) jobs.push(D.loadRolling(base, y, st.tab === 'pit' ? 'P' : 'B', st.rw).then(r => { S.rolls[rk] = r; }));
@@ -405,6 +435,23 @@
     $('hand-select').value = st.hand;
     $('pos-group').hidden = st.tab !== 'bat';
     $('rw-group').hidden = st.group !== 'roll';
+    const sw = st.group === 'swtk', multi = sw && st.sy !== 'season';
+    $('sy-group').hidden = !sw;
+    $('sy-select').value = st.sy || 'season';
+    $('spt-group').hidden = !sw;
+    if (sw && !$('spt-select').options.length) {
+      $('spt-select').innerHTML = TS.swtake.PTS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('');
+    }
+    $('spt-select').value = st.spt || '';
+    $('smin-group').hidden = !multi;
+    if (multi) {
+      const unit = st.tab === 'pit' ? '타자' : '타석';
+      $('smin-select').innerHTML = SMIN_STEPS.map(v => `<option value="${v}">${v}${unit} 이상</option>`).join('');
+      $('smin-select').value = String(sminNow(st));
+    }
+    // 여러 시즌 보기는 시즌 하나·규정이 뜻이 없어 숨깁니다.
+    $('min-group').hidden = multi;
+    $('season-select').disabled = multi;
     $('rw-select').value = String(st.rw || 100);
     $('col-panel').classList.toggle('hidden', !(st.group === 'custom' && S.panelOpen));
   }
@@ -560,6 +607,11 @@
       renderAlerts(alerts);
       return;
     }
+    if (st.group === 'swtk') {
+      renderSwtkGroup(tbl, qualOf, alerts);
+      renderAlerts(alerts);
+      return;
+    }
 
     const keys = keysNow();
     const cols = keys.map(k => C.pdef(st.tab, k));
@@ -640,10 +692,46 @@
     setPager(rows.length ? pagerHtml(pg, rows.length, st.size) : '');
   }
 
-  /** 다른 묶음 칸 정의(columns.pdef)에 없는 백분위·롤링 칸 정의입니다. */
+  /**
+   * Swing/Take 묶음(Savant Swing/Take 순위표)을 그립니다. 연도 '시즌' 은 선수 통계 줄(최소·팀)과 같은 선수,
+   * '모든 시즌'·'통산' 은 API 줄을 팀·최소 타석으로 거릅니다. Run Value 칸은 + 빨강, − 파랑입니다.
+   */
+  function renderSwtkGroup(tbl, qualOf, alerts) {
+    const st = S.st, T = TS.table, B = TS.swtake;
+    const res = S.swtk[swtkKey(st)];
+    errAlerts(alerts, (res && res.errors) || []);
+    const api = B.fromApi(res ? res.data : null);
+    const multi = st.sy !== 'season';
+    const rows = multi ? B.filterMulti(api, st.team, sminNow(st)) : B.joinSeason(filterRows(tbl.rows, st, qualOf), api);
+    if (multi) fillSelect('team-select', [...new Set(api.map(r => r.team).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko')), 'team');
+    const keys = B.keys();
+    const cols = keys.map(k => B.def(st.tab, k));
+    const sort = pickSort(st, keys, rows);
+    const pg = T.pageOf(rows.length, { size: st.size, index: st.page });
+    if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
+    const ids = idCols().concat(st.sy === 'all' ? [{ key: 'season', label: '시즌', cls: 'ts-season' }] : []);
+    S.last = { cols: cols, rows: rows, league: null, sort: sort, idCols: ids, all: rows };
+    const ptName = (B.PTS.find(p => p[0] === (st.spt || '')) || B.PTS[0])[1];
+    const who = st.tab === 'pit' ? '투수' : '타자';
+    const yr = st.sy === 'season' ? null : (st.sy === 'all' ? '모든 시즌 2016~' : '통산 2016~');
+    $('ts-title').textContent = yr
+      ? `${who} Swing/Take (${yr}, ${ptName}, ${sminNow(st)}${st.tab === 'pit' ? '타자' : '타석'} 이상, ${rows.length}${st.sy === 'all' ? '줄' : '명'})`
+      : titleText(st, rows.length).replace(/^(타자|투수) \(/, `$1 Swing/Take (${ptName}, `);
+    if (!multi && !tbl.rows.length) {
+      $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
+    } else {
+      $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다(Swing/Take 는 2016년부터 있습니다).</p>')
+        + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids, groups: B.groups(),
+          page: { size: st.size, index: st.page }, heat: (r, c) => B.heat(c.key, r[c.key]) });
+    }
+    setPager(rows.length ? pagerHtml(pg, rows.length, st.size).replace(/명/g, st.sy === 'all' ? '줄' : '명') : '');
+  }
+
+  /** 다른 묶음 칸 정의(columns.pdef)에 없는 백분위·롤링·Swing/Take 칸 정의입니다. */
   function extraDef(key) {
     if (S.st.group === 'pct' && TS.pctboard) return TS.pctboard.def(S.st.tab, key);
     if (S.st.group === 'roll' && TS.rollboard) return TS.rollboard.def(S.st.tab, key, S.st.rw);
+    if (S.st.group === 'swtk' && TS.swtake) return TS.swtake.def(S.st.tab, key);
     return null;
   }
 
@@ -737,7 +825,7 @@
         if (g !== 'pitch') Object.assign(S.st, { view: 'stats', pt: '', mp: 'q', mpa: 1, val: 'pct', hand: '' });
         resetView();
         // 구종 묶음은 구종 집계를 따로 받아야 해서 refresh 로 갑니다(이미 받았으면 바로 그림).
-        if (isPitchGroup(S.st) || g === 'pct' || g === 'roll') { refresh(); return; }
+        if (isPitchGroup(S.st) || g === 'pct' || g === 'roll' || g === 'swtk') { refresh(); return; }
         writeUrl();
       }
       render();
@@ -762,6 +850,23 @@
     });
     $('mpa-select').addEventListener('change', function (e) {
       S.st.mpa = MPA_STEPS.includes(Number(e.target.value)) ? Number(e.target.value) : 1;
+      S.st.page = 0;
+      writeUrl();
+      render();
+    });
+    $('sy-select').addEventListener('change', function (e) {
+      S.st.sy = SY_MODES.includes(e.target.value) ? e.target.value : 'season';
+      S.st.smin = 0;
+      S.st.page = 0;
+      refresh();
+    });
+    $('spt-select').addEventListener('change', function (e) {
+      S.st.spt = SPT_KEYS.includes(e.target.value) ? e.target.value : '';
+      S.st.page = 0;
+      refresh();
+    });
+    $('smin-select').addEventListener('change', function (e) {
+      S.st.smin = SMIN_STEPS.includes(Number(e.target.value)) ? Number(e.target.value) : 0;
       S.st.page = 0;
       writeUrl();
       render();

@@ -62,6 +62,10 @@
   },
   {
    "from": "job:daily",
+   "to": "table:swing_take"
+  },
+  {
+   "from": "job:daily",
    "to": "table:team_season_rank"
   },
   {
@@ -406,6 +410,10 @@
   },
   {
    "from": "table:play_by_play",
+   "to": "table:swing_take"
+  },
+  {
+   "from": "table:play_by_play",
    "to": "table:weighted_pf_by_batter_season"
   },
   {
@@ -479,6 +487,10 @@
   {
    "from": "table:stadium_dim",
    "to": "table:wrc_plus_comparison"
+  },
+  {
+   "from": "table:swing_take",
+   "to": "page:pages/player-stats.html"
   },
   {
    "from": "table:team_season_rank",
@@ -660,6 +672,16 @@
     },
     {
      "name": "롤링 순위표 결과 기록",
+     "script": "data_collection/record_job_run.py",
+     "status_key": null
+    },
+    {
+     "name": "Swing/Take 계산",
+     "script": "data_collection/swing_take.py",
+     "status_key": "swing_take"
+    },
+    {
+     "name": "Swing/Take 결과 기록",
      "script": "data_collection/record_job_run.py",
      "status_key": null
     },
@@ -966,7 +988,8 @@
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/rolling",
-    "/stats/seasons"
+    "/stats/seasons",
+    "/stats/swing_take"
    ],
    "title": "선수 통계 - Bstats"
   },
@@ -1054,6 +1077,7 @@
     "stadium_dim",
     "statiz_park_factor",
     "statiz_yearly_constants",
+    "swing_take",
     "team_logos",
     "team_season_rank",
     "team_seasons",
@@ -1100,6 +1124,7 @@
     "stadium_dim",
     "statiz_park_factor",
     "statiz_yearly_constants",
+    "swing_take",
     "team_logos",
     "team_season_rank",
     "team_seasons",
@@ -1148,6 +1173,7 @@
     "stadium_dim",
     "statiz_park_factor",
     "statiz_yearly_constants",
+    "swing_take",
     "team_logos",
     "team_season_rank",
     "team_seasons",
@@ -1556,6 +1582,19 @@
     "kbo_official_pitcher_stats",
     "players",
     "wrc_plus_comparison"
+   ]
+  },
+  {
+   "file": "src/routes/swingTake.js",
+   "live": false,
+   "pages": [
+    "pages/player-stats.html"
+   ],
+   "path": "/stats/swing_take",
+   "reads_all_tables": false,
+   "tables": [
+    "players",
+    "swing_take"
    ]
   },
   {
@@ -2100,6 +2139,26 @@
    "writes": [
     "kbo_roster",
     "kbo_roster_moves"
+   ]
+  },
+  {
+   "desc": "올 시즌 정규시즌 PBP 로 공마다 구종 가치를 매겨(pitch_run_value.py 와 같은 계산) 역할 × 선수 × 구종 × 공격 존 × 스윙/테이크로 더해 MySQL 에 넣습니다. 선수 통계 'Swing/Take' 묶음이 씁니다. 2016~2026 은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
+   "jobs": [
+    "daily"
+   ],
+   "note": "MySQL 에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "path": "data_collection/swing_take.py",
+   "reads": [
+    "play_by_play"
+   ],
+   "sources": [],
+   "status_keys": {
+    "daily": "swing_take"
+   },
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "writes": [
+    "swing_take"
    ]
   },
   {
@@ -2960,7 +3019,8 @@
     "/stats/pitch_arsenal",
     "/stats/pitchers",
     "/stats/regulation",
-    "/stats/seasons"
+    "/stats/seasons",
+    "/stats/swing_take"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
@@ -3103,6 +3163,27 @@
    "stop_reason": null,
    "stopped": false,
    "written_by": []
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "play_by_play"
+   ],
+   "desc": "시즌 × 역할(타자·투수) × 선수 × 구종 × 공격 존마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 통계 'Swing/Take' 묶음이 읽습니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "swing_take",
+   "pages": [
+    "pages/player-stats.html"
+   ],
+   "routes": [
+    "/stats/swing_take"
+   ],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "data_collection/swing_take.py"
+   ]
   },
   {
    "category": "선수·팀·구장 마스터",

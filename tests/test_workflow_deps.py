@@ -56,6 +56,8 @@ ENTRYPOINTS = {
         "data_collection/batter_pitch_run_value.py",
         # 롤링 순위표(선수 통계 롤링 묶음, 2026-12-20).
         "data_collection/rolling_leaderboard.py",
+        # Swing/Take(선수 통계 Swing/Take 묶음, 2026-12-20).
+        "data_collection/swing_take.py",
         # 공식 기록은 브라우저 없이 HTTP 로 읽습니다.
         "data_collection/official_stats_http.py",
         "data_collection/csv_to_d1.py",

@@ -63,6 +63,7 @@
             <button type="button" class="tabbtn" data-group="sit" id="group-sit">상황</button>
             <button type="button" class="tabbtn" data-group="pitch" id="group-pitch" hidden>구종</button>
             <button type="button" class="tabbtn" data-group="roll" title="Savant Rolling Windows 모양: 시즌 마지막 N타석과 시즌 전체의 wOBA·타율·장타율">롤링</button>
+            <button type="button" class="tabbtn" data-group="swtk" title="Savant Swing/Take 모양: 공격 존마다 스윙·테이크 Run Value">Swing/Take</button>
             <button type="button" class="tabbtn" data-group="pct" title="Savant Percentile Rankings 모양: 그 시즌 비교 대상 가운데 백분위(높을수록 좋음)">백분위</button>
             <button type="button" class="tabbtn" data-group="custom">사용자 지정</button>
         </div>
@@ -97,6 +98,22 @@
                         <option value="KN">너클볼</option>
                         <option value="SV">슬러브</option>
                     </select>
+                </div>
+                <div class="ctrl-group" id="sy-group" hidden>
+                    <label for="sy-select"><strong>연도</strong></label>
+                    <select id="sy-select" class="input" style="max-width:160px;" title="시즌: 위 시즌 하나. 모든 시즌: 선수마다 시즌별 한 줄(2016~). 통산: 2016~ 합 한 줄.">
+                        <option value="season">시즌</option>
+                        <option value="all">모든 시즌(나눔)</option>
+                        <option value="career">통산(2016~)</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="spt-group" hidden>
+                    <label for="spt-select"><strong>구종</strong></label>
+                    <select id="spt-select" class="input" style="max-width:150px;"></select>
+                </div>
+                <div class="ctrl-group" id="smin-group" hidden>
+                    <label for="smin-select"><strong>최소</strong></label>
+                    <select id="smin-select" class="input" style="max-width:140px;" title="여러 시즌 보기는 시즌마다 규정이 달라 타석(투수는 상대 타자) 수로 고릅니다."></select>
                 </div>
                 <div class="ctrl-group" id="rw-group" hidden>
                     <label for="rw-select"><strong>구간</strong></label>
@@ -137,7 +154,7 @@
                     </select>
                 </div>
                 <div class="ctrl-divider" aria-hidden="true"></div>
-                <div class="ctrl-group">
+                <div class="ctrl-group" id="min-group">
                     <label for="min-select"><strong>최소</strong></label>
                     <select id="min-select" class="input" style="max-width:170px;">
                         <option value="q">규정 타석 이상</option>
@@ -213,6 +230,7 @@
     <script src="../js/stats/arsenal.js"></script>
     <script src="../js/stats/pctboard.js"></script>
     <script src="../js/stats/rollboard.js"></script>
+    <script src="../js/stats/swtake.js"></script>
     <script src="../js/stats/table.js"></script>
     <script src="../js/player-stats/page.js"></script>
 </body>

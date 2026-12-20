@@ -725,3 +725,18 @@ CREATE TABLE `rolling_leaderboard` (
   `updated_at` VARCHAR(32),
   PRIMARY KEY (`season`, `role`, `win`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Swing/Take(2026-12-20, migration/mysql/swing_take.sql).
+CREATE TABLE `swing_take` (
+  `season` SMALLINT NOT NULL,
+  `role` CHAR(1) NOT NULL,
+  `player_id` INT NOT NULL,
+  `pitch_code` VARCHAR(4) NOT NULL,
+  `zone` VARCHAR(8) NOT NULL,
+  `n_sw` INT NOT NULL,
+  `rv_sw` DOUBLE NOT NULL,
+  `n_tk` INT NOT NULL,
+  `rv_tk` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `role`, `player_id`, `pitch_code`, `zone`),
+  KEY `idx_role_player` (`role`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
