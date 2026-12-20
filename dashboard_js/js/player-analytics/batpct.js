@@ -51,12 +51,17 @@
 
   /** 행 하나(/stats/batters)와 확장 값(/stats/batter_values, 없으면 null)의 지표 값과 분모입니다. */
   function values(row, extra) {
-    const pa = num(row.plate_appearance) || 0, ab = num(row.at_bat) || 0;
+    const ab = num(row.at_bat) || 0;
+    // 타석이 빈 줄(2017 일부, 박스·PBP 빈 경기)은 표본 기준에만 하한값(타수 + 볼넷 + 몸에 맞는 볼)을 쓰고,
+    // 타석으로 나누는 BB%·K% 는 비웁니다(구자욱 2017, 2026-12-20).
+    const paRaw = num(row.plate_appearance);
+    const pa = paRaw || 0;
+    const paN = paRaw !== null ? paRaw : ab + (num(row.base_on_balls) || 0) + (num(row.hit_by_pitch) || 0);
     const avg = num(row.batting_average), slg = num(row.slugging_percentage);
     const x = extra || {};
     const o_n = num(x.o_n), sw = num(x.sw);
     return {
-      n: { pa: pa, ab: ab, o_n: o_n || 0, sw: sw || 0 },
+      n: { pa: paN, ab: ab, o_n: o_n || 0, sw: sw || 0 },
       brv: num(x.rv),
       woba: num(row.woba),
       wrc: num(row.wrc_plus),

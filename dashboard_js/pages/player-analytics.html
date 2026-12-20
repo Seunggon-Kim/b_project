@@ -877,7 +877,7 @@
 
         function setupBatPctCard(player, playerId) {
             const seasons = [...new Set((player.batter_seasons || [])
-                .filter(s => Number(s.plate_appearance) > 0).map(s => Number(s.season)).filter(Number.isFinite))]
+                .filter(window.PlayerAnalytics.battables.played).map(s => Number(s.season)).filter(Number.isFinite))]
                 .sort((a, b) => b - a);
             if (!seasons.length) { hideBatPctCard(); return; }
             const select = document.getElementById('pa-pct-season');
@@ -954,7 +954,7 @@
             };
             draw();
             const seasons = [...new Set((player.batter_seasons || [])
-                .filter(s => Number(s.plate_appearance) > 0).map(s => Number(s.season)))];
+                .filter(T.played).map(s => Number(s.season)))];
             API.getBatExtra(playerId).then(res => {
                 if (token !== btToken) return;
                 extra = (res && res.rows) || [];

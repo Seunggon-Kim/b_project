@@ -305,7 +305,7 @@ async function plainStats(kind, url) {
            b.on_base_plus_slugging as ops, ROUND(w.wOBA, 3) AS woba, ROUND(w.wRAA_FG, 1) AS wraa, ROUND(w.wRC_half, 1) AS wrc_plus
     FROM kbo_official_batter_stats b
     LEFT JOIN players p ON b.player_id = p.player_id LEFT JOIN wrc_plus_comparison w ON CAST(w.batter_ID AS CHAR) = b.player_id AND w.season = b.season
-    WHERE b.season = ? AND b.plate_appearance >= ?${team.sql}
+    WHERE b.season = ? AND COALESCE(b.plate_appearance, b.at_bat + COALESCE(b.base_on_balls, 0) + COALESCE(b.hit_by_pitch, 0)) >= ?${team.sql}
     ORDER BY b.batting_average DESC, b.player_id LIMIT ?`).bind(season, minPa, ...team.binds, limit).all();
     return JSON.stringify({ batters: results, season, min_pa: minPa, team_ids: teamIds });
   }

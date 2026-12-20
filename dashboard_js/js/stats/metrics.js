@@ -611,10 +611,16 @@
    * 평균은 뜻이 없어 비웁니다(화면 '-'). wRAA 는 리그 평균 선수가 0 이라
    * 0 으로 둡니다.
    */
+  // 타석이 빈 줄입니다(2017 28명: 박스·PBP 가 없는 경기가 있어 naver_official_stats.py 가 타석·희생타·
+  // 고의4구·병살을 일부러 비움). 그 칸과 그 칸으로 계산하는 값은 비우고, 출루율·OPS 는 원천 값을 씁니다.
+  // 리그 기준값 합에서는 빼서 리그 평균이 바뀌지 않습니다(구자욱 2017, 2026-12-20).
+  const PA_GAP_BLANK = ['pa', 'sf', 'sh', 'ibb', 'gdp', 'kpct', 'bbpct', 'babip', 'woba', 'wraa', 'wrc', 'wrcp', 'opsp'];
+  function paGap(p) { return numOrNull(p.plate_appearance) === null; }
+
   function playerBatting(batters, season, ix) {
     const list = (batters || []).filter(p => p && p.player_team);
     const parts = list.map(p => pick(p, BAT_SUM));
-    const c = battingCtx(sumObjects(parts, BAT_KEYS), season, ix);
+    const c = battingCtx(sumObjects(parts.filter((t, i) => !paGap(list[i])), BAT_KEYS), season, ix);
     const rows = list.map(function (p, i) {
       const row = battingRow(parts[i], p.player_team, season, ix, c);
       row.id = p.player_id;
@@ -623,6 +629,13 @@
       row.pos = p.position || '';
       row.g = num(p.games);
       for (const k in PLAYER_BAT_RAW) row[k] = numOrNull(p[PLAYER_BAT_RAW[k]]);
+      if (paGap(p)) {
+        // 규정 판단용 타석 하한값(타수 + 볼넷 + 몸에 맞는 볼)입니다. 화면의 PA 칸은 비웁니다.
+        row.paMin = row.ab + row.bb + row.hbp;
+        PA_GAP_BLANK.forEach(k => { row[k] = null; });
+        row.obp = numOrNull(p.on_base_percentage);
+        row.ops = row.obp === null || row.slg === null ? null : row.obp + row.slg;
+      }
       return row;
     });
     const league = Object.assign({ name: '리그 평균', team: '', isLeague: true }, c.lgR);

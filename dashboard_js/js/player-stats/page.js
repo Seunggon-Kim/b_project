@@ -147,10 +147,12 @@
       if (st.team && r.team !== st.team) return false;
       if (st.tab === 'bat' && st.pos && r.pos !== st.pos) return false;
       if (st.min === 'all') return true;
-      if (typeof st.min === 'number') return st.tab === 'bat' ? r.pa >= st.min : r.outs >= st.min * 3;
+      // 타석이 빈 줄(2017 일부)은 하한값(paMin)으로 봅니다. 하한값이 기준을 넘으면 실제 타석도 넘습니다.
+      const pa = r.pa === null && r.paMin !== undefined ? r.paMin : r.pa;
+      if (typeof st.min === 'number') return st.tab === 'bat' ? pa >= st.min : r.outs >= st.min * 3;
       const q = qualOf(r);
       if (!q) return false;
-      return st.tab === 'bat' ? r.pa >= q.pa : r.outs >= q.outs;
+      return st.tab === 'bat' ? pa >= q.pa : r.outs >= q.outs;
     });
   }
 

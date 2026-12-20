@@ -21,6 +21,21 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  /**
+   * 그 시즌에 1군 타격 기록이 있는지입니다. 타석(PA)만 보면 안 됩니다: 공식 기록 2017 의 28명은
+   * 박스·PBP 가 없는 경기가 있어 타석·희생타·고의4구·병살 칸을 일부러 비워 둡니다
+   * (naver_official_stats.py 의 box gap, 틀린 값 대신 빈칸). 그래도 경기·타수·안타는 있습니다(구자욱 2017).
+   */
+  function played(s) {
+    return num(s.plate_appearance) > 0 || num(s.at_bat) > 0 || num(s.games) > 0;
+  }
+  /** 백분위 기준(100타석)에 쓰는 타석입니다. 비어 있으면 하한값(타수 + 볼넷 + 몸에 맞는 볼)을 씁니다. */
+  function paForMin(s) {
+    const pa = num(s.plate_appearance);
+    if (pa !== null) return pa;
+    return (num(s.at_bat) || 0) + (num(s.base_on_balls) || 0) + (num(s.hit_by_pitch) || 0);
+  }
+
   function div(a, b) { return a === null || b === null || !(b > 0) ? null : a / b; }
   /** .347 처럼 앞 0 을 뺀 소수 셋째 자리. 1 이상은 1.032 그대로. */
   function rate(v) {
@@ -57,6 +72,7 @@
       kpa: div(so, pa), hrpa: div(hr, pa), bbk: div(bb, so),
       iso: avg !== null && slg !== null ? slg - avg : div(tb === null || h === null ? null : tb - h, ab),
       roe: x ? num(x.roe) : null,
+      paMin: paForMin(s),
     };
   }
 
@@ -99,7 +115,7 @@
     const res = {};
     Object.keys(PCT).forEach(function (k) { res[k] = []; });
     (leagueRows || []).forEach(function (r) {
-      if (!(num(r.plate_appearance) >= MIN_PA)) return;
+      if (!(paForMin(r) >= MIN_PA)) return;
       const v = values(r, null, calc ? calc[String(r.player_id)] || null : null);
       Object.keys(PCT).forEach(function (k) { if (v[k] !== null && Number.isFinite(v[k])) res[k].push(v[k]); });
     });
@@ -112,7 +128,7 @@
     const ex = {};
     (extra || []).forEach(function (x) { ex[num(x.season)] = x; });
     return (player.batter_seasons || [])
-      .filter(function (s) { return num(s.plate_appearance) > 0; })
+      .filter(played)
       .slice().sort(function (a, b) { return num(a.season) - num(b.season); })
       .map(function (s) {
         const y = num(s.season);
@@ -127,7 +143,7 @@
     const P = root.PlayerAnalytics && root.PlayerAnalytics.percentile;
     const head = cols.map(function (c) { return '<th data-tip="' + esc(c[1] + '\n' + c[2]) + '">' + esc(c[1]) + '</th>'; }).join('');
     const body = rows.map(function (v) {
-      const pl = pools && P && v.pa >= MIN_PA ? pools[v.season] : null;
+      const pl = pools && P && v.paMin >= MIN_PA ? pools[v.season] : null;
       return '<tr>' + cols.map(function (c) {
         const raw = v[c[0]];
         const txt = esc(c[3] ? c[3](raw) : (raw === null || raw === undefined ? '-' : raw));
@@ -147,7 +163,7 @@
       + '</tr></thead><tbody>' + body + '</tbody></table></div>';
   }
 
-  const api = { STD, ADV, MIN_PA, PCT, values, build, pool, tableHtml, rate };
+  const api = { STD, ADV, MIN_PA, PCT, played, values, build, pool, tableHtml, rate };
   PA.battables = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

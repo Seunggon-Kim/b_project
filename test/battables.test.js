@@ -91,3 +91,17 @@ test('백분위 색: 그해 100타석 이상 타자와 견주어 상·하위 10%
   const low = B.tableHtml('std', B.build(me, [], {}).filter((r) => r.season === 2023), { 2023: pools[2024] });
   assert.doesNotMatch(low, /pa-pct/);
 });
+
+test('타석 칸이 빈 시즌(2017 박스·PBP 빈 경기, 구자욱)도 시즌으로 보이고 백분위 기준은 하한값으로 봅니다', () => {
+  const s2017 = { season: 2017, player_team: '삼성', games: 144, plate_appearance: null, at_bat: 564, hits: 175, single: 175,
+    double: 39, triple: 10, home_run: 21, base_on_balls: 63, hit_by_pitch: 10, strikeout: 138, sacrifice_fly: null,
+    batting_average: 0.31, on_base_percentage: 0.383, slugging_percentage: 0.527, on_base_plus_slugging: 0.91 };
+  assert.equal(T.played(s2017), true);
+  assert.equal(T.played({ season: 2018, plate_appearance: 0, at_bat: 0, games: 0 }), false);
+  const rows = T.build({ player_id: '62404', batter_seasons: [s2017] }, [], {});
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].pa, null);
+  assert.equal(rows[0].paMin, 564 + 63 + 10);
+  const std = T.tableHtml('std', rows);
+  assert.match(std, /<td>2017<\/td><td>삼성<\/td><td>144<\/td><td>-<\/td><td>564<\/td>/);
+});

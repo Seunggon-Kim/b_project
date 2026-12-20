@@ -147,10 +147,13 @@ export async function statsBatters(request, env) {
   const TEAM = 'COALESCE(b.player_team, p.team_id)';
   const team = teamIdsClause(teamIds, TEAM);
   const ORDER = 'b.batting_average DESC, b.player_id';
+  // 타석이 빈 줄(2017 28명, 박스·PBP 가 없는 경기가 있어 naver_official_stats.py 가 일부러 비움)도
+  // 내보냅니다. 최소 타석은 하한값(타수 + 볼넷 + 몸에 맞는 볼)으로 봅니다(구자욱 2017, 2026-12-20).
+  const PA_MIN = 'COALESCE(b.plate_appearance, b.at_bat + COALESCE(b.base_on_balls, 0) + COALESCE(b.hit_by_pitch, 0))';
   const from = `
     FROM kbo_official_batter_stats b
     LEFT JOIN players p ON b.player_id = p.player_id${wrcJoin}
-    WHERE b.season = ? AND b.plate_appearance >= ?${team.sql}
+    WHERE b.season = ? AND ${PA_MIN} >= ?${team.sql}
     ORDER BY ${ORDER} LIMIT ?`;
   const binds = [season, minPa, ...team.binds, sqlLimit(limit)];
 

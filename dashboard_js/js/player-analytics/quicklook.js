@@ -70,7 +70,15 @@
     const flat = rows.map(function (r) { return Object.assign({}, r, { player_team: '_' }); });
     const t = (kind === 'pit' ? M.sumPitching(flat) : M.sumBatting(flat))._;
     t.g = rows.reduce(function (s, r) { return s + M.num(r.games); }, 0);
-    return Object.assign(t, kind === 'pit' ? M.pitchingRates(t) : M.battingRates(t));
+    const out = Object.assign(t, kind === 'pit' ? M.pitchingRates(t) : M.battingRates(t));
+    // 타석이 빈 시즌(2017 일부, 박스·PBP 빈 경기)이 섞이면 합한 타석이 모자랍니다. 그 타석과
+    // 타석으로 나누는 BB%·K% 는 비웁니다(구자욱 2017, 2026-12-20).
+    if (kind !== 'pit' && rows.some(function (r) { return r.plate_appearance === null || r.plate_appearance === undefined; })) {
+      out.pa = null;
+      out.bbpct = null;
+      out.kpct = null;
+    }
+    return out;
   }
 
   function teamsOf(rows) {
