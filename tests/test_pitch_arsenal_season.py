@@ -126,3 +126,20 @@ def test_run_value_by_code():
     assert got[(1, "SI")][0] == 4 and abs(got[(1, "SI")][1] - 0.3) < 1e-9
     out = m.aggregate(2026, [prow(1, "직구")], got)
     assert (out[0]["rv_n"], out[0]["rv"]) == (15, 1.0)
+
+
+def test_chase_counts_use_same_zone_as_batter_chase():
+    # 존 밖 공(o_n)·존 밖 스윙(o_sw): 위치 있는 선구 집계 공만, 존은 pitch_value_calc 와 같음.
+    base = dict(row(1, "직구"), pa_result=None, balls=0, strikes=0, sz_top=3.5, sz_bot=1.5)
+    rows = [dict(base, pitch_result="헛스윙", px=1.5, pz=2.5),    # 존 밖 스윙
+            dict(base, pitch_result="볼", px=0.0, pz=4.2),        # 존 밖 보기
+            dict(base, pitch_result="파울", px=0.0, pz=2.5),      # 존 안
+            dict(base, pitch_result="헛스윙", px=None, pz=None),  # 위치 없음
+            dict(base, pitch_result="고의 볼", px=2.0, pz=2.5)]   # 선구 집계 아님
+    ff = m.aggregate(2024, rows)[0]
+    assert ff["o_n"] == 2 and ff["o_sw"] == 1
+    from data_collection import pitch_value_calc as pv
+    d = dict.fromkeys(pv.DISCIPLINE_KEYS, 0)
+    for r in rows:
+        pv.add_discipline(d, r)
+    assert (d["o_n"], d["o_sw"]) == (ff["o_n"], ff["o_sw"])

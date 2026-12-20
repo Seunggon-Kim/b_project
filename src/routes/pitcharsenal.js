@@ -16,7 +16,7 @@ import { json, dbError } from '../lib/respond.js';
 export const ARSENAL_SEASON_COLS = ['pitcher_ID', 'pitch_code', 'n', 'n_trk', 'speed', 'pfx_x_cm',
   'pfx_z_cm', 'vaa', 'rel_x_cm', 'rel_z_cm',
   'pa', 'ab', 'h', 'b1', 'b2', 'b3', 'hr', 'bb', 'hbp', 'sf', 'so', 'pd_n', 'sw', 'wh', 'ts_n', 'ts_so',
-  'rv', 'rv_n', 'throws'];
+  'rv', 'rv_n', 'o_n', 'o_sw', 'throws'];
 
 // throws 는 players.throw(R·L·NULL)입니다. 구종 구성 보기의 투수 손 고르기가 씁니다.
 const SQL = `SELECT ${ARSENAL_SEASON_COLS.slice(0, -1).map((c) => `s.${c}`).join(', ')}, p.throw AS throws `

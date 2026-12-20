@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from data_collection import pitch_value_calc as pv  # noqa: E402
 from data_collection.pitch_run_value import NON_REGULAR, seasons_from_args  # noqa: E402
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -45,7 +46,7 @@ CODES = {"직구": "FF", "투심": "SI", "싱커": "SI", "커터": "FC", "슬라
          "슬러브": "SV"}
 
 READ_COLS = ("pitcher_ID", "pitch_type", "speed", "pfx_x", "pfx_z", "x0", "z0", "vaa",
-             "pa_result", "pitch_result", "balls", "strikes")
+             "pa_result", "pitch_result", "balls", "strikes", "px", "pz", "sz_top", "sz_bot")
 
 # 타석·공 결과 분류입니다. 선수 분석 '시즌별 구종 추이'(src/routes/pitchTrend.js)와
 # 글자 그대로 같아야 합니다(tests/test_pitch_arsenal_season.py 가 대조, 2026-12-19).
@@ -65,8 +66,10 @@ NOT_AB = set(BB + HBP + SAC + CI)
 PD = set(SWING + LOOK + BALL)
 
 # 결과 칸(Savant 구종별 성적, 2026-12-19). 타석 칸은 그 구종 공으로 끝난 타석입니다.
+# o_n·o_sw 는 존 밖 공·존 밖 스윙입니다(Chase%, 선수 통계 투수 백분위 탭, 2026-12-20). 존은 타자
+# Chase%(batter_run_value)와 같은 pitch_value_calc 의 20인치 존이고, 위치 없는 공은 세지 않습니다.
 COUNT_KEYS = ("pa", "ab", "h", "b1", "b2", "b3", "hr", "bb", "hbp", "sf", "so",
-              "pd_n", "sw", "wh", "ts_n", "ts_so")
+              "pd_n", "sw", "wh", "ts_n", "ts_so", "o_n", "o_sw")
 COLS = ("season", "pitcher_ID", "pitch_code", "n", "n_trk", "speed", "pfx_x_cm", "pfx_z_cm",
         "vaa", "rel_x_cm", "rel_z_cm") + COUNT_KEYS + ("rv", "rv_n", "updated_at")
 
@@ -89,6 +92,15 @@ def _avg(s, n, k=1.0):
 def skipped_rows(rows):
     """투수 ID 가 빈 공 수입니다. 원천에 이름만 있고 ID 가 빈 공이 있습니다(2019 1구·2020 11구)."""
     return sum(1 for r in rows if r["pitcher_ID"] is None)
+
+
+def outside_zone(r):
+    """위치가 있고 20인치 존 밖이면 True 입니다(pitch_value_calc.add_discipline 과 같은 존)."""
+    px, pz = r.get("px"), r.get("pz")
+    if px is None or pz is None:
+        return False
+    top, bot = pv._box(r)
+    return not (abs(px) <= pv.HALF_W and bot <= pz <= top)
 
 
 def count_outcomes(c, r):
@@ -115,6 +127,9 @@ def count_outcomes(c, r):
         c["sw"] += 1
     if pr in WHIFF:
         c["wh"] += 1
+    if pr in PD and outside_zone(r):
+        c["o_n"] += 1
+        c["o_sw"] += pr in SWING
     # 던지기 전 2스트라이크(볼 3·스트라이크 3 은 3·2 로 봄, 선수 분석 bc 의 '-2' 와 같음).
     b, s = r.get("balls"), r.get("strikes")
     if b is not None and s is not None and min(int(s), 2) == 2:

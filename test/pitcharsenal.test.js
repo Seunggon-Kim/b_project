@@ -28,10 +28,10 @@ test('열 순서는 cols 와 같고, 시즌 하나만 묶어 읽습니다', asyn
     'vaa', 'rel_x_cm', 'rel_z_cm']);
   // 구종별 성적 칸(2026-12-19): 타석 결과·선구·2스트라이크·구종 가치.
   assert.deepEqual(body.cols.slice(10), ['pa', 'ab', 'h', 'b1', 'b2', 'b3', 'hr', 'bb', 'hbp', 'sf', 'so',
-    'pd_n', 'sw', 'wh', 'ts_n', 'ts_so', 'rv', 'rv_n', 'throws']);
+    'pd_n', 'sw', 'wh', 'ts_n', 'ts_so', 'rv', 'rv_n', 'o_n', 'o_sw', 'throws']);
   assert.deepEqual(body.cols, ARSENAL_SEASON_COLS);
   assert.deepEqual(body.rows, rows);
-  assert.match(seen[0][0], /SELECT s\.pitcher_ID, s\.pitch_code, s\.n, .* s\.rv, s\.rv_n, p\.throw AS throws FROM pitch_arsenal_season s/);
+  assert.match(seen[0][0], /SELECT s\.pitcher_ID, s\.pitch_code, s\.n, .* s\.rv, s\.rv_n, s\.o_n, s\.o_sw, p\.throw AS throws FROM pitch_arsenal_season s/);
   // 투수 손(구종 구성 보기의 손 고르기)은 players 를 붙여 받습니다.
   assert.match(seen[0][0], /LEFT JOIN players p ON p\.player_id = s\.pitcher_ID WHERE s\.season = \?/);
   assert.deepEqual(seen[0][1], [2024]);

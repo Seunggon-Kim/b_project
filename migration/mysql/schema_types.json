@@ -2015,6 +2015,14 @@
     "int"
    ],
    [
+    "o_n",
+    "int"
+   ],
+   [
+    "o_sw",
+    "int"
+   ],
+   [
     "updated_at",
     "text"
    ]

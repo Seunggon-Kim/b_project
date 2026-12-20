@@ -621,6 +621,8 @@ CREATE TABLE `pitch_arsenal_season` (
   `ts_so` INT,
   `rv` DOUBLE,
   `rv_n` INT,
+  `o_n` INT,
+  `o_sw` INT,
   `updated_at` VARCHAR(32),
   PRIMARY KEY (`season`, `pitcher_ID`, `pitch_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -759,7 +759,9 @@
         "ts_so": "그 공으로 끝난 삼진(PutAway%)",
         "rv": "구종 가치 합(점, pitch_run_value 의 L·R 합, +면 실점을 막음)",
         "rv_n": "구종 가치를 잰 공 수",
-        "updated_at": "계산 시각(UTC)"
+        "updated_at": "계산 시각(UTC)",
+        "o_n": "존 밖 공 수(20인치 존, 위치 있는 선구 집계 공만, Chase% 분모)",
+        "o_sw": "존 밖 공에 스윙한 수(Chase% 분자)"
       }
     },
     "pitch_run_value_zone": {
