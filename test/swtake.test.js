@@ -39,8 +39,10 @@ test('API 줄: 존 합·전체 합, 시즌 하나 보기는 선수 통계 줄과
   assert.equal(B.filterMulti(api, 'KT', 1).length, 1);
 });
 
-test('색: Run Value 칸만, 10점이면 가장 진함', () => {
+test('색: Run Value 칸만, 칸에서 가장 큰 절댓값이 가장 진함(기본 10점)', () => {
   assert.equal(B.heat('st_all', 5), 0.5);
+  assert.equal(B.heat('st_all', 25, 50), 0.5);
+  assert.equal(B.scales([{ st_all: -40 }, { st_all: 20 }]).st_all, 40);
   assert.equal(B.heat('st_heart_sw', -20), -1);
   assert.equal(B.heat('st_pa', 500), null);
   assert.equal(B.heat('st_n', 500), null);

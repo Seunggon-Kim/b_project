@@ -711,6 +711,7 @@
     if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
     const ids = idCols().concat(st.sy === 'all' ? [{ key: 'season', label: '시즌', cls: 'ts-season' }] : []);
     S.last = { cols: cols, rows: rows, league: null, sort: sort, idCols: ids, all: rows };
+    const sc = B.scales(rows);
     const ptName = (B.PTS.find(p => p[0] === (st.spt || '')) || B.PTS[0])[1];
     const who = st.tab === 'pit' ? '투수' : '타자';
     const yr = st.sy === 'season' ? null : (st.sy === 'all' ? '모든 시즌 2016~' : '통산 2016~');
@@ -722,7 +723,7 @@
     } else {
       $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다(Swing/Take 는 2016년부터 있습니다).</p>')
         + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids, groups: B.groups(),
-          page: { size: st.size, index: st.page }, heat: (r, c) => B.heat(c.key, r[c.key]) });
+          page: { size: st.size, index: st.page }, heat: (r, c) => B.heat(c.key, r[c.key], sc[c.key]) });
     }
     setPager(rows.length ? pagerHtml(pg, rows.length, st.size).replace(/명/g, st.sy === 'all' ? '줄' : '명') : '');
   }

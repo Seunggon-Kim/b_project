@@ -102,13 +102,26 @@
     });
   }
 
-  /** Run Value 칸 색(-1~1): + 빨강. 존별·전체 모두 10점이면 가장 진합니다. */
-  function heat(key, v) {
+  /**
+   * Run Value 칸 색(-1~1): + 빨강, − 파랑. scale 은 그 칸에서 가장 큰 절댓값이라, 칸마다 가장 큰 값이
+   * 가장 진합니다(시즌 합은 ±수십 점, 통산은 ±수백 점이라 고정 기준이면 다 진해짐). 없으면 10점.
+   */
+  function heat(key, v, scale) {
     if (!/^st_(?!pa$|n$)/.test(key) || v === null || v === undefined) return null;
-    return Math.max(-1, Math.min(1, v / 10));
+    const s = scale > 0 ? scale : 10;
+    return Math.max(-1, Math.min(1, v / s));
   }
 
-  const api = { ZONES, YEARS, PTS, MINS, keys, groups, def, fromApi, joinSeason, filterMulti, heat };
+  /** 칸마다 가장 큰 절댓값입니다(heat 의 scale). */
+  function scales(rows) {
+    const out = {};
+    keys().forEach(function (k) {
+      out[k] = (rows || []).reduce(function (m, r) { return Math.max(m, Math.abs(num(r[k]) || 0)); }, 0);
+    });
+    return out;
+  }
+
+  const api = { ZONES, YEARS, PTS, MINS, keys, groups, def, fromApi, joinSeason, filterMulti, heat, scales };
   TS.swtake = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
