@@ -87,6 +87,26 @@
     ['roe', 'ROE', '실책으로 출루한 타석. ' + PBP, int],
   ];
 
+  // ---- 백분위 색(투수 Standard·Advanced 표와 같은 모양, evan 26-12-20) ----
+  // 그해 100타석 이상 타자와 견줍니다. 우열이 분명한 비율 칸만 칠합니다(BABIP·개수 칸 제외).
+  // P/PA 는 리그 전체 값(PBP 보탬 기록)이 없어 칠하지 않습니다. 등급·글자는 percentile.js 를 씁니다.
+  const MIN_PA = 100;
+  const PCT = { avg: 'high', obp: 'high', slg: 'high', ops: 'high', woba: 'high', wrcp: 'high',
+    kpa: 'low', hrpa: 'high', bbk: 'high', iso: 'high' };
+
+  /** 리그 타자 행(/stats/batters)으로 칸별 오름차순 값 목록입니다. calc = 선수 → { woba, wrcp }. */
+  function pool(leagueRows, calc) {
+    const res = {};
+    Object.keys(PCT).forEach(function (k) { res[k] = []; });
+    (leagueRows || []).forEach(function (r) {
+      if (!(num(r.plate_appearance) >= MIN_PA)) return;
+      const v = values(r, null, calc ? calc[String(r.player_id)] || null : null);
+      Object.keys(PCT).forEach(function (k) { if (v[k] !== null && Number.isFinite(v[k])) res[k].push(v[k]); });
+    });
+    Object.keys(res).forEach(function (k) { res[k].sort(function (a, b) { return a - b; }); });
+    return res;
+  }
+
   /** 시즌 오름차순 값 목록입니다. 타석이 없는 시즌은 뺍니다. extra = bat_extra rows, calc = 시즌 → 선수 → { woba, wrcp }. */
   function build(player, extra, calc) {
     const ex = {};
@@ -102,20 +122,32 @@
   }
 
   /** 표 HTML 입니다(components.js createTable 과 같은 table-container·table 모양, 칸 제목에 툴팁). */
-  function tableHtml(kind, rows) {
+  function tableHtml(kind, rows, pools) {
     const cols = kind === 'adv' ? ADV : STD;
+    const P = root.PlayerAnalytics && root.PlayerAnalytics.percentile;
     const head = cols.map(function (c) { return '<th data-tip="' + esc(c[1] + '\n' + c[2]) + '">' + esc(c[1]) + '</th>'; }).join('');
     const body = rows.map(function (v) {
+      const pl = pools && P && v.pa >= MIN_PA ? pools[v.season] : null;
       return '<tr>' + cols.map(function (c) {
         const raw = v[c[0]];
-        return '<td>' + esc(c[3] ? c[3](raw) : (raw === null || raw === undefined ? '-' : raw)) + '</td>';
+        const txt = esc(c[3] ? c[3](raw) : (raw === null || raw === undefined ? '-' : raw));
+        const dir = PCT[c[0]];
+        if (pl && dir && raw !== null && raw !== undefined && pl[c[0]] && pl[c[0]].length) {
+          const pct = P.percentile(raw, pl[c[0]], dir);
+          const t = P.tier(pct);
+          if (t) {
+            return '<td class="pa-pct pa-pct--' + t + '" data-tip="' + esc('백분위\n그해 ' + P.label(pct) + '\n그해 ' + MIN_PA + '타석 이상 타자 기준')
+              + '">' + txt + '</td>';
+          }
+        }
+        return '<td>' + txt + '</td>';
       }).join('') + '</tr>';
     }).join('');
     return '<div class="table-container"><table class="table pa-bat-table"><thead><tr>' + head
       + '</tr></thead><tbody>' + body + '</tbody></table></div>';
   }
 
-  const api = { STD, ADV, values, build, tableHtml, rate };
+  const api = { STD, ADV, MIN_PA, PCT, values, build, pool, tableHtml, rate };
   PA.battables = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -64,3 +64,30 @@ test('표: Standard 22칸·Advanced 17칸, 칸 제목 툴팁, 값 칸', () => {
   assert.match(adv, /<td>3\.851<\/td>/);
   assert.doesNotMatch(adv, />LOB<|>WO</);
 });
+
+test('백분위 색: 그해 100타석 이상 타자와 견주어 상·하위 10% 칸만 칠합니다', () => {
+  const c2 = {};
+  c2.window = c2;
+  vm.createContext(c2);
+  vm.runInContext(readFileSync('dashboard_js/js/player-analytics/percentile.js', 'utf8'), c2);
+  vm.runInContext(readFileSync('dashboard_js/js/player-analytics/battables.js', 'utf8'), c2);
+  const B = c2.PlayerAnalytics.battables;
+  // 리그 타자 20명: 타율 .200 ~ .295(0.005 간격), 한 명은 99타석이라 빠짐.
+  const lg = [];
+  for (let i = 0; i < 20; i++) {
+    lg.push({ player_id: String(i), plate_appearance: 400, at_bat: 300, single: 60 + 3 * i, home_run: 5, strikeout: 60,
+      base_on_balls: 30, sacrifice_fly: 3, batting_average: 0.2 + 0.005 * i, on_base_percentage: 0.3, slugging_percentage: 0.4 });
+  }
+  lg.push({ player_id: 'x', plate_appearance: 99, batting_average: 0.9 });
+  const pools = { 2024: B.pool(lg, null) };
+  assert.equal(pools[2024].avg.length, 20);
+  const me = { player_id: '52605', batter_seasons: [S2024, Object.assign({}, S2024, { season: 2023, plate_appearance: 50 })] };
+  const html = B.tableHtml('std', B.build(me, [], {}).filter((r) => r.season === 2024), pools);
+  // .347 은 20명 가운데 맨 위 → 상위 5% 안(진한 빨강).
+  assert.match(html, /<td class="pa-pct pa-pct--top2" data-tip="백분위\n그해 상위 \d+%\n그해 100타석 이상 타자 기준">\.347<\/td>/);
+  // 개수 칸(HR)은 칠하지 않습니다.
+  assert.match(html, /<td>38<\/td>/);
+  // 100타석 미만 시즌은 칠하지 않습니다.
+  const low = B.tableHtml('std', B.build(me, [], {}).filter((r) => r.season === 2023), { 2023: pools[2024] });
+  assert.doesNotMatch(low, /pa-pct/);
+});

@@ -904,11 +904,13 @@
             const T = window.PlayerAnalytics.battables;
             const token = ++btToken;
             let extra = [], calc = {};
+            const pools = {};  // 시즌 → 백분위 값 목록(그해 100타석 이상 타자, 투수 표와 같은 색)
             const draw = () => {
                 const rows = T.build(player, extra, calc);
                 if (!rows.length) { hideBatTables(); return; }
-                document.getElementById('pa-bstd-content').innerHTML = T.tableHtml('std', rows);
-                document.getElementById('pa-badv-content').innerHTML = T.tableHtml('adv', rows);
+                document.getElementById('pa-bstd-content').innerHTML = T.tableHtml('std', rows, pools);
+                document.getElementById('pa-badv-content').innerHTML = T.tableHtml('adv', rows, pools)
+                    + `<p class="pa-pct-note">색: 그해 ${T.MIN_PA}타석 이상 타자 중 상위 10%는 빨강, 하위 10%는 파랑입니다. 5% 안쪽은 더 진합니다. 칸에 마우스를 올리면 백분위가 나옵니다.</p>`;
                 document.getElementById('pa-bstd-section').classList.remove('hidden');
                 document.getElementById('pa-badv-section').classList.remove('hidden');
             };
@@ -927,10 +929,11 @@
                 pending = true;
                 requestAnimationFrame(() => { pending = false; if (token === btToken) draw(); });
             };
-            seasons.forEach(y => leagueBatCalc(y).then(m => {
-                if (token !== btToken || !m) return;
-                calc[y] = m;
-                redraw();
+            seasons.forEach(y => Promise.all([leagueBatCalc(y), getLeagueBatters(y)]).then(([m, lg]) => {
+                if (token !== btToken) return;
+                if (m) calc[y] = m;
+                if (lg) pools[y] = T.pool(lg, m);
+                if (m || lg) redraw();
             }));
         }
 
@@ -1404,7 +1407,13 @@
             const t = TR_TEXT[role];
             window.PlayerAnalytics.trend.setRole(role);
             const side = document.getElementById('pa-tr-side');
-            if (trRole !== role) { trSide = ''; side.innerHTML = t.side; }
+            if (trRole !== role) {
+                trSide = '';
+                side.innerHTML = t.side;
+                // 타자는 구종 묶음(패스트볼·오프스피드·브레이킹)이 기본, 투수는 구종별입니다(evan 26-12-20).
+                trBy = role === 'batter' ? 'group' : 'pitches';
+                document.getElementById('pa-tr-by').value = trBy;
+            }
             side.setAttribute('aria-label', t.sideLabel);
             side.value = trSide;
             document.getElementById('pa-tr-count').dataset.tip = t.count;
