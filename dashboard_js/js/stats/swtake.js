@@ -47,11 +47,12 @@
     const m = /^st_(?:(heart|shadow|chase|waste)_)?(sw|tk|all)$/.exec(key) || /^st_(heart|shadow|chase|waste)$/.exec(key);
     if (!m) return null;
     const zone = ZONES.find(function (z) { return z[0] === m[1]; });
-    const part = m[2] === 'sw' ? '스윙' : m[2] === 'tk' ? '테이크' : '합';
+    // 칸 제목은 Savant 처럼 Swing·Take, 존 합은 '합계', 전체 합은 Runs 입니다(evan 26-12-20).
+    const part = m[2] === 'sw' ? 'Swing' : m[2] === 'tk' ? 'Take' : '합계';
     const where = zone ? zone[1] + '(' + zone[2] + ')' : '모든 존';
-    const what = part === '스윙' ? '타자가 스윙한 공' : part === '테이크' ? '타자가 보낸(스윙하지 않은) 공' : '모든 공';
-    return Object.assign(base, { label: part === '합' && !zone ? 'Runs' : part, kind: 'signed1',
-      desc: where + '에 들어온 ' + what + '의 Run Value 합(점)입니다. ' + sign
+    const what = part === 'Swing' ? '타자가 스윙한 공' : part === 'Take' ? '타자가 보낸(스윙하지 않은) 공' : '모든 공';
+    return Object.assign(base, { label: part === '합계' && !zone ? 'Runs' : part, kind: 'signed1',
+      desc: where + '에 들어온 ' + what + '의 Run Value 합계(점)입니다. ' + sign
         + '\n공마다 볼카운트·주자·아웃별 기대 득점 변화를 더한 값입니다(Savant Swing/Take).' });
   }
 

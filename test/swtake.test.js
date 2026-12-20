@@ -21,8 +21,9 @@ test('칸: 타석·공 + 존마다 스윙·테이크·합 + 전체, 묶음 머�
   assert.equal(k.length, 2 + 4 * 3 + 3);
   assert.equal(B.groups().reduce((s, g) => s + g.span, 0), k.length);
   assert.equal(B.def('pit', 'st_all').label, 'Runs');
-  assert.equal(B.def('bat', 'st_heart_sw').label, '스윙');
-  assert.equal(B.def('bat', 'st_chase').label, '합');
+  assert.equal(B.def('bat', 'st_heart_sw').label, 'Swing');
+  assert.equal(B.def('bat', 'st_heart_tk').label, 'Take');
+  assert.equal(B.def('bat', 'st_chase').label, '합계');
   assert.match(B.def('pit', 'st_chase_tk').desc, /Chase.*보낸.*실점을 막으면/s);
   assert.equal(B.def('bat', 'woba'), null);
 });
