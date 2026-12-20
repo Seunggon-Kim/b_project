@@ -14,7 +14,8 @@
   const TS = root.TeamStats = root.TeamStats || {};
 
   const TABS = ['bat', 'pit'];
-  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'custom'] };
+  // 'pct' 는 백분위 묶음(Savant Percentile Rankings 순위표, js/stats/pctboard.js, 2026-12-20)입니다.
+  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'pct', 'custom'] };
   // '구종' 묶음(Savant 모양, 2026-12-19)입니다. 보기 두 개와 보기별 고르기 값입니다.
   //   구종별 성적(view=stats): 구종 거르기 pt, 최소 투구 수 mp(q = 팀 경기당 2.5구), 최소 PA mpa
   //   구종 구성(view=arsenal): 값 val, 투수 손 hand
@@ -101,6 +102,7 @@
     const G = C.PGROUPS[tab];
     let keys;
     if (tab === 'pit' && group === 'pitch') return C.pitchKeys(view || 'stats').filter(k => C.pdef(tab, k));
+    if (group === 'pct') return TS.pctboard.keys(tab);
     if (group === 'custom') keys = (custom && custom.length ? custom : G.dash).slice();
     else keys = (G[group] || G.dash).slice();
     // 2007 이전은 wRC+ 가 비므로 대시보드에 OPS+ 를 붙입니다(팀 통계와 같음).
@@ -117,6 +119,8 @@
     pit: [['era', 'asc'], ['fip', 'asc'], ['whip', 'asc']],
     // 구종 묶음: 구종별 성적은 Run Value(Savant 기본), 구종 구성은 포심 칸 순입니다.
     pitch: [['rv', 'desc'], ['ff', 'desc'], ['n', 'desc']],
+    // 백분위 묶음: Run Value 백분위(Savant 기본과 비슷하게 가장 앞 칸).
+    pct: [['pr_prv', 'desc'], ['pr_brv', 'desc']],
   };
 
   // rows 를 주면 모든 선수가 값 없음(null)인 칸(예: 2007년 이전 wRC+)은 기본 정렬에서 건너뜁니다.
@@ -127,7 +131,8 @@
   function defaultSort(tab, group, keys, rows) {
     const has = k => hasValue(rows, k);
     const pref = tab === 'bat' && group === 'sit' ? SORT_PREF.sit
-      : tab === 'pit' && group === 'pitch' ? SORT_PREF.pitch : SORT_PREF[tab];
+      : tab === 'pit' && group === 'pitch' ? SORT_PREF.pitch
+        : group === 'pct' ? SORT_PREF.pct : SORT_PREF[tab];
     for (const [k, d] of pref) if (keys.includes(k) && has(k)) return { key: k, dir: d };
     return { key: keys[0], dir: 'desc' };
   }
@@ -233,6 +238,10 @@
   /** 지금 상태를 그리는 데 필요한 시즌 기록(구종 묶음이면 구종 집계까지)이 왔는지 봅니다. */
   function dataReady(st, store) {
     if (!(store.season && store.season[st.season])) return false;
+    if (st.group === 'pct') {
+      return st.tab === 'pit' ? !!(store.arsenal && store.arsenal[st.season])
+        : !!(store.batVals && store.batVals[st.season]);
+    }
     return !isPitchGroup(st) || !!(store.arsenal && store.arsenal[st.season]);
   }
 
@@ -241,8 +250,10 @@
   const S = {
     st: null, seasons: [], refs: { errors: [] },
     season: {}, standings: null, reg: null,
-    // 시즌별 구종 집계(loadArsenal 결과)입니다. 구종 묶음을 열 때만 받습니다.
+    // 시즌별 구종 집계(loadArsenal 결과)입니다. 구종 묶음·투수 백분위를 열 때만 받습니다.
     arsenal: {},
+    // 시즌별 타자 가치·선구(loadBatterValues 결과)입니다. 타자 백분위를 열 때만 받습니다.
+    batVals: {},
     custom: { bat: null, pit: null }, panelOpen: false,
     seasonErrors: [], seq: 0, last: null,
     // 한국 시각 올해 시즌의 진행 중 판단(js/stats/season.js loadSeasonState 결과)입니다. init 에서 채웁니다.
@@ -310,7 +321,9 @@
     const jobs = [];
     if (stale(S.season[y])) jobs.push(D.loadSeason(base, y).then(r => { S.season[y] = r; }));
     // 구종 묶음을 볼 때만 그 시즌 구종 집계를 받습니다(GET /stats/pitch_arsenal).
-    if (isPitchGroup(st) && stale(S.arsenal[y])) jobs.push(D.loadArsenal(base, y).then(r => { S.arsenal[y] = r; }));
+    const pctPit = st.group === 'pct' && st.tab === 'pit', pctBat = st.group === 'pct' && st.tab === 'bat';
+    if ((isPitchGroup(st) || pctPit) && stale(S.arsenal[y])) jobs.push(D.loadArsenal(base, y).then(r => { S.arsenal[y] = r; }));
+    if (pctBat && stale(S.batVals[y])) jobs.push(D.loadBatterValues(base, y).then(r => { S.batVals[y] = r; }));
     const needGames = st.min === 'q' || (isPitchGroup(st) && st.view === 'stats' && st.mp === 'q');
     if (needGames && y === liveYear() && stale(S.standings)) jobs.push(D.loadStandings(base).then(r => { S.standings = r; }));
     await Promise.all(jobs);
@@ -510,6 +523,11 @@
       renderAlerts(alerts);
       return;
     }
+    if (st.group === 'pct') {
+      renderPctGroup(tbl, qualOf, alerts);
+      renderAlerts(alerts);
+      return;
+    }
 
     const keys = keysNow();
     const cols = keys.map(k => C.pdef(st.tab, k));
@@ -531,6 +549,36 @@
     $('ts-pager').innerHTML = shown.length ? pagerHtml(pg, shown.length, st.size) : '';
     renderAlerts(alerts);
     if (!$('col-panel').classList.contains('hidden')) renderColPanel();
+  }
+
+  /**
+   * 백분위 묶음(Savant Percentile Rankings 순위표)을 그립니다. 비교 대상은 고른 '최소' 를 넘는 선수 전체
+   * (팀·포지션 고르기와 무관), 보이는 줄은 팀·포지션까지 거른 선수입니다. 칸 값은 백분위(0~100)이고
+   * 50 에서 멀수록 빨강(상위)·파랑(하위)이 진합니다(js/stats/pctboard.js).
+   */
+  function renderPctGroup(tbl, qualOf, alerts) {
+    const st = S.st, T = TS.table, B = TS.pctboard, y = st.season;
+    const extra = st.tab === 'pit' ? S.arsenal[y] : S.batVals[y];
+    errAlerts(alerts, (extra && extra.errors) || []);
+    const pool = filterRows(tbl.rows, Object.assign({}, st, { team: '', pos: '' }), qualOf);
+    const shown = filterRows(tbl.rows, st, qualOf);
+    const rows = B.rows(st.tab, pool, shown, st.tab === 'pit' ? extra.arsenal : extra.values);
+    const keys = B.keys(st.tab);
+    const cols = keys.map(k => B.def(st.tab, k));
+    const sort = pickSort(st, keys, rows);
+    const pg = T.pageOf(rows.length, { size: st.size, index: st.page });
+    if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
+    const ids = idCols();
+    S.last = { cols: cols, rows: rows, league: null, sort: sort, idCols: ids, all: rows };
+    $('ts-title').textContent = titleText(st, rows.length).replace(/^(타자|투수) \(/, '$1 백분위 (') + ` · 비교 대상 ${pool.length}명`;
+    if (!tbl.rows.length) {
+      $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
+    } else {
+      $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다.</p>')
+        + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids,
+          page: { size: st.size, index: st.page }, heat: (r, c) => B.heat(r[c.key]) });
+    }
+    $('ts-pager').innerHTML = rows.length ? pagerHtml(pg, rows.length, st.size) : '';
   }
 
   /** 주소를 쓰고, 필요한 데이터를 받은 뒤 그립니다. 늦게 온 이전 응답은 버립니다. */
@@ -574,7 +622,8 @@
     document.addEventListener('mouseover', function (e) {
       const el = e.target.closest && e.target.closest('.ts-term[data-col]');
       if (!el) return;
-      const d = TS.columns.pdef(S.st.tab, el.dataset.col);
+      const d = TS.columns.pdef(S.st.tab, el.dataset.col)
+        || (S.st.group === 'pct' && TS.pctboard ? TS.pctboard.def(S.st.tab, el.dataset.col) : null);
       if (!d) return;
       if (!box) {
         box = document.createElement('div');
@@ -623,7 +672,7 @@
         if (g !== 'pitch') Object.assign(S.st, { view: 'stats', pt: '', mp: 'q', mpa: 1, val: 'pct', hand: '' });
         resetView();
         // 구종 묶음은 구종 집계를 따로 받아야 해서 refresh 로 갑니다(이미 받았으면 바로 그림).
-        if (isPitchGroup(S.st)) { refresh(); return; }
+        if (isPitchGroup(S.st) || g === 'pct') { refresh(); return; }
         writeUrl();
       }
       render();

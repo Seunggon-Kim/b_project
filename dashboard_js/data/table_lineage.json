@@ -137,6 +137,10 @@
    "to": "page:pages/player-analytics.html"
   },
   {
+   "from": "table:batter_run_value",
+   "to": "page:pages/player-stats.html"
+  },
+  {
    "from": "table:batter_season_extra",
    "to": "page:pages/player-analytics.html"
   },
@@ -925,6 +929,7 @@
     "/db/table/:name",
     "/games",
     "/standings",
+    "/stats/batter_values",
     "/stats/batters",
     "/stats/pitch_arsenal",
     "/stats/pitchers",
@@ -1391,7 +1396,8 @@
    "file": "src/routes/batterValues.js",
    "live": false,
    "pages": [
-    "pages/player-analytics.html"
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
    ],
    "path": "/stats/batter_values",
    "reads_all_tables": false,
@@ -2362,7 +2368,8 @@
    "manual_note": null,
    "name": "batter_run_value",
    "pages": [
-    "pages/player-analytics.html"
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
    ],
    "routes": [
     "/stats/batter_values"

@@ -150,6 +150,17 @@
     return { arsenal: { cols: [], rows: [] }, errors: [{ what: '구종 집계', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
   }
 
+  /** 그 시즌 타자별 가치·선구 합계(/stats/batter_values)를 { 선수 ID: 행 } 으로 받습니다(백분위 묶음, 2026-12-20). */
+  async function loadBatterValues(base, season, opts) {
+    const r = await getJson(`${base}/stats/batter_values?season=${season}`, null, (opts || {}).fetch);
+    if (r.ok && Array.isArray(r.data.rows)) {
+      const m = {};
+      r.data.rows.forEach(x => { m[String(x.player_id)] = x; });
+      return { values: m, errors: [] };
+    }
+    return { values: {}, errors: [{ what: '타자 가치', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
+  }
+
   async function loadGames(base, season, opts) {
     const r = await getJson(`${base}/games?season=${season}&limit=1000`, 'games', (opts || {}).fetch);
     return { games: r.ok ? r.data.games : [], errors: r.ok ? [] : [{ what: '경기 결과', error: r.error }] };
@@ -210,7 +221,7 @@
     return { regulation: {}, errors: [{ what: '규정 기준', error: r.ok ? 'regulation 이 없습니다' : r.error }] };
   }
 
-  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
+  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadBatterValues, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
   TS.data = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
