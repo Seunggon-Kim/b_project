@@ -26,7 +26,9 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .ts-actions .tabbtn { height: 34px; box-sizing: border-box; }
 @media (max-width: 640px) { .ts-card .card-header { flex-wrap: wrap; gap: 0.5rem; } }
-.ts-table.ts-month { width: auto; min-width: 60%; }
+/* 월별 승률 표는 카드 너비를 다 채웁니다(evan 26-12-21). 팀 칸은 좁게 두고 남는 폭은 달 칸이 똑같이 나눕니다. */
+.ts-table.ts-month { width: 100%; table-layout: fixed; }
+.ts-table.ts-month th.ts-team { width: 7rem; }
 .ctrl-divider { align-self: stretch; width: 1px; min-height: 1.8rem; background: var(--border-color); }
 .ctrl-note { flex-basis: 100%; font-size: 0.85rem; }
 .ctrl-note:empty { display: none; }
@@ -159,7 +161,9 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .sc-legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 .sc-legend .ln { width: 16px; height: 0; border-top: 2px solid; border-radius: 0; }
 .sc-chart .sc-row { cursor: pointer; }
-.sc-chart .sc-row:hover rect:first-child { fill: var(--bg-tertiary); }
+.sc-chart .sc-row:hover rect:first-child, .sc-chart .sc-row-on rect:first-child { fill: var(--bg-tertiary); }
+.sc-open-card .card-header { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.sc-open-card .sc-close { height: 30px; padding: 0.2rem 0.8rem; font-size: 0.82rem; }
 .sc-note { font-size: 0.8rem; color: var(--text-muted); margin: 0.6rem 0 0; line-height: 1.55; }
 .sc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 0.4rem; }
 .sc-kpi { border: 1px solid var(--border-color); border-radius: 10px; padding: 0.7rem 0.9rem; background: var(--bg-secondary); }

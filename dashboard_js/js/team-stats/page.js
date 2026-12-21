@@ -119,6 +119,8 @@
     // pbpMax: 기록이 있는 가장 최근 시즌(시즌 목록 맨 앞). '기록 있음' 판단에만 씁니다.
     // kst: 한국 시각 오늘. state: 시즌 → season.js loadSeasonState 결과(진행 중 판단·기간 기본값).
     seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null,
+    // 샐러리캡 그림에서 막대를 눌러 명단을 펼친 구단입니다(주소에는 적지 않음).
+    capOpen: '',
     kst: null, state: {}, stateLoading: {},
   };
 
@@ -468,7 +470,7 @@
     const m = K.model(c.data, st.season);
     fillTeams(m.teams.map(t => t.team));
     const one = st.team ? K.teamHtml(m, st.team) : null;
-    $('ts-cap').innerHTML = one || K.allHtml(m);
+    $('ts-cap').innerHTML = one || K.allHtml(m, S.capOpen);
     if (m.est) {
       alerts.push({ kind: 'info', text: `bstats 추정은 선수 표 연봉 칸(${m.est.as_of || '날짜 모름'} 기준)으로 셉니다. 발표 합계에 들어가는 옵션 실지급액과 FA 계약금 연평균은 빠져 있어 실제보다 작게 나옵니다.` });
     }
@@ -591,6 +593,17 @@
     $('link-btn').addEventListener('click', copyLink);
     // 샐러리캡 탭: 구단 이름(표·막대)을 누르면 그 구단 화면, '구단 전체'를 누르면 돌아갑니다.
     $('ts-cap').addEventListener('click', function (e) {
+      // 막대(data-open)는 그래프 아래에 선수별 연봉을 펼치고, 같은 막대나 '닫기'는 접습니다.
+      const o = e.target.closest('[data-open]');
+      if (o) {
+        e.preventDefault();
+        const t = o.dataset.open;
+        S.capOpen = !t || S.capOpen === t ? '' : t;
+        render();
+        const c = S.capOpen && document.querySelector('#ts-cap .sc-open-card');
+        if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        return;
+      }
       const a = e.target.closest('[data-team]');
       if (!a) return;
       e.preventDefault();

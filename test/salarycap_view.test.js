@@ -90,3 +90,22 @@ test('주소: 샐러리캡 탭은 묶음·기간·정렬을 쓰지 않습니다'
   assert.equal(page.dataReady({ tab: 'cap' }, { cap: null }), false);
   assert.equal(page.dataReady({ tab: 'cap' }, { cap: { ok: false } }), true);
 });
+
+test('막대를 누르면 그래프와 구단 표 사이에 선수별 연봉 카드가 펼쳐집니다(evan 26-12-21)', () => {
+  const m = K.model(DATA, 2026);
+  const shut = K.allHtml(m);
+  assert.match(shut, /<g class="sc-row" data-open="SSG">/);
+  assert.doesNotMatch(shut, /sc-open-card/);
+  const open = K.allHtml(m, 'SSG');
+  // 그림 카드 → 펼친 명단 카드 → 구단별 합계 표 순서입니다.
+  const iChart = open.indexOf('<svg '), iCard = open.indexOf('sc-open-card'), iTable = open.indexOf('구단별 합계와 여유');
+  assert.ok(iChart < iCard && iCard < iTable, [iChart, iCard, iTable].join(','));
+  assert.match(open, /SSG 선수별 연봉/);
+  assert.match(open, /&lt;b&gt;가&lt;\/b&gt;/);
+  assert.match(open, /<g class="sc-row sc-row-on" data-open="SSG">/);
+  assert.match(open, /data-open="">닫기</);
+  assert.match(open, /data-team="SSG"[^>]*>구단 화면 전체 보기</);
+  // 명단이 없는 구단은 안내 문구, 없는 구단은 카드 없음.
+  assert.match(K.allHtml(m, '키움'), /명단을 보여 주지 않습니다/);
+  assert.doesNotMatch(K.allHtml(m, '없는팀'), /sc-open-card/);
+});

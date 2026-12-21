@@ -81,14 +81,14 @@
   };
   function term(key, text) { return `<span class="ts-term" data-tip="${key}">${esc(text)}</span>`; }
 
-  function card(title, body, note, extra) {
-    return `<div class="card ts-card mt-3${extra ? ' ' + extra : ''}"><div class="card-header"><h3 class="card-title">${title}</h3></div>`
+  function card(title, body, note, extra, head) {
+    return `<div class="card ts-card mt-3${extra ? ' ' + extra : ''}"><div class="card-header"><h3 class="card-title">${title}</h3>${head || ''}</div>`
       + `<div class="card-body">${body}${note ? `<p class="sc-note">${note}</p>` : ''}</div></div>`;
   }
   const moneyCls = v => (v === null ? '' : v < 0 ? ' class="sc-neg"' : ' class="sc-pos"');
 
-  /** 구단별 막대 그림(SVG)입니다. 추정이 있으면 진한 막대로 겹칩니다. */
-  function chartSvg(m) {
+  /** 구단별 막대 그림(SVG)입니다. 추정이 있으면 진한 막대로 겹칩니다. open = 명단을 펼친 구단(그 줄을 칠함). */
+  function chartSvg(m, open) {
     const W = 1100, LEFT = 64, RIGHT = 200, TOP = 36, RH = 32;
     const lines = [];
     if (m.cap) lines.push({ v: m.cap.cap, lab: `${m.season} 상한 ${eok1(m.cap.cap)}`, dash: '', col: '#dc2626' });
@@ -105,7 +105,8 @@
     }
     m.teams.forEach(function (t, i) {
       const y = TOP + i * RH;
-      s.push(`<g class="sc-row" data-team="${esc(t.team)}"><rect x="0" y="${y}" width="${W}" height="${RH}" fill="transparent"/>`);
+      // 막대를 누르면 아래에 그 구단 선수별 연봉을 펼칩니다(data-open, 구단 화면으로 넘어가지 않음).
+      s.push(`<g class="sc-row${open === t.team ? ' sc-row-on' : ''}" data-open="${esc(t.team)}"><rect x="0" y="${y}" width="${W}" height="${RH}" fill="transparent"/>`);
       s.push(`<text x="${LEFT - 10}" y="${y + 20}" font-size="13" font-weight="600" text-anchor="end" fill="var(--text-primary)">${esc(t.team)}</text>`);
       s.push(`<rect x="${LEFT}" y="${y + 6}" width="${(X(t.total) - LEFT).toFixed(1)}" height="20" rx="3" fill="${t.est === null ? '#3b82f6' : '#bfdbfe'}"/>`);
       if (t.est !== null) s.push(`<rect x="${LEFT}" y="${y + 6}" width="${(X(t.est) - LEFT).toFixed(1)}" height="20" rx="3" fill="#3b82f6"/>`);
@@ -181,11 +182,25 @@
   const PENALTY = '상한을 넘으면 1회는 초과분의 50%를 제재금(야구발전기금)으로 냅니다. 2회 연속이면 초과분의 100%를 내고 다음 해 1라운드 지명권이 9단계 내려갑니다. 3회 연속이면 150%를 내고 같은 지명권 제재를 받습니다. 하한은 2027년부터 적용합니다.';
 
   /** 구단 전체 화면입니다. */
-  function allHtml(m) {
+  /** 막대를 눌러 펼친 '선수별 연봉' 카드입니다. 그 시즌에 없는 구단이면 빈 글자. */
+  function openCard(m, team) {
+    const t = m.teams.find(x => x.team === team);
+    if (!t) return '';
+    const close = `<a href="#" class="tabbtn sc-close" data-open="">닫기</a>`;
+    const full = `<a href="#" data-team="${esc(t.team)}">구단 화면 전체 보기</a>`;
+    if (!t.players) {
+      return card(`${esc(t.team)} 선수별 연봉`, `<p class="text-muted" style="margin:0">${m.season} 시즌은 선수별 연봉 자료가 없어 명단을 보여 주지 않습니다.</p>`,
+        full, 'sc-open-card', close);
+    }
+    return card(`${esc(t.team)} 선수별 연봉(연봉 많은 순)`, playersTable(t), playersNote(m, t) + ' ' + full, 'sc-open-card', close);
+  }
+
+  function allHtml(m, open) {
     const src = m.teams.length ? m.teams[0].source : null;
-    let h = card(`${m.season} 구단별 연봉 상위 40명 합계`, legendHtml(m) + chartSvg(m),
+    let h = card(`${m.season} 구단별 연봉 상위 40명 합계`, legendHtml(m) + chartSvg(m, open),
       (m.est ? '막대 전체 길이는 KBO 발표 합계이고, 진한 부분은 bstats가 연봉 칸만으로 다시 센 값입니다. ' : '')
-      + '오른쪽 숫자는 발표 합계와 그 시즌 상한액까지 남은 금액입니다. 구단을 누르면 그 구단 화면으로 갑니다.');
+      + '오른쪽 숫자는 발표 합계와 그 시즌 상한액까지 남은 금액입니다. 막대를 누르면 그 구단 선수별 연봉이 바로 아래에 펼쳐집니다.');
+    if (open) h += openCard(m, open);
     h += card('구단별 합계와 여유', teamTable(m),
       `점선 밑줄 칸에 마우스를 올리면 뜻이 나옵니다. 출처: ${srcLink(src)}`
       + (m.est ? '' : `<br>${m.season} 시즌은 선수별 연봉 자료가 없어 bstats 추정과 명단은 비워 둡니다.`));
@@ -220,6 +235,12 @@
     return h + '</tbody></table></div>';
   }
 
+  /** 명단 카드 아래 글입니다(구단 화면·펼친 카드 공통). */
+  function playersNote(m, t) {
+    return `연봉 칸이 있는 국내 선수 ${t.eligible}명 가운데 많은 순 ${t.counted}명을 더했습니다. 외국인 ${t.foreign}명과 ${m.season}년 신인 ${t.rookie}명은 뺐습니다. `
+      + `발표 합계와의 차이 ${eok(t.gap)}에는 옵션 실지급액, FA 계약금 연평균, 예외 선수 50% 조정이 섞여 있어 공개 자료만으로는 나눌 수 없습니다.`;
+  }
+
   /** 한 구단 화면입니다. 그 시즌에 구단이 없으면 null 입니다. */
   function teamHtml(m, team) {
     const t = m.teams.find(x => x.team === team);
@@ -232,9 +253,7 @@
     else if (m.next && m.next.floor) k += kpi(`${n} 하한 대비`, eok(t.floorNext), `하한 ${eok(m.next.floor)}`, t.floorNext < 0 ? 'sc-neg' : 'sc-pos');
     let h = `<div class="sc-back"><a href="#" data-team="">← 구단 전체</a></div><div class="sc-kpis">${k}</div>`;
     if (t.players) {
-      h += card(`${esc(t.team)} 추정에 쓴 선수(연봉 많은 순)`, playersTable(t),
-        `연봉 칸이 있는 국내 선수 ${t.eligible}명 가운데 많은 순 ${t.counted}명을 더했습니다. 외국인 ${t.foreign}명과 ${m.season}년 신인 ${t.rookie}명은 뺐습니다. `
-        + `발표 합계와의 차이 ${eok(t.gap)}에는 옵션 실지급액, FA 계약금 연평균, 예외 선수 50% 조정이 섞여 있어 공개 자료만으로는 나눌 수 없습니다.`);
+      h += card(`${esc(t.team)} 추정에 쓴 선수(연봉 많은 순)`, playersTable(t), playersNote(m, t));
     } else {
       h += card(`${esc(t.team)} 선수 명단`, `<p class="text-muted" style="margin:0">${m.season} 시즌은 선수별 연봉 자료가 없어 명단을 보여 주지 않습니다.</p>`);
     }
