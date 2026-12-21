@@ -265,12 +265,27 @@
     return h + '</tbody></table></div>';
   }
 
+  /** 글머리표 목록입니다(evan 26-12-22: 명단 아래 글은 문장마다 한 줄). */
+  function noteList(items) {
+    return `<ul class="sc-note sc-note-list">${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  }
+
   /** 명단 아래 글입니다. */
   function playersNote(m, t) {
-    return `연봉 칸이 있는 국내 선수 ${t.eligible}명 가운데 '연봉 + 계약금 몫'이 많은 순 ${t.counted}명을 더했습니다(계약금 몫 합 ${eok(t.bonusTotal || 0)}). `
-      + `외국인 ${t.foreign}명과 ${m.season}년 신인 ${t.rookie}명은 뺐습니다. `
-      + `발표 합계와의 차이 ${eok(t.gap)}에는 옵션 실지급액, 계약금이 공개되지 않은 계약, 예외 선수 50% 조정이 섞여 있어 공개 자료만으로는 나눌 수 없습니다.`;
+    return noteList([
+      `연봉 칸이 있는 국내 선수 ${t.eligible}명 가운데 '연봉 + 계약금 몫'이 많은 순 ${t.counted}명을 더했습니다(계약금 몫 합 ${eok(t.bonusTotal || 0)}).`,
+      `외국인 ${t.foreign}명과 ${m.season}년 신인 ${t.rookie}명은 뺐습니다.`,
+      `발표 합계와의 차이 ${eok(t.gap)}에는 옵션 실지급액, 계약금이 공개되지 않은 계약, 예외 선수 50% 조정이 섞여 있어 공개 자료만으로는 나눌 수 없습니다.`,
+    ]);
   }
+
+  /** 예외 선수 안내입니다. */
+  const EXEMPT_NOTE = noteList([
+    '예외 선수: KBO 는 2026년부터 구단마다 한 구단에서 7시즌 이상 등록한 선수 1명을 지정해 그 선수 보수(연봉·계약금·옵션)의 50%를 합계에서 뺍니다.',
+    '구단이 누구를 지정했는지는 공개되지 않아 bstats 는 기본으로 빼지 않습니다.',
+    '\'지정\'을 눌러 골라 보면 추정이 다시 계산됩니다(같은 단추를 다시 누르면 취소).',
+    '7시즌↑ 표시는 2008년 이후 1군 기록만 센 참고값입니다.',
+  ]);
 
   /**
    * 펼친 구단 카드입니다(막대·구단 이름·팀 고르기·주소 ?team=). 지표 4개, 선수별 연봉, 연도별 합계를 담습니다.
@@ -287,10 +302,7 @@
     else if (m.next && m.next.floor) k += kpi(`${n} 하한 대비`, eok(t.floorNext), `하한 ${eok(m.next.floor)}`, t.floorNext < 0 ? 'sc-neg' : 'sc-pos');
     let body = `<div class="sc-kpis">${k}</div><h4 class="sc-sub">선수별 연봉(연봉 많은 순)</h4>`;
     body += t.players
-      ? playersTable(t) + `<p class="sc-note">${playersNote(m, t)}</p>`
-        + '<p class="sc-note">예외 선수: KBO 는 2026년부터 구단마다 한 구단에서 7시즌 이상 등록한 선수 1명을 지정해 그 선수 보수(연봉·계약금·옵션)의 50%를 합계에서 뺍니다. '
-        + '구단이 누구를 지정했는지는 공개되지 않아 bstats 는 기본으로 빼지 않습니다. \'지정\'을 눌러 골라 보면 추정이 다시 계산됩니다(같은 단추를 다시 누르면 취소). '
-        + '7시즌↑ 표시는 2008년 이후 1군 기록만 센 참고값입니다.</p>'
+      ? playersTable(t) + playersNote(m, t) + EXEMPT_NOTE
       : `<p class="text-muted" style="margin:0">${m.season} 시즌은 선수별 연봉 자료가 없어 명단을 보여 주지 않습니다.</p>`;
     if (t.contracts) {
       // 계약 표에는 지금 소속 구단을 알려 주어 '다른 구단에서 맺은 계약'을 표시합니다.

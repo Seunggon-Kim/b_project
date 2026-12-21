@@ -41,7 +41,7 @@
         return `<span class="tr-badge tr-b-first" title="${split ? '양대리그 해의 리그 1위입니다.' : '정규시즌 1위입니다.'}">${split ? '리그 1위' : '정규 1위'}</span>`;
       }
       if (m === 'combined') return '<span class="tr-badge tr-b-ks" title="한국시리즈 없이 우승으로 셉니다(전·후기 모두 1위).">통합우승</span>';
-      return '<span class="tr-badge tr-b-ks" title="한국시리즈 우승입니다.">우승</span>';
+      return '<span class="tr-badge tr-b-ks" title="한국시리즈 우승입니다.">한국시리즈 우승</span>';
     }).join('');
   }
 

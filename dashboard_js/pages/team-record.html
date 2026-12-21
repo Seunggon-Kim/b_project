@@ -72,6 +72,9 @@
             margin-bottom: 1.5rem;
         }
 
+        /* 샐러리캡 카드 아래도 위 묶음과 같은 간격을 둡니다(숨으면 간격도 없음). */
+        #tr-cap-card { margin-bottom: 1.5rem; }
+
         @media (max-width: 860px) {
             .tr-grid { grid-template-columns: 1fr; }
         }
@@ -360,7 +363,7 @@
             ['리그', s => (s.league && s.league !== '단일') ? s.league : '-'],
             ['순위', s => s.rank ?? '-'],
             // 정규시즌 1위·한국시리즈 우승 배지입니다(없으면 빈칸).
-            ['1위·우승', s => TeamRecordNames.marksHtml(s, seasonChampions)],
+            ['1위·한국시리즈 우승', s => TeamRecordNames.marksHtml(s, seasonChampions)],
             ['경기', s => s.games ?? '-'],
             ['승', s => s.wins ?? '-'],
             ['패', s => s.losses ?? '-'],

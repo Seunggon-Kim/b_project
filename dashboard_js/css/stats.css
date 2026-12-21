@@ -170,6 +170,8 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .sc-contracts td.sc-name { font-weight: 600; white-space: nowrap; }
 .sc-open-card .sc-sub { font-size: 0.95rem; font-weight: 700; margin: 1.1rem 0 0.5rem; }
 .sc-note { font-size: 0.8rem; color: var(--text-muted); margin: 0.6rem 0 0; line-height: 1.55; }
+.sc-note-list { padding-left: 1.25rem; list-style: disc; }
+.sc-note-list li + li { margin-top: 0.25rem; }
 .sc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 0.4rem; }
 .sc-kpi { border: 1px solid var(--border-color); border-radius: 10px; padding: 0.7rem 0.9rem; background: var(--bg-secondary); }
 .sc-kpi b { display: block; font-size: 1.15rem; margin-top: 0.2rem; }

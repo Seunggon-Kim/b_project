@@ -35,7 +35,7 @@ test('시즌 표시: 정규시즌 1위·우승·통합우승, 양대리그는 �
   assert.match(N.marksHtml({ season: 1999, rank: 1, league: '드림' }, null), />리그 1위</);
   const h = N.marksHtml({ season: 2014, rank: 1, league: '단일' }, ch);
   assert.match(h, /tr-badge tr-b-first[^>]*>정규 1위</);
-  assert.match(h, /tr-badge tr-b-ks[^>]*>우승</);
+  assert.match(h, /tr-badge tr-b-ks[^>]*>한국시리즈 우승</);
   assert.match(N.marksHtml({ season: 1985, rank: 1 }, ch), />통합우승</);
   assert.equal(N.marksHtml({ season: 2016, rank: 9 }, ch), '');
 });
