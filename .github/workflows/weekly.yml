@@ -3,6 +3,9 @@ name: weekly
 # 2026-12-13 부터 예약 실행을 끔. 매일 수집(daily)을 멈춰 새로 계산할 경기가 없고,
 # 선수 소속 단계는 자동 수집을 허용하지 않는 네이버 스포츠를 읽습니다.
 # 손 실행(workflow_dispatch)은 남겨 둡니다. daily 의 예약을 되살릴 때 함께 켭니다.
+# 손 실행에서 선수 소속(네이버 상세) 단계는 기본으로 건너뜁니다. 네이버가 robots.txt 로
+# 자동 수집을 허용하지 않고, 11월부터 이 단계가 403·429·시간 초과로 매번 실패했습니다
+# (evan 2026-12-22). 파크팩터·wRC+·빅쿼리 복사만 돌릴 때 실행이 빨갛게 끝나지 않습니다.
 #
 # 파크팩터·wRC+·RE24 를 다시 계산합니다.
 # EC2 crontab 의 `park_factors/run_pipeline.sh` (매일 05:00 KST) 를 대신합니다.
@@ -37,6 +40,11 @@ on:
   # 예약을 끄기 전 시각은 월요일 20:47 UTC = 화요일 05:47 KST 였습니다(cron '47 20 * * 1').
   # MySQL 에서 내려받아 계산합니다.
   workflow_dispatch:
+    inputs:
+      naver_players:
+        description: '선수 소속(네이버 상세)도 돌립니다. 네이버가 자동 수집을 허용하지 않아 기본은 끕니다.'
+        type: boolean
+        default: false
 
 concurrency:
   group: weekly-park-factors
@@ -165,7 +173,7 @@ jobs:
       # (evan 결정 2026-10-18). team_id 만 고칩니다. 네이버 호출은 1.1초 간격이고
       # 선수 800명 안팎이면 15분쯤 걸립니다. 상세 캐시는 다음 주에 은퇴 여부를 보려고 둡니다.
       - name: 선수 상세 캐시
-        if: ${{ !cancelled() && steps.mysql.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.mysql.outcome == 'success' && inputs.naver_players }}
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/naver_players
@@ -174,7 +182,7 @@ jobs:
 
       - name: 선수 소속(네이버 상세)
         id: players_team
-        if: ${{ !cancelled() && steps.mysql.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.mysql.outcome == 'success' && inputs.naver_players }}
         continue-on-error: true
         timeout-minutes: 40
         run: |
