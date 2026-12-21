@@ -438,6 +438,10 @@
   },
   {
    "from": "table:players",
+   "to": "page:pages/team-record.html"
+  },
+  {
+   "from": "table:players",
    "to": "page:pages/team-stats.html"
   },
   {
@@ -454,7 +458,15 @@
   },
   {
    "from": "table:salary_cap_season",
+   "to": "page:pages/team-record.html"
+  },
+  {
+   "from": "table:salary_cap_season",
    "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:salary_cap_team",
+   "to": "page:pages/team-record.html"
   },
   {
    "from": "table:salary_cap_team",
@@ -1005,6 +1017,7 @@
    "explorer": false,
    "path": "pages/team-record.html",
    "routes": [
+    "/stats/salary_cap",
     "/teams/:id"
    ],
    "title": "팀 기록실 - Bstats"
@@ -1586,6 +1599,7 @@
    "file": "src/routes/salaryCap.js",
    "live": false,
    "pages": [
+    "pages/team-record.html",
     "pages/team-stats.html"
    ],
    "path": "/stats/salary_cap",
@@ -3034,6 +3048,7 @@
     "index.html",
     "pages/player-analytics.html",
     "pages/player-stats.html",
+    "pages/team-record.html",
     "pages/team-stats.html"
    ],
    "routes": [
@@ -3130,6 +3145,7 @@
    "manual_note": "경쟁균형세 상한·하한입니다. KBO 보도자료(2023-12-20 bdSe=9920, 2024-12-18 bdSe=10338, 2025-12-18 bdSe=11791, 2026-12-15 bdSe=12273)의 숫자를 사람이 읽어 migration/mysql/salary_cap.sql 로 넣었고, 정기 작업은 없습니다.",
    "name": "salary_cap_season",
    "pages": [
+    "pages/team-record.html",
     "pages/team-stats.html"
    ],
    "routes": [
@@ -3147,6 +3163,7 @@
    "manual_note": "구단별 연봉 상위 40명 합계입니다. salary_cap_season 과 같은 KBO 보도자료 4건의 붙임 숫자를 사람이 옮겨 migration/mysql/salary_cap.sql 로 넣었습니다. 새 시즌 발표가 나오면 같은 방식으로 10줄을 더합니다.",
    "name": "salary_cap_team",
    "pages": [
+    "pages/team-record.html",
     "pages/team-stats.html"
    ],
    "routes": [

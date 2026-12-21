@@ -176,3 +176,6 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .sc-tag { display: inline-block; font-size: 0.72rem; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 4px; padding: 0 0.3rem; margin-left: 0.3rem; }
 .sc-back { margin: 0 0 0.6rem; font-size: 0.9rem; }
 .sc-back a { color: var(--primary); text-decoration: none; }
+/* 출처 링크(표 아래 글·연도별 상한 표). 다크 모드에서는 밝은 파랑(evan 26-12-21: 안 보임). */
+#ts-cap a[target="_blank"] { color: var(--primary); }
+[data-theme="dark"] #ts-cap a[target="_blank"] { color: var(--primary-light); }

@@ -127,6 +127,24 @@
             padding: 0 0.15rem;
         }
         .tr-pager button:disabled { opacity: .45; cursor: default; }
+
+        /* 샐러리캡 카드(js/team-record/capcard.js, 2026-12-21). 막대는 그해 상한 대비 합계입니다. */
+        .trc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        .trc-table th { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-align: right; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border-color); }
+        .trc-table td { text-align: right; padding: 0.5rem; border-top: 1px solid var(--border-color); white-space: nowrap; }
+        .trc-table th:first-child, .trc-table td:first-child { text-align: left; }
+        .trc-table .trc-barcol { width: 40%; }
+        .trc-bar { display: inline-block; width: calc(100% - 3.2rem); height: 10px; border-radius: 5px; background: var(--bg-tertiary); overflow: hidden; vertical-align: middle; }
+        .trc-bar i { display: block; height: 100%; background: var(--primary); border-radius: 5px; }
+        .trc-bar i.trc-bar-over { background: var(--danger); }
+        .trc-pct { display: inline-block; width: 3rem; text-align: right; color: var(--text-secondary); font-size: 0.85rem; }
+        .trc-room { color: #059669; font-weight: 600; }
+        .trc-over { color: #dc2626; font-weight: 600; }
+        [data-theme="dark"] .trc-room { color: #34d399; }
+        [data-theme="dark"] .trc-over { color: #f87171; }
+        .trc-next { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--text-secondary); }
+        a.trc-link { color: var(--primary); }
+        [data-theme="dark"] a.trc-link { color: var(--primary-light); }
     </style>
     <script src="../js/config.js"></script>
     <script src="../js/theme-toggle.js"></script>
@@ -182,6 +200,13 @@
                 </div>
             </div>
 
+            <div class="card hidden" id="tr-cap-card">
+                <div class="card-body">
+                    <h3 class="card-title mb-2">샐러리캡</h3>
+                    <div id="tr-cap"></div>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-body">
                     <h3 class="card-title mb-2" id="tr-seasons-title">시즌별 성적</h3>
@@ -199,6 +224,7 @@
 
     <script src="../js/api.js"></script>
     <script src="../js/components.js"></script>
+    <script src="../js/team-record/capcard.js"></script>
     <script>
         // 팀 기록실입니다.
         //
@@ -540,6 +566,28 @@
 
             body.classList.remove('hidden');
             empty.classList.add('hidden');
+            loadCap(f, picked);
+        }
+
+        /**
+         * 샐러리캡 카드입니다. 지금 뛰는 구단을 지금 이름으로 볼 때만 보입니다(2023년에 생긴 제도).
+         * 자료를 못 받거나 그 구단 줄이 없으면 카드를 숨깁니다. 다른 칸에는 영향이 없습니다.
+         */
+        async function loadCap(f, picked) {
+            const box = document.getElementById('tr-cap-card');
+            box.classList.add('hidden');
+            const team = TeamRecordCap.teamFor(f, picked);
+            if (!team) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/stats/salary_cap`);
+                if (!res.ok) return;
+                const html = TeamRecordCap.cardHtml(await res.json(), team);
+                if (!html) return;
+                document.getElementById('tr-cap').innerHTML = html;
+                box.classList.remove('hidden');
+            } catch (e) {
+                console.warn('샐러리캡 자료를 받지 못했습니다', e);
+            }
         }
 
         function init() {
