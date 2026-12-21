@@ -87,8 +87,8 @@
     gap: { label: '차이', desc: '발표 합계에서 bstats 추정을 뺀 값입니다. 옵션 실지급액, 계약금이 공개되지 않은 계약, 예외 선수 50% 조정, 연봉 칸이 빈 선수, 시즌 중 이동이 여기에 들어갑니다. 음수면 추정이 발표보다 큽니다.' },
     pct: { label: '추정 비율', desc: 'bstats 추정이 발표 합계의 몇 %인지입니다.' },
     counted: { label: '계산 선수', desc: '추정에 넣은 선수 수입니다. 연봉이 있는 국내 선수 가운데 많은 순 40명까지입니다.' },
-    foreign: { label: '뺀 외국인', desc: '연봉이 달러로 적힌 선수입니다. 산정에서 뺍니다.' },
-    rookie: { label: '뺀 신인', desc: '그 시즌 입단 신인입니다. 산정에서 뺍니다.' },
+    foreign: { label: '외국인', desc: '연봉이 달러로 적힌 선수입니다. 산정에서 뺍니다.' },
+    rookie: { label: '신인', desc: '그 시즌 입단 신인입니다. 산정에서 뺍니다.' },
   };
   function term(key, text) { return `<span class="ts-term" data-tip="${key}">${esc(text)}</span>`; }
 
@@ -159,7 +159,7 @@
     const cols = [['total', 'KBO 발표 합계'], ['room', '상한까지 여유']];
     if (m.next) cols.push(['roomNext', `${n} 상한까지`]);
     if (m.next && m.next.floor) cols.push(['floorNext', `${n} 하한 대비`]);
-    if (m.est) cols.push(['est', 'bstats 추정'], ['gap', '차이'], ['pct', '추정 비율'], ['counted', '계산 선수'], ['foreign', '뺀 외국인'], ['rookie', '뺀 신인']);
+    if (m.est) cols.push(['est', 'bstats 추정'], ['gap', '차이'], ['pct', '추정 비율'], ['counted', '계산 선수'], ['foreign', '외국인'], ['rookie', '신인']);
     const cell = function (t, k) {
       const v = t[k];
       if (v === null || v === undefined) return '<td>-</td>';
