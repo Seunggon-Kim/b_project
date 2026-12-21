@@ -182,24 +182,11 @@
   const PENALTY = '상한을 넘으면 1회는 초과분의 50%를 제재금(야구발전기금)으로 냅니다. 2회 연속이면 초과분의 100%를 내고 다음 해 1라운드 지명권이 9단계 내려갑니다. 3회 연속이면 150%를 내고 같은 지명권 제재를 받습니다. 하한은 2027년부터 적용합니다.';
 
   /** 구단 전체 화면입니다. */
-  /** 막대를 눌러 펼친 '선수별 연봉' 카드입니다. 그 시즌에 없는 구단이면 빈 글자. */
-  function openCard(m, team) {
-    const t = m.teams.find(x => x.team === team);
-    if (!t) return '';
-    const close = `<a href="#" class="tabbtn sc-close" data-open="">닫기</a>`;
-    const full = `<a href="#" data-team="${esc(t.team)}">구단 화면 전체 보기</a>`;
-    if (!t.players) {
-      return card(`${esc(t.team)} 선수별 연봉`, `<p class="text-muted" style="margin:0">${m.season} 시즌은 선수별 연봉 자료가 없어 명단을 보여 주지 않습니다.</p>`,
-        full, 'sc-open-card', close);
-    }
-    return card(`${esc(t.team)} 선수별 연봉(연봉 많은 순)`, playersTable(t), playersNote(m, t) + ' ' + full, 'sc-open-card', close);
-  }
-
   function allHtml(m, open) {
     const src = m.teams.length ? m.teams[0].source : null;
     let h = card(`${m.season} 구단별 연봉 상위 40명 합계`, legendHtml(m) + chartSvg(m, open),
       (m.est ? '막대 전체 길이는 KBO 발표 합계이고, 진한 부분은 bstats가 연봉 칸만으로 다시 센 값입니다. ' : '')
-      + '오른쪽 숫자는 발표 합계와 그 시즌 상한액까지 남은 금액입니다. 막대를 누르면 그 구단 선수별 연봉이 바로 아래에 펼쳐집니다.');
+      + '오른쪽 숫자는 발표 합계와 그 시즌 상한액까지 남은 금액입니다. 막대나 아래 표의 구단 이름을 누르면 그 구단 카드가 바로 아래에 펼쳐집니다.');
     if (open) h += openCard(m, open);
     h += card('구단별 합계와 여유', teamTable(m),
       `점선 밑줄 칸에 마우스를 올리면 뜻이 나옵니다. 출처: ${srcLink(src)}`
@@ -235,30 +222,31 @@
     return h + '</tbody></table></div>';
   }
 
-  /** 명단 카드 아래 글입니다(구단 화면·펼친 카드 공통). */
+  /** 명단 아래 글입니다. */
   function playersNote(m, t) {
     return `연봉 칸이 있는 국내 선수 ${t.eligible}명 가운데 많은 순 ${t.counted}명을 더했습니다. 외국인 ${t.foreign}명과 ${m.season}년 신인 ${t.rookie}명은 뺐습니다. `
       + `발표 합계와의 차이 ${eok(t.gap)}에는 옵션 실지급액, FA 계약금 연평균, 예외 선수 50% 조정이 섞여 있어 공개 자료만으로는 나눌 수 없습니다.`;
   }
 
-  /** 한 구단 화면입니다. 그 시즌에 구단이 없으면 null 입니다. */
-  function teamHtml(m, team) {
+  /**
+   * 펼친 구단 카드입니다(막대·구단 이름·팀 고르기·주소 ?team=). 지표 4개, 선수별 연봉, 연도별 합계를 담습니다.
+   * 따로 된 구단 화면은 두지 않습니다(evan 26-12-21: 구단 주소도 같은 페이지). 그 시즌에 없는 구단이면 빈 글자.
+   */
+  function openCard(m, team) {
     const t = m.teams.find(x => x.team === team);
-    if (!t) return null;
+    if (!t) return '';
     const n = m.season + 1;
     let k = kpi('KBO 발표 합계', eok(t.total), `${m.season} 상위 40명 · ${t.rank}위`);
     k += kpi('상한까지 여유', eok(t.room), m.cap ? `상한 ${eok(m.cap.cap)}` : '', t.room !== null && t.room < 0 ? 'sc-neg' : 'sc-pos');
     if (m.next) k += kpi(`${n} 상한까지`, eok(t.roomNext), `${n} 계약 반영 전`, t.roomNext < 0 ? 'sc-neg' : 'sc-pos');
     if (t.est !== null) k += kpi('bstats 추정', eok(t.est), `발표의 ${t.pct.toFixed(1)}%`);
     else if (m.next && m.next.floor) k += kpi(`${n} 하한 대비`, eok(t.floorNext), `하한 ${eok(m.next.floor)}`, t.floorNext < 0 ? 'sc-neg' : 'sc-pos');
-    let h = `<div class="sc-back"><a href="#" data-team="">← 구단 전체</a></div><div class="sc-kpis">${k}</div>`;
-    if (t.players) {
-      h += card(`${esc(t.team)} 추정에 쓴 선수(연봉 많은 순)`, playersTable(t), playersNote(m, t));
-    } else {
-      h += card(`${esc(t.team)} 선수 명단`, `<p class="text-muted" style="margin:0">${m.season} 시즌은 선수별 연봉 자료가 없어 명단을 보여 주지 않습니다.</p>`);
-    }
-    h += card(`${esc(t.team)} 연도별 합계`, historyTable(m.history[t.team] || []), `출처: ${srcLink(t.source)}`);
-    return h;
+    let body = `<div class="sc-kpis">${k}</div><h4 class="sc-sub">선수별 연봉(연봉 많은 순)</h4>`;
+    body += t.players
+      ? playersTable(t) + `<p class="sc-note">${playersNote(m, t)}</p>`
+      : `<p class="text-muted" style="margin:0">${m.season} 시즌은 선수별 연봉 자료가 없어 명단을 보여 주지 않습니다.</p>`;
+    body += `<h4 class="sc-sub">연도별 합계</h4>${historyTable(m.history[t.team] || [])}<p class="sc-note">출처: ${srcLink(t.source)}</p>`;
+    return card(`${esc(t.team)} ${m.season} 샐러리캡`, body, '', 'sc-open-card', '<a href="#" class="tabbtn sc-close" data-open="">닫기</a>');
   }
 
   const CAVEAT = '발표 합계와 상한액·하한액은 KBO 보도자료의 숫자를 사람이 옮긴 값입니다. 자동으로 수집하지 않습니다. bstats 추정은 선수 표의 연봉 칸(네이버 스포츠 선수 정보)으로 셉니다. 옵션 실지급액과 FA 계약금 연평균은 공개 자료에 없어 넣지 못합니다.';
@@ -277,7 +265,7 @@
     }
   }
 
-  const api = { eok, eok1, seasonsWithTotals, model, allHtml, teamHtml, chartSvg, TIPS, CAVEAT, load };
+  const api = { eok, eok1, seasonsWithTotals, model, allHtml, openCard, chartSvg, TIPS, CAVEAT, load };
   TS.cap = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

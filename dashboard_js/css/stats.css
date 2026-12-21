@@ -162,8 +162,10 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .sc-legend .ln { width: 16px; height: 0; border-top: 2px solid; border-radius: 0; }
 .sc-chart .sc-row { cursor: pointer; }
 .sc-chart .sc-row:hover rect:first-child, .sc-chart .sc-row-on rect:first-child { fill: var(--bg-tertiary); }
+.sc-open-card { scroll-margin-top: 96px; }
 .sc-open-card .card-header { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .sc-open-card .sc-close { height: 30px; padding: 0.2rem 0.8rem; font-size: 0.82rem; }
+.sc-open-card .sc-sub { font-size: 0.95rem; font-weight: 700; margin: 1.1rem 0 0.5rem; }
 .sc-note { font-size: 0.8rem; color: var(--text-muted); margin: 0.6rem 0 0; line-height: 1.55; }
 .sc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 0.4rem; }
 .sc-kpi { border: 1px solid var(--border-color); border-radius: 10px; padding: 0.7rem 0.9rem; background: var(--bg-secondary); }
@@ -174,6 +176,8 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .sc-neg, .ts-table td.sc-neg { color: #dc2626; font-weight: 600; }
 .sc-table td, .sc-table th, .sc-players td, .sc-players th { white-space: nowrap; }
 .ts-table th.sc-left, .ts-table td.sc-left { text-align: left; }
+/* 선수별 연봉 표의 포지션·구분 칸은 고정된 선수 칸에 붙어 보여 왼쪽을 띄웁니다(evan 26-12-21). */
+.sc-players th.sc-left, .sc-players td.sc-left { padding-left: 1.4rem; }
 .sc-table td.ts-team a { color: inherit; text-decoration: none; }
 .sc-table td.ts-team a:hover { text-decoration: underline; }
 .sc-players tr.sc-out td, .sc-players tr.sc-rookie td, .sc-players tr.sc-foreign td { color: var(--text-muted); }

@@ -119,8 +119,6 @@
     // pbpMax: 기록이 있는 가장 최근 시즌(시즌 목록 맨 앞). '기록 있음' 판단에만 씁니다.
     // kst: 한국 시각 오늘. state: 시즌 → season.js loadSeasonState 결과(진행 중 판단·기간 기본값).
     seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null,
-    // 샐러리캡 그림에서 막대를 눌러 명단을 펼친 구단입니다(주소에는 적지 않음).
-    capOpen: '',
     kst: null, state: {}, stateLoading: {},
   };
 
@@ -469,8 +467,13 @@
     sel.value = String(st.season);
     const m = K.model(c.data, st.season);
     fillTeams(m.teams.map(t => t.team));
-    const one = st.team ? K.teamHtml(m, st.team) : null;
-    $('ts-cap').innerHTML = one || K.allHtml(m, S.capOpen);
+    // 고른 구단(주소 team=)은 따로 된 화면이 아니라 그래프 아래 펼친 카드입니다(evan 26-12-21).
+    $('ts-cap').innerHTML = K.allHtml(m, st.team);
+    if (S.capScroll) {
+      S.capScroll = false;
+      const c = document.querySelector('#ts-cap .sc-open-card');
+      if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
     if (m.est) {
       alerts.push({ kind: 'info', text: `bstats 추정은 선수 표 연봉 칸(${m.est.as_of || '날짜 모름'} 기준)으로 셉니다. 발표 합계에 들어가는 옵션 실지급액과 FA 계약금 연평균은 빠져 있어 실제보다 작게 나옵니다.` });
     }
@@ -593,24 +596,16 @@
     $('link-btn').addEventListener('click', copyLink);
     // 샐러리캡 탭: 구단 이름(표·막대)을 누르면 그 구단 화면, '구단 전체'를 누르면 돌아갑니다.
     $('ts-cap').addEventListener('click', function (e) {
-      // 막대(data-open)는 그래프 아래에 선수별 연봉을 펼치고, 같은 막대나 '닫기'는 접습니다.
-      const o = e.target.closest('[data-open]');
-      if (o) {
-        e.preventDefault();
-        const t = o.dataset.open;
-        S.capOpen = !t || S.capOpen === t ? '' : t;
-        render();
-        const c = S.capOpen && document.querySelector('#ts-cap .sc-open-card');
-        if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        return;
-      }
-      const a = e.target.closest('[data-team]');
+      // 막대(data-open)·구단 이름(data-team)은 그래프 아래에 그 구단 카드를 펼치고(주소 team=),
+      // 같은 구단을 다시 누르거나 '닫기'(data-open="")는 접습니다.
+      const a = e.target.closest('[data-open], [data-team]');
       if (!a) return;
       e.preventDefault();
-      S.st.team = a.dataset.team;
+      const t = a.dataset.open !== undefined ? a.dataset.open : a.dataset.team;
+      S.st.team = !t || S.st.team === t ? '' : t;
+      S.capScroll = !!S.st.team;
       writeUrl();
       render();
-      if (a.dataset.team) $('ts-cap').scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
     $('ts-table').addEventListener('click', function (e) {
       const th = e.target.closest('th.sortable');
@@ -661,6 +656,8 @@
   async function init() {
     try {
       S.st = parseState(location.search);
+      // 샐러리캡 구단 주소(?tab=cap&team=)로 들어오면 그 구단 카드 자리로 내려갑니다.
+      S.capScroll = S.st.tab === 'cap' && !!S.st.team;
       $('ts-table').innerHTML = createLoadingSpinner();
       const base = root.KBO_API_BASE;
       S.kst = TS.season.kstToday();

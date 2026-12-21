@@ -73,14 +73,18 @@ test('구단 전체 화면: 그림·표·규정과 출처 링크', () => {
   assert.match(h25, /선수별 연봉 자료가 없어/);
 });
 
-test('구단 화면: 명단은 이름을 이스케이프하고 외국인은 달러로', () => {
+test('펼친 구단 카드: 지표·명단(이름 이스케이프, 외국인 달러)·연도별 합계', () => {
   const m = K.model(DATA, 2026);
-  const h = K.teamHtml(m, 'SSG');
+  const h = K.openCard(m, 'SSG');
+  assert.match(h, /sc-open-card/);
+  assert.match(h, /sc-kpis/);
+  assert.match(h, /KBO 발표 합계/);
   assert.match(h, /&lt;b&gt;가&lt;\/b&gt;/);
   assert.match(h, /1,000,000달러/);
   assert.match(h, /외국인 제외/);
-  assert.match(K.teamHtml(m, '키움'), /명단을 보여 주지 않습니다/);
-  assert.equal(K.teamHtml(m, '없는팀'), null);
+  assert.match(h, /연도별 합계/);
+  assert.match(K.openCard(m, '키움'), /명단을 보여 주지 않습니다/);
+  assert.equal(K.openCard(m, '없는팀'), '');
 });
 
 test('주소: 샐러리캡 탭은 묶음·기간·정렬을 쓰지 않습니다', () => {
@@ -100,11 +104,14 @@ test('막대를 누르면 그래프와 구단 표 사이에 선수별 연봉 카
   // 그림 카드 → 펼친 명단 카드 → 구단별 합계 표 순서입니다.
   const iChart = open.indexOf('<svg '), iCard = open.indexOf('sc-open-card'), iTable = open.indexOf('구단별 합계와 여유');
   assert.ok(iChart < iCard && iCard < iTable, [iChart, iCard, iTable].join(','));
-  assert.match(open, /SSG 선수별 연봉/);
+  assert.match(open, /SSG 2026 샐러리캡/);
+  assert.match(open, /선수별 연봉/);
   assert.match(open, /&lt;b&gt;가&lt;\/b&gt;/);
   assert.match(open, /<g class="sc-row sc-row-on" data-open="SSG">/);
   assert.match(open, /data-open="">닫기</);
-  assert.match(open, /data-team="SSG"[^>]*>구단 화면 전체 보기</);
+  // 따로 된 구단 화면은 없고, 펼친 카드가 구단 화면입니다(evan 26-12-21: ?team= 도 같은 페이지).
+  assert.doesNotMatch(open, /구단 화면 전체 보기|← 구단 전체/);
+  assert.equal(K.teamHtml, undefined);
   // 명단이 없는 구단은 안내 문구, 없는 구단은 카드 없음.
   assert.match(K.allHtml(m, '키움'), /명단을 보여 주지 않습니다/);
   assert.doesNotMatch(K.allHtml(m, '없는팀'), /sc-open-card/);
