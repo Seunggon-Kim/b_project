@@ -24,13 +24,13 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 0.6rem;
-            margin-bottom: 1.5rem;
+            gap: var(--sp-2);
+            margin-bottom: var(--sp-6);
         }
 
         /* 설명 한 줄과 고르개 사이입니다. 공용 mb-3(24px)은 너무
            벌어집니다. 고르개가 바로 아래 붙는 편이 낫습니다. */
-        .tr-lead { margin-bottom: 0.5rem; }
+        .tr-lead { margin-bottom: var(--sp-2); }
 
         .tr-pick-label { color: var(--text-muted); font-size: 0.9rem; }
         .tr-select { max-width: 320px; }
@@ -38,14 +38,14 @@
         .tr-head {
             display: flex;
             align-items: center;
-            gap: 1.25rem;
-            padding: 1.25rem 1.5rem;
+            gap: var(--sp-6);
+            padding: var(--sp-6) var(--sp-6);
             border-radius: 12px;
             background: var(--team-color, #1e293b);
             /* 쌍방울(#FFC81E)이나 삼미(#88B7E1)처럼 밝은 구단색 위에는
                흰 글자가 읽히지 않습니다. 밝기를 재서 정합니다. */
             color: var(--team-ink, #fff);
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--sp-6);
         }
 
         /* 로고 뒤에 흰 바탕을 깝니다. KIA 로고는 빨강이고 구단색도
@@ -57,7 +57,7 @@
             object-fit: contain;
             background: #fff;
             border-radius: 10px;
-            padding: 6px;
+            padding: var(--sp-2);
             box-sizing: border-box;
         }
         .tr-name { font-size: 1.6rem; font-weight: 700; }
@@ -68,12 +68,12 @@
         .tr-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
+            gap: var(--sp-6);
+            margin-bottom: var(--sp-6);
         }
 
         /* 샐러리캡 카드 아래도 위 묶음과 같은 간격을 둡니다(숨으면 간격도 없음). */
-        #tr-cap-card { margin-bottom: 1.5rem; }
+        #tr-cap-card { margin-bottom: var(--sp-6); }
 
         @media (max-width: 860px) {
             .tr-grid { grid-template-columns: 1fr; }
@@ -83,8 +83,8 @@
         .tr-facts li {
             display: flex;
             justify-content: space-between;
-            gap: 1rem;
-            padding: 0.5rem 0;
+            gap: var(--sp-4);
+            padding: var(--sp-2) 0;
             border-top: 1px solid var(--border-color);
         }
         .tr-facts li:first-child { border-top: none; }
@@ -94,21 +94,21 @@
         .tr-facts .k { color: var(--text-muted); flex: 0 0 8rem; }
         .tr-facts .v { flex: 1; font-weight: 600; text-align: right; }
 
-        .tr-note { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; }
+        .tr-note { font-size: 0.85rem; color: var(--text-muted); margin-top: var(--sp-2); }
 
         /* 시즌별 표 쪽 넘김입니다. 45시즌을 한 번에 쏟으면 화면이
            스크롤로만 남습니다. */
         .tr-pager {
             display: flex;
             justify-content: center;
-            gap: 0.35rem;
+            gap: var(--sp-1);
             flex-wrap: wrap;
-            margin-top: 0.75rem;
+            margin-top: var(--sp-3);
         }
 
         .tr-pager button {
             min-width: 2.2rem;
-            padding: 0.35rem 0.6rem;
+            padding: var(--sp-1) var(--sp-2);
             border: 1px solid var(--border-color);
             border-radius: 8px;
             background: var(--bg-card);
@@ -127,14 +127,14 @@
         .tr-pager .tr-gap {
             align-self: center;
             color: var(--text-muted);
-            padding: 0 0.15rem;
+            padding: 0 var(--sp-1);
         }
         .tr-pager button:disabled { opacity: .45; cursor: default; }
 
         /* 샐러리캡 카드(js/team-record/capcard.js, 2026-12-21). 막대는 그해 상한 대비 합계입니다. */
         .trc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-        .trc-table th { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-align: right; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border-color); }
-        .trc-table td { text-align: right; padding: 0.5rem; border-top: 1px solid var(--border-color); white-space: nowrap; }
+        .trc-table th { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-align: right; padding: var(--sp-2) var(--sp-2); border-bottom: 1px solid var(--border-color); }
+        .trc-table td { text-align: right; padding: var(--sp-2); border-top: 1px solid var(--border-color); white-space: nowrap; }
         .trc-table th:first-child, .trc-table td:first-child { text-align: left; }
         .trc-table .trc-barcol { width: 40%; }
         .trc-bar { display: inline-block; width: calc(100% - 3.2rem); height: 10px; border-radius: 5px; background: var(--bg-tertiary); overflow: hidden; vertical-align: middle; }
@@ -145,11 +145,11 @@
         .trc-over { color: #dc2626; font-weight: 600; }
         [data-theme="dark"] .trc-room { color: #34d399; }
         [data-theme="dark"] .trc-over { color: #f87171; }
-        .trc-next { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--text-secondary); }
+        .trc-next { margin: var(--sp-3) 0 0; font-size: 0.9rem; color: var(--text-secondary); }
         a.trc-link { color: var(--primary); }
 
         /* 시즌별 표 배지(js/team-record/names.js): 정규시즌 1위는 파란 테두리, 한국시리즈 우승은 금색. */
-        .tr-badge { display: inline-block; font-size: 0.75rem; font-weight: 700; line-height: 1.3; padding: 0.08rem 0.45rem; border-radius: 999px; margin: 0 0.15rem; white-space: nowrap; }
+        .tr-badge { display: inline-block; font-size: 0.75rem; font-weight: 700; line-height: 1.3; padding: 0 var(--sp-2); border-radius: 999px; margin: 0 var(--sp-1); white-space: nowrap; }
         .tr-b-first { border: 1px solid var(--primary); color: var(--primary); }
         .tr-b-ks { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.55); color: #92400e; }
         [data-theme="dark"] .tr-b-first { color: var(--primary-light); border-color: var(--primary-light); }

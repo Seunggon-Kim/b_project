@@ -11,16 +11,16 @@
 .pa-hdr-photo { position: relative; flex-shrink: 0; width: 84px; min-height: 96px; overflow: hidden; }
 .pa-hdr-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* 사진 출처(네이버 스포츠, /photo/:id). 사진 아래쪽 띠에 얹습니다. 사진이 없으면 화면이 지웁니다. */
-.pa-hdr-photo-src { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 2px; font-size: 0.55rem; line-height: 1.4; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255, 255, 255, 0.92); background: rgba(0, 0, 0, 0.45); }
-.pa-hdr-info { flex: 1 1 auto; min-width: 0; padding: 0.75rem 1.1rem; display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; }
-.pa-hdr-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.6rem; }
+.pa-hdr-photo-src { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--sp-1); font-size: 0.55rem; line-height: 1.4; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255, 255, 255, 0.92); background: rgba(0, 0, 0, 0.45); }
+.pa-hdr-info { flex: 1 1 auto; min-width: 0; padding: var(--sp-3) var(--sp-4); display: flex; flex-direction: column; justify-content: center; gap: var(--sp-1); }
+.pa-hdr-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); }
 .pa-hdr-name { font-size: 1.6rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); }
 .pa-hdr-num { font-size: 1rem; font-weight: 600; color: var(--text-muted); }
 .pa-hdr-team { font-size: 1rem; color: var(--text-secondary); display: inline-flex; align-items: center; }
-.pa-hdr-data { display: flex; flex-wrap: wrap; gap: 0.1rem 1.25rem; font-size: 0.92rem; color: var(--text-primary); }
+.pa-hdr-data { display: flex; flex-wrap: wrap; gap: 0 var(--sp-6); font-size: 0.92rem; color: var(--text-primary); }
 .pa-hdr-age { white-space: nowrap; }
 .pa-hdr-dob { font-size: 0.85rem; color: var(--text-secondary); }
-.pa-hdr-pos { flex-shrink: 0; align-self: center; margin: 0 1.25rem; padding: 0.4rem 0.9rem; font-size: 1rem; font-weight: 800; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; white-space: nowrap; }
+.pa-hdr-pos { flex-shrink: 0; align-self: center; margin: 0 var(--sp-6); padding: var(--sp-2) var(--sp-4); font-size: 1rem; font-weight: 800; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; white-space: nowrap; }
 .theme-applied .pa-hdr-name { color: #fff !important; }
 .theme-applied .pa-hdr-num,
 .theme-applied .pa-hdr-team,
@@ -29,13 +29,13 @@
 .theme-applied .pa-hdr-pos { color: #fff !important; background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.25); }
 @media (max-width: 640px) {
     .pa-hdr-photo { width: 64px; min-height: 84px; }
-    .pa-hdr-info { padding: 0.6rem 0.75rem; }
+    .pa-hdr-info { padding: var(--sp-2) var(--sp-3); }
     .pa-hdr-name { font-size: 1.3rem; }
-    .pa-hdr-data { font-size: 0.85rem; gap: 0.1rem 0.8rem; }
-    .pa-hdr-pos { margin: 0 0.6rem; padding: 0.3rem 0.55rem; font-size: 0.85rem; }
+    .pa-hdr-data { font-size: 0.85rem; gap: 0 var(--sp-3); }
+    .pa-hdr-pos { margin: 0 var(--sp-2); padding: var(--sp-1) var(--sp-2); font-size: 0.85rem; }
     .pa-card .pa-ql { font-size: 0.8rem; }
-    .pa-card .pa-ql th, .pa-card .pa-ql td { padding: 0.3rem 0.25rem; }
-    .pa-card .pa-card-body { padding: 0.5rem; }
+    .pa-card .pa-ql th, .pa-card .pa-ql td { padding: var(--sp-1) var(--sp-1); }
+    .pa-card .pa-card-body { padding: var(--sp-2); }
 }
 
 /* ---------- 카드(팬그래프 module card) ---------- */
@@ -47,24 +47,24 @@
 /* 두 카드 높이는 같습니다(그리드 stretch). 프로필 줄은 촘촘히 두고, 남는 높이는
    아래 시즌 타일이 채웁니다(evan 결정). */
 .pa-card--profile .pa-card-body { display: flex; flex-direction: column; }
-.pa-tiles { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); }
-.pa-tiles-title { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.5rem; }
-.pa-tiles-grid { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(4.5rem, 1fr); gap: 0.5rem; }
-.pa-tile { display: flex; flex-direction: column; justify-content: center; padding: 0.6rem 0.8rem; border-radius: 8px; background: var(--bg-secondary); border: 1px solid var(--border-color); }
+.pa-tiles { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--border-color); }
+.pa-tiles-title { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin-bottom: var(--sp-2); }
+.pa-tiles-grid { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(4.5rem, 1fr); gap: var(--sp-2); }
+.pa-tile { display: flex; flex-direction: column; justify-content: center; padding: var(--sp-2) var(--sp-3); border-radius: 8px; background: var(--bg-secondary); border: 1px solid var(--border-color); }
 .pa-tile-label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
 .pa-tile-value { font-size: 1.6rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .pa-card-tabs { display: flex; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary); }
-.pa-card-tab { padding: 0.55rem 1rem; font-size: 0.9rem; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -1px; }
+.pa-card-tab { padding: var(--sp-2) var(--sp-4); font-size: 0.9rem; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -1px; }
 /* 타격 흐름(2026-12-19): 타자 프로필 카드 아래 빈자리(evan: 카드 높이 그대로). 제목은 카드 맨 위와 같은 파란 탭 줄
    (카드 양 끝까지), 그 아래 고르기 셋. 그래프 자리는 남는 높이만큼 늘고 SVG 는 그 위에 띄워 카드 높이 계산에 들지 않습니다. */
-.pa-roll { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin-top: 0.25rem; }
-.pa-roll-tabs { margin: 0 -0.75rem; border-top: 1px solid var(--border-color); }
-.pa-roll-ctrl { display: flex; gap: 0.35rem; margin-top: 0.5rem; }
-.pa-roll-ctrl .pa-move-season { flex: 1 1 0; min-width: 0; font-size: 0.78rem; padding: 0.15rem 1.5rem 0.15rem 0.45rem; }
+.pa-roll { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin-top: var(--sp-1); }
+.pa-roll-tabs { margin: 0 calc(var(--sp-3) * -1); border-top: 1px solid var(--border-color); }
+.pa-roll-ctrl { display: flex; gap: var(--sp-1); margin-top: var(--sp-2); }
+.pa-roll-ctrl .pa-move-season { flex: 1 1 0; min-width: 0; font-size: 0.78rem; padding: var(--sp-1) var(--sp-6) var(--sp-1) var(--sp-2); }
 /* 타격 흐름이 붙은 타자 프로필만 줄을 촘촘히 해 그래프 자리를 넓힙니다(evan: 프로필 글씨 줄여도 됨). 투수 프로필은 그대로. */
-#player-card:has(.pa-roll) .pa-prof-row { grid-template-columns: 7rem minmax(0, 1fr); padding: 0.3rem 0.1rem; font-size: 0.8rem; }
-@media (max-width: 640px) { .pa-roll-tabs { margin: 0 -0.5rem; } }
-.pa-roll-chart { position: relative; flex: 1 1 auto; min-height: 150px; margin-top: 0.25rem; }
+#player-card:has(.pa-roll) .pa-prof-row { grid-template-columns: 7rem minmax(0, 1fr); padding: var(--sp-1) 0; font-size: 0.8rem; }
+@media (max-width: 640px) { .pa-roll-tabs { margin: 0 calc(var(--sp-2) * -1); } }
+.pa-roll-chart { position: relative; flex: 1 1 auto; min-height: 150px; margin-top: var(--sp-1); }
 .pa-roll-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 @media (max-width: 1024px) { .pa-roll-chart { min-height: 220px; } }
 .pa-roll-grid { stroke: var(--border-color); stroke-width: 1; }
@@ -74,8 +74,8 @@
 .pa-roll-line { fill: none; stroke: #d22d49; stroke-width: 2; stroke-linejoin: round; }
 .pa-roll-pt { fill: transparent; stroke: none; cursor: default; }
 .pa-roll-pt:hover { fill: #d22d49; }
-.pa-roll-desc { margin: 0.35rem 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--text-muted); }
-.pa-card-body { flex: 1 1 auto; padding: 0.5rem 0.75rem 0.75rem; overflow-x: auto; }
+.pa-roll-desc { margin: var(--sp-1) 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--text-muted); }
+.pa-card-body { flex: 1 1 auto; padding: var(--sp-2) var(--sp-3) var(--sp-3); overflow-x: auto; }
 /* style.css 의 #player-card { height: 100%; overflow: hidden } 을 이 카드 안에서만 풉니다. */
 #player-card.pa-card-body { height: auto; overflow: visible; }
 @media (max-width: 1024px) {
@@ -85,32 +85,32 @@
 /* ---------- 타자 Percentile Rankings(Savant 참고) ---------- */
 /* 1군 타자는 무브먼트 자리에 이 카드가 와서 3칸입니다. 1025~1280px 은 아래 줄 전폭입니다. */
 @media (min-width: 1025px) and (max-width: 1280px) { .player-details-grid.pa-3col > .pa-card--pct { grid-column: 1 / -1; } .pa-card--pct .pa-bp { max-width: 560px; margin: 0 auto; } }
-.pa-card--pct .pa-card-tabs { align-items: center; justify-content: space-between; padding-right: 0.5rem; }
-.pa-bp { display: flex; flex-direction: column; gap: 0.15rem; font-variant-numeric: tabular-nums; }
-.pa-bp-scale { display: grid; grid-template-columns: 8rem 1fr 3.5rem; gap: 0 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; margin: 0.45rem 0 0; padding-top: 0.35rem; border-top: 1px solid var(--border-color); }  /* 표 아래(evan) */
-.pa-bp-scale span { grid-row: 1; padding: 0 0.75rem; }
+.pa-card--pct .pa-card-tabs { align-items: center; justify-content: space-between; padding-right: var(--sp-2); }
+.pa-bp { display: flex; flex-direction: column; gap: var(--sp-1); font-variant-numeric: tabular-nums; }
+.pa-bp-scale { display: grid; grid-template-columns: 8rem 1fr 3.5rem; gap: 0 var(--sp-2); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; margin: var(--sp-2) 0 0; padding-top: var(--sp-1); border-top: 1px solid var(--border-color); }  /* 표 아래(evan) */
+.pa-bp-scale span { grid-row: 1; padding: 0 var(--sp-3); }
 .pa-bp-scale span:nth-child(1) { grid-column: 2; justify-self: start; color: rgb(54, 97, 173); }
 .pa-bp-scale span:nth-child(2) { grid-column: 2; grid-row: 1; justify-self: center; color: var(--text-muted); }
 .pa-bp-scale span:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; color: rgb(216, 33, 41); }
-.pa-bp-group { margin-top: 0.55rem; padding-bottom: 0.2rem; border-bottom: 2px solid var(--border-color); font-size: 0.82rem; font-weight: 700; color: var(--text-primary); }
-.pa-bp-row { display: grid; grid-template-columns: 8rem 1fr 3.5rem; align-items: center; gap: 0 0.5rem; min-height: 1.9rem; border-radius: 4px; cursor: help; }
+.pa-bp-group { margin-top: var(--sp-2); padding-bottom: var(--sp-1); border-bottom: 2px solid var(--border-color); font-size: 0.82rem; font-weight: 700; color: var(--text-primary); }
+.pa-bp-row { display: grid; grid-template-columns: 8rem 1fr 3.5rem; align-items: center; gap: 0 var(--sp-2); min-height: 1.9rem; border-radius: 4px; cursor: help; }
 .pa-bp-row:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 1px; }
 .pa-bp-name { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-align: right; white-space: nowrap; }  /* Batting Run Value 도 한 줄(evan), 칸 8rem */
-.pa-bp-bar { position: relative; height: 0.5rem; margin: 0 0.75rem; border-radius: 999px; background: var(--bg-secondary); box-shadow: inset 0 0 0 1px var(--border-color); }
+.pa-bp-bar { position: relative; height: 0.5rem; margin: 0 var(--sp-3); border-radius: 999px; background: var(--bg-secondary); box-shadow: inset 0 0 0 1px var(--border-color); }
 .pa-bp-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
 .pa-bp-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--bg-card); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff; }
 .pa-bp-val { font-size: 0.8rem; color: var(--text-primary); text-align: right; white-space: nowrap; }
 /* 표본 부족: Savant NOT QUALIFIED 처럼 빗금 막대 + 글자 */
 .pa-bp-nq .pa-bp-bar { height: 1.1rem; background: repeating-linear-gradient(135deg, var(--bg-secondary) 0 4px, var(--border-color) 4px 6px); display: flex; align-items: center; justify-content: center; }
-.pa-bp-nqtext { font-size: 0.66rem; font-weight: 700; color: var(--text-secondary); background: var(--bg-card); padding: 0 0.35rem; border-radius: 3px; }
+.pa-bp-nqtext { font-size: 0.66rem; font-weight: 700; color: var(--text-secondary); background: var(--bg-card); padding: 0 var(--sp-1); border-radius: 3px; }
 .pa-bp-nq .pa-bp-val { color: var(--text-muted); }
-.pa-bp-note { margin: 0.1rem 0 0.35rem; font-size: 0.72rem; line-height: 1.45; color: var(--text-secondary); }
-.pa-bp-empty { padding: 1rem 0; font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
+.pa-bp-note { margin: 0 0 var(--sp-1); font-size: 0.72rem; line-height: 1.45; color: var(--text-secondary); }
+.pa-bp-empty { padding: var(--sp-4) 0; font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
 
 /* ---------- 한눈에 보기 표 ---------- */
 .pa-ql-wrap { overflow-x: auto; }
 .pa-ql { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-.pa-ql th, .pa-ql td { padding: 0.3rem 0.6rem; text-align: right; border-bottom: 1px solid var(--border-color); white-space: nowrap; color: var(--text-primary); }
+.pa-ql th, .pa-ql td { padding: var(--sp-1) var(--sp-2); text-align: right; border-bottom: 1px solid var(--border-color); white-space: nowrap; color: var(--text-primary); }
 .pa-ql thead th { font-weight: 700; border-bottom: 2px solid var(--border-color); }
 .pa-ql .pa-ql-label { text-align: left; font-weight: 600; color: var(--text-secondary); }
 .pa-ql .pa-ql-career { font-weight: 700; background: rgba(59, 130, 246, 0.08); }
@@ -118,14 +118,14 @@
 
 /* ---------- 프로필 ---------- */
 .pa-prof { margin: 0; }
-.pa-prof-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.5rem; padding: 0.45rem 0.1rem; border-bottom: 1px solid var(--border-color); font-size: 0.88rem; }
+.pa-prof-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border-color); font-size: 0.88rem; }
 .pa-prof-row:last-child { border-bottom: 0; }
 .pa-prof dt { color: var(--text-secondary); font-weight: 600; }
 .pa-prof dd { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
 
 /* ---------- 무브먼트(Savant Movement Profile 참고) ---------- */
-.pa-card--move .pa-card-tabs { align-items: center; justify-content: space-between; padding-right: 0.5rem; position: relative; }
-.pa-move-season { font: inherit; font-size: 0.85rem; padding: 0.2rem 1.8rem 0.2rem 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; background-color: var(--bg-card); color: var(--text-primary); }
+.pa-card--move .pa-card-tabs { align-items: center; justify-content: space-between; padding-right: var(--sp-2); position: relative; }
+.pa-move-season { font: inherit; font-size: 0.85rem; padding: var(--sp-1) var(--sp-8) var(--sp-1) var(--sp-2); border: 1px solid var(--border-color); border-radius: 6px; background-color: var(--bg-card); color: var(--text-primary); }
 .pa-mv-svg { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; overflow: visible; }  /* 범례가 그림 오른쪽 끝을 살짝 넘어도 보이게 */
 .pa-mv-bg { fill: var(--bg-secondary); }
 .pa-mv-ring { fill: none; stroke: var(--text-muted); stroke-width: 0.8; opacity: 0.55; }
@@ -135,43 +135,43 @@
 .pa-mv-dir { fill: var(--text-secondary); font-size: 15px; font-weight: 700; }
 .pa-mv-pt { opacity: 0.35; }
 .pa-mv-avg { stroke: var(--bg-card); stroke-width: 2.5; }
-.pa-mv-legend { width: 100%; margin-top: 1.25rem; border-collapse: collapse; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-.pa-mv-legend th, .pa-mv-legend td { padding: 0.15rem 0.35rem; text-align: right; border-bottom: 1px solid var(--border-color); white-space: nowrap; color: var(--text-primary); }
+.pa-mv-legend { width: 100%; margin-top: var(--sp-6); border-collapse: collapse; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.pa-mv-legend th, .pa-mv-legend td { padding: var(--sp-1) var(--sp-1); text-align: right; border-bottom: 1px solid var(--border-color); white-space: nowrap; color: var(--text-primary); }
 .pa-mv-legend th { font-weight: 600; color: var(--text-secondary); }
 .pa-mv-legend th:first-child, .pa-mv-legend td:first-child { text-align: left; }
 .pa-mv-legend tbody tr:last-child td { border-bottom: 0; }
-.pa-mv-dot { display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.35rem; border-radius: 50%; vertical-align: middle; }
-.pa-mv-empty { padding: 1rem 0; font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
+.pa-mv-dot { display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: var(--sp-1); border-radius: 50%; vertical-align: middle; }
+.pa-mv-empty { padding: var(--sp-4) 0; font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
 /* 1025~1280px: 무브먼트 카드는 아래 줄 전폭입니다. 그림은 그대로, 표는 너무 늘지 않게 합니다. */
-@media (min-width: 1025px) and (max-width: 1280px) { .player-details-grid.pa-3col > .pa-card--move { grid-column: 1 / -1; } .pa-card--move .pa-mv-legend { max-width: 560px; margin: 1.25rem auto 0; } }
-@media (max-width: 480px) { .pa-mv-legend { font-size: 0.74rem; } .pa-mv-legend th, .pa-mv-legend td { padding: 0.25rem 0.2rem; } .pa-mv-dot { margin-right: 0.2rem; } }
+@media (min-width: 1025px) and (max-width: 1280px) { .player-details-grid.pa-3col > .pa-card--move { grid-column: 1 / -1; } .pa-card--move .pa-mv-legend { max-width: 560px; margin: var(--sp-6) auto 0; } }
+@media (max-width: 480px) { .pa-mv-legend { font-size: 0.74rem; } .pa-mv-legend th, .pa-mv-legend td { padding: var(--sp-1) var(--sp-1); } .pa-mv-dot { margin-right: var(--sp-1); } }
 
 /* ---------- 2차: 툴팁·구종 구사율 ---------- */
 .pa-card-tabs-left { display: inline-flex; align-items: center; }
-.pa-help { position: static; margin-left: 0.35rem; width: 1.15rem; height: 1.15rem; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1; cursor: help; }
-.pa-help::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 0.5rem; right: 0.5rem; z-index: 20; padding: 0.5rem 0.6rem; border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); font-size: 0.82rem; font-weight: 400; line-height: 1.45; text-align: left; white-space: pre-line; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.12s; }
+.pa-help { position: static; margin-left: var(--sp-1); width: 1.15rem; height: 1.15rem; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1; cursor: help; }
+.pa-help::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 0.5rem; right: 0.5rem; z-index: 20; padding: var(--sp-2) var(--sp-2); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); font-size: 0.82rem; font-weight: 400; line-height: 1.45; text-align: left; white-space: pre-line; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.12s; }
 .pa-help:not(.dismissed):hover::after, .pa-help:not(.dismissed):focus-visible::after, .pa-help.open:not(.dismissed)::after { opacity: 1; visibility: visible; }
-.pa-usage { margin-top: 0.45rem; }  /* 예전 제목과 같은 높이가 되게(카드 높이 그대로, evan) */
+.pa-usage { margin-top: var(--sp-2); }  /* 예전 제목과 같은 높이가 되게(카드 높이 그대로, evan) */
 /* 제목: 타격 흐름(.pa-roll-tabs)과 같은 카드 양 끝까지의 파란 탭 줄 */
-.pa-usage-tabs { margin: 0 -0.75rem 0.25rem; border-top: 1px solid var(--border-color); align-items: center; justify-content: space-between; padding-right: 0.5rem; }
+.pa-usage-tabs { margin: 0 calc(var(--sp-3) * -1) var(--sp-1); border-top: 1px solid var(--border-color); align-items: center; justify-content: space-between; padding-right: var(--sp-2); }
 /* 구사율 연도 고르기: 제목 줄 높이가 늘지 않게 작게(evan: 카드 높이 그대로) */
-.pa-usage-tabs .pa-move-season { font-size: 0.78rem; padding-top: 0.1rem; padding-bottom: 0.1rem; }
+.pa-usage-tabs .pa-move-season { font-size: 0.78rem; padding-top: 0; padding-bottom: 0; }
 /* 무브먼트 재생 버튼(연도 고르기 왼쪽) */
-.pa-mv-ctrl { display: inline-flex; align-items: center; gap: 0.35rem; }
+.pa-mv-ctrl { display: inline-flex; align-items: center; gap: var(--sp-1); }
 .pa-mv-play { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--primary); cursor: pointer; }
 .pa-mv-play .material-symbols-outlined { font-size: 1.25rem; }
 .pa-mv-play.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 .pa-mv-play[hidden] { display: none; }
-@media (max-width: 640px) { .pa-usage-tabs { margin: 0 -0.5rem 0.25rem; } }
-.pa-usage-head, .pa-usage-row { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 5rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.35rem; }
-.pa-usage-head { margin-bottom: 0.25rem; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
+@media (max-width: 640px) { .pa-usage-tabs { margin: 0 calc(var(--sp-2) * -1) var(--sp-1); } }
+.pa-usage-head, .pa-usage-row { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 5rem minmax(0, 1fr) 3rem; align-items: center; gap: var(--sp-1); }
+.pa-usage-head { margin-bottom: var(--sp-1); font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
 .pa-usage-head span:first-child { text-align: right; }
 .pa-usage-head span:nth-child(3) { text-align: center; }
-.pa-usage-row { padding: 0.4rem 0; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.pa-usage-row { padding: var(--sp-2) 0; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 .pa-usage-pct:first-child { text-align: right; }
 .pa-usage-name { text-align: center; white-space: nowrap; cursor: help; }
 .pa-usage-name b { font-weight: 700; color: var(--text-secondary); font-size: 0.75rem; }
-.pa-usage-code { display: inline-flex; align-items: center; justify-content: center; min-width: 1.55rem; height: 1.55rem; padding: 0 0.2rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800; line-height: 1; vertical-align: middle; letter-spacing: 0.02em; }  /* 구종 색 동그라미(evan) */
+.pa-usage-code { display: inline-flex; align-items: center; justify-content: center; min-width: 1.55rem; height: 1.55rem; padding: 0 var(--sp-1); border-radius: 999px; font-size: 0.68rem; font-weight: 800; line-height: 1; vertical-align: middle; letter-spacing: 0.02em; }  /* 구종 색 동그라미(evan) */
 .pa-usage-bar { display: flex; height: 0.95rem; box-sizing: border-box; background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 999px; overflow: hidden;
   background-image: linear-gradient(to right, transparent calc(25% - 0.5px), var(--border-color) calc(25% - 0.5px), var(--border-color) calc(25% + 0.5px), transparent calc(25% + 0.5px)),
     linear-gradient(to right, transparent calc(50% - 0.5px), var(--border-color) calc(50% - 0.5px), var(--border-color) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
@@ -179,8 +179,8 @@
 .pa-usage-bar--l { justify-content: flex-end; }
 .pa-usage-bar i { display: block; height: 100%; border-radius: 999px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.pa-mv-view { display: flex; justify-content: flex-end; padding: 0.5rem 0.75rem 0; }
-.pa-mv-view-btn { padding: 0.2rem 0.6rem; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+.pa-mv-view { display: flex; justify-content: flex-end; padding: var(--sp-2) var(--sp-3) 0; }
+.pa-mv-view-btn { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
 .pa-mv-view-btn:first-child { border-radius: 6px 0 0 6px; }
 .pa-mv-view-btn:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
 .pa-mv-view-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -201,7 +201,7 @@
 [data-theme="dark"] .pa-rv--pos { color: #fca5a5; background: rgba(248, 113, 113, 0.16); }
 [data-theme="dark"] .pa-rv--neg { color: #93c5fd; background: rgba(96, 165, 250, 0.16); }
 .pa-rv-h { cursor: help; text-decoration: underline dotted; }
-.pa-usage-grid--dense .pa-usage-row { padding: 0.2rem 0; }
+.pa-usage-grid--dense .pa-usage-row { padding: var(--sp-1) 0; }
 .pa-usage-grid--dense .pa-usage-bar { height: 0.75rem; }
 
 /* 휴대폰: 무브먼트 제목을 줄여 한 줄에 두고, 툴팁은 시점 단추 줄 아래로 내립니다. */
@@ -219,7 +219,7 @@
 .pa-pct--top2 { background: rgba(220, 38, 38, 0.32); }
 .pa-pct--bot1 { background: rgba(37, 99, 235, 0.16); }
 .pa-pct--bot2 { background: rgba(37, 99, 235, 0.32); }
-.pa-pct-note { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--text-secondary); }
+.pa-pct-note { margin: var(--sp-2) 0 0; font-size: 0.75rem; color: var(--text-secondary); }
 
 /* 휴대폰에서는 가치 칸 때문에 막대가 점처럼 줄어듭니다. 막대를 숨기고 숫자만 둡니다(좌타 % | 가치 | 구종 | 가치 | 우타 %). */
 @media (max-width: 640px) {
@@ -229,15 +229,15 @@
 }
 
 /* ---------- 투구 분포(Savant Pitch Distribution 참고) ---------- */
-#pitch-arsenal-section .section-header-flex { flex-wrap: wrap; gap: 0.6rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); }  /* 아래 카드들과 나누는 선(evan) */
+#pitch-arsenal-section .section-header-flex { flex-wrap: wrap; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border-color); }  /* 아래 카드들과 나누는 선(evan) */
 .pa-ars-controls { flex-wrap: wrap; justify-content: flex-end; }
-.pa-ars-note { margin: -0.5rem 0 0.75rem; padding: 0 0.5rem; font-size: 0.8rem; color: var(--text-secondary); }  /* 고른 공 수 안내 */
+.pa-ars-note { margin: calc(var(--sp-2) * -1) 0 var(--sp-3); padding: 0 var(--sp-2); font-size: 0.8rem; color: var(--text-secondary); }  /* 고른 공 수 안내 */
 #pa-tr-desc { white-space: pre-line; }  /* 지표 설명의 줄바꿈(VAA 계산식)을 그대로 보입니다 */
 #pa-tr-desc b { font-weight: 700; color: var(--text-primary); }  /* 설명의 중요한 문장(trend.js tipHtml) */
-#pitch-arsenal-section .pitch-arsenal-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
-.pa-ars-card { min-width: 0; padding: 0.75rem; text-align: center; }
+#pitch-arsenal-section .pitch-arsenal-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--sp-4); }
+.pa-ars-card { min-width: 0; padding: var(--sp-3); text-align: center; }
 .pa-ars-card:hover { transform: none; }
-.pa-ars-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); text-align: left; margin-bottom: 0.4rem; }
+.pa-ars-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); text-align: left; margin-bottom: var(--sp-2); }
 .pa-ars-title span { display: block; font-size: 0.78rem; font-weight: 500; color: var(--text-secondary); }
 .pa-ars-svg { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
 .pa-ars-zone { fill: var(--text-muted); fill-opacity: 0.22; stroke: var(--text-muted); stroke-opacity: 0.5; stroke-width: 1; }
@@ -246,26 +246,26 @@
 .pa-ars-pt--edge { stroke: var(--text-secondary); stroke-width: 1; }
 .pa-ars-pt--over { fill-opacity: 0.55; stroke: var(--bg-card); stroke-width: 0.4; }  /* 등고선 + 공: 작은 점 */
 .mode-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.pa-ars-empty { padding: 1rem 0.5rem; margin: 0; }
+.pa-ars-empty { padding: var(--sp-4) var(--sp-2); margin: 0; }
 @media (max-width: 640px) {
-  #pitch-arsenal-section .pitch-arsenal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-  .pa-ars-card { padding: 0.5rem; }
+  #pitch-arsenal-section .pitch-arsenal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+  .pa-ars-card { padding: var(--sp-2); }
   .pa-ars-title { font-size: 0.9rem; }
 }
 @media (max-width: 360px) { #pitch-arsenal-section .pitch-arsenal-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- 시즌별 구종 추이(Savant Pitch % by Season 참고) ---------- */
-.pa-tr-chart { padding: 0 0.5rem 0.5rem; }
+.pa-tr-chart { padding: 0 var(--sp-2) var(--sp-2); }
 .pa-tr-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .pa-tr-grid { stroke: var(--border-color); stroke-width: 1; }
 .pa-tr-zero { stroke: var(--text-muted); }
 .pa-tr-tick { fill: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
 .pa-tr-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .pa-tr-pt { stroke: var(--bg-card); stroke-width: 1.5; cursor: help; }
-.pa-tr-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1rem; margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); }
-.pa-tr-key { display: inline-flex; align-items: center; gap: 0.35rem; }
+.pa-tr-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-2); font-size: 0.8rem; color: var(--text-secondary); }
+.pa-tr-key { display: inline-flex; align-items: center; gap: var(--sp-1); }
 .pa-tr-key i { width: 0.7rem; height: 0.7rem; border-radius: 999px; display: inline-block; }
-.pa-tr-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; margin: 0.4rem 0 0; font-size: 0.78rem; color: var(--text-secondary); }  /* 구종 묶음 설명(Savant pitchChartLegend) */
+.pa-tr-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1) var(--sp-6); margin: var(--sp-2) 0 0; font-size: 0.78rem; color: var(--text-secondary); }  /* 구종 묶음 설명(Savant pitchChartLegend) */
 /* ---------- Pitch Distribution(Savant 참고, 구속별 투구 비율) ---------- */
 .pa-pdist-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; transition: opacity 0.15s; }
 .pa-pdist-all { stroke: var(--text-primary); stroke-width: 2; stroke-dasharray: 6 4; }
@@ -273,26 +273,26 @@
 .pa-pdist-solo .pa-pdist-line:not(.on), .pa-pdist-solo .pa-pdist-area:not(.on) { opacity: 0.08; }
 .pa-pdist-hit { fill: transparent; cursor: help; }
 .pa-pdist-hit:hover { fill: var(--text-muted); fill-opacity: 0.12; }
-.pa-pdist-key { display: inline-flex; align-items: center; gap: 0.4rem; cursor: default; border-radius: 4px; }
+.pa-pdist-key { display: inline-flex; align-items: center; gap: var(--sp-2); cursor: default; border-radius: 4px; }
 .pa-pdist-key:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
 .pa-pdist-key i { width: 1.1rem; height: 4px; border-radius: 2px; display: inline-block; }
 .pa-pdist-key i.pa-pdist-dash { background: repeating-linear-gradient(90deg, var(--text-primary) 0 5px, transparent 5px 8px); }
-#pa-trend-section .section-header-flex, #pa-rv-section .section-header-flex, #pa-pd-section .section-header-flex, #pa-prv-section .section-header-flex, #pa-pdist-section .section-header-flex { flex-wrap: wrap; gap: 0.6rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); }  /* Arsenal 과 같은 제목 줄 */
+#pa-trend-section .section-header-flex, #pa-rv-section .section-header-flex, #pa-pd-section .section-header-flex, #pa-prv-section .section-header-flex, #pa-pdist-section .section-header-flex { flex-wrap: wrap; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border-color); }  /* Arsenal 과 같은 제목 줄 */
 #pa-trend-section .card-title, #pa-rv-section .card-title, #pa-pd-section .card-title, #pa-prv-section .card-title, #pa-pdist-section .card-title { white-space: nowrap; }
 
 /* 구종별 시즌 표(Savant detailedPitches 참고): 가로로 넘치면 표만 밀림 */
-.pa-tr-table { padding: 0 0.5rem 0.75rem; }
-.pa-tb-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; margin-top: 0.75rem; }
+.pa-tr-table { padding: 0 var(--sp-2) var(--sp-3); }
+.pa-tb-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; margin-top: var(--sp-3); }
 .pa-tb { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pa-tb th, .pa-tb td { padding: 0.35rem 0.55rem; text-align: right; border-bottom: 1px solid var(--border-color); }
+.pa-tb th, .pa-tb td { padding: var(--sp-1) var(--sp-2); text-align: right; border-bottom: 1px solid var(--border-color); }
 .pa-tb th { position: sticky; top: 0; background: var(--bg-tertiary); color: var(--text-secondary); font-weight: 600; cursor: help; }
 .pa-tb th:nth-child(-n+2), .pa-tb td:nth-child(-n+2) { text-align: left; }
 .pa-tb tr.pa-tb-first td { border-top: 2px solid var(--border-color); }
 .pa-tb tbody tr:last-child td { border-bottom: 0; }
-.pa-tb-type::before { content: ''; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.35rem; border-radius: 999px; background: var(--c); vertical-align: middle; }
+.pa-tb-type::before { content: ''; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: var(--sp-1); border-radius: 999px; background: var(--c); vertical-align: middle; }
 .pa-tb .pa-tb-on { background: rgba(37, 99, 235, 0.08); font-weight: 700; color: var(--text-primary); }
 .pa-tb th.pa-tb-on { background: rgba(37, 99, 235, 0.16); }
-.pa-tb-more { margin-top: 0.5rem; padding: 0.3rem 0.7rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.pa-tb-more { margin-top: var(--sp-2); padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.8rem; cursor: pointer; }
 .pa-tb-more:hover { color: var(--text-primary); }
 /* 가로로 밀어도 시즌·구종은 왼쪽에 고정(Savant 처럼) */
 .pa-tb th:nth-child(1), .pa-tb td:nth-child(1) { position: sticky; left: 0; z-index: 1; box-sizing: border-box; width: 3.6rem; min-width: 3.6rem; background: var(--bg-secondary); }
@@ -300,8 +300,8 @@
 .pa-tb th:nth-child(1), .pa-tb th:nth-child(2) { z-index: 2; background: var(--bg-tertiary); }
 /* 구종별 Run Value 표: 가치 칸은 구사율 가치처럼 +빨강·−파랑, 표 안에선 오른쪽 맞춤·표 글자 크기 */
 .pa-tb td.pa-rv { text-align: right; font-size: inherit; border-radius: 0; }
-#pa-rv-section .pa-ars-note, #pa-pd-section .pa-ars-note, #pa-prv-section .pa-ars-note, #pa-pdist-section .pa-ars-note { margin: 0.75rem 0 0; }
-#pa-pdist-chart { padding-top: 0.75rem; }
+#pa-rv-section .pa-ars-note, #pa-pd-section .pa-ars-note, #pa-prv-section .pa-ars-note, #pa-pdist-section .pa-ars-note { margin: var(--sp-3) 0 0; }
+#pa-pdist-chart { padding-top: var(--sp-3); }
 /* Plate Discipline 표: 둘째 칸(Pitches)은 숫자라 고정·왼쪽 맞춤을 풂 */
 .pa-pdt th:nth-child(2), .pa-pdt td:nth-child(2) { position: static; box-shadow: none; text-align: right; }
 .pa-tb tr.pa-tb-total td { border-top: 2px solid var(--border-color); font-weight: 700; background: var(--bg-tertiary); }

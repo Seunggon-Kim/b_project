@@ -17,12 +17,12 @@
   const doc = root.document;
   const SEL = '[data-tip]:not(.pa-help)';
   // 선수·팀 통계 표 머리글 툴팁(css/stats.css .tip-box)과 같은 모양입니다(evan 레퍼런스).
-  const CSS = '.chart-tip{position:fixed;z-index:10000;display:none;max-width:300px;padding:0.5rem 0.7rem;'
+  const CSS = '.chart-tip{position:fixed;z-index:10000;display:none;max-width:300px;padding:var(--sp-2) var(--sp-3);'
     + 'border-radius:8px;background:var(--bg-secondary,#fff);color:var(--text-primary,#0f172a);'
     + 'border:1px solid var(--border-color,rgba(15,23,42,0.12));box-shadow:0 6px 20px rgba(0,0,0,0.12);'
     + 'font-family:inherit;font-size:0.82rem;line-height:1.45;white-space:normal;pointer-events:none;}'
-    + '.chart-tip b{display:block;margin-bottom:2px;}.chart-tip span{display:block;}'
-    + '.chart-tip .f{display:block;margin-top:4px;color:var(--text-muted,#64748b);}';
+    + '.chart-tip b{display:block;margin-bottom:var(--sp-1);}.chart-tip span{display:block;}'
+    + '.chart-tip .f{display:block;margin-top:var(--sp-1);color:var(--text-muted,#64748b);}';
 
   let tip = null, current = null;
 

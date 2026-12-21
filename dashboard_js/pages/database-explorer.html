@@ -32,14 +32,14 @@
         .dbx-tables {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 1rem;
+            gap: var(--sp-4);
         }
 
         .dbx-table-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: var(--border-radius);
-            padding: 1.1rem 1.2rem;
+            padding: var(--sp-4) var(--sp-4);
             cursor: pointer;
             transition: var(--transition);
             box-shadow: var(--shadow-sm);
@@ -64,9 +64,9 @@
         }
 
         .dbx-table-card .meta {
-            margin-top: 0.6rem;
+            margin-top: var(--sp-2);
             display: flex;
-            gap: 1rem;
+            gap: var(--sp-4);
             font-size: 0.85rem;
             color: var(--text-secondary);
         }
@@ -80,8 +80,8 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 0.75rem 1rem;
-            margin-bottom: 1rem;
+            gap: var(--sp-3) var(--sp-4);
+            margin-bottom: var(--sp-4);
         }
 
         .dbx-toolbar .spacer {
@@ -91,12 +91,12 @@
         .dbx-btn {
             display: inline-flex;
             align-items: center;
-            gap: 0.3rem;
+            gap: var(--sp-1);
             background: var(--primary);
             color: #fff;
             border: none;
             border-radius: 8px;
-            padding: 0.5rem 0.9rem;
+            padding: var(--sp-2) var(--sp-4);
             font-size: 0.85rem;
             font-weight: 600;
             font-family: inherit;
@@ -147,7 +147,7 @@
         .dbx-data-table td {
             border-bottom: 1px solid var(--border-color);
             border-right: 1px solid var(--border-color);
-            padding: 0.5rem 0.7rem;
+            padding: var(--sp-2) var(--sp-3);
             text-align: left;
             white-space: nowrap;
             max-width: 320px;
@@ -182,9 +182,9 @@
             display: inline-block;
             font-size: 0.72rem;
             font-weight: 700;
-            padding: 0.1rem 0.45rem;
+            padding: 0 var(--sp-2);
             border-radius: 999px;
-            margin-left: 0.35rem;
+            margin-left: var(--sp-1);
         }
 
         .dbx-tag.pk {
@@ -204,15 +204,15 @@
 
         /* 카테고리 그룹 */
         .dbx-cat {
-            margin-bottom: 1.6rem;
+            margin-bottom: var(--sp-6);
         }
 
         .dbx-cat-title {
             font-size: 1rem;
             color: var(--text-secondary);
             border-left: 3px solid var(--primary);
-            padding-left: 0.6rem;
-            margin-bottom: 0.8rem;
+            padding-left: var(--sp-2);
+            margin-bottom: var(--sp-3);
         }
 
         .dbx-cat-count {
@@ -222,7 +222,7 @@
         }
 
         .dbx-table-card .tdesc {
-            margin-top: 0.45rem;
+            margin-top: var(--sp-2);
             font-size: 0.8rem;
             color: var(--text-secondary);
             line-height: 1.4;
@@ -238,16 +238,16 @@
 
         .h1-icon {
             vertical-align: -4px;
-            margin-right: 0.25rem;
+            margin-right: var(--sp-1);
         }
 
         #table-detail {
             display: none;
-            margin-top: 1.5rem;
+            margin-top: var(--sp-6);
         }
 
         /* 표 상세 머리: 제목·요약·'계보에서 보기'. 좁으면 줄을 바꾸고 버튼 글자는 끊지 않습니다. */
-        #table-detail .card-header { flex-wrap: wrap; gap: 0.5rem 0.75rem; }
+        #table-detail .card-header { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
         #detail-title { min-width: 0; overflow-wrap: anywhere; }
         #detail-summary { margin-left: auto; }
         #btn-lineage { white-space: nowrap; }
@@ -269,7 +269,7 @@
         .dbx-cron-table th,
         .dbx-cron-table td {
             border-bottom: 1px solid var(--border-color);
-            padding: 0.65rem 0.85rem;
+            padding: var(--sp-3) var(--sp-3);
             text-align: left;
             vertical-align: top;
             line-height: 1.45;
@@ -319,7 +319,7 @@
 
         .dbx-cron-mods .sub {
             display: block;
-            margin-top: 0.2rem;
+            margin-top: var(--sp-1);
             font-weight: 400;
             font-size: 0.8rem;
             color: var(--text-muted);
@@ -338,16 +338,16 @@
 
         /* Cron 카드와 테이블 목록 사이 간격 */
         .dbx-cron-section {
-            margin-bottom: 2rem;
+            margin-bottom: var(--sp-8);
         }
 
         /* 페이지 탭 (가운데 정렬) — article.html의 .atabs 패턴과 동일 */
         .atabs {
             display: flex;
             justify-content: center;
-            gap: 0.3rem;
+            gap: var(--sp-1);
             border-bottom: 1px solid var(--border-color);
-            margin-bottom: 1.6rem;
+            margin-bottom: var(--sp-6);
         }
 
         .atab {
@@ -356,7 +356,7 @@
             border: none;
             cursor: pointer;
             font: inherit;
-            padding: 0.6rem 1rem;
+            padding: var(--sp-2) var(--sp-4);
             font-size: 0.96rem;
             color: var(--text-muted);
             border-bottom: 2px solid transparent;
@@ -384,14 +384,14 @@
         .sm-node {
             display: flex;
             align-items: flex-start;
-            gap: 0.6rem;
-            padding: 0.5rem 0;
+            gap: var(--sp-2);
+            padding: var(--sp-2) 0;
         }
 
         .sm-icon {
             font-size: 1.25rem;
             color: var(--primary);
-            margin-top: 0.1rem;
+            margin-top: 0;
         }
 
         .sm-body {
@@ -403,7 +403,7 @@
             display: flex;
             flex-wrap: wrap;
             align-items: baseline;
-            gap: 0.5rem;
+            gap: var(--sp-2);
         }
 
         .sm-link {
@@ -434,12 +434,12 @@
             color: var(--primary);
             background: rgba(59, 130, 246, 0.12);
             border-radius: 999px;
-            padding: 0.1rem 0.5rem;
+            padding: 0 var(--sp-2);
             white-space: nowrap;
         }
 
         .sm-desc {
-            margin-top: 0.15rem;
+            margin-top: var(--sp-1);
             font-size: 0.85rem;
             color: var(--text-secondary);
             line-height: 1.5;
@@ -447,8 +447,8 @@
 
         .sm-children {
             list-style: none;
-            margin: 0.5rem 0 0;
-            padding: 0 0 0 1.5rem;
+            margin: var(--sp-2) 0 0;
+            padding: 0 0 0 var(--sp-6);
             border-left: 2px solid var(--border-color);
         }
 
@@ -584,8 +584,8 @@
                     <button type="button" class="dbx-btn ghost" id="btn-lineage">계보에서 보기</button>
                 </div>
                 <div class="card-body">
-                    <p id="detail-desc" class="text-secondary" style="margin-bottom: 0.4rem;"></p>
-                    <p id="detail-update" class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;"></p>
+                    <p id="detail-desc" class="text-secondary" style="margin-bottom: var(--sp-2);"></p>
+                    <p id="detail-update" class="text-muted" style="font-size: 0.85rem; margin-bottom: var(--sp-4);"></p>
                     <h4 class="mb-2">컬럼 구조</h4>
                     <div id="schema-table"></div>
                 </div>

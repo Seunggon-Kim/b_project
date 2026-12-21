@@ -3,29 +3,29 @@
  * 앞부분은 팀 통계 화면 그대로입니다. 고치지 말고, 선수 통계용 규칙은 뒤에 붙입니다.
  */
 [hidden] { display: none !important; }
-.tabbtn { background: transparent; color: inherit; border: 1px solid #94a3b8; border-radius: 8px; padding: 0.4rem 0.9rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; font-family: inherit; }
+.tabbtn { background: transparent; color: inherit; border: 1px solid #94a3b8; border-radius: 8px; padding: var(--sp-2) var(--sp-4); cursor: pointer; font-size: 0.9rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; font-family: inherit; }
 .tabbtn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
 .tabbtn:hover { border-color: #3b82f6; }
 .tabbtn:disabled { opacity: 0.45; cursor: not-allowed; }
 a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 /* factor-stats(.fs-tab)와 같은 밑줄형 탭 */
-.fs-tabs { display: flex; justify-content: center; gap: 0.5rem; border-bottom: 2px solid var(--border-color); margin-bottom: 1rem; flex-wrap: wrap; }
-.fs-tab { background: none; border: none; padding: 0.7rem 1.4rem; font-size: 1rem; font-weight: 600; font-family: inherit; color: var(--text-secondary); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.fs-tabs { display: flex; justify-content: center; gap: var(--sp-2); border-bottom: 2px solid var(--border-color); margin-bottom: var(--sp-4); flex-wrap: wrap; }
+.fs-tab { background: none; border: none; padding: var(--sp-3) var(--sp-6); font-size: 1rem; font-weight: 600; font-family: inherit; color: var(--text-secondary); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
 .fs-tab:hover { color: var(--primary); }
 .fs-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
 /* 묶음 버튼(사각형, CSV 버튼과 같은 모양) */
-.ts-groups { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0 0 0.9rem; }
+.ts-groups { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin: 0 0 var(--sp-4); }
 /* 고르개 줄 */
-.ctrl-bar { display: flex; align-items: center; gap: 0.7rem 1.5rem; flex-wrap: wrap; padding: 0.75rem 1rem !important; }
-.ctrl-card { padding: 0 !important; margin-bottom: 1rem !important; }
+.ctrl-bar { display: flex; align-items: center; gap: var(--sp-3) var(--sp-6); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4) !important; }
+.ctrl-card { padding: 0 !important; margin-bottom: var(--sp-4) !important; }
 .ctrl-card:hover, .ts-card:hover { transform: none; }
-.ctrl-group { display: flex; align-items: center; gap: 0.6rem; flex-wrap: nowrap; flex-shrink: 0; }
+.ctrl-group { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: nowrap; flex-shrink: 0; }
 .ctrl-group label { white-space: nowrap; flex-shrink: 0; margin: 0; }
 .ctrl-group .tabbtn { height: 37px; box-sizing: border-box; }
 /* CSV·링크 복사·기록실은 표 카드 제목 줄 오른쪽에 둡니다. */
-.ts-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.ts-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .ts-actions .tabbtn { height: 34px; box-sizing: border-box; }
-@media (max-width: 640px) { .ts-card .card-header { flex-wrap: wrap; gap: 0.5rem; } }
+@media (max-width: 640px) { .ts-card .card-header { flex-wrap: wrap; gap: var(--sp-2); } }
 /* 월별 승률 표는 카드 너비를 다 채웁니다(evan 26-12-21). 팀 칸은 좁게 두고 남는 폭은 달 칸이 똑같이 나눕니다. */
 .ts-table.ts-month { width: 100%; table-layout: fixed; }
 .ts-table.ts-month th.ts-team { width: 7rem; }
@@ -38,23 +38,23 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
     .ctrl-group input[type="date"] { flex: 1 1 130px; min-width: 0; max-width: 100% !important; }
 }
 /* 사용자 지정 칸 고르개 */
-.col-panel { flex-basis: 100%; border-top: 1px solid var(--border-color); margin-top: 0.5rem; padding-top: 0.75rem; }
+.col-panel { flex-basis: 100%; border-top: 1px solid var(--border-color); margin-top: var(--sp-2); padding-top: var(--sp-3); }
 .col-panel.hidden { display: none; }
-.col-panel-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.6rem; }
-.col-panel-btns { margin-left: auto; display: flex; gap: 0.35rem; }
-.col-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.35rem 0.9rem; }
-.col-list label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; cursor: pointer; margin: 0; }
+.col-panel-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); border-bottom: 1px solid var(--border-color); padding-bottom: var(--sp-2); }
+.col-panel-btns { margin-left: auto; display: flex; gap: var(--sp-1); }
+.col-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--sp-1) var(--sp-4); }
+.col-list label { display: flex; align-items: center; gap: var(--sp-1); font-size: 0.85rem; cursor: pointer; margin: 0; }
 .col-list label.off { color: var(--text-muted); }
 .col-list label.na { opacity: 0.45; cursor: not-allowed; }
 /* 알림 */
 .ts-alerts:empty { display: none; }
-.ts-alerts { margin-bottom: 0.8rem; }
+.ts-alerts { margin-bottom: var(--sp-3); }
 /* 안내 줄: 한쪽 굵은 띠 대신 네 변이 같은 가는 테두리와 옅은 바탕(evan 26-12-21). */
-.ts-alert { border: 1px solid rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); padding: 0.45rem 0.7rem; font-size: 0.85rem; margin-bottom: 0.4rem; border-radius: 6px; color: var(--text-secondary); }
+.ts-alert { border: 1px solid rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); padding: var(--sp-2) var(--sp-3); font-size: 0.85rem; margin-bottom: var(--sp-2); border-radius: 6px; color: var(--text-secondary); }
 .ts-alert-info { border-color: rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.07); }
 /* 표: 촘촘한 간격, 순위·팀 열 고정 */
 .ts-wrap { max-height: none; }
-.ts-table th, .ts-table td { padding: 0.42rem 0.55rem; font-size: 0.82rem; text-align: right; }
+.ts-table th, .ts-table td { padding: var(--sp-2) var(--sp-2); font-size: 0.82rem; text-align: right; }
 .ts-table th.ts-rank, .ts-table td.ts-rank { position: sticky; left: 0; z-index: 3; width: 2.6rem; min-width: 2.6rem; max-width: 2.6rem; text-align: left; background: var(--bg-secondary); border-right: none; }
 .ts-table th.ts-team, .ts-table td.ts-team { position: sticky; left: 2.6rem; z-index: 3; text-align: left; background: var(--bg-secondary); border-right: 1px solid var(--border-color); font-weight: 600; }
 .ts-table thead th { z-index: 4; }
@@ -63,7 +63,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-table th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
 .ts-table th.sortable:hover { color: #3b82f6; }
 .ts-table th.sorted { color: #3b82f6; }
-.sort-ind { font-size: 0.72em; margin-left: 3px; vertical-align: middle; }
+.sort-ind { font-size: 0.72em; margin-left: var(--sp-1); vertical-align: middle; }
 .ts-term { text-decoration: underline dotted var(--text-muted); text-underline-offset: 3px; cursor: help; }
 .ts-league td { background: var(--bg-tertiary); font-weight: 700; border-top: 2px solid var(--border-color); }
 .ts-table tr.ts-league td.ts-rank, .ts-table tr.ts-league td.ts-team { background: var(--bg-tertiary); }
@@ -86,11 +86,11 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-loss { background: rgba(59, 130, 246, 0.15); }
 .ts-self { color: var(--text-muted); }
 .ts-total { font-weight: 700; border-left: 2px solid var(--border-color); }
-.ts-sub { font-size: 0.82rem; margin: 0 0 0.6rem; }
+.ts-sub { font-size: 0.82rem; margin: 0 0 var(--sp-2); }
 /* 머리글 설명 창 */
-.tip-box { position: fixed; z-index: 9999; display: none; max-width: 300px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.5rem 0.7rem; font-size: 0.82rem; font-family: inherit; line-height: 1.45; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); pointer-events: none; white-space: normal; }
-.tip-box b { display: block; margin-bottom: 2px; }
-.tip-box .f { display: block; margin-top: 4px; color: var(--text-muted); }
+.tip-box { position: fixed; z-index: 9999; display: none; max-width: 300px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: var(--sp-2) var(--sp-3); font-size: 0.82rem; font-family: inherit; line-height: 1.45; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); pointer-events: none; white-space: normal; }
+.tip-box b { display: block; margin-bottom: var(--sp-1); }
+.tip-box .f { display: block; margin-top: var(--sp-1); color: var(--text-muted); }
 
 /* ===== 선수 통계 ===== */
 /* 선수 표: # · 이름은 가로 스크롤해도 고정, 팀은 고정하지 않음 */
@@ -103,78 +103,78 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 /* 묶음 줄은 위에 붙이지 않습니다(전역 .table thead th 가 top:0 으로 붙여 칸 이름 줄과 겹침). 첫 칸만 왼쪽에 붙입니다. */
 .ts-table tr.ts-colgroups th { position: static; }
 .ts-table tr.ts-colgroups th:first-child { position: sticky; left: 0; top: auto; z-index: 6; background: var(--bg-tertiary); }
-.ts-table .ts-pl { display: inline-flex; align-items: center; gap: 0.45rem; }
+.ts-table .ts-pl { display: inline-flex; align-items: center; gap: var(--sp-2); }
 /* 얼굴 원(evan 26-12-20: 화질): 원본 210×262 는 모자·어깨까지라 26px 로 줄이면 얼굴이 흐려집니다. 원을 32px 로 키우고
    사진을 원보다 크게(가로 150%) 놓아 얼굴 쪽만 보입니다. 2배 화면에서도 원본을 2배 안쪽으로만 줄입니다. */
 .ts-table .ts-ph { position: relative; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: var(--bg-tertiary); }
 /* 보이는 범위(원본 좌표): x 25~185, y 8~168 의 정사각. 이 안의 원에 모자 위~턱이 다 들어옵니다.
    예전(가로 150%, 위 -14%)은 얼굴이 크거나 낮은 선수(김정우 등)의 턱·모자가 원 테두리에 잘렸습니다(evan 26-12-20). */
 .ts-table .ts-ph img { position: absolute; width: 131.25%; height: auto; left: -15.625%; top: -5%; }
-.ts-table .ts-tm { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ts-table .ts-tm { display: inline-flex; align-items: center; gap: var(--sp-1); }
 .ts-table .ts-logo { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; }
 .ts-table th.ts-pitch, .ts-table td.ts-pitch, .ts-table th.ts-hand, .ts-table td.ts-hand { text-align: center; white-space: nowrap; }
 /* 묶음 구분 세로선(Swing/Take 존 Heart·Shadow·Chase·Waste·전체, 2026-12-21). 칠한 칸 위에서도 보이게 진한 선입니다. */
 .ts-table th.ts-sep, .ts-table td.ts-sep { border-left: 2px solid var(--text-secondary); }
-.ts-badge { display: inline-block; min-width: 4.2rem; padding: 0.12rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; text-align: center; }
+.ts-badge { display: inline-block; min-width: 4.2rem; padding: 0 var(--sp-2); border-radius: 4px; font-size: 0.78rem; font-weight: 600; text-align: center; }
 /* 선수 표 아래 쪽 넘기기 */
-.ts-pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; font-size: 0.85rem; }
+.ts-pager { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-3); font-size: 0.85rem; }
 .ts-pager:empty { display: none; }
-.ts-pager .tabbtn { height: 32px; padding: 0.25rem 0.75rem; box-sizing: border-box; }
+.ts-pager .tabbtn { height: 32px; padding: var(--sp-1) var(--sp-3); box-sizing: border-box; }
 .ts-pager label { margin: 0; white-space: nowrap; }
 .ts-pager select { width: auto; max-width: 110px; }
 .ts-pager-top { margin-top: 0; }
-.ts-empty { margin: 0 0 0.6rem; font-size: 0.9rem; }
+.ts-empty { margin: 0 0 var(--sp-2); font-size: 0.9rem; }
 /* 롤링 묶음(Savant Rolling Windows 모양, 2026-12-21): 카드 세 장(50·100·250타석), 줄마다 THEN·NOW·Δ.
    위 5명(좋아짐) · 점선 · 아래 5명(나빠짐). '전체 보기'는 카드 높이(열 줄 + 점선)를 그대로 두고 안에서 스크롤합니다. */
-.rl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.rl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
 @media (max-width: 1100px) { .rl-cards { grid-template-columns: minmax(0, 1fr); } }
-.rl-card { border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem 0.75rem 0.5rem; background: var(--bg-secondary); min-width: 0; }
-.rl-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+.rl-card { border: 1px solid var(--border-color); border-radius: 8px; padding: var(--sp-3) var(--sp-3) var(--sp-2); background: var(--bg-secondary); min-width: 0; }
+.rl-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); }
 .rl-title { font-weight: 700; font-size: 1rem; }
-.rl-btn { height: 30px; padding: 0.2rem 0.7rem; font-size: 0.82rem; }
+.rl-btn { height: 30px; padding: var(--sp-1) var(--sp-3); font-size: 0.82rem; }
 .rl-scroll { overflow-x: auto; }
 .rl-open .rl-scroll { max-height: 438px; overflow-y: auto; }
 .rl-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.rl-table thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-secondary); font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--border-color); }
-.rl-table td { height: 40px; padding: 0 0.4rem; font-size: 0.9rem; white-space: nowrap; }
+.rl-table thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-secondary); font-size: 0.8rem; font-weight: 700; padding: var(--sp-1) var(--sp-2); border-bottom: 1px solid var(--border-color); }
+.rl-table td { height: 40px; padding: 0 var(--sp-2); font-size: 0.9rem; white-space: nowrap; }
 .rl-table th.rl-v, .rl-table td.rl-v { text-align: right; width: 3.4rem; color: var(--text-secondary); }
 .rl-table th.rl-d, .rl-table td.rl-d { text-align: center; width: 5.2rem; font-weight: 600; }
 .rl-table td.rl-d { border-bottom: 2px solid var(--bg-secondary); }
-.rl-table td.rl-who { display: flex; align-items: center; gap: 0.35rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rl-table td.rl-who { display: flex; align-items: center; gap: var(--sp-1); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .rl-table .rl-tm { display: inline-flex; width: 24px; flex-shrink: 0; }
 .rl-table .ts-logo { width: 24px; height: 24px; object-fit: contain; }
-.rl-table .ts-pl { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.rl-table .ts-pl { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
 .rl-table .ts-ph { position: relative; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: var(--bg-tertiary); }
 .rl-table .ts-ph img { position: absolute; width: 131.25%; height: auto; left: -15.625%; top: -5%; }
 /* 점선은 줄 가운데에 그립니다(위 5명과 아래 5명 사이). */
 .rl-table tr.rl-gap td { height: 18px; padding: 0; background: repeating-linear-gradient(to right, var(--primary) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat; opacity: 0.7; }
-.rl-empty { margin: 0.5rem 0; font-size: 0.9rem; }
+.rl-empty { margin: var(--sp-2) 0; font-size: 0.9rem; }
 /* 카드 위 설명 상자(Savant 머리 안내문 모양): 옅은 초록 바탕, 첫 줄 아래 가는 선 */
-.rl-info { border: 1px solid rgba(34, 139, 34, 0.28); background: rgba(34, 139, 34, 0.07); border-radius: 8px; padding: 0.8rem 1rem; margin-bottom: 1rem; font-size: 0.88rem; line-height: 1.6; }
-.rl-info p { margin: 0.15rem 0; }
-.rl-info p.rl-info-lead { padding-bottom: 0.45rem; margin-bottom: 0.45rem; border-bottom: 1px solid rgba(34, 139, 34, 0.2); }
+.rl-info { border: 1px solid rgba(34, 139, 34, 0.28); background: rgba(34, 139, 34, 0.07); border-radius: 8px; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); font-size: 0.88rem; line-height: 1.6; }
+.rl-info p { margin: var(--sp-1) 0; }
+.rl-info p.rl-info-lead { padding-bottom: var(--sp-2); margin-bottom: var(--sp-2); border-bottom: 1px solid rgba(34, 139, 34, 0.2); }
 .rl-info b { display: inline-block; min-width: 3.6rem; }
 
 /* 팀 통계 '샐러리캡' 탭(2026-12-21, js/team-stats/cap.js) */
 #ts-cap > .card:first-child { margin-top: 0; }
-.sc-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-secondary); margin: 0 0 0.4rem; }
-.sc-legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.sc-legend { display: flex; gap: var(--sp-4); flex-wrap: wrap; font-size: 0.82rem; color: var(--text-secondary); margin: 0 0 var(--sp-2); }
+.sc-legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: var(--sp-2); vertical-align: middle; }
 .sc-legend .ln { width: 16px; height: 0; border-top: 2px solid; border-radius: 0; }
 .sc-chart .sc-row { cursor: pointer; }
 .sc-chart .sc-row:hover rect:first-child, .sc-chart .sc-row-on rect:first-child { fill: var(--bg-tertiary); }
 .sc-open-card { scroll-margin-top: 96px; }
-.sc-open-card .card-header { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
-.sc-open-card .sc-close { height: 30px; padding: 0.2rem 0.8rem; font-size: 0.82rem; }
-.sc-players .sc-ex { height: 26px; padding: 0.1rem 0.6rem; font-size: 0.78rem; }
+.sc-open-card .card-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.sc-open-card .sc-close { height: 30px; padding: var(--sp-1) var(--sp-3); font-size: 0.82rem; }
+.sc-players .sc-ex { height: 26px; padding: 0 var(--sp-2); font-size: 0.78rem; }
 .sc-players tr.sc-ex-on td { background: rgba(59, 130, 246, 0.08); }
 .sc-contracts td.sc-name { font-weight: 600; white-space: nowrap; }
-.sc-open-card .sc-sub { font-size: 0.95rem; font-weight: 700; margin: 1.1rem 0 0.5rem; }
-.sc-note { font-size: 0.8rem; color: var(--text-muted); margin: 0.6rem 0 0; line-height: 1.55; }
-.sc-note-list { padding-left: 1.25rem; list-style: disc; }
-.sc-note-list li + li { margin-top: 0.25rem; }
-.sc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 0.4rem; }
-.sc-kpi { border: 1px solid var(--border-color); border-radius: 10px; padding: 0.7rem 0.9rem; background: var(--bg-secondary); }
-.sc-kpi b { display: block; font-size: 1.15rem; margin-top: 0.2rem; }
+.sc-open-card .sc-sub { font-size: 0.95rem; font-weight: 700; margin: var(--sp-4) 0 var(--sp-2); }
+.sc-note { font-size: 0.8rem; color: var(--text-muted); margin: var(--sp-2) 0 0; line-height: 1.55; }
+.sc-note-list { padding-left: var(--sp-6); list-style: disc; }
+.sc-note-list li + li { margin-top: var(--sp-1); }
+.sc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-2); }
+.sc-kpi { border: 1px solid var(--border-color); border-radius: 10px; padding: var(--sp-3) var(--sp-4); background: var(--bg-secondary); }
+.sc-kpi b { display: block; font-size: 1.15rem; margin-top: var(--sp-1); }
 .sc-kpi span { font-size: 0.8rem; color: var(--text-muted); }
 @media (max-width: 760px) { .sc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sc-pos, .ts-table td.sc-pos { color: #059669; font-weight: 600; }
@@ -182,12 +182,12 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .sc-table td, .sc-table th, .sc-players td, .sc-players th { white-space: nowrap; }
 .ts-table th.sc-left, .ts-table td.sc-left { text-align: left; }
 /* 선수별 연봉 표의 포지션·구분 칸은 고정된 선수 칸에 붙어 보여 왼쪽을 띄웁니다(evan 26-12-21). */
-.sc-players th.sc-left, .sc-players td.sc-left { padding-left: 1.4rem; }
+.sc-players th.sc-left, .sc-players td.sc-left { padding-left: var(--sp-6); }
 .sc-table td.ts-team a { color: inherit; text-decoration: none; }
 .sc-table td.ts-team a:hover { text-decoration: underline; }
 .sc-players tr.sc-out td, .sc-players tr.sc-rookie td, .sc-players tr.sc-foreign td { color: var(--text-muted); }
-.sc-tag { display: inline-block; font-size: 0.72rem; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 4px; padding: 0 0.3rem; margin-left: 0.3rem; }
-.sc-back { margin: 0 0 0.6rem; font-size: 0.9rem; }
+.sc-tag { display: inline-block; font-size: 0.72rem; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 4px; padding: 0 var(--sp-1); margin-left: var(--sp-1); }
+.sc-back { margin: 0 0 var(--sp-2); font-size: 0.9rem; }
 .sc-back a { color: var(--primary); text-decoration: none; }
 /* 출처 링크(표 아래 글·연도별 상한 표). 다크 모드에서는 밝은 파랑(evan 26-12-21: 안 보임). */
 #ts-cap a[target="_blank"] { color: var(--primary); }

@@ -28,16 +28,16 @@
             'background: var(--bg-glass)',
             'border: 1px solid var(--border-color)',
             'color: var(--text-primary)',
-            'padding: 0.45rem 0.85rem',
+            'padding: var(--sp-2) var(--sp-3)',
             'border-radius: 8px',
             'cursor: pointer',
             'font-size: 0.9rem',
             'font-family: inherit',
-            'margin-left: 0.75rem',
+            'margin-left: var(--sp-3)',
             'transition: all 0.2s ease',
             'display: inline-flex',
             'align-items: center',
-            'gap: 0.4rem',
+            'gap: var(--sp-2)',
         ].join(';');
 
         const updateLabel = () => {
