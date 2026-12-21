@@ -68,8 +68,8 @@
     h += '</tbody></table>';
     const nx = next(data);
     if (nx.length) {
-      h += '<p class="trc-next">' + nx.map(s => `${esc(s.season)} 상한 ${eok1(s.cap)}`
-        + (s.floor ? ` · 하한 ${eok1(s.floor)}${s.floor_estimated ? '(계산값)' : ''}` : '')).join('<br>') + '</p>';
+      h += '<p class="trc-next">' + nx.map(s => `${esc(s.season)} 상한 <strong>${eok1(s.cap)}</strong>`
+        + (s.floor ? ` · 하한 <strong>${eok1(s.floor)}</strong>${s.floor_estimated ? '(계산값)' : ''}` : '')).join('<br>') + '</p>';
     }
     const src = rs[0].source;
     h += '<p class="tr-note">KBO 가 발표한 구단별 연봉 상위 40명 합계와 그해 상한액입니다.'

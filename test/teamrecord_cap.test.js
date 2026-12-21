@@ -60,8 +60,8 @@ test('카드 HTML: 표·막대·다음 시즌·출처·명단 링크, 없으면 
   assert.match(h, /144\.0억/);
   assert.match(h, /여유 25\.5억/);
   assert.match(h, /class="trc-bar"/);
-  assert.match(h, /2027 상한 151\.2억 · 하한 60\.7억/);
-  assert.match(h, /2028 상한 158\.7억 · 하한 63\.7억\(계산값\)/);
+  assert.match(h, /2027 상한 <strong>151\.2억<\/strong> · 하한 <strong>60\.7억<\/strong>/);
+  assert.match(h, /2028 상한 <strong>158\.7억<\/strong> · 하한 <strong>63\.7억<\/strong>\(계산값\)/);
   assert.match(h, /href="https:\/\/example\.test\/12273"/);
   assert.match(h, /team-stats\?tab=cap&amp;team=%EB%91%90%EC%82%B0/);
   // 상한을 넘은 해는 초과로 칠합니다.
