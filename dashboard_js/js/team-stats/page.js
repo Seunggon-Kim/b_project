@@ -33,7 +33,19 @@
       sort: okKey(g('sort')) ? g('sort') : '',
       dir: g('dir') === 'asc' || g('dir') === 'desc' ? g('dir') : '',
       cols: g('cols').split(',').filter(okKey),
+      // 샐러리캡 예외 선수(구단:선수 ID, 쉼표로 여러 구단)입니다.
+      ex: parseEx(g('ex')),
     };
+  }
+
+  /** 'SSG:123,두산:456' → { SSG: '123', 두산: '456' }. 모양이 틀린 조각은 버립니다. */
+  function parseEx(v) {
+    const out = {};
+    String(v || '').split(',').forEach(function (s) {
+      const m = /^([^:]{1,16}):(\d{1,10})$/.exec(s.trim());
+      if (m) out[m[1]] = m[2];
+    });
+    return out;
   }
 
   /** 상태를 주소의 ?… 로 씁니다. */
@@ -46,6 +58,8 @@
     if (s.start && s.end && s.tab !== 'cap') { p.set('start', s.start); p.set('end', s.end); }
     if (s.sort && s.tab !== 'cap') { p.set('sort', s.sort); p.set('dir', s.dir || 'desc'); }
     if (!NO_GROUP.includes(s.tab) && s.group === 'custom' && s.cols && s.cols.length) p.set('cols', s.cols.join(','));
+    const ex = s.ex ? Object.keys(s.ex).filter(k => s.ex[k]).map(k => `${k}:${s.ex[k]}`) : [];
+    if (s.tab === 'cap' && ex.length) p.set('ex', ex.join(','));
     return '?' + p.toString();
   }
 
@@ -465,7 +479,7 @@
     const sel = $('season-select');
     sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
     sel.value = String(st.season);
-    const m = K.model(c.data, st.season);
+    const m = K.model(c.data, st.season, st.ex);
     fillTeams(m.teams.map(t => t.team));
     // 고른 구단(주소 team=)은 따로 된 화면이 아니라 그래프 아래 펼친 카드입니다(evan 26-12-21).
     $('ts-cap').innerHTML = K.allHtml(m, st.team);
@@ -596,6 +610,18 @@
     $('link-btn').addEventListener('click', copyLink);
     // 샐러리캡 탭: 구단 이름(표·막대)을 누르면 그 구단 화면, '구단 전체'를 누르면 돌아갑니다.
     $('ts-cap').addEventListener('click', function (e) {
+      // 예외 선수 단추(data-ex="구단:선수")는 그 구단 예외 선수를 고르거나(다시 누르면) 취소합니다(주소 ex=).
+      const x = e.target.closest('[data-ex]');
+      if (x) {
+        e.preventDefault();
+        const i = x.dataset.ex.indexOf(':');
+        const team = x.dataset.ex.slice(0, i), pid = x.dataset.ex.slice(i + 1);
+        S.st.ex = Object.assign({}, S.st.ex);
+        if (S.st.ex[team] === pid) delete S.st.ex[team]; else S.st.ex[team] = pid;
+        writeUrl(true);
+        render();
+        return;
+      }
       // 막대(data-open)·구단 이름(data-team)은 그래프 아래에 그 구단 카드를 펼치고(주소 team=),
       // 같은 구단을 다시 누르거나 '닫기'(data-open="")는 접습니다.
       const a = e.target.closest('[data-open], [data-team]');

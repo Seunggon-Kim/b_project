@@ -1617,6 +1617,8 @@
    "reads_all_tables": false,
    "tables": [
     "fa_contracts",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
     "players",
     "salary_cap_season",
     "salary_cap_team"
@@ -2725,6 +2727,7 @@
     "/stats/batters",
     "/stats/pitchers",
     "/stats/regulation",
+    "/stats/salary_cap",
     "/stats/seasons",
     "/teams/:id",
     "/wrc/batter-search",
@@ -2770,6 +2773,7 @@
     "/stats/batters",
     "/stats/pitchers",
     "/stats/regulation",
+    "/stats/salary_cap",
     "/stats/seasons",
     "/teams/:id"
    ],

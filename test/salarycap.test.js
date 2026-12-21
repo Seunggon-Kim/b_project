@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { salaryCap, estimateTop40, isRookie, TOP_N, SQL_CONTRACTS } from '../src/routes/salaryCap.js';
+import { salaryCap, estimateTop40, isRookie, TOP_N, SQL_CONTRACTS, tenureMap } from '../src/routes/salaryCap.js';
 
 function db(tables, seen = []) {
   return {
@@ -11,8 +11,9 @@ function db(tables, seen = []) {
       seen.push(sql);
       const key = /FROM salary_cap_season/.test(sql) ? 'season'
         : /FROM salary_cap_team/.test(sql) ? 'team'
-          : /FROM players/.test(sql) ? 'players'
-            : /FROM fa_contracts/.test(sql) ? 'contracts' : 'cur';
+          : /kbo_official_batter_stats/.test(sql) ? 'tenure'
+            : /FROM players/.test(sql) ? 'players'
+              : /FROM fa_contracts/.test(sql) ? 'contracts' : 'cur';
       return {
         bind() { return this; },
         async all() { return { results: tables[key] || [] }; },
@@ -174,4 +175,20 @@ test('계약 표 DDL: 읽는 칸이 있고, 파기 계약은 빼고 읽습니다
   assert.match(SQL_CONTRACTS, /WHERE voided = 0/);
   const schema = readFileSync(new URL('../migration/mysql/schema.sql', import.meta.url), 'utf8');
   assert.match(schema, /CREATE TABLE `fa_contracts`/);
+});
+
+// 예외 선수 고르기 참고(2026-12-21): 지금 구단에서 뛴 시즌 수(2008~, 옛 이름은 지금 구단으로 묶음)를 붙입니다.
+test('추정: 선수마다 지금 구단 시즌 수(tenure), 옛 이름(SK·넥센)은 지금 구단으로', () => {
+  const rows = [P(1, 'SSG', 300000000), P(2, '키움', 200000000), P(3, 'SSG', 1000000)];
+  const tenure = tenureMap([
+    { player_id: 1, player_team: 'SK', n: 13 }, { player_id: 1, player_team: 'SSG', n: 6 }, { player_id: 1, player_team: 'LG', n: 2 },
+    { player_id: 2, player_team: '넥센', n: 3 }, { player_id: 2, player_team: '히어로즈', n: 1 }, { player_id: 2, player_team: '키움', n: 2 },
+  ]);
+  const e = estimateTop40(rows, 2026, [], tenure);
+  const ssg = e.teams.find(t => t.team === 'SSG'), kw = e.teams.find(t => t.team === '키움');
+  assert.equal(ssg.players.find(p => p.player_id === '1').tenure, 19);
+  assert.equal(kw.players[0].tenure, 6);
+  assert.equal(ssg.players.find(p => p.player_id === '3').tenure, undefined); // 외국인은 붙이지 않음
+  // 시즌 수를 모르면 null
+  assert.equal(estimateTop40(rows, 2026).teams.find(t => t.team === 'SSG').players[0].tenure, null);
 });

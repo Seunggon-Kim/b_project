@@ -31,7 +31,11 @@
   }
 
   /** 한 시즌을 그릴 자료입니다(순수 함수). */
-  function model(data, season) {
+  /**
+   * 화면 자료입니다. ex = { 구단: 선수 ID } 는 보는 사람이 고른 예외 선수(구단마다 1명)이고, 고른 선수가 그 구단
+   * 상위 40명 안에 있으면 bstats 추정에서 그 선수 보수(연봉 + 계약금 몫)의 50%를 뺍니다(KBO 예외 선수 규정, 2026~).
+   */
+  function model(data, season, ex) {
     const bySeason = {};
     (data.seasons || []).forEach(s => { bySeason[s.season] = s; });
     const cap = bySeason[season] || null;
@@ -43,14 +47,19 @@
       .sort((a, b) => b.total - a.total)
       .map(function (t, i) {
         const e = estBy[t.team] || null;
+        const pick = e && ex && ex[t.team] ? (e.players || []).find(p => p.player_id === String(ex[t.team]) && p.status === 'in') : null;
+        const exp = pick ? { player_id: pick.player_id, name: pick.name, cut: Math.round(pick.pay / 2) } : null;
+        const est = e ? e.total - (exp ? exp.cut : 0) : null;
         return {
           rank: i + 1, team: t.team, total: t.total, source: t.source,
           room: cap ? cap.cap - t.total : null,
           roomNext: next ? next.cap - t.total : null,
           floorNext: next && next.floor ? t.total - next.floor : null,
-          est: e ? e.total : null,
-          gap: e ? t.total - e.total : null,
-          pct: e && t.total ? e.total / t.total * 100 : null,
+          est: est,
+          estRaw: e ? e.total : null,
+          ex: exp,
+          gap: e ? t.total - est : null,
+          pct: e && t.total ? est / t.total * 100 : null,
           counted: e ? e.counted : null, eligible: e ? e.eligible : null,
           foreign: e ? e.foreign : null, rookie: e ? e.rookie : null,
           players: e ? e.players : null,
@@ -74,7 +83,7 @@
     room: { label: '상한까지 여유', desc: '그 시즌 상한액에서 발표 합계를 뺀 값입니다. 음수면 상한을 넘은 것입니다.' },
     roomNext: { label: '다음 시즌 상한까지', desc: '다음 시즌 상한액에서 이번 시즌 발표 합계를 뺀 값입니다. 다음 시즌 계약은 반영하지 않습니다.' },
     floorNext: { label: '다음 시즌 하한 대비', desc: '이번 시즌 발표 합계에서 다음 시즌 하한액을 뺀 값입니다. 음수면 지금 합계로는 하한에 못 미칩니다.' },
-    est: { label: 'bstats 추정', desc: 'bstats 선수 표의 연봉 칸에 FA·다년 계약금 연평균(계약금 ÷ 보장 기간, 기사·구단 발표로 공개된 계약만)을 더해 다시 센 상위 40명 합계입니다. 외국인과 그해 신인은 같은 방식으로 뺍니다.' },
+    est: { label: 'bstats 추정', desc: 'bstats 선수 표의 연봉 칸에 FA·다년 계약금 연평균(계약금 ÷ 보장 기간, 기사·구단 발표로 공개된 계약만)을 더해 다시 센 상위 40명 합계입니다. 외국인과 그해 신인은 같은 방식으로 뺍니다. 구단 카드에서 예외 선수를 고르면 그 선수 보수의 50%를 뺍니다(구단이 지정한 선수는 공개되지 않아 기본은 빼지 않음).' },
     gap: { label: '차이', desc: '발표 합계에서 bstats 추정을 뺀 값입니다. 옵션 실지급액, 계약금이 공개되지 않은 계약, 예외 선수 50% 조정, 연봉 칸이 빈 선수, 시즌 중 이동이 여기에 들어갑니다. 음수면 추정이 발표보다 큽니다.' },
     pct: { label: '추정 비율', desc: 'bstats 추정이 발표 합계의 몇 %인지입니다.' },
     counted: { label: '계산 선수', desc: '추정에 넣은 선수 수입니다. 연봉이 있는 국내 선수 가운데 많은 순 40명까지입니다.' },
@@ -212,17 +221,24 @@
 
   const STATUS = { in: '산정', out: '40위 밖', rookie: '신인 제외', foreign: '외국인 제외' };
 
-  /** 선수별 연봉 표입니다. 계약금 몫은 FA·다년 계약금 연평균이고, 누적은 연봉 + 계약금 몫의 합입니다. */
+  /**
+   * 선수별 연봉 표입니다. 계약금 몫은 FA·다년 계약금 연평균이고, 누적은 연봉 + 계약금 몫의 합입니다.
+   * 산정 선수마다 '예외' 단추(data-ex="구단:선수")를 둡니다. 7시즌↑ 는 지금 구단 1군 기록이 7시즌 이상(2008~)입니다.
+   */
   function playersTable(t) {
     let sum = 0;
-    let h = '<div class="table-container ts-wrap"><table class="table ts-table sc-players"><thead><tr><th class="ts-rank">#</th><th class="ts-team">선수</th><th class="sc-left">포지션</th><th>연봉</th><th>계약금 몫</th><th>누적</th><th class="sc-left">구분</th></tr></thead><tbody>';
+    const exId = t.ex ? t.ex.player_id : '';
+    let h = '<div class="table-container ts-wrap"><table class="table ts-table sc-players"><thead><tr><th class="ts-rank">#</th><th class="ts-team">선수</th><th class="sc-left">포지션</th><th>연봉</th><th>계약금 몫</th><th>누적</th><th class="sc-left">구분</th><th class="sc-left">예외 선수</th></tr></thead><tbody>';
     t.players.forEach(function (p) {
       const counted = p.status === 'in';
       const bonus = p.bonus || 0;
-      if (counted) sum += (p.salary || 0) + bonus;
+      const on = counted && p.player_id === exId;
+      if (counted) sum += ((p.salary || 0) + bonus) - (on ? Math.round(((p.salary || 0) + bonus) / 2) : 0);
       const pay = p.status === 'foreign' ? `${p.salary_usd.toLocaleString('en-US')}달러` : eok(p.salary);
-      h += `<tr class="sc-${p.status}"><td class="ts-rank">${p.rank || ''}</td><td class="ts-team">${esc(p.name)}</td><td class="sc-left">${esc(p.position) || '-'}</td>`
-        + `<td>${pay}</td><td>${bonus ? eok(bonus) : ''}</td><td>${counted ? eok(sum) : ''}</td><td class="sc-left">${STATUS[p.status] || ''}</td></tr>`;
+      const long = counted && p.tenure !== null && p.tenure !== undefined && p.tenure >= 7 ? ' <span class="sc-tag" title="지금 구단 1군 기록 7시즌 이상(2008년 이후 기준)">7시즌↑</span>' : '';
+      const btn = counted ? `<button type="button" class="tabbtn sc-ex${on ? ' active' : ''}" data-ex="${esc(t.team)}:${esc(p.player_id)}">${on ? '지정됨' : '지정'}</button>` : '';
+      h += `<tr class="sc-${p.status}${on ? ' sc-ex-on' : ''}"><td class="ts-rank">${p.rank || ''}</td><td class="ts-team">${esc(p.name)}${long}</td><td class="sc-left">${esc(p.position) || '-'}</td>`
+        + `<td>${pay}</td><td>${bonus ? eok(bonus) : ''}</td><td>${counted ? eok(sum) : ''}</td><td class="sc-left">${STATUS[p.status] || ''}${on ? ' · 50%' : ''}</td><td class="sc-left">${btn}</td></tr>`;
     });
     return h + '</tbody></table></div>';
   }
@@ -267,11 +283,14 @@
     let k = kpi('KBO 발표 합계', eok(t.total), `${m.season} 상위 40명 · ${t.rank}위`);
     k += kpi('상한까지 여유', eok(t.room), m.cap ? `상한 ${eok(m.cap.cap)}` : '', t.room !== null && t.room < 0 ? 'sc-neg' : 'sc-pos');
     if (m.next) k += kpi(`${n} 상한까지`, eok(t.roomNext), `${n} 계약 반영 전`, t.roomNext < 0 ? 'sc-neg' : 'sc-pos');
-    if (t.est !== null) k += kpi('bstats 추정', eok(t.est), `발표의 ${t.pct.toFixed(1)}%`);
+    if (t.est !== null) k += kpi('bstats 추정', eok(t.est), `발표의 ${t.pct.toFixed(1)}%${t.ex ? ` · 예외 선수 ${esc(t.ex.name)} 50% 뺌` : ''}`);
     else if (m.next && m.next.floor) k += kpi(`${n} 하한 대비`, eok(t.floorNext), `하한 ${eok(m.next.floor)}`, t.floorNext < 0 ? 'sc-neg' : 'sc-pos');
     let body = `<div class="sc-kpis">${k}</div><h4 class="sc-sub">선수별 연봉(연봉 많은 순)</h4>`;
     body += t.players
       ? playersTable(t) + `<p class="sc-note">${playersNote(m, t)}</p>`
+        + '<p class="sc-note">예외 선수: KBO 는 2026년부터 구단마다 한 구단에서 7시즌 이상 등록한 선수 1명을 지정해 그 선수 보수(연봉·계약금·옵션)의 50%를 합계에서 뺍니다. '
+        + '구단이 누구를 지정했는지는 공개되지 않아 bstats 는 기본으로 빼지 않습니다. \'지정\'을 눌러 골라 보면 추정이 다시 계산됩니다(같은 단추를 다시 누르면 취소). '
+        + '7시즌↑ 표시는 2008년 이후 1군 기록만 센 참고값입니다.</p>'
       : `<p class="text-muted" style="margin:0">${m.season} 시즌은 선수별 연봉 자료가 없어 명단을 보여 주지 않습니다.</p>`;
     if (t.contracts) {
       // 계약 표에는 지금 소속 구단을 알려 주어 '다른 구단에서 맺은 계약'을 표시합니다.

@@ -152,3 +152,32 @@ test('그래프: 추정이 발표보다 크면 진한 막대는 발표까지, �
   assert.match(K.allHtml(m), /추정이 발표보다 큰 부분/);
   assert.doesNotMatch(K.chartSvg(K.model(DATA, 2026)), /sc-over/);
 });
+
+test('예외 선수(evan 26-12-21): 고르면 그 구단 추정에서 보수 50%를 빼고, 주소 ex= 로 남깁니다', () => {
+  const D = JSON.parse(JSON.stringify(DATA));
+  const ssg = D.estimate.teams[0];
+  ssg.players[0].pay = 350000; ssg.players[0].bonus = 50000; ssg.players[0].tenure = 19;
+  ssg.total = 1300000;
+  const m0 = K.model(D, 2026);
+  const t0 = m0.teams.find(t => t.team === 'SSG');
+  assert.equal(t0.est, 1300000);
+  assert.equal(t0.ex, null);
+  const m = K.model(D, 2026, { SSG: '1' });
+  const t = m.teams.find(x => x.team === 'SSG');
+  assert.equal(t.est, 1300000 - 175000);
+  assert.equal(t.ex.name, '<b>가</b>');
+  assert.equal(t.ex.cut, 175000);
+  assert.equal(t.gap, 1236846 - 1125000);
+  // 산정 밖(외국인) 선수나 없는 선수는 무시
+  assert.equal(K.model(D, 2026, { SSG: '2' }).teams.find(x => x.team === 'SSG').ex, null);
+  const h = K.openCard(m, 'SSG');
+  assert.match(h, /data-ex="SSG:1"[^>]*>지정됨</);
+  assert.match(h, /7시즌↑/);
+  assert.match(h, /예외 선수 &lt;b&gt;가&lt;\/b&gt; 50%/);
+  assert.match(K.openCard(m0, 'SSG'), /data-ex="SSG:1"[^>]*>지정</);
+  // 주소
+  const st = page.parseState('?tab=cap&season=2026&ex=SSG:1,%EB%91%90%EC%82%B0:76232,bad');
+  assert.deepEqual({ ...st.ex }, { SSG: '1', 두산: '76232' });
+  assert.match(page.toSearch(st), /ex=SSG%3A1%2C%EB%91%90%EC%82%B0%3A76232/);
+  assert.doesNotMatch(page.toSearch(Object.assign({}, st, { tab: 'bat' })), /ex=/);
+});
