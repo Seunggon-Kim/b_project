@@ -54,6 +54,8 @@
           counted: e ? e.counted : null, eligible: e ? e.eligible : null,
           foreign: e ? e.foreign : null, rookie: e ? e.rookie : null,
           players: e ? e.players : null,
+          bonusTotal: e ? (e.bonus_total || 0) : null,
+          contracts: e ? (e.contracts || []) : null,
         };
       });
     const avg = teams.length ? Math.round(teams.reduce((a, t) => a + t.total, 0) / teams.length) : null;
@@ -72,8 +74,8 @@
     room: { label: '상한까지 여유', desc: '그 시즌 상한액에서 발표 합계를 뺀 값입니다. 음수면 상한을 넘은 것입니다.' },
     roomNext: { label: '다음 시즌 상한까지', desc: '다음 시즌 상한액에서 이번 시즌 발표 합계를 뺀 값입니다. 다음 시즌 계약은 반영하지 않습니다.' },
     floorNext: { label: '다음 시즌 하한 대비', desc: '이번 시즌 발표 합계에서 다음 시즌 하한액을 뺀 값입니다. 음수면 지금 합계로는 하한에 못 미칩니다.' },
-    est: { label: 'bstats 추정', desc: 'bstats 선수 표의 연봉 칸으로 다시 센 상위 40명 합계입니다. 외국인과 그해 신인은 같은 방식으로 빼고, 연봉만 더합니다.' },
-    gap: { label: '차이', desc: '발표 합계에서 bstats 추정을 뺀 값입니다. 공개 연봉에 없는 옵션 실지급액, FA 계약금 연평균, 연봉 칸이 빈 선수, 시즌 중 이동이 여기에 들어갑니다.' },
+    est: { label: 'bstats 추정', desc: 'bstats 선수 표의 연봉 칸에 FA·다년 계약금 연평균(계약금 ÷ 보장 기간, 기사·구단 발표로 공개된 계약만)을 더해 다시 센 상위 40명 합계입니다. 외국인과 그해 신인은 같은 방식으로 뺍니다.' },
+    gap: { label: '차이', desc: '발표 합계에서 bstats 추정을 뺀 값입니다. 옵션 실지급액, 계약금이 공개되지 않은 계약, 예외 선수 50% 조정, 연봉 칸이 빈 선수, 시즌 중 이동이 여기에 들어갑니다. 음수면 추정이 발표보다 큽니다.' },
     pct: { label: '추정 비율', desc: 'bstats 추정이 발표 합계의 몇 %인지입니다.' },
     counted: { label: '계산 선수', desc: '추정에 넣은 선수 수입니다. 연봉이 있는 국내 선수 가운데 많은 순 40명까지입니다.' },
     foreign: { label: '뺀 외국인', desc: '연봉이 달러로 적힌 선수입니다. 산정에서 뺍니다.' },
@@ -109,7 +111,13 @@
       s.push(`<g class="sc-row${open === t.team ? ' sc-row-on' : ''}" data-open="${esc(t.team)}"><rect x="0" y="${y}" width="${W}" height="${RH}" fill="transparent"/>`);
       s.push(`<text x="${LEFT - 10}" y="${y + 20}" font-size="13" font-weight="600" text-anchor="end" fill="var(--text-primary)">${esc(t.team)}</text>`);
       s.push(`<rect x="${LEFT}" y="${y + 6}" width="${(X(t.total) - LEFT).toFixed(1)}" height="20" rx="3" fill="${t.est === null ? '#3b82f6' : '#bfdbfe'}"/>`);
-      if (t.est !== null) s.push(`<rect x="${LEFT}" y="${y + 6}" width="${(X(t.est) - LEFT).toFixed(1)}" height="20" rx="3" fill="#3b82f6"/>`);
+      if (t.est !== null) {
+        // 진한 막대는 발표 합계까지만 칠합니다. 추정이 발표보다 크면 넘친 부분을 점선 테두리 상자로 그립니다.
+        s.push(`<rect x="${LEFT}" y="${y + 6}" width="${(X(Math.min(t.est, t.total)) - LEFT).toFixed(1)}" height="20" rx="3" fill="#3b82f6"/>`);
+        if (t.est > t.total) {
+          s.push(`<rect class="sc-over" x="${X(t.total).toFixed(1)}" y="${y + 7}" width="${(X(t.est) - X(t.total)).toFixed(1)}" height="18" rx="3" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 3"/>`);
+        }
+      }
       const col = t.room === null ? 'var(--text-secondary)' : t.room >= 0 ? '#059669' : '#dc2626';
       const roomTxt = t.room === null ? '' : `<tspan fill="${col}" font-weight="600" dx="8">${t.room >= 0 ? '여유' : '초과'} ${eok1(Math.abs(t.room))}</tspan>`;
       s.push(`<text x="${(LEFT + pw + 14).toFixed(1)}" y="${y + 20}" font-size="12.5" fill="var(--text-secondary)">${eok1(t.total)}${roomTxt}</text></g>`);
@@ -126,8 +134,11 @@
   function legendHtml(m) {
     const items = [];
     if (m.est) {
-      items.push('<span><i style="background:#3b82f6"></i>bstats 추정(연봉 칸 합)</span>');
-      items.push('<span><i style="background:#bfdbfe"></i>발표 합계와의 차이(옵션·FA 계약금 연평균 등)</span>');
+      items.push('<span><i style="background:#3b82f6"></i>bstats 추정(연봉 + 계약금 연평균)</span>');
+      items.push('<span><i style="background:#bfdbfe"></i>발표 합계가 추정보다 큰 부분(옵션·미공개 계약금 등)</span>');
+      if (m.teams.some(t => t.est !== null && t.est > t.total)) {
+        items.push('<span><i style="border:1.5px dashed #3b82f6;background:transparent"></i>추정이 발표보다 큰 부분(예외 선수 50% 등)</span>');
+      }
     } else items.push('<span><i style="background:#3b82f6"></i>KBO 발표 합계</span>');
     if (m.cap) items.push(`<span><i class="ln" style="border-color:#dc2626"></i>${m.season} 상한</span>`);
     if (m.next) items.push(`<span><i class="ln" style="border-color:#94a3b8;border-top-style:dashed"></i>${m.season + 1} 상한${m.next.floor ? '·하한' : ''}</span>`);
@@ -185,7 +196,7 @@
   function allHtml(m, open) {
     const src = m.teams.length ? m.teams[0].source : null;
     let h = card(`${m.season} 구단별 연봉 상위 40명 합계`, legendHtml(m) + chartSvg(m, open),
-      (m.est ? '막대 전체 길이는 KBO 발표 합계이고, 진한 부분은 bstats가 연봉 칸만으로 다시 센 값입니다. ' : '')
+      (m.est ? '막대 전체 길이는 KBO 발표 합계이고, 진한 부분은 bstats가 연봉 칸과 공개된 계약금 연평균으로 다시 센 값입니다. 추정이 발표보다 크면 넘친 만큼 점선 상자로 그립니다. ' : '')
       + '오른쪽 숫자는 발표 합계와 그 시즌 상한액까지 남은 금액입니다. 막대나 아래 표의 구단 이름을 누르면 그 구단 카드가 바로 아래에 펼쳐집니다.');
     if (open) h += openCard(m, open);
     h += card('구단별 합계와 여유', teamTable(m),
@@ -201,15 +212,31 @@
 
   const STATUS = { in: '산정', out: '40위 밖', rookie: '신인 제외', foreign: '외국인 제외' };
 
+  /** 선수별 연봉 표입니다. 계약금 몫은 FA·다년 계약금 연평균이고, 누적은 연봉 + 계약금 몫의 합입니다. */
   function playersTable(t) {
     let sum = 0;
-    let h = '<div class="table-container ts-wrap"><table class="table ts-table sc-players"><thead><tr><th class="ts-rank">#</th><th class="ts-team">선수</th><th class="sc-left">포지션</th><th>연봉</th><th>누적</th><th class="sc-left">구분</th></tr></thead><tbody>';
+    let h = '<div class="table-container ts-wrap"><table class="table ts-table sc-players"><thead><tr><th class="ts-rank">#</th><th class="ts-team">선수</th><th class="sc-left">포지션</th><th>연봉</th><th>계약금 몫</th><th>누적</th><th class="sc-left">구분</th></tr></thead><tbody>';
     t.players.forEach(function (p) {
       const counted = p.status === 'in';
-      if (counted) sum += p.salary;
+      const bonus = p.bonus || 0;
+      if (counted) sum += (p.salary || 0) + bonus;
       const pay = p.status === 'foreign' ? `${p.salary_usd.toLocaleString('en-US')}달러` : eok(p.salary);
       h += `<tr class="sc-${p.status}"><td class="ts-rank">${p.rank || ''}</td><td class="ts-team">${esc(p.name)}</td><td class="sc-left">${esc(p.position) || '-'}</td>`
-        + `<td>${pay}</td><td>${counted ? eok(sum) : ''}</td><td class="sc-left">${STATUS[p.status] || ''}</td></tr>`;
+        + `<td>${pay}</td><td>${bonus ? eok(bonus) : ''}</td><td>${counted ? eok(sum) : ''}</td><td class="sc-left">${STATUS[p.status] || ''}</td></tr>`;
+    });
+    return h + '</tbody></table></div>';
+  }
+
+  /** 계약 현황 표입니다(그 시즌에 걸린 FA·다년 계약, 계약금이 공개되지 않은 것도 보입니다). */
+  function contractsTable(rows) {
+    const money = v => (v === null || v === undefined ? '<span class="text-muted">미공개</span>' : eok(v));
+    let h = '<div class="table-container ts-wrap"><table class="table ts-table sc-contracts"><thead><tr><th class="sc-left">선수</th><th class="sc-left">유형</th><th class="sc-left">기간</th><th>총액</th><th>계약금</th><th>옵션 최대</th><th class="sc-left">출처</th></tr></thead><tbody>';
+    rows.forEach(function (c) {
+      const bonus = c.bonus === null ? money(null) : `${eok(c.bonus)}${c.bonus_year ? ` (연 ${eok(c.bonus_year)})` : ''}`;
+      const moved = c.signed_team && c.signed_team !== c.team ? ` <span class="sc-tag">${esc(c.signed_team)}에서 계약</span>` : '';
+      const src = c.source ? `<a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.date || '기사')}</a>` : '-';
+      h += `<tr><td class="sc-left sc-name">${esc(c.name)}${moved}</td><td class="sc-left">${esc(c.type)}</td><td class="sc-left">${c.first}~${c.last} (${c.years}년)</td>`
+        + `<td>${money(c.total)}</td><td>${bonus}</td><td>${money(c.option_max)}</td><td class="sc-left">${src}</td></tr>`;
     });
     return h + '</tbody></table></div>';
   }
@@ -224,8 +251,9 @@
 
   /** 명단 아래 글입니다. */
   function playersNote(m, t) {
-    return `연봉 칸이 있는 국내 선수 ${t.eligible}명 가운데 많은 순 ${t.counted}명을 더했습니다. 외국인 ${t.foreign}명과 ${m.season}년 신인 ${t.rookie}명은 뺐습니다. `
-      + `발표 합계와의 차이 ${eok(t.gap)}에는 옵션 실지급액, FA 계약금 연평균, 예외 선수 50% 조정이 섞여 있어 공개 자료만으로는 나눌 수 없습니다.`;
+    return `연봉 칸이 있는 국내 선수 ${t.eligible}명 가운데 '연봉 + 계약금 몫'이 많은 순 ${t.counted}명을 더했습니다(계약금 몫 합 ${eok(t.bonusTotal || 0)}). `
+      + `외국인 ${t.foreign}명과 ${m.season}년 신인 ${t.rookie}명은 뺐습니다. `
+      + `발표 합계와의 차이 ${eok(t.gap)}에는 옵션 실지급액, 계약금이 공개되지 않은 계약, 예외 선수 50% 조정이 섞여 있어 공개 자료만으로는 나눌 수 없습니다.`;
   }
 
   /**
@@ -245,11 +273,18 @@
     body += t.players
       ? playersTable(t) + `<p class="sc-note">${playersNote(m, t)}</p>`
       : `<p class="text-muted" style="margin:0">${m.season} 시즌은 선수별 연봉 자료가 없어 명단을 보여 주지 않습니다.</p>`;
+    if (t.contracts) {
+      // 계약 표에는 지금 소속 구단을 알려 주어 '다른 구단에서 맺은 계약'을 표시합니다.
+      const rows = t.contracts.map(c => Object.assign({}, c, { team: t.team }));
+      body += `<h4 class="sc-sub">계약 현황(${m.season} 시즌에 걸린 FA·다년 계약)</h4>`
+        + (rows.length ? contractsTable(rows) : `<p class="text-muted" style="margin:0">이 시즌에 걸린 FA·다년 계약 자료가 없습니다.</p>`)
+        + '<p class="sc-note">기사·구단 발표를 사람이 확인해 옮긴 값입니다. 계약금 몫은 계약금 ÷ 보장 기간입니다. 계약금이 공개되지 않은 계약은 추정에 더하지 않았습니다.</p>';
+    }
     body += `<h4 class="sc-sub">연도별 합계</h4>${historyTable(m.history[t.team] || [])}<p class="sc-note">출처: ${srcLink(t.source)}</p>`;
     return card(`${esc(t.team)} ${m.season} 샐러리캡`, body, '', 'sc-open-card', '<a href="#" class="tabbtn sc-close" data-open="">닫기</a>');
   }
 
-  const CAVEAT = '발표 합계와 상한액·하한액은 KBO 보도자료의 숫자를 사람이 옮긴 값입니다. 자동으로 수집하지 않습니다. bstats 추정은 선수 표의 연봉 칸(네이버 스포츠 선수 정보)으로 셉니다. 옵션 실지급액과 FA 계약금 연평균은 공개 자료에 없어 넣지 못합니다.';
+  const CAVEAT = '발표 합계와 상한액·하한액은 KBO 보도자료의 숫자를 사람이 옮긴 값입니다. 자동으로 수집하지 않습니다. bstats 추정은 선수 표의 연봉 칸(네이버 스포츠 선수 정보)에 기사·구단 발표로 공개된 FA·다년 계약금 연평균을 더해 셉니다. 옵션 실지급액과 계약금이 공개되지 않은 계약은 넣지 못합니다.';
 
   /** GET /stats/salary_cap 을 받습니다. { ok, data } 또는 { ok:false, error }. */
   async function load(base, fetchImpl) {

@@ -116,3 +116,39 @@ test('막대를 누르면 그래프와 구단 표 사이에 선수별 연봉 카
   assert.match(K.allHtml(m, '키움'), /명단을 보여 주지 않습니다/);
   assert.doesNotMatch(K.allHtml(m, '없는팀'), /sc-open-card/);
 });
+
+test('계약금 몫·계약 현황(2026-12-21): 명단에 계약금 칸, 카드에 계약 표, 누적은 연봉+계약금', () => {
+  const D = JSON.parse(JSON.stringify(DATA));
+  const ssg = D.estimate.teams[0];
+  ssg.players[0].bonus = 50000; ssg.players[0].pay = 350000; ssg.bonus_total = 50000; ssg.total = 1207300;
+  ssg.contracts = [
+    { contract_id: 1, player_id: '1', name: '<b>가</b>', type: 'FA', signed_team: 'SSG', first: 2024, last: 2027, years: 4,
+      total: 1100000, bonus: 200000, bonus_year: 50000, option_max: 100000, source: { title: '기사', date: '2023-12-01', url: 'https://n.test/a' } },
+    { contract_id: 2, player_id: '9', name: '다', type: '다년', signed_team: 'NC', first: 2026, last: 2027, years: 2,
+      total: 50000, bonus: null, bonus_year: null, option_max: null, source: null },
+  ];
+  const h = K.openCard(K.model(D, 2026), 'SSG');
+  assert.match(h, /<th>계약금 몫<\/th>/);
+  assert.match(h, /5억/);
+  assert.match(h, /35억/);   // 누적 = 연봉 30억 + 계약금 몫 5억
+  assert.match(h, /계약 현황/);
+  assert.match(h, /2024~2027/);
+  assert.match(h, /110억/);
+  assert.match(h, /20억 \(연 5억\)/);
+  assert.match(h, /href="https:\/\/n\.test\/a"/);
+  assert.match(h, /미공개/);
+  assert.match(h, /NC에서 계약/);
+  assert.doesNotMatch(h, /<b>가<\/b>/);
+  // 계약이 없는 구단은 안내 문구
+  assert.match(K.openCard(K.model(DATA, 2026), 'SSG'), /이 시즌에 걸린 FA·다년 계약 자료가 없습니다/);
+});
+
+test('그래프: 추정이 발표보다 크면 진한 막대는 발표까지, 넘친 부분은 점선 상자', () => {
+  const D = JSON.parse(JSON.stringify(DATA));
+  D.estimate.teams[0].total = 1300000; // SSG 발표 1,236,846 보다 큼
+  const m = K.model(D, 2026);
+  const svg = K.chartSvg(m);
+  assert.match(svg, /class="sc-over"/);
+  assert.match(K.allHtml(m), /추정이 발표보다 큰 부분/);
+  assert.doesNotMatch(K.chartSvg(K.model(DATA, 2026)), /sc-over/);
+});

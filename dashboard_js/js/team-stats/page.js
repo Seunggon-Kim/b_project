@@ -475,7 +475,7 @@
       if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
     if (m.est) {
-      alerts.push({ kind: 'info', text: `bstats 추정은 선수 표 연봉 칸(${m.est.as_of || '날짜 모름'} 기준)으로 셉니다. 발표 합계에 들어가는 옵션 실지급액과 FA 계약금 연평균은 빠져 있어 실제보다 작게 나옵니다.` });
+      alerts.push({ kind: 'info', text: `bstats 추정은 선수 표 연봉 칸(${m.est.as_of || '날짜 모름'} 기준)에 공개된 FA·다년 계약금 연평균을 더해 셉니다. 옵션 실지급액과 계약금이 공개되지 않은 계약은 빠져 있고, 예외 선수 50% 조정은 하지 않아 발표 합계와 다를 수 있습니다.` });
     }
     $('caveat-note').textContent = K.CAVEAT;
     renderAlerts(alerts);

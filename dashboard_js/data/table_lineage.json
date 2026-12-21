@@ -153,6 +153,14 @@
    "to": "page:pages/player-analytics.html"
   },
   {
+   "from": "table:fa_contracts",
+   "to": "page:pages/team-record.html"
+  },
+  {
+   "from": "table:fa_contracts",
+   "to": "page:pages/team-stats.html"
+  },
+  {
    "from": "table:franchises",
    "to": "page:pages/team-record.html"
   },
@@ -1073,6 +1081,7 @@
     "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
+    "fa_contracts",
     "franchises",
     "futures_games",
     "futures_season_stats",
@@ -1122,6 +1131,7 @@
     "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
+    "fa_contracts",
     "franchises",
     "futures_games",
     "futures_season_stats",
@@ -1173,6 +1183,7 @@
     "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
+    "fa_contracts",
     "franchises",
     "futures_games",
     "futures_season_stats",
@@ -1605,6 +1616,7 @@
    "path": "/stats/salary_cap",
    "reads_all_tables": false,
    "tables": [
+    "fa_contracts",
     "players",
     "salary_cap_season",
     "salary_cap_team"
@@ -2571,6 +2583,24 @@
    "written_by": [
     "data_collection/batter_season_extra.py"
    ]
+  },
+  {
+   "category": "공식 통계",
+   "derived_from": [],
+   "desc": "FA·비FA 다년 계약(만원)과 출처입니다. 기사·구단 발표를 사람이 확인해 옮겨 넣으며 자동 수집은 없습니다. 샐러리캡 탭 bstats 추정이 그 시즌에 걸린 계약의 계약금 ÷ 보장 기간을 연봉에 더합니다. 지금은 2026 시즌에 걸린 계약만 있습니다.",
+   "kind": "manual",
+   "manual_note": "FA·비FA 다년 계약입니다. 기사·구단 보도자료의 숫자를 사람이 확인해 migration/mysql/fa_contracts.sql 로 넣었습니다(2026 시즌에 걸린 84건). 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
+   "name": "fa_contracts",
+   "pages": [
+    "pages/team-record.html",
+    "pages/team-stats.html"
+   ],
+   "routes": [
+    "/stats/salary_cap"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
   },
   {
    "category": "선수·팀·구장 마스터",

@@ -2299,5 +2299,82 @@
    ]
   ],
   "renumber": null
+ },
+ "fa_contracts": {
+  "columns": [
+   [
+    "contract_id",
+    "int"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "player_name",
+    "text"
+   ],
+   [
+    "contract_type",
+    "text"
+   ],
+   [
+    "signed_team",
+    "text"
+   ],
+   [
+    "announced",
+    "text"
+   ],
+   [
+    "first_season",
+    "int"
+   ],
+   [
+    "last_season",
+    "int"
+   ],
+   [
+    "years",
+    "int"
+   ],
+   [
+    "total_manwon",
+    "int"
+   ],
+   [
+    "bonus_manwon",
+    "int"
+   ],
+   [
+    "salary_manwon",
+    "int"
+   ],
+   [
+    "option_max_manwon",
+    "int"
+   ],
+   [
+    "voided",
+    "int"
+   ],
+   [
+    "note",
+    "text"
+   ],
+   [
+    "source_title",
+    "text"
+   ],
+   [
+    "source_url",
+    "text"
+   ],
+   [
+    "source_date",
+    "text"
+   ]
+  ],
+  "renumber": null
  }
 }

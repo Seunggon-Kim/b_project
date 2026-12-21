@@ -766,3 +766,27 @@ CREATE TABLE `salary_cap_team` (
   `source_url` VARCHAR(255),
   PRIMARY KEY (`season`, `team_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- FA·비FA 다년 계약(2026-12-21, migration/mysql/fa_contracts.sql).
+CREATE TABLE `fa_contracts` (
+  `contract_id` INT NOT NULL,
+  `player_id` INT,
+  `player_name` VARCHAR(32) NOT NULL,
+  `contract_type` VARCHAR(8) NOT NULL,
+  `signed_team` VARCHAR(16) NOT NULL,
+  `announced` DATE,
+  `first_season` SMALLINT NOT NULL,
+  `last_season` SMALLINT NOT NULL,
+  `years` TINYINT NOT NULL,
+  `total_manwon` INT,
+  `bonus_manwon` INT,
+  `salary_manwon` INT,
+  `option_max_manwon` INT,
+  `voided` TINYINT NOT NULL DEFAULT 0,
+  `note` VARCHAR(1024),
+  `source_title` VARCHAR(256),
+  `source_url` VARCHAR(512),
+  `source_date` DATE,
+  PRIMARY KEY (`contract_id`),
+  KEY `idx_fa_contracts_player` (`player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

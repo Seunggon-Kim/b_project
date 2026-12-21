@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { salaryCap, estimateTop40, isRookie, TOP_N } from '../src/routes/salaryCap.js';
+import { salaryCap, estimateTop40, isRookie, TOP_N, SQL_CONTRACTS } from '../src/routes/salaryCap.js';
 
 function db(tables, seen = []) {
   return {
@@ -11,7 +11,8 @@ function db(tables, seen = []) {
       seen.push(sql);
       const key = /FROM salary_cap_season/.test(sql) ? 'season'
         : /FROM salary_cap_team/.test(sql) ? 'team'
-          : /FROM players/.test(sql) ? 'players' : 'cur';
+          : /FROM players/.test(sql) ? 'players'
+            : /FROM fa_contracts/.test(sql) ? 'contracts' : 'cur';
       return {
         bind() { return this; },
         async all() { return { results: tables[key] || [] }; },
@@ -111,4 +112,66 @@ test('넣는 구단 합계는 시즌마다 10개 구단입니다', () => {
   rows.forEach(m => { (by[m[1]] = by[m[1]] || new Set()).add(m[2]); });
   assert.deepEqual(Object.keys(by), ['2023', '2024', '2025', '2026']);
   Object.values(by).forEach(s => assert.equal(s.size, 10));
+});
+
+// FA·다년 계약금 연평균(2026-12-21): 그 시즌에 걸린 계약의 계약금 ÷ 보장 기간을 연봉에 더합니다.
+const K = (id, pid, bonus, years, first, last, extra = {}) => Object.assign({
+  contract_id: id, player_id: pid, player_name: `선수${pid}`, contract_type: 'FA', signed_team: 'SSG',
+  first_season: first, last_season: last, years, total_manwon: 100000, bonus_manwon: bonus, option_max_manwon: 10000,
+  source_title: 'T', source_date: '2025-12-01', source_url: 'https://u',
+}, extra);
+
+test('추정: 계약금 연평균을 더하고, 더한 값으로 40명을 고릅니다', () => {
+  const rows = [];
+  for (let i = 1; i <= 41; i++) rows.push(P(i, 'SSG', 100000000 + i * 1000000)); // 1억 100만 ~ 1억 4100만
+  const contracts = [
+    K(1, 1, 40000, 4, 2025, 2028),     // 1번(가장 적은 연봉)이 계약금 4억/4년 → 1억 더해 40명 안으로
+    K(2, 2, 30000, 3, 2022, 2025),     // 2025에 끝남 → 2026 아님
+    K(3, 3, null, 4, 2026, 2029),      // 계약금 미공개 → 더하지 않음(계약 현황에는 나옴)
+    K(4, 999, 50000, 5, 2026, 2030),   // players 에 없는 선수 → 무시
+  ];
+  const e = estimateTop40(rows, 2026, contracts);
+  const t = e.teams[0];
+  const p1 = t.players.find(p => p.player_id === '1');
+  assert.equal(p1.bonus, 10000);
+  assert.equal(p1.pay, 10100 + 10000);
+  assert.equal(p1.rank, 1);
+  // 더하기 전 41위(1번)가 1위로 올라가고, 2번이 40위 밖입니다.
+  assert.equal(t.players.find(p => p.player_id === '2').status, 'out');
+  assert.equal(t.bonus_total, 10000);
+  let sum = 10100 + 10000;
+  for (let i = 3; i <= 41; i++) sum += 10000 + i * 100;
+  assert.equal(t.total, sum);
+  assert.deepEqual(t.contracts.map(c => c.contract_id).sort(), [1, 3]);
+  const c3 = t.contracts.find(c => c.contract_id === 3);
+  assert.equal(c3.bonus, null);
+  assert.equal(c3.bonus_year, null);
+  assert.equal(t.contracts.find(c => c.contract_id === 1).bonus_year, 10000);
+  // 계약이 없으면 지금과 같습니다.
+  assert.equal(estimateTop40(rows, 2026).teams[0].bonus_total, 0);
+});
+
+test('응답: 계약 표를 못 읽어도(표 없음) 추정은 계약 없이 나옵니다', async () => {
+  const tables = { season: [], team: [], players: [P(1, 'SSG', 300000000)], cur: { s: 2026 } };
+  const base = db(tables);
+  const env = { MYSQL: { prepare(sql) {
+    if (/FROM fa_contracts/.test(sql)) return { bind() { return this; }, async all() { throw new Error("Table 'fa_contracts' doesn't exist"); } };
+    return base.prepare(sql);
+  } } };
+  const res = await salaryCap(req(), env);
+  assert.equal(res.status, 200);
+  const b = await res.json();
+  assert.equal(b.estimate.teams[0].total, 30000);
+  assert.deepEqual(b.estimate.teams[0].contracts, []);
+});
+
+test('계약 표 DDL: 읽는 칸이 있고, 파기 계약은 빼고 읽습니다', () => {
+  const ddl = readFileSync(new URL('../migration/mysql/fa_contracts.sql', import.meta.url), 'utf8');
+  for (const c of ['contract_id', 'player_id', 'player_name', 'contract_type', 'signed_team', 'first_season', 'last_season', 'years',
+    'total_manwon', 'bonus_manwon', 'option_max_manwon', 'voided', 'source_title', 'source_date', 'source_url']) {
+    assert.match(ddl, new RegExp('`' + c + '`'), c);
+  }
+  assert.match(SQL_CONTRACTS, /WHERE voided = 0/);
+  const schema = readFileSync(new URL('../migration/mysql/schema.sql', import.meta.url), 'utf8');
+  assert.match(schema, /CREATE TABLE `fa_contracts`/);
 });

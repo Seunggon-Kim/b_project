@@ -20,7 +20,8 @@
         "futures_season_stats",
         "team_season_rank",
         "salary_cap_season",
-        "salary_cap_team"
+        "salary_cap_team",
+        "fa_contracts"
       ]
     },
     {
@@ -928,6 +929,31 @@
         "source_title": "값을 옮겨 온 KBO 보도자료 제목",
         "source_date": "보도자료 날짜(YYYY-MM-DD)",
         "source_url": "보도자료 주소(koreabaseball.com 공지, bdSe 번호)"
+      }
+    },
+    "fa_contracts": {
+      "category": "공식 통계",
+      "table_desc": "FA·비FA 다년 계약(만원)과 출처입니다. 기사·구단 발표를 사람이 확인해 옮겨 넣으며 자동 수집은 없습니다. 샐러리캡 탭 bstats 추정이 그 시즌에 걸린 계약의 계약금 ÷ 보장 기간을 연봉에 더합니다. 지금은 2026 시즌에 걸린 계약만 있습니다.",
+      "update_freq": "수동(새 계약 발표 때)",
+      "columns": {
+        "contract_id": "계약 번호(PK)",
+        "player_id": "players 선수 ID(이름이 같으면 소속·포지션으로 고름, 못 찾으면 NULL)",
+        "player_name": "선수 이름(기사 표기)",
+        "contract_type": "FA 또는 다년(비FA 다년·일반 다년)",
+        "signed_team": "계약한 구단(그 뒤 옮겼어도 계약 당시 구단)",
+        "announced": "계약 발표일",
+        "first_season": "계약 첫 시즌",
+        "last_season": "계약 마지막 시즌(옵션으로 늘어났으면 실제 마지막 시즌)",
+        "years": "보장 기간(년), 계약금 연평균의 분모",
+        "total_manwon": "총액(옵션 포함 최대)",
+        "bonus_manwon": "계약금(공개되지 않으면 NULL)",
+        "salary_manwon": "연봉 총액(공개되지 않으면 NULL)",
+        "option_max_manwon": "옵션·인센티브 최대(공개되지 않으면 NULL)",
+        "voided": "1이면 효력 없는 계약(예: MLB 진출로 자동 파기), 추정에서 뺌",
+        "note": "비고(계산값·출처 차이·옵션 실행 여부)",
+        "source_title": "출처 기사·보도자료 제목",
+        "source_url": "출처 주소",
+        "source_date": "출처 날짜"
       }
     }
   }
