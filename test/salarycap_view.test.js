@@ -181,3 +181,30 @@ test('예외 선수(evan 26-12-21): 고르면 그 구단 추정에서 보수 50%
   assert.match(page.toSearch(st), /ex=SSG%3A1%2C%EB%91%90%EC%82%B0%3A76232/);
   assert.doesNotMatch(page.toSearch(Object.assign({}, st, { tab: 'bat' })), /ex=/);
 });
+
+// 옵션 범위(evan 26-12-23): 구단 카드에만 '옵션을 모두 받으면'을 보이고, 예외 선수는 옵션도 50%만 셉니다.
+test('옵션 범위: 옵션을 더해 상위 선수를 다시 고르고, 예외 선수는 옵션까지 절반', () => {
+  const P = (id, pay, option, status, rank) => ({ player_id: id, name: `선수${id}`, position: '투수', salary: pay, bonus: 0, pay, option, status, rank });
+  const C = (id, option, option_years, years) => ({ contract_id: id, player_id: String(id), name: `선수${id}`, type: 'FA', signed_team: 'SSG', first: 2025, last: 2027, years,
+    total: 100000, bonus: null, bonus_year: null, option_max: option, option_years, option_year: option === null ? null : option / option_years, source: null });
+  const team = { team: 'SSG', total: 90000, bonus_total: 0, counted: 2, eligible: 3, foreign: 0, rookie: 0,
+    players: [P('1', 50000, 10000, 'in', 1), P('2', 40000, 0, 'in', 2), P('3', 35000, 9000, 'out', 3)],
+    contracts: [C(1, 40000, 4, 3), C(3, 27000, 3, 3), C(2, null, 3, 3)] };
+  const D = Object.assign({}, DATA, { estimate: { season: 2026, as_of: null, teams: [team] } });
+  // 옵션을 더하면 3번(4.4억)이 2번(4억)을 밀어냅니다.
+  const m = K.model(D, 2026);
+  assert.equal(m.teams[0].est, 90000);
+  assert.equal(m.teams[0].estMax, 60000 + 44000);
+  assert.equal(K.model(D, 2026, { SSG: '1' }).teams[0].estMax, 30000 + 44000);
+  const h = K.openCard(m, 'SSG');
+  assert.match(h, /옵션을 모두 받으면 10억 4,000만/);
+  assert.match(h, /4억 \(4년, 연 1억\)/);
+  assert.match(h, /2억 7,000만 \(연 9,000만\)/);
+  assert.match(h, /옵션이 공개되지 않은 계약 1건/);
+  // 전체 화면의 그래프·구단 표에는 넣지 않습니다.
+  assert.doesNotMatch(K.allHtml(m, null), /옵션을 모두 받으면/);
+  // 옵션 자료가 없으면(예전 API) 줄을 빼고 그대로 보입니다.
+  const old = K.model(DATA, 2026);
+  assert.equal(old.teams[0].estMax, null);
+  assert.doesNotMatch(K.openCard(old, 'SSG'), /옵션을 모두 받으면/);
+});

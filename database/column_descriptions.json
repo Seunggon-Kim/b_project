@@ -950,6 +950,7 @@
         "bonus_manwon": "계약금(공개되지 않으면 NULL)",
         "salary_manwon": "연봉 총액(공개되지 않으면 NULL)",
         "option_max_manwon": "옵션·인센티브 최대(공개되지 않으면 NULL)",
+        "option_years": "옵션 최대 금액이 걸친 기간(년), 옵션 연평균의 분모. 보장 기간(years)과 같으면 NULL",
         "voided": "1이면 효력 없는 계약(예: MLB 진출로 자동 파기), 추정에서 뺌",
         "note": "비고(계산값·출처 차이·옵션 실행 여부)",
         "source_title": "출처 기사·보도자료 제목",

@@ -30,6 +30,17 @@
     return [...new Set((data.teams || []).map(t => t.season))].sort((a, b) => b - a);
   }
 
+  /**
+   * 옵션을 모두 받았을 때의 추정 합계입니다(2026-12-23). 옵션 최대 연평균(player.option)을 더한 금액으로 상위 선수를 다시
+   * 고릅니다. 고른 예외 선수(exId)는 옵션까지 50%만 셉니다. 옵션이 있는 계약이 없으면 null 입니다.
+   */
+  function optionMax(e, exId) {
+    const rows = (e.players || []).filter(p => p.status === 'in' || p.status === 'out')
+      .map(p => ({ id: p.player_id, v: (p.pay || 0) + (p.option || 0), option: p.option || 0 }));
+    if (!rows.some(r => r.option > 0)) return null;
+    return rows.sort((a, b) => b.v - a.v).slice(0, e.counted).reduce((a, r) => a + r.v - (r.id === exId ? Math.round(r.v / 2) : 0), 0);
+  }
+
   /** 한 시즌을 그릴 자료입니다(순수 함수). */
   /**
    * 화면 자료입니다. ex = { 구단: 선수 ID } 는 보는 사람이 고른 예외 선수(구단마다 1명)이고, 고른 선수가 그 구단
@@ -57,6 +68,7 @@
           floorNext: next && next.floor ? t.total - next.floor : null,
           est: est,
           estRaw: e ? e.total : null,
+          estMax: e ? optionMax(e, exp ? exp.player_id : null) : null,
           ex: exp,
           gap: e ? t.total - est : null,
           pct: e && t.total ? est / t.total * 100 : null,
@@ -249,10 +261,12 @@
     let h = '<div class="table-container ts-wrap"><table class="table ts-table sc-contracts"><thead><tr><th class="sc-left">선수</th><th class="sc-left">유형</th><th class="sc-left">기간</th><th>총액</th><th>계약금</th><th>옵션 최대</th><th class="sc-left">출처</th></tr></thead><tbody>';
     rows.forEach(function (c) {
       const bonus = c.bonus === null ? money(null) : `${eok(c.bonus)}${c.bonus_year ? ` (연 ${eok(c.bonus_year)})` : ''}`;
+      const option = c.option_max === null || !c.option_year ? money(c.option_max)
+        : `${eok(c.option_max)} (${c.option_years !== c.years ? `${c.option_years}년, ` : ''}연 ${eok(c.option_year)})`;
       const moved = c.signed_team && c.signed_team !== c.team ? ` <span class="sc-tag">${esc(c.signed_team)}에서 계약</span>` : '';
       const src = c.source ? `<a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.date || '기사')}</a>` : '-';
       h += `<tr><td class="sc-left sc-name">${esc(c.name)}${moved}</td><td class="sc-left">${esc(c.type)}</td><td class="sc-left">${c.first}~${c.last} (${c.years}년)</td>`
-        + `<td>${money(c.total)}</td><td>${bonus}</td><td>${money(c.option_max)}</td><td class="sc-left">${src}</td></tr>`;
+        + `<td>${money(c.total)}</td><td>${bonus}</td><td>${option}</td><td class="sc-left">${src}</td></tr>`;
     });
     return h + '</tbody></table></div>';
   }
@@ -279,6 +293,20 @@
     ]);
   }
 
+  /** 계약 현황 표 아래 글입니다. */
+  function contractsNote(t) {
+    const unknown = t.contracts.filter(c => c.option_max === null || c.option_max === undefined).length;
+    const items = [
+      '기사·구단 발표를 사람이 확인해 옮긴 값입니다.',
+      '계약금 몫은 계약금 ÷ 보장 기간입니다. 계약금이 공개되지 않은 계약은 추정에 더하지 않았습니다.',
+    ];
+    if (t.estMax !== null) {
+      items.push('옵션은 공개된 최대 금액을 계약 기간으로 똑같이 나눈 값입니다. 해마다 실제로 얼마를 받았는지는 공개되지 않습니다.');
+      items.push(`\'옵션을 모두 받으면\'은 이 값을 더해 상위 ${t.counted}명을 다시 고른 합계입니다.${unknown ? ` 옵션이 공개되지 않은 계약 ${unknown}건은 넣지 못했습니다.` : ''}`);
+    }
+    return noteList(items);
+  }
+
   /** 예외 선수 안내입니다. */
   const EXEMPT_NOTE = noteList([
     '예외 선수: KBO 는 2026년부터 구단마다 한 구단에서 7시즌 이상 등록한 선수 1명을 지정해 그 선수 보수(연봉·계약금·옵션)의 50%를 합계에서 뺍니다.',
@@ -298,7 +326,7 @@
     let k = kpi('KBO 발표 합계', eok(t.total), `${m.season} 상위 40명 · ${t.rank}위`);
     k += kpi('상한까지 여유', eok(t.room), m.cap ? `상한 ${eok(m.cap.cap)}` : '', t.room !== null && t.room < 0 ? 'sc-neg' : 'sc-pos');
     if (m.next) k += kpi(`${n} 상한까지`, eok(t.roomNext), `${n} 계약 반영 전`, t.roomNext < 0 ? 'sc-neg' : 'sc-pos');
-    if (t.est !== null) k += kpi('bstats 추정', eok(t.est), `발표의 ${t.pct.toFixed(1)}%${t.ex ? ` · 예외 선수 ${esc(t.ex.name)} 50% 뺌` : ''}`);
+    if (t.est !== null) k += kpi('bstats 추정', eok(t.est), `발표의 ${t.pct.toFixed(1)}%${t.ex ? ` · 예외 선수 ${esc(t.ex.name)} 50% 뺌` : ''}${t.estMax !== null ? `<br>옵션을 모두 받으면 ${eok(t.estMax)}` : ''}`);
     else if (m.next && m.next.floor) k += kpi(`${n} 하한 대비`, eok(t.floorNext), `하한 ${eok(m.next.floor)}`, t.floorNext < 0 ? 'sc-neg' : 'sc-pos');
     let body = `<div class="sc-kpis">${k}</div><h4 class="sc-sub">선수별 연봉(연봉 많은 순)</h4>`;
     body += t.players
@@ -309,7 +337,7 @@
       const rows = t.contracts.map(c => Object.assign({}, c, { team: t.team }));
       body += `<h4 class="sc-sub">계약 현황(${m.season} 시즌에 걸린 FA·다년 계약)</h4>`
         + (rows.length ? contractsTable(rows) : `<p class="text-muted" style="margin:0">이 시즌에 걸린 FA·다년 계약 자료가 없습니다.</p>`)
-        + '<p class="sc-note">기사·구단 발표를 사람이 확인해 옮긴 값입니다. 계약금 몫은 계약금 ÷ 보장 기간입니다. 계약금이 공개되지 않은 계약은 추정에 더하지 않았습니다.</p>';
+        + contractsNote(t);
     }
     body += `<h4 class="sc-sub">연도별 합계</h4>${historyTable(m.history[t.team] || [])}<p class="sc-note">출처: ${srcLink(t.source)}</p>`;
     return card(`${esc(t.team)} ${m.season} 샐러리캡`, body, '', 'sc-open-card', '<a href="#" class="tabbtn sc-close" data-open="">닫기</a>');
@@ -331,7 +359,7 @@
     }
   }
 
-  const api = { eok, eok1, seasonsWithTotals, model, allHtml, openCard, chartSvg, TIPS, CAVEAT, load };
+  const api = { eok, eok1, seasonsWithTotals, model, optionMax, allHtml, openCard, chartSvg, TIPS, CAVEAT, load };
   TS.cap = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

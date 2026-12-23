@@ -30,7 +30,7 @@ const SQL_TEAMS = `SELECT season, team_id, top40_total_manwon, source_title, sou
 const SQL_PLAYERS = `SELECT player_id, player_name, team_id, position, draft_year, salary, updated_at
   FROM players WHERE salary > 0 AND team_id IS NOT NULL`;
 export const SQL_CONTRACTS = `SELECT contract_id, player_id, player_name, contract_type, signed_team, first_season, last_season, years,
-  total_manwon, bonus_manwon, option_max_manwon, source_title, source_date, source_url
+  total_manwon, bonus_manwon, option_max_manwon, option_years, source_title, source_date, source_url
   FROM fa_contracts WHERE voided = 0`;
 // 선수별·팀 이름별 1군 공식 기록 시즌 수(2008~)입니다. 예외 선수(한 구단 7시즌 이상) 고르기 참고 표시에 씁니다.
 const SQL_TENURE = `SELECT u.player_id, u.player_team, COUNT(DISTINCT u.season) AS n FROM (
@@ -59,18 +59,23 @@ export function isRookie(draftYear, season) {
   return String(draftYear || '').slice(0, 2) === String(season % 100).padStart(2, '0');
 }
 
-/** 그 시즌에 걸린 계약입니다(시작 ≤ 시즌 ≤ 끝). bonus_year = 계약금 ÷ 보장 기간(만원, 반올림), 계약금을 모르면 null. */
+/**
+ * 그 시즌에 걸린 계약입니다(시작 ≤ 시즌 ≤ 끝). bonus_year = 계약금 ÷ 보장 기간(만원, 반올림), 계약금을 모르면 null.
+ * option_year = 옵션 최대 ÷ 옵션이 걸친 기간(option_years, 비어 있으면 보장 기간). 실지급액이 아니라 해마다 똑같이 나눈 최대치입니다.
+ */
 export function contractsIn(contracts, season) {
   return (contracts || [])
     .filter((c) => Number(c.first_season) <= season && season <= Number(c.last_season))
     .map((c) => {
       const bonus = num(c.bonus_manwon), years = Number(c.years) || null;
+      const option = num(c.option_max_manwon), optionYears = Number(c.option_years) || years;
       return {
         contract_id: Number(c.contract_id), player_id: c.player_id === null || c.player_id === undefined ? null : String(c.player_id),
         name: c.player_name, type: c.contract_type, signed_team: c.signed_team,
         first: Number(c.first_season), last: Number(c.last_season), years,
         total: num(c.total_manwon), bonus, bonus_year: bonus !== null && years ? Math.round(bonus / years) : null,
-        option_max: num(c.option_max_manwon), source: source(c),
+        option_max: option, option_years: optionYears,
+        option_year: option !== null && optionYears ? Math.round(option / optionYears) : null, source: source(c),
       };
     });
 }
@@ -78,12 +83,15 @@ export function contractsIn(contracts, season) {
 /**
  * 구단별 상위 40명 합계 추정입니다(순수 함수).
  * players: SQL_PLAYERS 행, contracts: SQL_CONTRACTS 행(없으면 계약금 없이). 구단마다 명단을 '연봉 + 계약금 연평균'
- * (pay) 높은 순으로 주고, 외국인·신인은 뺀 까닭을 붙입니다. 구단마다 그 시즌 계약 현황(contracts)을 붙입니다.
+ * (pay) 높은 순으로 주고(option 은 옵션 최대 연평균이며 합계·순위에는 넣지 않고 화면이 범위를 셀 때 씀), 외국인·신인은 뺀 까닭을 붙입니다. 구단마다 그 시즌 계약 현황(contracts)을 붙입니다.
  */
 export function estimateTop40(players, season, contracts, tenure) {
   const live = contractsIn(contracts, season);
-  const bonusOf = new Map();
-  for (const c of live) if (c.player_id && c.bonus_year) bonusOf.set(c.player_id, (bonusOf.get(c.player_id) || 0) + c.bonus_year);
+  const bonusOf = new Map(), optionOf = new Map();
+  for (const c of live) {
+    if (c.player_id && c.bonus_year) bonusOf.set(c.player_id, (bonusOf.get(c.player_id) || 0) + c.bonus_year);
+    if (c.player_id && c.option_year) optionOf.set(c.player_id, (optionOf.get(c.player_id) || 0) + c.option_year);
+  }
   const byTeam = new Map(), teamOf = new Map();
   let asOf = '';
   for (const p of players || []) {
@@ -94,7 +102,7 @@ export function estimateTop40(players, season, contracts, tenure) {
     if (sal < FOREIGN_BELOW) Object.assign(row, { status: 'foreign', salary_usd: sal, salary: null });
     else {
       const base = Math.round(sal / 10000), bonus = bonusOf.get(row.player_id) || 0;
-      Object.assign(row, { status: isRookie(p.draft_year, season) ? 'rookie' : 'in', salary: base, bonus, pay: base + bonus });
+      Object.assign(row, { status: isRookie(p.draft_year, season) ? 'rookie' : 'in', salary: base, bonus, pay: base + bonus, option: optionOf.get(row.player_id) || 0 });
       // 지금 구단에서 뛴 시즌 수(2008~ 1군 공식 기록)입니다. 모르면 null.
       row.tenure = tenure ? ((tenure[row.player_id] || {})[p.team_id] || 0) : null;
     }

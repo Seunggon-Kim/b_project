@@ -192,3 +192,24 @@ test('추정: 선수마다 지금 구단 시즌 수(tenure), 옛 이름(SK·넥�
   // 시즌 수를 모르면 null
   assert.equal(estimateTop40(rows, 2026).teams.find(t => t.team === 'SSG').players[0].tenure, null);
 });
+
+// 옵션 최대 연평균(2026-12-23): 합계·순위에는 넣지 않고 선수·계약에 붙여만 줍니다.
+test('추정: 옵션 최대 연평균은 option_years 로 나누고, 합계에는 넣지 않습니다', () => {
+  const rows = [P(1, 'SSG', 300000000), P(2, 'SSG', 200000000), P(3, 'SSG', 100000000)];
+  const e = estimateTop40(rows, 2026, [
+    K(1, 1, 40000, 4, 2025, 2028, { option_max_manwon: 20000 }),
+    K(2, 2, null, 3, 2024, 2026, { option_max_manwon: 40000, option_years: 4 }),
+    K(3, 3, null, 2, 2026, 2027, { option_max_manwon: null }),
+  ]);
+  const t = e.teams[0], p = id => t.players.find(x => x.player_id === id), c = id => t.contracts.find(x => x.contract_id === id);
+  assert.deepEqual([p('1').option, p('2').option, p('3').option], [5000, 10000, 0]);
+  assert.deepEqual([c(1).option_years, c(2).option_years, c(3).option_year], [4, 4, null]);
+  assert.equal(t.total, 30000 + 10000 + 20000 + 10000);
+});
+
+test('옵션 기간 SQL: 표·읽는 칸이 맞고 12건을 채웁니다', () => {
+  const ddl = readFileSync(new URL('../migration/mysql/fa_contracts_option_years.sql', import.meta.url), 'utf8');
+  assert.match(ddl, /ADD COLUMN `option_years`/);
+  assert.equal((ddl.match(/^UPDATE `fa_contracts`/gm) || []).length, 12);
+  assert.match(SQL_CONTRACTS, /option_years/);
+});
