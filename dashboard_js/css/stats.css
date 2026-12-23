@@ -106,7 +106,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-table .ts-pl { display: inline-flex; align-items: center; gap: var(--sp-2); }
 /* 얼굴 원(evan 26-12-20: 화질): 원본 210×262 는 모자·어깨까지라 26px 로 줄이면 얼굴이 흐려집니다. 원을 32px 로 키우고
    사진을 원보다 크게(가로 150%) 놓아 얼굴 쪽만 보입니다. 2배 화면에서도 원본을 2배 안쪽으로만 줄입니다. */
-.ts-table .ts-ph { position: relative; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: var(--bg-tertiary); }
+.ts-table .ts-ph { position: relative; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #fff; box-shadow: 0 0 0 1px var(--border-color); }
 /* 보이는 범위(원본 좌표): x 25~185, y 8~168 의 정사각. 이 안의 원에 모자 위~턱이 다 들어옵니다.
    예전(가로 150%, 위 -14%)은 얼굴이 크거나 낮은 선수(김정우 등)의 턱·모자가 원 테두리에 잘렸습니다(evan 26-12-20). */
 .ts-table .ts-ph img { position: absolute; width: 131.25%; height: auto; left: -15.625%; top: -5%; }
@@ -144,7 +144,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .rl-table .rl-tm { display: inline-flex; width: 24px; flex-shrink: 0; }
 .rl-table .ts-logo { width: 24px; height: 24px; object-fit: contain; }
 .rl-table .ts-pl { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
-.rl-table .ts-ph { position: relative; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: var(--bg-tertiary); }
+.rl-table .ts-ph { position: relative; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #fff; box-shadow: 0 0 0 1px var(--border-color); }
 .rl-table .ts-ph img { position: absolute; width: 131.25%; height: auto; left: -15.625%; top: -5%; }
 /* 점선은 줄 가운데에 그립니다(위 5명과 아래 5명 사이). */
 .rl-table tr.rl-gap td { height: 18px; padding: 0; background: repeating-linear-gradient(to right, var(--primary) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat; opacity: 0.7; }
