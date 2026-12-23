@@ -375,20 +375,13 @@ const FRANCHISE_BY_TEAM = {
 };
 
 /**
- * 이적 표시 글자입니다(API 의 player.move, 2026-12-22). 이적이 없으면 빈 글자입니다.
- *
- * short 이면 검색 결과용 짧은 글자('2027 이적', '2027 해외 진출', '은퇴')이고,
- * 아니면 선수 분석 머리용('2027 이적 · 삼성에서(FA)')입니다.
+ * 검색 결과에 붙이는 이적 글자입니다(API 의 player.move, 2026-12-22). 이적이 없으면 빈 글자입니다.
+ * '2027 이적', '2027 해외 진출', '은퇴' 가운데 하나입니다. 선수 분석 머리에는 쓰지 않습니다(evan 2026-12-23).
  */
-function moveText(move, short) {
+function moveText(move) {
     if (!move || !move.to_team) return '';
-    const y = move.season;
-    if (move.to_team === '해외') return `${y} 해외 진출`;
-    if (move.to_team === '은퇴') return short ? '은퇴' : `${y - 1} 시즌 뒤 은퇴`;
-    if (short) return `${y} 이적`;
-    const label = { 방출후계약: '방출 뒤 계약', '2차드래프트': '2차 드래프트' }[move.move_type] || move.move_type;
-    const kind = label && label !== '기타' ? `(${label})` : '';
-    return `${y} 이적 · ${move.from_team}에서${kind}`;
+    if (move.to_team === '은퇴') return '은퇴';
+    return `${move.season} ${move.to_team === '해외' ? '해외 진출' : '이적'}`;
 }
 
 /** 팀 기록실 주소입니다. 모르는 팀이면 null 입니다. */

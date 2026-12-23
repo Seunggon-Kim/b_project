@@ -451,7 +451,7 @@
                                     onclick="showPlayer('${player.player_id}')"
                                     style="text-align: left; justify-content: flex-start;"
                                 >
-                                    ${player.player_name}${(player.is_active && player.team_id) ? ' (' + player.team_id + (player.move ? ' · ' + moveText(player.move, true) : '') + ')' : (player.move ? ' (' + moveText(player.move, true) + ')' : '')}${(player.is_active && !player.move) ? (' - No.' + ((player.back_number !== null && player.back_number !== undefined) ? player.back_number : '?') + (player.position ? ' ' + player.position : '')) : (player.position ? ' - ' + player.position : '')}
+                                    ${player.player_name}${(player.is_active && player.team_id) ? ' (' + player.team_id + (player.move ? ' · ' + moveText(player.move) : '') + ')' : (player.move ? ' (' + moveText(player.move) + ')' : '')}${(player.is_active && !player.move) ? (' - No.' + ((player.back_number !== null && player.back_number !== undefined) ? player.back_number : '?') + (player.position ? ' ' + player.position : '')) : (player.position ? ' - ' + player.position : '')}
                                 </button>
                             `).join('')}
                         </div>
@@ -493,7 +493,6 @@
                             <div class="pa-hdr-name">${escapeHtml(player.player_name)}</div>
                             ${(player.is_active && !player.move) ? '<span class="pa-hdr-num">No.' + backNum + '</span>' : ''}
                             <span class="pa-hdr-team">${escapeHtml(team)}</span>
-                            ${player.move ? '<span class="pa-hdr-move">' + escapeHtml(moveText(player.move)) + '</span>' : ''}
                         </div>
                         <div class="pa-hdr-data">
                             <span>나이: ${age ? age.years + '세' : '-'}</span>

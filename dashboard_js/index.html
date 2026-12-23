@@ -465,7 +465,7 @@
                 // 개막 전 이적(p.move)은 새 팀 옆에 '2027 이적'을 붙이고, 등번호는 옛 팀 번호라 뺍니다.
                 const num = (p.is_active && p.back_number != null && !p.move)
                     ? 'No.' + p.back_number : '';
-                const move = window.moveText ? window.moveText(p.move, true) : '';
+                const move = window.moveText ? window.moveText(p.move) : '';
                 const sub = [team, move, num, p.position || ''].filter(Boolean).join(' · ');
                 return `<a class="hs-item" href="${homePlayerHref(p)}">`
                     + `<span class="hs-name">${esc(p.player_name)}</span>`
