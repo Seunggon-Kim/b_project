@@ -61,25 +61,6 @@
             <div id="home-search-results" class="home-search-results hidden"></div>
         </section>
 
-        <!-- Schedule / Results
-             네이버 스포츠가 응답하지 않아 일정을 받을 수 없습니다(2026-12-13). 다시 받게 되면
-             아래 style 과 스크립트의 SHOW_SCHEDULE 을 함께 되돌립니다. -->
-        <section class="schedule-section" style="display:none">
-            <div class="schedule-bar">
-                <div class="schedule-bar-left">
-                    <h2 class="schedule-title">KBO 경기</h2>
-                </div>
-                <div class="date-nav">
-                    <button id="date-prev" class="date-nav-btn" aria-label="이전 날짜"><span class="material-symbols-outlined">chevron_left</span></button>
-                    <span id="date-label" class="date-label">—</span>
-                    <button id="date-next" class="date-nav-btn" aria-label="다음 날짜"><span class="material-symbols-outlined">chevron_right</span></button>
-                    <button id="date-today" class="today-btn">오늘</button>
-                </div>
-            </div>
-            <div id="games-grid" class="games-grid"></div>
-            <p class="schedule-note" id="schedule-note">데이터 출처: 네이버 스포츠 (KBO 시범경기·정규시즌·포스트시즌) · 30초 캐시</p>
-        </section>
-
         <!-- 팀 순위 + 개인 순위 (2단) -->
         <section class="rank-row mb-3">
             <!-- 좌: 팀 순위 -->
@@ -88,7 +69,7 @@
                     <h2 class="schedule-title">팀 순위</h2>
                 </div>
                 <div id="standings-wrap" class="standings-wrap"></div>
-                <p class="schedule-note" id="standings-note">데이터 출처: 네이버 스포츠 · 5분 캐시</p>
+                <p class="schedule-note" id="standings-note">데이터 출처: 네이버 스포츠</p>
             </div>
             <!-- 우: 개인 순위 -->
             <div class="rank-col-players">
@@ -127,27 +108,7 @@
     </style>
     <script src="js/components.js"></script>
     <script>
-        // ===== KBO 경기 일정/결과 =====
-        const DOW = ['일', '월', '화', '수', '목', '금', '토'];
-
-        function kstNow() {
-            const n = new Date();
-            return new Date(n.getTime() + n.getTimezoneOffset() * 60000 + 9 * 3600000);
-        }
-        let curDate = kstNow();
-
-        function pad2(n) { return String(n).padStart(2, '0'); }
-        function fmtAPI(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-        function fmtLabel(d) { return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + DOW[d.getDay()] + ')'; }
         function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-
-        // 선수 이름을 선수 분석(player-analytics) 딥링크로 감쌈. id 없으면 링크 없이 일반 텍스트.
-        function playerLink(name, id, cls) {
-            const text = esc(name);
-            if (id === null || id === undefined || id === '') return text;
-            const klass = cls ? `player-link ${cls}` : 'player-link';
-            return `<a class="${klass}" href="pages/player-analytics?id=${encodeURIComponent(id)}">${text}</a>`;
-        }
 
         /**
          * 팀 이름을 팀 기록실 링크로 감쌉니다.
@@ -165,148 +126,6 @@
             if (!href) return text;
             return `<a class="${cls || 'team-link'}" href="${href}">${text}</a>`;
         }
-
-        // 로컬 공식 KBO 엠블럼 로드 실패 시 -> Naver 엠블럼 -> 팀코드 텍스트 순으로 폴백
-        function emblemError(img) {
-            const fb = img.getAttribute('data-fallback');
-            if (fb && img.dataset.tried !== '1') { img.dataset.tried = '1'; img.src = fb; return; }
-            img.onerror = null;
-            const code = (img.getAttribute('data-code') || '').slice(0, 2);
-            const div = document.createElement('div');
-            div.className = 'team-emblem team-emblem-fallback';
-            div.textContent = code;
-            img.replaceWith(div);
-        }
-
-        function teamBlock(t, side, winner) {
-            const win = winner && winner.toUpperCase() === side.toUpperCase();
-            const code = t.code || '';
-            const emblem = `<img class="team-emblem" src="assets/logos/${esc(code)}.png" data-fallback="${esc(t.emblem || '')}" data-code="${esc(code)}" alt="" loading="lazy" onerror="emblemError(this)">`;
-            return `<div class="team ${side}${win ? ' win' : ''}">
-                ${emblem}
-                <span class="team-name">${teamLink(t.name || t.code)}</span>
-            </div>`;
-        }
-
-        // 투수 정보: 예정=선발, 진행=현재 마운드 등판 투수, 종료=승·패·세이브(세이브는 승리팀)
-        function pitcherRow(g) {
-            if (g.cancel) return '';
-            if (g.final) {
-                const d = g.decisions || {};
-                const items = [];
-                if (d.win)  items.push(`<span class="pdec"><span class="pdec-tag win">승</span>${playerLink(d.win, d.winId)}</span>`);
-                if (d.lose) items.push(`<span class="pdec"><span class="pdec-tag lose">패</span>${playerLink(d.lose, d.loseId)}</span>`);
-                if (d.save) items.push(`<span class="pdec"><span class="pdec-tag save">세</span>${playerLink(d.save, d.saveId)}</span>`);
-                if (!items.length) return '';
-                return `<div class="game-pitchers final">${items.join('')}</div>`;
-            }
-            const live = g.live;
-            const aw = live ? g.away.currentPitcher : g.away.starter;
-            const hm = live ? g.home.currentPitcher : g.home.starter;
-            const awId = live ? g.away.currentPitcherId : g.away.starterId;
-            const hmId = live ? g.home.currentPitcherId : g.home.starterId;
-            if (!aw && !hm) return '';
-            return `<div class="game-pitchers ${live ? 'live' : 'before'}">
-                <span class="pp away">${aw ? playerLink(aw, awId) : '미정'}</span>
-                <span class="pp-label">${live ? '현재' : '선발'}</span>
-                <span class="pp home">${hm ? playerLink(hm, hmId) : '미정'}</span>
-            </div>`;
-        }
-
-        function renderGame(g) {
-            const cls = g.cancel ? 'cancel' : (g.final ? 'final' : (g.live ? 'live' : 'before'));
-            let center;
-            if (g.cancel) {
-                center = `<div class="game-vs">취소</div>`;
-            } else if (g.showScore) {
-                const aw = g.winner === 'AWAY', hw = g.winner === 'HOME';
-                center = `<div class="game-score">
-                    <span class="score${aw ? ' win' : ''}">${g.away.score ?? '-'}</span>
-                    <span class="score-sep">:</span>
-                    <span class="score${hw ? ' win' : ''}">${g.home.score ?? '-'}</span>
-                </div>`;
-            } else {
-                center = `<div class="game-vs">VS</div>`;
-            }
-            const statusText = g.statusInfo || (g.final ? '종료' : (g.live ? '경기중' : '경기예정'));
-            const timeText = g.live ? (g.currentInning || '경기중') : (g.time || '');
-            return `<div class="game-card ${cls}">
-                <div class="game-card-top">
-                    <span class="stadium">${esc(g.stadium)}</span>
-                    <span class="game-time">${esc(timeText)}</span>
-                </div>
-                <div class="game-card-body">
-                    ${teamBlock(g.away, 'away', g.winner)}
-                    <div class="game-center">
-                        ${center}
-                        <span class="status-badge ${cls}">${esc(statusText)}</span>
-                    </div>
-                    ${teamBlock(g.home, 'home', g.winner)}
-                </div>
-                ${pitcherRow(g)}
-                ${g.broadChannel ? `<div class="game-card-foot"><span class="material-symbols-outlined foot-icon">live_tv</span> ${esc(g.broadChannel.replace(/\^/g, ', '))}</div>` : ''}
-            </div>`;
-        }
-
-        // 일정 엔드포인트·출처문구·빈메시지(그날 empty, 앞으로 7일 idle)·렌더러입니다.
-        // 퓨처스는 KBO 이용약관(2026-10-14 시행)으로 내렸습니다. 1군만 남았습니다.
-        const SCHED_META = {
-            main: {
-                ep: 'schedule',
-                note: '데이터 출처: 네이버 스포츠 (KBO 시범경기·정규시즌·포스트시즌) · 30초 캐시',
-                empty: '이 날짜에 KBO 경기가 없습니다.',
-                idle: '앞으로 7일 안에 KBO 경기가 없습니다(비시즌일 수 있습니다).',
-                render: renderGame,
-            },
-        };
-        let scheduleMode = 'main';
-
-        async function fetchSchedule(d) {
-            const res = await fetch(`${API_BASE_URL}/${SCHED_META[scheduleMode].ep}?date=${fmtAPI(d)}`);
-            return await res.json();
-        }
-
-        // autoSkipDays: 초기 로드/오늘 버튼 시 경기 있는 날까지 앞으로 최대 N일 자동 전진.
-        // 그 안에 경기가 하나도 없으면(비시즌 등) 날짜를 처음 날(오늘)에 두고 meta.idle 을 보입니다.
-        async function loadSchedule(autoSkipDays = 0) {
-            const grid = document.getElementById('games-grid');
-            grid.innerHTML = '<div class="schedule-msg">불러오는 중…</div>';
-            const start = new Date(curDate);
-            let d = new Date(curDate);
-            let data = null;
-            try {
-                for (let i = 0; i <= autoSkipDays; i++) {
-                    document.getElementById('date-label').textContent = fmtLabel(d);
-                    data = await fetchSchedule(d);
-                    if (data && data.games && data.games.length > 0) break;
-                    // 일정을 못 받은 날은 '경기 없음'이 아닙니다. 다음 날로 넘기지 않습니다.
-                    if (!data || data.error) throw new Error('schedule');
-                    if (i < autoSkipDays) d.setDate(d.getDate() + 1);
-                }
-            } catch (e) {
-                document.getElementById('date-label').textContent = fmtLabel(curDate);
-                grid.innerHTML = '<div class="schedule-msg error">일정을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>';
-                return;
-            }
-            const meta = SCHED_META[scheduleMode];
-            const none = !data || !data.games || data.games.length === 0;
-            curDate = none && autoSkipDays > 0 ? start : d;
-            document.getElementById('date-label').textContent = fmtLabel(curDate);
-            if (none) {
-                grid.innerHTML = `<div class="schedule-msg">${autoSkipDays > 0 ? meta.idle : meta.empty}</div>`;
-                return;
-            }
-            grid.innerHTML = data.games.map(meta.render).join('');
-        }
-
-        document.getElementById('date-prev').addEventListener('click', () => { curDate.setDate(curDate.getDate() - 1); loadSchedule(0); });
-        document.getElementById('date-next').addEventListener('click', () => { curDate.setDate(curDate.getDate() + 1); loadSchedule(0); });
-        document.getElementById('date-today').addEventListener('click', () => { curDate = kstNow(); loadSchedule(7); });
-
-        document.getElementById('schedule-note').textContent = SCHED_META[scheduleMode].note;
-
-        const SHOW_SCHEDULE = false;  // 일정 칸을 숨긴 동안에는 일정 API 도 부르지 않습니다.
-        if (SHOW_SCHEDULE) loadSchedule(7);  // 첫 로드: 오늘 경기 없으면 다음 경기일로 자동 이동 (최대 7일)
 
         // ===== 팀 순위 (네이버 스포츠) =====
         function streakClass(s) { return /승/.test(s) ? 'streak-w' : (/패/.test(s) ? 'streak-l' : ''); }
@@ -356,7 +175,7 @@
                     return;
                 }
                 wrap.innerHTML = renderStandings(data.teams);
-                // 실시간 값을 못 받으면 API 가 저장해 둔 정규시즌 순위를 보냅니다.
+                // API 는 저장해 둔 가장 최근 정규시즌 순위를 보냅니다.
                 if (data.stored) {
                     document.getElementById('standings-note').textContent =
                         `${data.season} 정규시즌 순위(저장된 기록) · 데이터 출처: 네이버 스포츠`;

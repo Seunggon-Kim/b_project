@@ -33,10 +33,24 @@ export function serverError(err) {
  */
 export const KBO_TOS_MESSAGE = 'KBO 이용약관(2026-10-14 시행)에 따라 제공을 중단했습니다.';
 
-export function kboTosGone() {
-  const res = json({ error: KBO_TOS_MESSAGE }, 410);
+function gone(message) {
+  const res = json({ error: message }, 410);
   res.headers.set('cache-control', 'no-store');
   return res;
+}
+
+export function kboTosGone() {
+  return gone(KBO_TOS_MESSAGE);
+}
+
+/**
+ * 네이버 스포츠를 그때그때 읽던 경로입니다(2026-12-23 에 끔). 네이버가 답하지
+ * 않고, robots.txt 도 자동 수집을 허용하지 않습니다.
+ */
+export const NAVER_STOP_MESSAGE = '네이버 스포츠에서 자료를 받지 않기로 해 제공을 중단했습니다.';
+
+export function naverGone() {
+  return gone(NAVER_STOP_MESSAGE);
 }
 
 /**

@@ -8,13 +8,16 @@ import { cacheControlFor, withCache } from '../src/lib/cachepolicy.js';
 
 test('라이브 데이터는 짧게 잡습니다', () => {
   // 원본 lib/cache.js 의 TTL 과 같아야 화면 갱신이 늦지 않습니다.
-  assert.match(cacheControlFor('/schedule'), /max-age=30\b/);
-  assert.match(cacheControlFor('/standings'), /max-age=300\b/);
+  assert.match(cacheControlFor('/games'), /max-age=300\b/);
   assert.match(cacheControlFor('/leaders'), /max-age=600\b/);
 });
 
+test('1군 순위는 저장된 값이라 기본 수명을 씁니다', () => {
+  assert.equal(cacheControlFor('/standings'), cacheControlFor('/teams'));
+});
+
 test('하위 경로도 같은 정책을 따릅니다', () => {
-  assert.match(cacheControlFor('/schedule/futures'), /max-age=30\b/);
+  assert.match(cacheControlFor('/leaders/x'), /max-age=600\b/);
 });
 
 test('로고는 길게 잡습니다', () => {
@@ -95,9 +98,4 @@ test('퓨처스는 짧게 캐시합니다', () => {
                    '/futures/player/56443']) {
     assert.equal(cacheControlFor(p), 'public, max-age=300', p);
   }
-});
-
-test('퓨처스 경기 일정은 그대로입니다', () => {
-  // `/schedule/futures` 는 우리 D1 을 읽습니다. 위 규칙과 다릅니다.
-  assert.equal(cacheControlFor('/schedule/futures'), 'public, max-age=30');
 });

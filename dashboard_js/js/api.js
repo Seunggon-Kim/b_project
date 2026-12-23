@@ -295,7 +295,7 @@ class API {
     }
 
     /**
-     * Get KBO team standings (네이버 스포츠 팀 순위)
+     * Get KBO team standings (저장된 가장 최근 정규시즌 순위)
      */
     static async getStandings() {
         try {

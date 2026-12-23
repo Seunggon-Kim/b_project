@@ -11,11 +11,9 @@
 // 너무 짧으면 캐시가 무의미합니다.
 
 // 실시간으로 바뀌는 것입니다. 원본도 캐시를 짧게 걸어 두었습니다
-// (leaders 600초, standings 300초, schedule 30초 - src/lib/cache.js).
+// (leaders 600초 - src/lib/cache.js).
 // 그 값보다 길게 잡으면 화면이 원본보다 늦게 갱신됩니다.
 const LIVE = [
-  ['/schedule', 30],
-  ['/standings', 300],
   ['/games', 300],
   ['/leaders', 600],
   // 퓨처스(순위·개인 기록·선수)는 KBO 사이트를 그때그때 읽습니다.

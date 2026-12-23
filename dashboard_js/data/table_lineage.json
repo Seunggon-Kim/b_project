@@ -101,22 +101,6 @@
    "to": "table:wrc_plus_comparison"
   },
   {
-   "from": "source:kbo_live",
-   "to": "page:index.html"
-  },
-  {
-   "from": "source:kbo_live",
-   "to": "page:pages/player-analytics.html"
-  },
-  {
-   "from": "source:kbo_live",
-   "to": "page:pages/player-stats.html"
-  },
-  {
-   "from": "source:kbo_live",
-   "to": "page:pages/team-stats.html"
-  },
-  {
    "from": "source:naver_record",
    "to": "job:daily"
   },
@@ -937,7 +921,6 @@
    "routes": [
     "/leaders",
     "/players/search",
-    "/schedule",
     "/standings"
    ],
    "title": "KBO 야구 데이터 대시보드"
@@ -1474,15 +1457,11 @@
   },
   {
    "file": "src/routes/schedule.js",
-   "live": true,
-   "pages": [
-    "index.html"
-   ],
+   "live": false,
+   "pages": [],
    "path": "/schedule",
    "reads_all_tables": false,
-   "tables": [
-    "players"
-   ]
+   "tables": []
   },
   {
    "file": "src/routes/futures.js",
@@ -1494,7 +1473,7 @@
   },
   {
    "file": "src/routes/standings.js",
-   "live": true,
+   "live": false,
    "pages": [
     "index.html",
     "pages/player-analytics.html",
@@ -2474,11 +2453,6 @@
    "url": "https://www.koreabaseball.com/Futures/"
   },
   {
-   "id": "kbo_live",
-   "name": "네이버 스포츠 실시간(일정·1군 순위)",
-   "url": "https://m.sports.naver.com/kbaseball/"
-  },
-  {
    "id": "kbo_player_detail",
    "name": "KBO 선수 상세 기록",
    "url": "https://www.koreabaseball.com/Record/Player/HitterDetail/Basic.aspx"
@@ -3128,7 +3102,6 @@
     "/players/:id/arsenal",
     "/players/:id/usage",
     "/players/search",
-    "/schedule",
     "/stats/batters",
     "/stats/pitch_arsenal",
     "/stats/pitchers",

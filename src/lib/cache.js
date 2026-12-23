@@ -1,6 +1,6 @@
 // 초 단위 TTL 메모리 캐시.
 //
-// 원본의 _STANDINGS_CACHE / _SCHEDULE_CACHE 를 대신합니다.
+// 원본의 메모리 캐시(_LEADERS_CACHE 등)를 대신합니다.
 //
 // Workers 의 전역 변수는 isolate 가 살아 있는 동안만 유지됩니다. 언제 버려질지
 // 보장이 없어 적중률은 원본보다 낮습니다. 그래도 두는 이유는, 같은 isolate 가
