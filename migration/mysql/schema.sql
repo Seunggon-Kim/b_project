@@ -790,3 +790,22 @@ CREATE TABLE `fa_contracts` (
   PRIMARY KEY (`contract_id`),
   KEY `idx_fa_contracts_player` (`player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 선수 이적(2026-12-22, migration/mysql/player_moves.sql).
+CREATE TABLE `player_moves` (
+  `move_id` INT NOT NULL,
+  `player_id` INT,
+  `player_name` VARCHAR(32) NOT NULL,
+  `position` VARCHAR(16),
+  `from_team` VARCHAR(16) NOT NULL,
+  `to_team` VARCHAR(16) NOT NULL,
+  `move_type` VARCHAR(16) NOT NULL,
+  `season` SMALLINT NOT NULL,
+  `announced` DATE,
+  `note` VARCHAR(1024),
+  `source_title` VARCHAR(256),
+  `source_url` VARCHAR(512),
+  `source_date` DATE,
+  PRIMARY KEY (`move_id`),
+  KEY `idx_player_moves_player` (`player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

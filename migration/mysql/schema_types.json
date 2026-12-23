@@ -2376,5 +2376,62 @@
    ]
   ],
   "renumber": null
+ },
+ "player_moves": {
+  "columns": [
+   [
+    "move_id",
+    "int"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "player_name",
+    "text"
+   ],
+   [
+    "position",
+    "text"
+   ],
+   [
+    "from_team",
+    "text"
+   ],
+   [
+    "to_team",
+    "text"
+   ],
+   [
+    "move_type",
+    "text"
+   ],
+   [
+    "season",
+    "int"
+   ],
+   [
+    "announced",
+    "text"
+   ],
+   [
+    "note",
+    "text"
+   ],
+   [
+    "source_title",
+    "text"
+   ],
+   [
+    "source_url",
+    "text"
+   ],
+   [
+    "source_date",
+    "text"
+   ]
+  ],
+  "renumber": null
  }
 }

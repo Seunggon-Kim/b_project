@@ -118,12 +118,18 @@ export async function playersSearch(request, env) {
   const { results } = await env.MYSQL
     .prepare(
       `SELECT p.*, COALESCE(NULLIF(TRIM(p.team_id), ''), (${LATEST_TEAM_SQL})) AS team_id,
-              CASE WHEN NULLIF(TRIM(p.team_id), '') IS NOT NULL THEN 1 ELSE 0 END AS is_active
+              CASE WHEN NULLIF(TRIM(p.team_id), '') IS NOT NULL THEN 1 ELSE 0 END AS is_active,
+              (${LATEST_SEASON_SQL}) AS last_season
        FROM players p WHERE p.player_name LIKE ?
        ORDER BY p.player_name, p.player_id LIMIT 50`)
     .bind(`%${q}%`)
     .all();
-  return json({ players: results });
+  const moves = await loadMoves(env.MYSQL, results.map(r => r.player_id));
+  const players = results.map(function (r) {
+    const { last_season: last, ...row } = r;
+    return Object.assign(row, applyMove(row, moves, last));
+  });
+  return json({ players });
 }
 
 /**
@@ -160,11 +166,16 @@ export async function playerDetail(request, env, ctx, params) {
   // (2026-10-14 시행)으로 등록 현황을 더 받지 않아 그 표는 멈춘 옛 값입니다. 네이버
   // 등번호는 은퇴 선수에게도 마지막 번호가 남아 소속 판정에 쓸 수 없습니다.
   const team = currentTeam(player);
-
-  return json({
+  const base = {
     ...player,
     team_id: team || latestTeam(batter.results, pitcher.results),
     is_active: team ? 1 : 0,
+  };
+  const moves = await loadMoves(db, [dbPid]);
+
+  return json({
+    ...base,
+    ...applyMove(base, moves, latestSeason(batter.results, pitcher.results)),
     // 1군 등록 배지는 등록 현황이 없어 내렸습니다(화면도 쓰지 않음). 키만 남깁니다.
     first_team: null,
     batter_seasons: batter.results,
@@ -184,6 +195,66 @@ export function currentTeam(player) {
   if (t === null || t === undefined) return null;
   const s = String(t).trim();
   return s === '' ? null : s;
+}
+
+/** 시즌 기록 가운데 가장 최근 시즌입니다. 없으면 null 입니다. */
+export function latestSeason(batterRows, pitcherRows) {
+  let best = null;
+  for (const r of [...(batterRows || []), ...(pitcherRows || [])]) {
+    const y = r ? Number(r.season) : NaN;
+    if (Number.isFinite(y) && (best === null || y > best)) best = y;
+  }
+  return best;
+}
+
+/** 이적 표에서 '새 팀' 칸이 KBO 구단이 아닌 값입니다. 이때는 현역에서 뺍니다. */
+export const MOVE_OUT = ['해외', '은퇴'];
+
+/**
+ * 이적 표(player_moves)를 지금 소속에 얹습니다(evan 2026-12-22, (A)안).
+ *
+ * players.team_id 는 바꾸지 않습니다. 같은 칸을 샐러리캡 2026 추정·Swing/Take 가 '그 시즌
+ * 팀'으로 쓰기 때문입니다. 이적은 선수의 마지막 1군 기록 시즌보다 뒤 시즌의 것만 씁니다.
+ * 새 시즌 1군 기록이 생기면 기록의 팀이 이어받으므로 표를 지우지 않아도 됩니다.
+ *
+ * 돌려주는 값: 덮을 칸만 담은 객체. 쓸 이적이 없으면 { move: null }.
+ *   KBO 구단으로 옮김  { team_id: 새 팀, is_active: 1, move }
+ *   해외·은퇴          { is_active: 0, move }  (team_id 는 마지막 소속 그대로)
+ */
+export function applyMove(player, moves, lastSeason) {
+  const pid = player ? Number(player.player_id) : NaN;
+  const last = lastSeason === null || lastSeason === undefined ? -Infinity : Number(lastSeason);
+  let m = null;
+  for (const x of moves || []) {
+    if (Number(x.player_id) !== pid || !(Number(x.season) > last)) continue;
+    const key = [Number(x.season), String(x.announced || ''), Number(x.move_id)];
+    if (!m || key[0] > m.k[0] || (key[0] === m.k[0] && (key[1] > m.k[1]
+        || (key[1] === m.k[1] && key[2] > m.k[2])))) m = { x, k: key };
+  }
+  if (!m) return { move: null };
+  const x = m.x;
+  const move = {
+    season: Number(x.season), from_team: x.from_team, to_team: x.to_team,
+    move_type: x.move_type, announced: x.announced ? String(x.announced).slice(0, 10) : null,
+  };
+  if (MOVE_OUT.includes(x.to_team)) return { is_active: 0, move };
+  return { team_id: x.to_team, is_active: 1, move };
+}
+
+export const MOVES_SQL = 'SELECT move_id, player_id, from_team, to_team, move_type, season, announced '
+  + 'FROM player_moves WHERE player_id IN ';
+
+/** 선수들의 이적 줄입니다. 표가 없거나 못 읽으면 빈 목록입니다(이적 없이 보임). */
+export async function loadMoves(db, ids) {
+  const list = [...new Set((ids || []).map(Number).filter(Number.isFinite))];
+  if (!list.length) return [];
+  try {
+    const { results } = await db.prepare(MOVES_SQL + '(' + list.map(() => '?').join(',') + ')')
+      .bind(...list).all();
+    return results || [];
+  } catch (e) {
+    return [];
+  }
 }
 
 /** 시즌 기록 가운데 가장 최근 시즌의 소속입니다. 없으면 null 입니다. */
