@@ -87,6 +87,22 @@ def kind(code):
 
 
 NOT_AB = {"bb", "ibb", "hbp", "sh", "sf", "ci"}
+
+# 이닝 칸도 PBP 도 없지만 희생타만은 풀어낸 경기입니다. {경기 ID: {타자 ID: (종류, ...)}}
+# 여기 있는 경기에서 이름이 없는 타자는 희생타가 0 개인 것을 압니다.
+#
+# 2017-09-23 삼성·한화를 푼 방법(2026-12-24):
+#   1. 투수 줄의 상대 타석 - 타수 - 볼넷·사구 = 희생타 수. 삼성 2 개, 한화 3 개.
+#   2. 팀 타석 46·49 를 아홉 타순에 나누면 한 타석이 모자란 타순이 나옵니다.
+#      삼성 7·8번, 한화 1·4·8번. 모자란 수가 1 과 같습니다.
+#   3. 시즌 출루율(네이버)의 분모로 희생플라이인지 봅니다. 7번 김헌곤만 희생플라이입니다.
+#   4. 교체 순서와 투수별 타석 순번으로 8번은 최재훈, 4번은 김회성입니다.
+GAP_SACS = {
+    "20170923SSHH02017": {
+        61404: ("sf",), 61197: ("sh",),                  # 김헌곤, 최영진
+        78756: ("sh",), 79705: ("sh",), 78288: ("sh",),  # 오선진, 김회성, 최재훈
+    },
+}
 HITS = {"h1", "h2", "h3", "hr"}
 
 
@@ -232,7 +248,11 @@ def season(files, pbp_by_game_batter=None, pbp_games=None):
             gid = Path(f).name.split(".")[0]
             for b in (box.get("battersBoxscore") or {}).get(side) or []:
                 pid = int(b["playerCode"])
-                bat[pid].update(batter_game(b, pbg.get((gid, pid))))
+                k = batter_game(b, pbg.get((gid, pid)))
+                if k["gap"] and gid in GAP_SACS:
+                    k["gap_sacs"] += 1
+                    k.update(GAP_SACS[gid].get(pid, ()))
+                bat[pid].update(k)
             seq = (box.get("pitchersBoxscore") or {}).get(side) or []
             if not seq and pgames.get(gid):
                 # 박스에 투수 줄이 없으면 PBP 로: 상대 타자·투구 수·나온 순서.

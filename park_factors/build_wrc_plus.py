@@ -133,10 +133,13 @@ _pas={r['s']:r['v'] for r in cur.execute("""
 L={s:_runs[s]/_pas[s] for s in _runs if _pas.get(s)}
 print("season L:", {s:round(L[s],5) for s in sorted(L) if s in YEARS})
 
+# 희생플라이가 빈 줄은 분모가 NULL 이라 SUM 에서 저절로 빠지는데 분자의 안타·홈런은
+# 남습니다. 2017 이 그래서 .413(실제 .353)이었습니다. 줄을 통째로 뺍니다.
 LGW={}
 for r in cur.execute("""SELECT season, SUM(base_on_balls) bb, SUM(hit_by_pitch) hbp,
         SUM(single-double-triple-home_run) one, SUM(double) d2, SUM(triple) d3, SUM(home_run) hr,
-        SUM(at_bat+base_on_balls+sacrifice_fly+hit_by_pitch) den FROM kbo_official_batter_stats GROUP BY season"""):
+        SUM(at_bat+base_on_balls+sacrifice_fly+hit_by_pitch) den FROM kbo_official_batter_stats
+        WHERE at_bat+base_on_balls+sacrifice_fly+hit_by_pitch IS NOT NULL GROUP BY season"""):
     w=W.get(r['season'])
     if w and r['den']:
         LGW[r['season']]=(w['fg_wBB']*r['bb']+w['fg_wHBP']*r['hbp']+w['fg_w1B']*r['one']+w['fg_w2B']*r['d2']+w['fg_w3B']*r['d3']+w['fg_wHR']*r['hr'])/r['den']
