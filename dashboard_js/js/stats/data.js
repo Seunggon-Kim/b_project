@@ -178,6 +178,21 @@
     return { data: { cols: [], rows: [] }, errors: [{ what: 'Swing/Take', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
   }
 
+  /** 수비 제외 WAR(/stats/war)을 { 선수 ID: 행 } 으로 받습니다. role 'bat'|'pit'(2026-12-24). */
+  async function loadWar(base, season, role, opts) {
+    const r = await getJson(`${base}/stats/war?season=${season}&role=${role}`, null, (opts || {}).fetch);
+    if (r.ok && Array.isArray(r.data.rows) && Array.isArray(r.data.cols)) {
+      const values = {};
+      r.data.rows.forEach(function (row) {
+        const o = {};
+        r.data.cols.forEach((c, i) => { o[c] = row[i]; });
+        values[String(o.player_id)] = o;
+      });
+      return { values: values, errors: [] };
+    }
+    return { values: {}, errors: [{ what: 'WAR', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
+  }
+
   async function loadGames(base, season, opts) {
     const r = await getJson(`${base}/games?season=${season}&limit=1000`, 'games', (opts || {}).fetch);
     return { games: r.ok ? r.data.games : [], errors: r.ok ? [] : [{ what: '경기 결과', error: r.error }] };
@@ -238,7 +253,7 @@
     return { regulation: {}, errors: [{ what: '규정 기준', error: r.ok ? 'regulation 이 없습니다' : r.error }] };
   }
 
-  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadBatterValues, loadRolling, loadSwingTake, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
+  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadBatterValues, loadRolling, loadSwingTake, loadWar, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
   TS.data = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

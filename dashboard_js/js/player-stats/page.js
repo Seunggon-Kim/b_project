@@ -17,7 +17,7 @@
   // 'pct' 는 백분위 묶음(Savant Percentile Rankings 순위표, js/stats/pctboard.js, 2026-12-20)입니다.
   // 'roll' 은 롤링 묶음(Savant Rolling Windows 순위표, js/stats/rollboard.js, 2026-12-20)입니다.
   // 'swtk' 는 Swing/Take 묶음(Savant Swing/Take 순위표, js/stats/swtake.js, 2026-12-20)입니다.
-  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'roll', 'swtk', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'roll', 'swtk', 'pct', 'custom'] };
+  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'val', 'roll', 'swtk', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'roll', 'swtk', 'pct', 'custom'] };
   const SY_MODES = ['season', 'all', 'career'];
   const SPT_KEYS = ['', 'fb', 'br', 'os', 'FF', 'SI', 'FC', 'SL', 'ST', 'CU', 'CH', 'FS', 'KN', 'SV'];
   const SMIN_STEPS = [1, 100, 250, 500, 1000, 2000];
@@ -134,6 +134,7 @@
   const SORT_PREF = {
     bat: [['wrcp', 'desc'], ['opsp', 'desc'], ['avg', 'desc'], ['ops', 'desc']],
     sit: [['risp', 'desc'], ['pa', 'desc']],
+    val: [['war', 'desc'], ['pa', 'desc']],
     pit: [['era', 'asc'], ['fip', 'asc'], ['whip', 'asc']],
     // 구종 묶음: 구종별 성적은 Run Value(Savant 기본), 구종 구성은 포심 칸 순입니다.
     pitch: [['rv', 'desc'], ['ff', 'desc'], ['n', 'desc']],
@@ -149,7 +150,7 @@
 
   function defaultSort(tab, group, keys, rows) {
     const has = k => hasValue(rows, k);
-    const pref = tab === 'bat' && group === 'sit' ? SORT_PREF.sit
+    const pref = tab === 'bat' && (group === 'sit' || group === 'val') ? SORT_PREF[group]
       : tab === 'pit' && group === 'pitch' ? SORT_PREF.pitch
         : group === 'pct' ? SORT_PREF.pct
             : group === 'swtk' ? SORT_PREF.swtk : SORT_PREF[tab];
@@ -273,6 +274,22 @@
     return !isPitchGroup(st) || !!(store.arsenal && store.arsenal[st.season]);
   }
 
+  /** WAR 칸이 있는 보기인지 봅니다. 2007년 이전은 문자중계가 없어 WAR 도 없습니다. */
+  function needWar(st) { return st.season >= PBP_MIN && ['dash', 'val', 'custom'].includes(st.group); }
+
+  function warKey(st) { return st.season + ':' + st.tab; }
+
+  /** 선수 줄에 WAR 과 항목을 붙입니다. values 는 loadWar 의 { 선수 ID: 행 } 입니다. 없으면 null 입니다. */
+  function addWar(rows, values) {
+    return rows.map(function (r) {
+      const w = (values || {})[String(r.id)] || {};
+      const sum = (a, b) => (typeof w[a] === 'number' && typeof w[b] === 'number' ? w[a] + w[b] : null);
+      const one = k => (typeof w[k] === 'number' ? w[k] : null);
+      return Object.assign({}, r, { wbat: one('bat'), wrun: sum('sb_runs', 'gdp_runs'), wpos: one('pos'),
+        wrep: sum('lg', 'rep'), war: one('war') });
+    });
+  }
+
   /** 롤링 묶음 데이터 키입니다(시즌·역할, 세 구간을 한 번에 받음). */
   function rollKey(st) { return st.season + ':' + (st.tab === 'pit' ? 'P' : 'B'); }
 
@@ -296,6 +313,8 @@
     rollOpen: {},
     // Swing/Take(loadSwingTake 결과)입니다. 키는 swtkKey(연도:역할:구종)입니다.
     swtk: {},
+    // 수비 제외 WAR(loadWar 결과)입니다. 키는 warKey(시즌:탭)입니다.
+    war: {},
     custom: { bat: null, pit: null }, panelOpen: false,
     seasonErrors: [], seq: 0, last: null,
     // 한국 시각 올해 시즌의 진행 중 판단(js/stats/season.js loadSeasonState 결과)입니다. init 에서 채웁니다.
@@ -376,6 +395,7 @@
       const rk = rollKey(st);
       if (stale(S.rolls[rk])) jobs.push(D.loadRolling(base, y, st.tab === 'pit' ? 'P' : 'B').then(r => { S.rolls[rk] = r; }));
     }
+    if (needWar(st) && stale(S.war[warKey(st)])) jobs.push(D.loadWar(base, y, st.tab).then(r => { S.war[warKey(st)] = r; }));
     // 롤링은 최소(규정)를 쓰지 않아 순위표가 필요 없습니다.
     const needGames = (st.min === 'q' && st.group !== 'roll') || (isPitchGroup(st) && st.view === 'stats' && st.mp === 'q');
     if (needGames && y === liveYear() && stale(S.standings)) jobs.push(D.loadStandings(base).then(r => { S.standings = r; }));
@@ -416,6 +436,7 @@
     document.querySelectorAll('#ts-tabs [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === st.tab));
     document.querySelectorAll('#ts-groups [data-group]').forEach(b => b.classList.toggle('active', b.dataset.group === st.group));
     $('group-sit').hidden = st.tab !== 'bat';
+    $('group-val').hidden = st.tab !== 'bat';
     $('group-pitch').hidden = st.tab !== 'pit';
     // 구종 묶음 고르기: 보기는 늘, 구종·최소 투구 수·최소 PA 는 구종별 성적, 값·손은 구종 구성에서만 보입니다.
     const pg = isPitchGroup(st), stats = pg && st.view === 'stats', ars = pg && st.view === 'arsenal';
@@ -573,6 +594,12 @@
 
     const ix = M.indexRefs(S.refs);
     const tbl = st.tab === 'bat' ? M.playerBatting(sd.batters, y, ix) : M.playerPitching(sd.pitchers, y, ix);
+    if (needWar(st)) {
+      const w = S.war[warKey(st)];
+      errAlerts(alerts, w && w.errors);
+      tbl.rows = addWar(tbl.rows, w && w.values);
+    }
+    $('ts-note').hidden = !(needWar(st) && keysNow().includes('war'));
     let qualOf = () => null;
     if (st.min === 'q') {
       const rk = rankNow(alerts);
@@ -832,7 +859,7 @@
         if (g !== 'pitch') Object.assign(S.st, { view: 'stats', pt: '', mp: 'q', mpa: 1, val: 'pct', hand: '' });
         resetView();
         // 구종 묶음은 구종 집계를 따로 받아야 해서 refresh 로 갑니다(이미 받았으면 바로 그림).
-        if (isPitchGroup(S.st) || g === 'pct' || g === 'roll' || g === 'swtk') { refresh(); return; }
+        if (isPitchGroup(S.st) || g === 'pct' || g === 'roll' || g === 'swtk' || needWar(S.st)) { refresh(); return; }
         writeUrl();
       }
       render();
@@ -1022,7 +1049,7 @@
   const api = {
     idCols, parseState, toSearch, visibleKeys, defaultSort, pickSort, filterRows, needRegulation,
     teamsOf, positionsOf, minOptions, minLabel, titleText, pagerHtml, dataReady,
-    isPitchGroup, PT_CODES, VIEWS, MP_STEPS, MPA_STEPS, VAL_KEYS, pitchTitleText, TEAM_LOGO,
+    isPitchGroup, needWar, addWar, PT_CODES, VIEWS, MP_STEPS, MPA_STEPS, VAL_KEYS, pitchTitleText, TEAM_LOGO,
   };
   TS.playerPage = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

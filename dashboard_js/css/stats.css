@@ -124,6 +124,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-pager select { width: auto; max-width: 110px; }
 .ts-pager-top { margin-top: 0; }
 .ts-empty { margin: 0 0 var(--sp-2); font-size: 0.9rem; }
+.ts-note { margin: var(--sp-2) 0 0; font-size: 0.85rem; }
 /* 롤링 묶음(Savant Rolling Windows 모양, 2026-12-21): 카드 세 장(50·100·250타석), 줄마다 THEN·NOW·Δ.
    위 5명(좋아짐) · 점선 · 아래 5명(나빠짐). '전체 보기'는 카드 높이(열 줄 + 점선)를 그대로 두고 안에서 스크롤합니다. */
 .rl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }

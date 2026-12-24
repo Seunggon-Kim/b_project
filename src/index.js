@@ -37,6 +37,7 @@ import { batterValues } from './routes/batterValues.js';
 import { rollingBoard } from './routes/rollingBoard.js';
 import { salaryCap } from './routes/salaryCap.js';
 import { swingTake } from './routes/swingTake.js';
+import { war } from './routes/war.js';
 import {
   wrcSeasons, wrcByStadium, wrcLeaderboard,
   wrcTopChanges, wrcBatter, wrcBatterSearch, wrcDistribution,
@@ -104,6 +105,8 @@ router.add('GET', '/stats/rolling', rollingBoard);
 // 경쟁균형세(샐러리캡). 상한·구단 합계는 KBO 보도자료를 손으로 넣은 표, 추정은 players 연봉입니다.
 router.add('GET', '/stats/salary_cap', salaryCap);
 router.add('GET', '/stats/swing_take', swingTake);
+// 수비 제외 WAR. 주간 작업이 미리 계산해 둔 표를 시즌 하나씩 줍니다.
+router.add('GET', '/stats/war', war);
 router.add('GET', '/stats/batters', statsBatters);
 router.add('GET', '/stats/pitchers', statsPitchers);
 router.add('GET', '/stats/pitch_arsenal', pitchArsenal);

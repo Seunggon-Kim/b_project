@@ -161,6 +161,10 @@
    "to": "table:war_constants"
   },
   {
+   "from": "table:batter_war_season",
+   "to": "page:pages/player-stats.html"
+  },
+  {
    "from": "table:fa_contracts",
    "to": "page:pages/team-record.html"
   },
@@ -383,6 +387,10 @@
   {
    "from": "table:pitch_run_value_zone",
    "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:pitcher_war_season",
+   "to": "page:pages/player-stats.html"
   },
   {
    "from": "table:plate_discipline_league",
@@ -1121,7 +1129,8 @@
     "/stats/regulation",
     "/stats/rolling",
     "/stats/seasons",
-    "/stats/swing_take"
+    "/stats/swing_take",
+    "/stats/war"
    ],
    "title": "선수 통계 - Bstats"
   },
@@ -1781,6 +1790,21 @@
    "tables": [
     "games",
     "play_by_play"
+   ]
+  },
+  {
+   "file": "src/routes/war.js",
+   "live": false,
+   "pages": [
+    "pages/player-stats.html"
+   ],
+   "path": "/stats/war",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_war_season",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "pitcher_war_season"
    ]
   },
   {
@@ -2742,8 +2766,12 @@
    "kind": "derived",
    "manual_note": null,
    "name": "batter_war_season",
-   "pages": [],
-   "routes": [],
+   "pages": [
+    "pages/player-stats.html"
+   ],
+   "routes": [
+    "/stats/war"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
@@ -2893,6 +2921,7 @@
     "/stats/regulation",
     "/stats/salary_cap",
     "/stats/seasons",
+    "/stats/war",
     "/teams/:id",
     "/wrc/batter-search",
     "/wrc/batter/:id",
@@ -2939,6 +2968,7 @@
     "/stats/regulation",
     "/stats/salary_cap",
     "/stats/seasons",
+    "/stats/war",
     "/teams/:id"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
@@ -3171,8 +3201,12 @@
    "kind": "derived",
    "manual_note": null,
    "name": "pitcher_war_season",
-   "pages": [],
-   "routes": [],
+   "pages": [
+    "pages/player-stats.html"
+   ],
+   "routes": [
+    "/stats/war"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [

@@ -61,6 +61,7 @@
             <button type="button" class="tabbtn" data-group="std">표준</button>
             <button type="button" class="tabbtn" data-group="adv">고급</button>
             <button type="button" class="tabbtn" data-group="sit" id="group-sit">상황</button>
+            <button type="button" class="tabbtn" data-group="val" id="group-val" title="WAR 을 타격·주루·포지션·조정+대체로 나눠 봅니다.">가치</button>
             <button type="button" class="tabbtn" data-group="pitch" id="group-pitch" hidden>구종</button>
             <button type="button" class="tabbtn" data-group="roll" title="Savant Rolling Windows 모양: 시즌 마지막 N타석과 시즌 전체의 wOBA·타율·장타율">롤링</button>
             <button type="button" class="tabbtn" data-group="swtk" title="Savant Swing/Take 모양: 공격 존마다 스윙·테이크 Run Value">Swing/Take</button>
@@ -215,6 +216,7 @@
                 </div>
                 <div class="card-body">
                     <div id="ts-table"></div>
+                    <p id="ts-note" class="text-muted ts-note" hidden>WAR 은 수비 제외 값입니다.</p>
                     <div id="ts-pager" class="ts-pager"></div>
                 </div>
             </div>
