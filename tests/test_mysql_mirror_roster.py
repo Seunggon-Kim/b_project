@@ -62,11 +62,17 @@ def test_mysql_new_players(fake_sink):
 
 
 def test_futures_records(fake_sink):
-    futures_records.mysql_write_futures_stats(fake_sink, [{"player_id": "1"}],
-                                              ["player_id", "season", "kind", "AVG"])
-    assert fake_sink.calls[0][:4] == ("upsert", "futures_season_stats",
-                                      ["player_id", "season", "kind", "AVG"],
-                                      ["player_id", "season", "kind"])
+    cols = ["player_id", "season", "kind", "team", "AVG"]
+    rows = [{"player_id": p, "season": 2026, "kind": "batter", "team": t}
+            for p, t in (("1", "가"), ("2", "나"), ("3", "가"))]
+    futures_records.mysql_write_futures_stats(fake_sink, rows, cols)
+    assert fake_sink.calls[0][:4] == ("upsert", "futures_season_stats", cols,
+                                      ["player_id", "season", "kind", "team"])
+    # 팀을 옮긴 선수의 옛 줄만 지우고 경찰 줄은 남깁니다.
+    deletes = [c for c in fake_sink.calls if c[0] == "execute"]
+    assert [c[2] for c in deletes] == [[2026, "batter", "가", "경찰", "1", "3"],
+                                       [2026, "batter", "나", "경찰", "2"]]
+    assert "`team` NOT IN (%s, %s) AND `player_id` IN (%s, %s)" in deletes[0][1]
 
 
 

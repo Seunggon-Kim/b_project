@@ -13,9 +13,10 @@ export const FUT_COLS = {
   pitcher: ['W', 'L', 'ERA', 'G', 'SV', 'HLD', 'IP', 'TBF', 'H', 'R', 'ER', 'HR', 'BB', 'HBP', 'SO'],
 };
 
+// 한 해에 두 팀 줄이 있는 것은 2019년 경찰 야구단에서 전역한 선수뿐입니다. 먼저 뛴 경찰을 앞에 둡니다.
 const ALL = [...new Set([...FUT_COLS.batter, ...FUT_COLS.pitcher])];
 const SQL = `SELECT kind, season, team, ${ALL.map((c) => `\`${c}\``).join(', ')} FROM futures_season_stats
-  WHERE player_id = ? ORDER BY season, kind`;
+  WHERE player_id = ? ORDER BY season, kind, team = '경찰' DESC, team`;
 
 /** 표의 칸은 모두 글자입니다. 이닝('20 1/3')만 글자로 두고 나머지는 숫자로 바꿉니다. */
 function value(col, v) {

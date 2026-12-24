@@ -30,7 +30,7 @@ CREATE TABLE `futures_season_stats` (
   `season` INT NOT NULL,
   `kind` VARCHAR(16) NOT NULL,
   `player_name` VARCHAR(16),
-  `team` VARCHAR(16),
+  `team` VARCHAR(16) NOT NULL,
   `AVG` VARCHAR(16),
   `G` VARCHAR(16),
   `PA` VARCHAR(16),
@@ -56,7 +56,7 @@ CREATE TABLE `futures_season_stats` (
   `IP` VARCHAR(16),
   `ER` VARCHAR(16),
   `TBF` VARCHAR(16),
-  PRIMARY KEY (`player_id`, `season`, `kind`)
+  PRIMARY KEY (`player_id`, `season`, `kind`, `team`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `futures_teams` (

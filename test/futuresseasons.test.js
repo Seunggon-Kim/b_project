@@ -33,7 +33,7 @@ test('투수와 타자 기록을 나누고, 개수는 숫자·이닝과 팀은 �
   assert.equal(b.batter[0].AVG, 0.25);
   assert.equal(b.batter[0].HR, null);
   const q = seen.find(([sql]) => sql.includes('futures_season_stats'));
-  assert.match(q[0], /WHERE player_id = \? ORDER BY season, kind/);
+  assert.match(q[0], /WHERE player_id = \? ORDER BY season, kind, team = '경찰' DESC, team/);
   assert.equal(q[1][0], 90001);
 });
 

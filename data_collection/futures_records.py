@@ -76,7 +76,7 @@ def to_record(player_id, header, cells, season, kind):
 
 
 def row_key(record):
-    """한 줄을 가리키는 열쇠입니다. 같은 선수·시즌·구분은 한 줄입니다."""
+    """받은 줄을 가리키는 열쇠입니다. 기록실은 같은 선수·시즌·구분을 한 줄로 줍니다."""
     return (record["player_id"], record["season"], record["kind"])
 
 
@@ -119,7 +119,9 @@ def collect(kind, season, team, delay):
     return out
 
 
-KEY = ["player_id", "season", "kind"]
+# 2019년 경찰 야구단은 따로 된 화면이라 원소속팀 줄과 나란히 둡니다. 그래서 팀도 열쇠입니다(2026-12-24).
+KEY = ["player_id", "season", "kind", "team"]
+POLICE = "경찰"
 
 
 def mysql_write_futures_stats(sink, rows, columns):
@@ -127,7 +129,16 @@ def mysql_write_futures_stats(sink, rows, columns):
 
     사이트가 새 열을 내기 시작하면 없는 열이라 실패합니다(빨간색으로 드러남).
     """
-    return sink.upsert("futures_season_stats", columns, KEY, rows)
+    n = sink.upsert("futures_season_stats", columns, KEY, rows)
+    # 시즌 중에 팀을 옮기면 기록실은 새 팀 한 줄로 합쳐 줍니다. 옛 팀 줄이 남으면 두 번 더해지므로 지웁니다.
+    groups = {}
+    for r in rows:
+        groups.setdefault((r["season"], r["kind"], r["team"]), []).append(r["player_id"])
+    for (season, kind, team), ids in groups.items():
+        sink.execute("DELETE FROM `futures_season_stats` WHERE `season`=%s AND `kind`=%s "
+                     "AND `team` NOT IN (%s, %s) AND `player_id` IN ("
+                     + ", ".join(["%s"] * len(ids)) + ")", [season, kind, team, POLICE] + ids)
+    return n
 
 
 def current_pick(listed, year):

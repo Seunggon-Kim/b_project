@@ -70,6 +70,12 @@ test('투수: TBF 가 빈 시즌이 있으면 그 줄과 통산의 BB%·K% 를 �
   assert.ok(m.total.k9 > 0);
 });
 
+test('한 해에 두 팀에서 뛰면 받은 차례대로 두 줄이고 통산은 모두 더합니다', () => {
+  const m = T.build('batter', [B[1], { ...B[0], team: '나팀' }, { ...B[0], team: '가팀', G: 2 }], null);
+  assert.equal(m.rows.map((r) => r.season + r.team).join(), '2023나팀,2023가팀,2024가팀');
+  assert.equal(m.total.G, 6);
+});
+
 test('표: 칸 순서, 통산 줄, 빈 값 -, 글자는 이스케이프', () => {
   const html = T.tableHtml('pitcher', T.build('pitcher', [{ ...P[0], team: '<b>' }], 20000615));
   const heads = [...html.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]);
