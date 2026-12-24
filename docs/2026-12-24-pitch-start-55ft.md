@@ -25,7 +25,7 @@
        py -m migration.fix_pitch_start_55ft --apply
        py data_collection/check_pitch_start.py --from 20260701 --to 20261231
 
-4. 2026 집계표를 다시 만듭니다. `pitch_arsenal_season.py` 는 `pitch_run_value` 를 읽으므로 1번 뒤에
+4. 2026 집계표를 다시 만듭니다. `pitch_arsenal_season.py` 는 `pitch_run_value` 를 읽으므로 `pitch_run_value.py` 뒤에
    돌립니다. 나머지는 순서가 상관없습니다.
 
        py data_collection/pitch_run_value.py --season 2026
