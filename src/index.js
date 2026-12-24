@@ -18,6 +18,7 @@ import {
 import { pitchArsenal } from './routes/pitcharsenal.js';
 import { paLog } from './routes/palog.js';
 import { batExtra } from './routes/batextra.js';
+import { futuresSeasons } from './routes/futuresSeasons.js';
 import { dbTables, dbTable, dbTableCsv } from './routes/dbexplorer.js';
 import { purgeCache } from './routes/admin.js';
 import { jobsStatus } from './routes/jobs.js';
@@ -95,6 +96,8 @@ router.add('GET', '/players/:id/pitch_values', pitchValues);
 router.add('GET', '/players/:id/pitch_trend', pitchTrend);
 router.add('GET', '/players/:id/pa_log', paLog);
 router.add('GET', '/players/:id/bat_extra', batExtra);
+// 선수의 퓨처스(2군) 시즌 기록입니다. 저장된 표만 읽습니다.
+router.add('GET', '/players/:id/futures', futuresSeasons);
 router.add('GET', '/stats/team_range', statsTeamRange);
 // 투수 손별 리그 평균 무브먼트입니다. 선수 분석 무브먼트 카드의 비교 기준입니다.
 // 캐시 수명은 라우트가 시즌을 보고 직접 붙입니다(지난 시즌 30일, 올해 하루).

@@ -177,6 +177,10 @@
    "to": "page:pages/team-record.html"
   },
   {
+   "from": "table:futures_season_stats",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
    "from": "table:games",
    "to": "page:pages/article.html"
   },
@@ -1101,6 +1105,7 @@
     "/players/:id",
     "/players/:id/arsenal",
     "/players/:id/bat_extra",
+    "/players/:id/futures",
     "/players/:id/pa_log",
     "/players/:id/pitch_trend",
     "/players/:id/pitch_values",
@@ -1503,6 +1508,18 @@
    "reads_all_tables": false,
    "tables": [
     "batter_season_extra"
+   ]
+  },
+  {
+   "file": "src/routes/futuresSeasons.js",
+   "live": false,
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "path": "/players/:id/futures",
+   "reads_all_tables": false,
+   "tables": [
+    "futures_season_stats"
    ]
   },
   {
@@ -2857,8 +2874,12 @@
    "kind": "collected",
    "manual_note": null,
    "name": "futures_season_stats",
-   "pages": [],
-   "routes": [],
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "routes": [
+    "/players/:id/futures"
+   ],
    "stop_reason": "2026-10-14 시행 KBO 이용약관 제14조 차항(크롤링 등 자동화 수집 금지)에 따라 KBO 사이트(koreabaseball.com)를 읽는 수집을 멈췄습니다. 표에는 멈추기 전까지 받은 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [

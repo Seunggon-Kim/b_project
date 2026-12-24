@@ -129,9 +129,16 @@
                     <div class="pa-card-body" id="pa-move-body"></div>
                 </div>
 
+                <!-- 퓨처스(2군) Standard 표(Savant 마이너리그 표 모양, 2026-12-24). 카드 줄에 pa-futures 가 붙으면
+                     이 구역만 보이고 아래 1군 구역은 CSS 로 감춥니다(player-analytics.css). -->
+                <div id="pa-fut-section" class="detailed-stats-container">
+                    <div class="pa-std-head mb-3"><h3 class="card-title mb-0">Standard</h3><span class="pa-lg hidden" role="group" aria-label="리그 고르기"></span></div>
+                    <div id="pa-fut-content"></div>
+                </div>
+
                 <!-- Standard Stats Table (Pitching) -->
                 <div id="detailed-stats-section" class="detailed-stats-container fade-in hidden">
-                    <h3 class="card-title mb-3" id="detailed-stats-title">Standard</h3>
+                    <div class="pa-std-head mb-3"><h3 class="card-title mb-0" id="detailed-stats-title">Standard</h3><span class="pa-lg hidden" role="group" aria-label="리그 고르기"></span></div>
                     <div id="detailed-stats-content"></div>
                 </div>
 
@@ -144,7 +151,7 @@
                 <!-- 타자 Standard·Advanced 표(Savant 선수 페이지 모양, 2026-12-20). 1군 타자만 켭니다(setupBatTables).
                      SB·CS·NP·GIDPO·ROE 는 PBP 에서 미리 센 값(GET /players/:id/bat_extra)입니다. -->
                 <div id="pa-bstd-section" class="detailed-stats-container fade-in hidden">
-                    <h3 class="card-title mb-3">Standard</h3>
+                    <div class="pa-std-head mb-3"><h3 class="card-title mb-0">Standard</h3><span class="pa-lg hidden" role="group" aria-label="리그 고르기"></span></div>
                     <div id="pa-bstd-content"></div>
                 </div>
                 <div id="pa-badv-section" class="detailed-stats-container fade-in hidden">
@@ -269,6 +276,7 @@
     <script src="../js/player-analytics/batpct.js"></script>
     <script src="../js/player-analytics/rolling.js"></script>
     <script src="../js/player-analytics/battables.js"></script>
+    <script src="../js/player-analytics/futtables.js"></script>
     <script src="../js/player-analytics/movement.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-contour@4/dist/d3-contour.min.js"></script>
@@ -975,6 +983,51 @@
             }));
         }
 
+        // ---- 퓨처스(2군) 보기(2026-12-24) ----
+        // Standard 제목 오른쪽 단추로 바꿉니다. 1군 구역은 늦게 온 응답이 hidden 을 풀기도 해서
+        // 구역마다 감추지 않고 카드 줄의 pa-futures 클래스 하나로 감춥니다.
+        let futToken = 0;
+        function setLeague(league) {
+            const on = league === 'futures';
+            document.querySelector('.player-details-grid').classList.toggle('pa-futures', on);
+            document.querySelectorAll('.pa-lg-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.league === league);
+                b.setAttribute('aria-pressed', String(b.dataset.league === league));
+            });
+            // 감춰진 동안 그린 그림이 폭을 다시 재게 합니다.
+            if (!on) window.dispatchEvent(new Event('resize'));
+        }
+        function hideFutures() {
+            futToken++;
+            setLeague('kbo');
+            document.querySelectorAll('.pa-lg').forEach(g => g.classList.add('hidden'));
+            document.getElementById('pa-fut-content').innerHTML = '';
+        }
+        /** 2군 기록이 있으면 단추를 켭니다. 없으면 단추를 보이지 않고, 못 불러오면 퓨처스 자리에 알립니다. */
+        async function setupFutures(player, playerId, kind) {
+            const token = ++futToken;
+            const res = await API.getPlayerFutures(playerId);
+            if (token !== futToken) return;
+            const T = window.PlayerAnalytics.futtables;
+            const model = res && T.build(kind, res[kind], player.birthday);
+            if (model && !model.rows.length) return;
+            document.getElementById('pa-fut-content').innerHTML = model ? T.tableHtml(kind, model)
+                : createErrorMessage('퓨처스 기록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');
+            document.querySelectorAll('.pa-lg').forEach(g => g.classList.remove('hidden'));
+        }
+        document.querySelectorAll('.pa-lg').forEach(g => {
+            g.innerHTML = '<button type="button" class="pa-lg-btn active" data-league="kbo" aria-pressed="true">KBO</button>'
+                + '<button type="button" class="pa-lg-btn" data-league="futures" aria-pressed="false">퓨처스</button>';
+            g.addEventListener('click', e => {
+                const b = e.target.closest('.pa-lg-btn');
+                if (!b) return;
+                setLeague(b.dataset.league);
+                // 누른 단추가 감춰지므로 새로 보이는 같은 단추로 초점을 옮깁니다.
+                const same = [...document.querySelectorAll(`.pa-lg-btn[data-league="${b.dataset.league}"]`)].find(x => x.offsetParent);
+                if (same) same.focus({ preventScroll: true });
+            });
+        });
+
         // 진행 중인 시즌이면 { teamGames: 팀 평균 치른 경기, fullGames: 정규 경기 수 }, 아니면 null 입니다.
         // 진행 중 판단은 season.js(정규시즌이 끝났는지), 경기 수는 순위표·규정 표입니다(evan: Savant 처럼 진도 기준).
         const bpPaceCache = new Map();
@@ -1103,6 +1156,7 @@
             section.classList.remove('hidden');
             hideMovementCard();
             hideBatPctCard();
+            hideFutures();
             hideBatTables();
             headerBar.innerHTML = '';
             cardDiv.innerHTML = createLoadingSpinner();
@@ -1173,6 +1227,8 @@
                 if (isPitcher) hideBatPctCard(); else setupBatPctCard(player, playerId);
                 // 타자 Standard·Advanced 표(1군 타자만).
                 if (!isPitcher) setupBatTables(player, playerId);
+                // Standard 표의 퓨처스 보기.
+                setupFutures(player, playerId, isPitcher ? 'pitcher' : 'batter');
 
                 // Detailed Stats Section (Pitching)
                 const detailedSection = document.getElementById('detailed-stats-section');

@@ -185,6 +185,22 @@
 .pa-mv-view-btn:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
 .pa-mv-view-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
+/* ---------- Standard 제목 줄과 KBO·퓨처스 단추(2026-12-24) ---------- */
+.pa-std-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.pa-std-head .card-title { margin-bottom: 0; }
+.pa-lg { display: inline-flex; flex-shrink: 0; }
+.pa-lg.hidden { display: none; }
+.pa-lg-btn { padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.pa-lg-btn:first-child { border-radius: 6px 0 0 6px; }
+.pa-lg-btn:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.pa-lg-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pa-lg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* 퓨처스를 고르면 위 카드 세 개와 퓨처스 표만 남습니다. */
+#pa-fut-section { display: none; }
+.pa-futures > #pa-fut-section { display: block; }
+.pa-futures > .detailed-stats-container:not(#pa-fut-section) { display: none; }
+.pa-fut-total td { font-weight: 700; border-top: 2px solid var(--border-color); }
+
 .pa-mv-lg { stroke-width: 2.5; opacity: 1; }
 .pa-mv-hatch-bg { fill: var(--bg-card); opacity: 0.85; }
 .pa-mv-hatch-line { stroke: var(--text-secondary); stroke-width: 1.2; }

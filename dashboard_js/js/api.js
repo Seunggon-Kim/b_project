@@ -150,6 +150,18 @@ class API {
         }
     }
 
+    /** 퓨처스(2군) 시즌 기록 { batter, pitcher }. 실패하면 null 입니다(기록이 없는 것과 구분합니다). */
+    static async getPlayerFutures(playerId) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/players/${encodeURIComponent(playerId)}/futures`);
+            if (!response.ok) return null;
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching futures seasons:', error);
+            return null;
+        }
+    }
+
     /** 시즌별 구종 추이 합계(시즌 × 구종 × 타자 손 × 카운트). 없거나 실패하면 빈 rows. */
     static async getPitchTrend(playerId) {
         try {
