@@ -55,6 +55,7 @@ CREATE TABLE `futures_season_stats` (
   `WPCT` VARCHAR(16),
   `IP` VARCHAR(16),
   `ER` VARCHAR(16),
+  `TBF` VARCHAR(16),
   PRIMARY KEY (`player_id`, `season`, `kind`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

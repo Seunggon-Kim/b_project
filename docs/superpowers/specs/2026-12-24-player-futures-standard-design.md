@@ -23,14 +23,15 @@
 
 ## 3. 칸
 
-- 투수: Season, Team, Age, W, L, ERA, G, SV, HLD, IP, H, R, ER, HR, BB, HBP, SO, BB/9, K/9, WHIP
+- 투수: Season, Team, Age, W, L, ERA, G, SV, HLD, IP, TBF, H, R, ER, HR, BB, HBP, SO, BB%, K%, BB/9, K/9, WHIP
 - 타자: Season, Team, Age, G, PA, AB, R, H, 2B, 3B, HR, RBI, SB, BB, HBP, SO, BB%, K%, AVG, OBP, SLG, OPS
 
 자료에 없는 것은 만들지 않습니다.
 
 - 선발 등판(GS)이 없습니다.
-- 상대 타자 수(TBF)가 없어 투수 BB%·K% 는 넣지 않습니다. IP·H·BB·HBP 로 추정하면 실제보다 TBF 가 약 3% 크고
-  K% 가 평균 0.5%p 낮습니다(시즌 1,099줄로 비교).
+- 투수 BB%·K% 는 상대 타자 수(TBF)로 나눕니다. TBF 는 `migration/mysql/futures_tbf.sql` 로 더한 칸이고, 선수별 통산기록에서 받아 채웠습니다.
+  TBF 가 빈 시즌은 BB%·K% 도 `-` 입니다. IP·H·BB·HBP 로 추정하면 실제보다 TBF 가 약 3% 크고 K% 가 평균 0.5%p 낮아
+  (시즌 1,099줄로 비교) 추정값은 쓰지 않습니다. 한 시즌이라도 비면 통산도 비웁니다.
 - 한 선수는 한 해에 한 줄입니다. Savant 처럼 한 해를 팀별로 나누지 않습니다.
 - 희생플라이가 없어 타자 통산의 OBP·OPS 는 '-' 입니다. 시즌별 값은 원래 기록을 씁니다.
 

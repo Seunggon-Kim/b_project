@@ -11,8 +11,8 @@ vm.runInContext(readFileSync('dashboard_js/js/player-analytics/futtables.js', 'u
 const T = ctx.PlayerAnalytics.futtables;
 
 const P = [
-  { season: 2024, team: '나팀', G: 10, W: 2, L: 1, SV: 0, HLD: 3, IP: '10 2/3', H: 9, R: 5, ER: 4, HR: 1, BB: 3, HBP: 0, SO: 12, ERA: 3.38 },
-  { season: 2023, team: '가팀', G: 4, W: 0, L: 0, SV: 1, HLD: 0, IP: '1/3', H: 1, R: 1, ER: 1, HR: 0, BB: 1, HBP: 1, SO: 0, ERA: 27 },
+  { season: 2024, team: '나팀', G: 10, W: 2, L: 1, SV: 0, HLD: 3, IP: '10 2/3', TBF: 48, H: 9, R: 5, ER: 4, HR: 1, BB: 3, HBP: 0, SO: 12, ERA: 3.38 },
+  { season: 2023, team: '가팀', G: 4, W: 0, L: 0, SV: 1, HLD: 0, IP: '1/3', TBF: 4, H: 1, R: 1, ER: 1, HR: 0, BB: 1, HBP: 1, SO: 0, ERA: 27 },
 ];
 const B = [
   { season: 2023, team: '가팀', G: 3, PA: 10, AB: 8, R: 1, H: 2, double_hit: 1, triple_hit: 0, HR: 1, RBI: 2, SB: 0, BB: 1, HBP: 0, SO: 3, AVG: 0.25, SLG: 0.75, OBP: 0.3 },
@@ -35,6 +35,9 @@ test('투수: 시즌 오름차순, 나이, WHIP, 통산은 더한 값으로 다�
   assert.ok(Math.abs(m.total.whip - 14 / 11) < 1e-9);
   assert.ok(Math.abs(m.rows[1].k9 - 12 * 27 / 32) < 1e-9);
   assert.ok(Math.abs(m.total.bb9 - 4 * 27 / 33) < 1e-9);
+  assert.equal(m.rows[1].kpct, 0.25);
+  assert.equal(m.rows[0].bbpct, 0.25);
+  assert.ok(Math.abs(m.total.kpct - 12 / 52) < 1e-9);
 });
 
 test('타자: OPS 는 OBP + SLG, 통산 AVG·SLG 는 다시 계산하고 OBP·OPS 는 비웁니다', () => {
@@ -58,10 +61,19 @@ test('한 시즌이라도 개수가 비면 그 통산 칸은 비웁니다', () =
   assert.equal(m.total.G, 14);
 });
 
+test('투수: TBF 가 빈 시즌이 있으면 그 줄과 통산의 BB%·K% 를 비웁니다', () => {
+  const m = T.build('pitcher', [P[0], { ...P[1], TBF: null }], null);
+  assert.equal(m.rows[0].kpct, null);
+  assert.equal(m.rows[1].kpct, 0.25);
+  assert.equal(m.total.TBF, null);
+  assert.equal(m.total.bbpct, null);
+  assert.ok(m.total.k9 > 0);
+});
+
 test('표: 칸 순서, 통산 줄, 빈 값 -, 글자는 이스케이프', () => {
   const html = T.tableHtml('pitcher', T.build('pitcher', [{ ...P[0], team: '<b>' }], 20000615));
   const heads = [...html.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]);
-  assert.equal(heads.join(), 'Season,Team,Age,W,L,ERA,G,SV,HLD,IP,H,R,ER,HR,BB,HBP,SO,BB/9,K/9,WHIP');
+  assert.equal(heads.join(), 'Season,Team,Age,W,L,ERA,G,SV,HLD,IP,TBF,H,R,ER,HR,BB,HBP,SO,BB%,K%,BB/9,K/9,WHIP');
   assert.ok(html.includes('&lt;b&gt;') && !html.includes('<b>'));
   assert.match(html, /<tr class="pa-fut-total"><td>통산<\/td>/);
   assert.ok(html.includes('10 2/3') && html.includes('3.38'));

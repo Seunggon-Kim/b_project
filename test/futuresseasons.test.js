@@ -21,14 +21,14 @@ const call = (MYSQL) => futuresSeasons(new Request('https://x.test/players/90001
 test('투수와 타자 기록을 나누고, 개수는 숫자·이닝과 팀은 글자로 돌려줍니다', async () => {
   const seen = [];
   const res = await call(db([
-    { kind: 'pitcher', season: 2024, team: '가상', G: '10', W: '3', IP: '20 1/3', ERA: '2.66', PA: null },
+    { kind: 'pitcher', season: 2024, team: '가상', G: '10', W: '3', IP: '20 1/3', TBF: '88', ERA: '2.66', PA: null },
     { kind: 'batter', season: 2023, team: '가상', G: '5', PA: '12', AVG: '0.250' },
   ], { seen }));
   assert.equal(res.status, 200);
   const b = await res.json();
   assert.equal(b.pitcher.length, 1);
   assert.equal(b.batter.length, 1);
-  assert.deepEqual([b.pitcher[0].G, b.pitcher[0].IP, b.pitcher[0].ERA, b.pitcher[0].team], [10, '20 1/3', 2.66, '가상']);
+  assert.deepEqual([b.pitcher[0].G, b.pitcher[0].IP, b.pitcher[0].TBF, b.pitcher[0].ERA, b.pitcher[0].team], [10, '20 1/3', 88, 2.66, '가상']);
   assert.equal('PA' in b.pitcher[0], false);
   assert.equal(b.batter[0].AVG, 0.25);
   assert.equal(b.batter[0].HR, null);

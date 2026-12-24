@@ -10,7 +10,7 @@ import { robustPlayerLookup } from './players.js';
 
 export const FUT_COLS = {
   batter: ['G', 'PA', 'AB', 'R', 'H', 'double_hit', 'triple_hit', 'HR', 'RBI', 'SB', 'BB', 'HBP', 'SO', 'AVG', 'OBP', 'SLG'],
-  pitcher: ['W', 'L', 'ERA', 'G', 'SV', 'HLD', 'IP', 'H', 'R', 'ER', 'HR', 'BB', 'HBP', 'SO'],
+  pitcher: ['W', 'L', 'ERA', 'G', 'SV', 'HLD', 'IP', 'TBF', 'H', 'R', 'ER', 'HR', 'BB', 'HBP', 'SO'],
 };
 
 const ALL = [...new Set([...FUT_COLS.batter, ...FUT_COLS.pitcher])];

@@ -2,7 +2,7 @@
  * 선수 분석 Standard 표의 퓨처스(2군) 보기를 만드는 순수 함수입니다(Savant 마이너리그 표 모양, 2026-12-24).
  * 화면(DOM)에는 손대지 않습니다. 입력은 GET /players/:id/futures 의 batter·pitcher 줄입니다.
  * 자료에 선발 등판(GS)과 희생플라이가 없어 GS 칸은 두지 않고, 타자 통산 OBP·OPS 는 비웁니다.
- * 투수 BB%·K% 는 상대 타자 수(TBF)가 없어 두지 않습니다. IP·H·BB·HBP 로 추정하면 K% 가 약 0.5%p 낮게 나옵니다.
+ * 투수 BB%·K% 는 상대 타자 수(TBF)로 나눕니다. TBF 가 빈 시즌은 추정하지 않고 비웁니다(추정하면 K% 가 약 0.5%p 낮게 나옵니다).
  */
 (function (root) {
   'use strict';
@@ -49,9 +49,11 @@
   const COLS = {
     pitcher: HEAD.concat([
       ['W', 'W', '승', int], ['L', 'L', '패', int], ['ERA', 'ERA', '평균자책점 = ER × 9 ÷ IP', two], ['G', 'G', '경기', int],
-      ['SV', 'SV', '세이브', int], ['HLD', 'HLD', '홀드', int], ['outs', 'IP', '이닝', ipText], ['H', 'H', '피안타', int],
+      ['SV', 'SV', '세이브', int], ['HLD', 'HLD', '홀드', int], ['outs', 'IP', '이닝', ipText],
+      ['TBF', 'TBF', '상대한 타자 수', int], ['H', 'H', '피안타', int],
       ['R', 'R', '실점', int], ['ER', 'ER', '자책점', int], ['HR', 'HR', '피홈런', int], ['BB', 'BB', '볼넷', int],
       ['HBP', 'HBP', '몸에 맞는 볼', int], ['SO', 'SO', '탈삼진', int],
+      ['bbpct', 'BB%', '볼넷 비율 = BB ÷ TBF', pct], ['kpct', 'K%', '탈삼진 비율 = SO ÷ TBF', pct],
       ['bb9', 'BB/9', '9이닝당 볼넷 = BB × 9 ÷ IP', two], ['k9', 'K/9', '9이닝당 탈삼진 = SO × 9 ÷ IP', two],
       ['whip', 'WHIP', '이닝당 출루 허용 = (BB + H) ÷ IP', two],
     ]),
@@ -67,7 +69,7 @@
     ]),
   };
   const SUMS = {
-    pitcher: ['W', 'L', 'G', 'SV', 'HLD', 'outs', 'H', 'R', 'ER', 'HR', 'BB', 'HBP', 'SO'],
+    pitcher: ['W', 'L', 'G', 'SV', 'HLD', 'outs', 'TBF', 'H', 'R', 'ER', 'HR', 'BB', 'HBP', 'SO'],
     batter: ['G', 'PA', 'AB', 'R', 'H', 'double_hit', 'triple_hit', 'HR', 'RBI', 'SB', 'BB', 'HBP', 'SO'],
   };
 
@@ -76,6 +78,8 @@
       v.whip = div(add(v.BB, v.H), v.outs === null ? null : v.outs / 3);
       v.bb9 = div(v.BB === null ? null : v.BB * 27, v.outs);
       v.k9 = div(v.SO === null ? null : v.SO * 27, v.outs);
+      v.bbpct = div(v.BB, v.TBF);
+      v.kpct = div(v.SO, v.TBF);
     } else {
       v.ops = add(v.OBP, v.SLG);
       v.bbpct = div(v.BB, v.PA);
