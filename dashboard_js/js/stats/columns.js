@@ -161,11 +161,11 @@
     wrun: { label: '주루', kind: 'signed1', range: false, since: 2008, desc: '도루와 병살로 리그 평균보다 더 만든 점수입니다. 안타 때 한 베이스 더 간 것은 세지 않습니다.' },
     wpos: { label: '포지션', kind: 'signed1', range: false, since: 2008, desc: '수비 자리의 어려움을 점수로 매긴 값입니다. 포수·유격수는 더하고 1루수·지명타자는 뺍니다. 얼마나 잘 막았는지는 보지 않습니다.', formula: '자리마다 (수비 이닝 ÷ 9 ÷ 162 × 자리 값)의 합. 포수 +12.5, 유격수 +7.5, 2루수·3루수·중견수 +2.5, 좌익수·우익수 −7.5, 1루수 −12.5, 지명타자 −17.5' },
     wrep: { label: '조정+대체', kind: 'signed1', range: false, since: 2008, desc: '평균 선수와 대체 선수의 차이를 타석 수만큼 준 점수입니다. 앞 세 칸의 리그 합을 0 으로 맞추는 조정을 더했습니다.' },
-    war: { label: 'WAR', kind: 'f1', range: false, since: 2008, desc: WAR_DESC + '2008년부터 있습니다.', formula: '(타격 + 주루 + 포지션 + 조정+대체) ÷ 승당 득점(10점 안팎)' },
+    war: { label: 'WAR', kind: 'f1', range: false, since: 2008, desc: WAR_DESC.trim(), formula: '(타격 + 주루 + 포지션 + 조정+대체) ÷ 승당 득점(10점 안팎)' },
   });
   const PPIT = Object.assign({}, PIT, {
     g: Object.assign({}, PIT.g, { desc: '등판한 경기 수입니다.' }),
-    war: { label: 'WAR', kind: 'f1', range: false, since: 2008, desc: WAR_DESC + '홈런·볼넷·몸에 맞는 공·삼진으로 재고 구장을 보정합니다. 구원은 등판한 순간이 중요할수록 더 쳐줍니다. 2008년부터 있습니다.', formula: '((리그 9이닝당 실점 − FIP 실점) ÷ 승당 득점 + 대체 몫) × IP ÷ 9. 대체 몫은 선발 0.12, 구원 0.03' },
+    war: { label: 'WAR', kind: 'f1', range: false, since: 2008, desc: WAR_DESC + '홈런·볼넷·몸에 맞는 공·삼진으로 재고 구장을 보정합니다. 구원은 등판한 순간이 중요할수록 더 쳐줍니다.', formula: '((리그 9이닝당 실점 − FIP 실점) ÷ 승당 득점 + 대체 몫) × IP ÷ 9. 대체 몫은 선발 0.12, 구원 0.03' },
   });
 
   const PGROUPS = {

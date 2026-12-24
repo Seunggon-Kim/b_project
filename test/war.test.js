@@ -51,6 +51,8 @@ test('칸: 두 탭 대시보드 끝에 WAR 이 있고 툴팁 첫 문장이 정�
   for (const tab of ['bat', 'pit']) {
     assert.equal(C.PGROUPS[tab].dash.at(-1), 'war');
     assert.ok(C.pdef(tab, 'war').desc.startsWith('수비 기여를 뺀 WAR 입니다.'), tab);
+    // 시작 시즌은 툴팁이 since 로 따로 적습니다.
+    assert.doesNotMatch(C.pdef(tab, 'war').desc, /부터 있습니다/, tab);
     assert.equal(C.pdef(tab, 'war').kind, 'f1');
   }
   assert.deepEqual(plain(C.PGROUPS.bat.val), ['pa', 'wbat', 'wrun', 'wpos', 'wrep', 'war']);
