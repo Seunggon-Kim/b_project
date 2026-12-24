@@ -56,8 +56,7 @@ test('선수 줄은 ID 로, 리그 줄은 모든 투수의 합으로 붙입니�
 
 test('값이 없는 시즌은 이유를 알리고 받지 않습니다', () => {
   assert.equal(P.locMissing(2026), null);
-  assert.match(P.locNote(2026), /7월 9일/);
-  assert.equal(P.locNote(2025), null);
+  assert.equal(P.locNote, undefined);     // 2026 도 시즌 전체를 세므로 따로 알릴 것이 없습니다.
   assert.match(P.locMissing(2016), /2017년부터/);
   assert.equal(P.locMissing(2025), null);
 });

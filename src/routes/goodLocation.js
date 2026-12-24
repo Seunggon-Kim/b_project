@@ -4,7 +4,7 @@
 //     → { season, cols: ['pitcher_ID', 'pitch_group', 'count_state', 'n', 'n_good', 'n_great'], rows: [[...], ...] }
 //
 // 표 good_location_season 은 data_collection/good_location_season.py 가 미리 셉니다.
-// 2026 은 전반기(7월 9일)까지입니다. 표에 없는 시즌(2016 이전)은 빈 목록입니다. 비율은 화면이 계산합니다.
+// 표에 없는 시즌(2016 이전)은 빈 목록입니다. 비율은 화면이 계산합니다.
 import { json, dbError } from '../lib/respond.js';
 
 export const GOOD_LOCATION_COLS = ['pitcher_ID', 'pitch_group', 'count_state', 'n', 'n_good', 'n_great'];

@@ -61,7 +61,7 @@ def test_counts_and_rate():
 def test_skipped_seasons_and_columns():
     assert set(gs.SKIP) == {2016}
     assert gs.date_range(2025) == (20250000, 20260000)
-    assert gs.date_range(2026) == (20260000, 20260716)
+    assert gs.date_range(2026) == (20260000, 20270000)      # 시즌 전체를 셉니다
     ddl = (ROOT / "migration/mysql/good_location_season.sql").read_text(encoding="utf-8")
     assert all("`%s`" % c in ddl for c in gs.COLS)
     assert gs.table_rows(2025, {(1, "fb", "even"): [2, 0, 1]}) == [(2025, 1, "fb", "even", 2, 0, 1)]

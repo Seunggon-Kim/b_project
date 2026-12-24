@@ -8,8 +8,7 @@ MySQL 에서 읽어 세고, 그 시즌 줄을 한 트랜잭션에서 바꿉니�
     py data_collection/good_location_season.py --from 2017 --to 2026
 
 - 2016 은 만들지 않습니다(SKIP). 위치가 있는 공이 절반뿐입니다.
-- 2026 은 전반기(7월 9일)까지만 셉니다(END). 7월 16일 경기부터 원천의 공 높이(pz)가 0.5ft 남짓 높습니다. 한 값으로 빼도 자동 판정(ABS)
-  결과와 맞지 않아(일치 98.5% → 91.6%) 고쳐 쓸 수 없습니다.
+- 2026-07-16 뒤의 공은 추적값 시작점을 55ft 로 고친 위치(crawler/game_parse.py 의 pitch_start_y)를 씁니다.
 """
 import argparse
 import datetime
@@ -26,7 +25,6 @@ from data_collection.pitch_run_value import NON_REGULAR, seasons_from_args  # no
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 SKIP = {2016: "위치가 있는 공이 절반뿐입니다"}
-END = {2026: 20260716}  # 이 날짜 앞 경기까지만 셉니다
 READ_COLS = ("pitcher_ID", "pitch_type", "pitch_result", "balls", "strikes", "px", "pz", "sz_top", "sz_bot")
 COLS = ("season", "pitcher_ID", "pitch_group", "count_state", "n", "n_good", "n_great")
 
@@ -40,7 +38,7 @@ def fetch_sql():
 
 def date_range(season):
     """셀 경기 날짜 [처음, 끝) 입니다."""
-    return season * 10000, END.get(season, (season + 1) * 10000)
+    return season * 10000, (season + 1) * 10000
 
 
 def table_rows(season, counts):

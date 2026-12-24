@@ -324,11 +324,6 @@
     return season < 2017 ? '공 위치 자료가 모자라 GoodLOC% 는 2017년부터 있습니다.' : null;
   }
 
-  /** 일부 경기만 센 시즌의 안내입니다. 없으면 null 입니다. */
-  function locNote(season) {
-    return season === 2026 ? '2026년 GoodLOC% 는 7월 9일 경기까지만 셉니다. 7월 16일 경기부터 공 높이 자료가 어긋나기 때문입니다. 규정 이닝은 시즌 전체 기록으로 가립니다.' : null;
-  }
-
   /** 롤링 묶음 데이터 키입니다(시즌·역할, 세 구간을 한 번에 받음). */
   function rollKey(st) { return st.season + ':' + (st.tab === 'pit' ? 'P' : 'B'); }
 
@@ -643,7 +638,7 @@
       tbl.rows = addWar(tbl.rows, w && w.values);
     }
     if (st.group === 'loc') {
-      const lc = S.loc[y], miss = locMissing(y) || locNote(y);
+      const lc = S.loc[y], miss = locMissing(y);
       if (miss) alerts.push({ kind: 'info', text: miss });
       errAlerts(alerts, lc && lc.errors);
       Object.assign(tbl, addLoc(tbl, lc && lc.values));
@@ -1098,7 +1093,7 @@
   const api = {
     idCols, parseState, toSearch, visibleKeys, defaultSort, pickSort, filterRows, needRegulation,
     teamsOf, positionsOf, minOptions, minLabel, titleText, pagerHtml, dataReady,
-    isPitchGroup, needWar, addWar, locValues, addLoc, locMissing, locNote, PT_CODES, VIEWS, MP_STEPS, MPA_STEPS, VAL_KEYS, pitchTitleText, TEAM_LOGO,
+    isPitchGroup, needWar, addWar, locValues, addLoc, locMissing, PT_CODES, VIEWS, MP_STEPS, MPA_STEPS, VAL_KEYS, pitchTitleText, TEAM_LOGO,
   };
   TS.playerPage = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
