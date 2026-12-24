@@ -108,6 +108,32 @@ def test_리그_합계에_NULL_이_있으면_그_시즌을_건너뜁니다(tmp_p
     assert 2021 not in got, "볼넷이 NULL 인 시즌을 계산에 넣고 있습니다"
 
 
+def test_일부_줄만_비면_그_줄만_모든_합계에서_뺍니다(tmp_path, capsys):
+    """한 칸만 빈 줄을 그냥 더하면 그 줄의 나머지 칸은 합계에 남습니다.
+
+    타수는 들어가고 볼넷은 빠져 리그 wOBA 가 낮게 나옵니다. 시즌을 통째로
+    건너뛰면 그 시즌 wRC+ 가 사라지므로, 빈 줄만 빼고 몇 줄인지 알립니다.
+    """
+    m = load_module()
+    con = sqlite3.connect(str(tmp_path / "t.db"))
+    con.execute("CREATE TABLE kbo_official_batter_stats ("
+                "season INT, plate_appearance INT, at_bat INT, single INT,"
+                "double INT, triple INT, home_run INT, base_on_balls INT,"
+                "hit_by_pitch INT, sacrifice_fly INT)")
+    con.executemany("INSERT INTO kbo_official_batter_stats VALUES "
+                    "(?,?,?,?,?,?,?,?,?,?)",
+                    [(2017, 100, 90, 25, 4, 0, 2, 8, 1, 1),
+                     (2017, 60, 50, 15, 3, 1, 1, None, 2, 1),
+                     (2018, 100, 90, 25, 4, 0, 2, 8, 1, 1)])
+    got = m.league_totals(con)
+    con.close()
+    assert got[2017] == {"season": 2017, "PA": 100, "AB": 90, "H": 25, "D2": 4,
+                         "D3": 0, "HR": 2, "BB": 8, "HBP": 1, "SF": 1}
+    out = capsys.readouterr().out
+    assert "2017" in out and "1줄" in out
+    assert "2018" not in out
+
+
 def test_빈_결과로_표를_비우지_않습니다():
     """이게 제일 위험합니다.
 

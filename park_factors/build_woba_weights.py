@@ -84,23 +84,30 @@ def run_values(con, season):
 
 
 def league_totals(con):
-    """시즌별 리그 타격 합계입니다. 공식 기록에서 가져옵니다."""
-    q = """SELECT season,
-             SUM(plate_appearance) PA, SUM(at_bat) AB, SUM(single) H,
-             SUM(double) D2, SUM(triple) D3, SUM(home_run) HR,
-             SUM(base_on_balls) BB, SUM(hit_by_pitch) HBP,
-             SUM(sacrifice_fly) SF
-           FROM kbo_official_batter_stats GROUP BY season"""
+    """시즌별 리그 타격 합계입니다. 공식 기록에서 가져옵니다.
+
+    아홉 칸 가운데 하나라도 빈 줄은 모든 합계에서 함께 뺍니다. SUM 은 빈 칸만
+    건너뛰어, 그 줄의 나머지 칸은 합계에 남습니다. 2017 28명이 그랬습니다.
+    안타는 들어가고 타석은 빠져 wRC+ 쪽 리그 wOBA 가 .353 이 아니라 .413
+    이었습니다. 뺀 줄 수는 시즌별로 출력합니다. 시즌을 통째로 건너뛰면 그 시즌
+    wRC+ 가 사라지므로, 쓸 줄이 하나도 없는 시즌만 결과에서 빠집니다.
+    """
+    cols = ("plate_appearance", "at_bat", "single", "double", "triple",
+            "home_run", "base_on_balls", "hit_by_pitch", "sacrifice_fly")
+    full = " AND ".join(c + " IS NOT NULL" for c in cols)
+    q = """SELECT season, COUNT(*) - SUM(%s) dropped, %s
+           FROM kbo_official_batter_stats GROUP BY season""" % (
+        full, ", ".join("SUM(CASE WHEN %s THEN %s END)" % (full, c)
+                        for c in cols))
     out = {}
-    for r in con.execute(q):
-        # NULL 이 하나라도 있으면 그 시즌은 계산하지 않습니다. 조용히
-        # 0 으로 세면 가중치가 통째로 어긋납니다. 2021 NC 49명이 실제로
-        # 그랬습니다(크롤러가 Basic2 페이지를 못 넘어갔습니다).
-        if any(v is None for v in r[1:]):
+    for season, dropped, *sums in con.execute(q):
+        if dropped:
+            print("  %d: 빈 칸이 있어 리그 합계에서 뺀 줄 %d줄" % (season, dropped))
+        if sums[0] is None:
             continue
-        out[r[0]] = dict(zip(
+        out[season] = dict(zip(
             ["season", "PA", "AB", "H", "D2", "D3", "HR", "BB", "HBP", "SF"],
-            r))
+            [season] + sums))
     return out
 
 
