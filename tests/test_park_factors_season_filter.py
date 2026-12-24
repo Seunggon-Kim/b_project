@@ -40,6 +40,7 @@ SOURCES = [
     ROOT / "park_factors" / "build_re24_run_values.py",
     ROOT / "park_factors" / "build_wrc_plus.py",
     ROOT / "park_factors" / "compute_self_park_factors.py",
+    ROOT / "park_factors" / "build_war.py",
 ]
 
 
