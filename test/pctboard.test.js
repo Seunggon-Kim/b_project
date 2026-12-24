@@ -58,6 +58,17 @@ test('백분위: 비교 대상은 pool, 보이는 줄은 shown, BB% 는 낮을�
   assert.equal(B.heat(null), null);
 });
 
+test('백분위는 1부터 100까지입니다: 비교 대상이 많아도 맨 아래가 0 이 되지 않습니다', () => {
+  const pool = Array.from({ length: 300 }, (_, i) => ({ id: String(i), kpct: i, obp: i }));
+  const out = B.rows('bat', pool, pool, {});
+  assert.equal(out[0].pr_obp, 1);      // 0.17 → 1
+  assert.equal(out[299].pr_obp, 100);
+  assert.equal(out[299].pr_kpct, 1);   // K% 는 높을수록 나쁨
+  assert.equal(out[150].pr_obp, 50);
+  assert.ok(out.every((r) => r.pr_obp >= 1 && r.pr_obp <= 100));
+  assert.match(B.def('bat', 'pr_obp').desc, /1~100/);
+});
+
 test('타자 값: batter_values 의 rv·Chase·Whiff, 나머지는 선수 통계 줄', () => {
   const v = B.batValues({ woba: 0.4, wrcp: 150, obp: 0.4, slg: 0.5, iso: 0.2, bbpct: 12, kpct: 15 },
     { rv: 30.5, sw: 1000, wh: 200, o_n: 900, o_sw: 250 });

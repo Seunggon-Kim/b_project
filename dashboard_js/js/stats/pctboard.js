@@ -3,7 +3,7 @@
  * 화면(DOM)에는 손대지 않습니다.
  *
  * 한 줄이 선수 한 명이고, 칸마다 그 시즌 비교 대상(고른 '최소' 를 넘는 선수, 팀 고르기와 무관) 가운데
- * 백분위(0~100, 높을수록 좋음)를 둡니다. 회전수·xStat·배럴·타구 속도·익스텐션은 데이터가 없어 두지 않습니다(evan).
+ * 백분위(1~100, 높을수록 좋음)를 둡니다. 회전수·xStat·배럴·타구 속도·익스텐션은 데이터가 없어 두지 않습니다(evan).
  *   투수: Pitching·Fastball·Breaking·Offspeed Run Value(pitch_arsenal_season 구종 가치), K%·BB%(공식 기록),
  *         Whiff%·Chase%(구종 집계의 스윙·존 밖 공), FB Velo(포심 평균 구속, 추적 50구 이상)
  *   타자: Batting Run Value·Chase%·Whiff%(batter_run_value), wOBA·wRC+·OBP·SLG·ISO·BB%·K%(선수 통계와 같은 계산)
@@ -60,7 +60,7 @@
     const d = DEFS[tab === 'pit' ? 'pit' : 'bat'].find(function (x) { return 'pr_' + x[0] === key; });
     if (!d) return null;
     return { key: key, label: d[1], kind: 'int', range: false, better: 'high',
-      desc: d[1] + ' 백분위입니다. 그 시즌 비교 대상(고른 최소 기준을 넘는 선수) 가운데 몇 % 보다 나은지(0~100, 높을수록 좋음)입니다.\n'
+      desc: d[1] + ' 백분위입니다. 그 시즌 비교 대상(고른 최소 기준을 넘는 선수) 가운데 몇 % 보다 나은지(1~100, 높을수록 좋음)입니다.\n'
         + d[3] + (d[2] === 'low' ? '\n값이 낮을수록 백분위가 높습니다.' : '') };
   }
 
@@ -129,7 +129,7 @@
   /**
    * 백분위 줄입니다. pool = 비교 대상 줄(최소 기준만 거른 것), shown = 보일 줄(팀 고르기까지 거른 것).
    * extra 는 투수면 /stats/pitch_arsenal 응답, 타자면 { 선수 ID: batter_values 행 } 입니다.
-   * 돌려주는 줄 = 보일 줄에 pr_키(백분위, 0~100 정수로 반올림) 와 raw(원래 값)를 붙인 것.
+   * 돌려주는 줄 = 보일 줄에 pr_키(백분위, 1~100 정수로 반올림) 와 raw(원래 값)를 붙인 것.
    */
   function rows(tab, pool, shown, extra) {
     const defs = DEFS[tab === 'pit' ? 'pit' : 'bat'];
@@ -149,7 +149,8 @@
       const o = Object.assign({}, r, { raw: v });
       defs.forEach(function (d) {
         const p = percentile(v[d[0]], sorted[d[0]], d[2]);
-        o['pr_' + d[0]] = p === null ? null : Math.round(p);
+        // 0 은 쓰지 않습니다(evan 26-12-24). 선수 분석 백분위 카드와 같습니다.
+        o['pr_' + d[0]] = p === null ? null : Math.max(1, Math.round(p));
       });
       return o;
     });
