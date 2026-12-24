@@ -200,6 +200,8 @@
 .pa-futures > #pa-fut-section { display: block; }
 .pa-futures > .detailed-stats-container:not(#pa-fut-section) { display: none; }
 .pa-fut-total td { font-weight: 700; border-top: 2px solid var(--border-color); }
+/* 시즌이 많아도 통산 줄까지 보이게 공용 표의 높이 제한(800px)을 풉니다. */
+#pa-fut-content .table-container { max-height: none; }
 
 .pa-mv-lg { stroke-width: 2.5; opacity: 1; }
 .pa-mv-hatch-bg { fill: var(--bg-card); opacity: 0.85; }
