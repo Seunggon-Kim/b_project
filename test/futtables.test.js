@@ -40,7 +40,7 @@ test('투수: 시즌 오름차순, 나이, WHIP, 통산은 더한 값으로 다�
   assert.ok(Math.abs(m.total.kpct - 12 / 52) < 1e-9);
 });
 
-test('타자: OPS 는 OBP + SLG, 통산 AVG·SLG 는 다시 계산하고 OBP·OPS 는 비웁니다', () => {
+test('타자: OPS 는 OBP + SLG, 통산은 다시 계산합니다', () => {
   const m = T.build('batter', B, null);
   assert.equal(m.rows[0].age, null);
   assert.ok(Math.abs(m.rows[0].ops - 1.05) < 1e-9);
@@ -51,8 +51,27 @@ test('타자: OPS 는 OBP + SLG, 통산 AVG·SLG 는 다시 계산하고 OBP·OP
   assert.ok(Math.abs(m.total.bbpct - 2 / 11) < 1e-9);
   assert.equal(m.total.AVG, 0.25);
   assert.equal(m.total.SLG, 0.75);
+  assert.ok(Math.abs(m.total.OBP - 4 / 11) < 1e-9);   // 2023 은 SF 1개여야 .300 이 됩니다
+  assert.ok(Math.abs(m.total.ops - (4 / 11 + 0.75)) < 1e-9);
+});
+
+test('희생플라이 수: 시즌 OBP 와 맞는 수만 고르고, 맞는 수가 없으면 null', () => {
+  const r = { PA: 10, AB: 8, H: 2, BB: 1, HBP: 0 };
+  assert.deepEqual([...T.sfRange({ ...r, OBP: 0.3 })], [1, 1]);
+  assert.deepEqual([...T.sfRange({ ...r, OBP: 0.333 })], [0, 0]);
+  assert.equal(T.sfRange({ ...r, OBP: 0.5 }), null);
+  assert.equal(T.sfRange({ ...r, OBP: 0.3, HBP: null }), null);
+  assert.deepEqual([...T.sfRange({ PA: 10, AB: 7, H: 0, BB: 0, HBP: 0, OBP: 0 })], [0, 3]);
+});
+
+test('통산 OBP: 맞지 않는 시즌이 있거나 값이 갈리면 비웁니다', () => {
+  assert.equal(T.build('batter', [B[1], { ...B[0], OBP: 0.5 }], null).total.OBP, null);
+  // 안타 없는 시즌은 SF 가 0~3개 중 몇 개인지 알 수 없습니다.
+  const zero = { ...B[0], season: 2022, PA: 10, AB: 7, H: 0, double_hit: 0, HR: 0, BB: 0, HBP: 0, AVG: 0, SLG: 0, OBP: 0 };
+  const m = T.build('batter', [zero, B[0]], null);
   assert.equal(m.total.OBP, null);
   assert.equal(m.total.ops, null);
+  assert.equal(T.build('batter', [zero], null).total.OBP, 0);
 });
 
 test('한 시즌이라도 개수가 비면 그 통산 칸은 비웁니다', () => {

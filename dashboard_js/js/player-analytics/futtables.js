@@ -1,7 +1,8 @@
 /*
  * 선수 분석 Standard 표의 퓨처스(2군) 보기를 만드는 순수 함수입니다(Savant 마이너리그 표 모양, 2026-12-24).
  * 화면(DOM)에는 손대지 않습니다. 입력은 GET /players/:id/futures 의 batter·pitcher 줄입니다.
- * 자료에 선발 등판(GS)과 희생플라이가 없어 GS 칸은 두지 않고, 타자 통산 OBP·OPS 는 비웁니다.
+ * 자료에 선발 등판(GS)이 없어 GS 칸은 두지 않습니다.
+ * 희생플라이(SF)도 없어, 타자 통산 OBP·OPS 는 시즌 OBP 로 SF 를 거꾸로 구해 계산합니다(sfRange). 값이 하나로 정해지지 않으면 비웁니다.
  * 투수 BB%·K% 는 상대 타자 수(TBF)로 나눕니다. TBF 가 빈 시즌은 추정하지 않고 비웁니다(추정하면 K% 가 약 0.5%p 낮게 나옵니다).
  */
 (function (root) {
@@ -40,7 +41,7 @@
   /** .347 처럼 앞 0 을 뺀 소수 셋째 자리입니다. */
   function rate(v) {
     if (v === null || v === undefined) return '-';
-    const s = v.toFixed(3);
+    const s = (v + 1e-9).toFixed(3);   // .3645 같은 값이 소수 오차로 내려가지 않게 합니다
     return s.charAt(0) === '0' ? s.slice(1) : s;
   }
 
@@ -63,15 +64,40 @@
       ['SB', 'SB', '도루', int], ['BB', 'BB', '볼넷', int], ['HBP', 'HBP', '몸에 맞는 볼', int], ['SO', 'SO', '삼진', int],
       ['bbpct', 'BB%', '볼넷 비율 = BB ÷ PA', pct], ['kpct', 'K%', '삼진 비율 = SO ÷ PA', pct],
       ['AVG', 'AVG', '타율 = H ÷ AB', rate],
-      ['OBP', 'OBP', '출루율. 희생플라이 기록이 없어 통산은 계산하지 않습니다', rate],
+      ['OBP', 'OBP', '출루율 = (H + BB + HBP) ÷ (AB + BB + HBP + 희생플라이). 희생플라이 기록이 없어 통산은 시즌 출루율로 그 수를 거꾸로 구해 계산합니다', rate],
       ['SLG', 'SLG', '장타율 = 루타 ÷ AB', rate],
-      ['ops', 'OPS', 'OBP + SLG. 통산은 OBP 가 없어 계산하지 않습니다', rate],
+      ['ops', 'OPS', 'OBP + SLG', rate],
     ]),
   };
   const SUMS = {
     pitcher: ['W', 'L', 'G', 'SV', 'HLD', 'outs', 'TBF', 'H', 'R', 'ER', 'HR', 'BB', 'HBP', 'SO'],
     batter: ['G', 'PA', 'AB', 'R', 'H', 'double_hit', 'triple_hit', 'HR', 'RBI', 'SB', 'BB', 'HBP', 'SO'],
   };
+
+  /** a ÷ b 를 소수 셋째 자리에서 반올림한 값 × 1000 입니다(정수 계산이라 소수 오차가 없습니다). */
+  function per1000(a, b) { return b > 0 ? Math.floor((2000 * a + b) / (2 * b)) : 0; }
+
+  /**
+   * 그 시즌 OBP 와 맞는 희생플라이 수의 범위 [최소, 최대] 입니다. 맞는 수가 없거나 칸이 비면 null 입니다.
+   * OBP = (H + BB + HBP) ÷ (AB + BB + HBP + SF) 이고, SF 는 PA − AB − BB − HBP 를 넘지 못합니다.
+   */
+  function sfRange(r) {
+    const on = add(add(r.H, r.BB), r.HBP), base = add(add(r.AB, r.BB), r.HBP);
+    if (on === null || base === null || r.PA === null || r.PA < base) return null;
+    if (r.OBP === null) return [0, r.PA - base];
+    const want = Math.round(r.OBP * 1000), fit = [];
+    for (let k = 0; k <= r.PA - base; k++) if (per1000(on, base + k) === want) fit.push(k);
+    return fit.length ? [fit[0], fit[fit.length - 1]] : null;
+  }
+
+  /** 통산 OBP·OPS 입니다. SF 범위의 양 끝에서 셋째 자리까지 같을 때만 값을 냅니다. */
+  function careerObp(rows, t) {
+    const sf = rows.map(sfRange), on = add(add(t.H, t.BB), t.HBP), base = add(add(t.AB, t.BB), t.HBP);
+    if (on === null || base === null || sf.indexOf(null) >= 0) return { OBP: null, ops: null };
+    const ends = [0, 1].map(function (i) { return div(on, base + sf.reduce(function (s, x) { return s + x[i]; }, 0)); });
+    const ops = ends.map(function (x) { return add(x, t.SLG); });
+    return { OBP: rate(ends[0]) === rate(ends[1]) ? ends[0] : null, ops: rate(ops[0]) === rate(ops[1]) ? ops[0] : null };
+  }
 
   function derive(kind, v) {
     if (kind === 'pitcher') {
@@ -108,7 +134,9 @@
       t.SLG = div(add(add(t.H, t.double_hit), add(t.triple_hit === null ? null : t.triple_hit * 2, t.HR === null ? null : t.HR * 3)), t.AB);
       t.OBP = null;
     }
-    return { rows: rows, total: derive(kind, t) };
+    derive(kind, t);
+    if (kind === 'batter') Object.assign(t, careerObp(rows, t));
+    return { rows: rows, total: t };
   }
 
   /** 표 HTML 입니다(components.js createTable 과 같은 table-container·table 모양, 칸 제목에 툴팁). */
@@ -127,7 +155,7 @@
       + (model.total ? line(model.total, true) : '') + '</tbody></table></div>';
   }
 
-  const api = { COLS, outs, ipText, build, tableHtml };
+  const api = { COLS, outs, ipText, sfRange, build, tableHtml };
   PA.futtables = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
