@@ -168,6 +168,26 @@
     war: { label: 'WAR', kind: 'f1', range: false, since: 2008, desc: WAR_DESC + '홈런·볼넷·몸에 맞는 공·삼진으로 재고 구장을 보정합니다. 구원은 등판한 순간이 중요할수록 더 쳐줍니다.', formula: '((리그 9이닝당 실점 − FIP 실점) ÷ 승당 득점 + 대체 몫) × IP ÷ 9. 대체 몫은 선발 0.12, 구원 0.03' },
   });
 
+  // ===== 투구 탭 '위치' 묶음 칸(GoodLOC%, 2026-12-24) =====
+  // Foolish Baseball(Bailey)의 배점을 그대로 씁니다. 구종별 칸은 원작에 없는 보강입니다.
+  const LOC_MIN = 50;
+  const LOC_FORMULA = '(좋은 위치 공 + 2 × 아주 좋은 위치 공) ÷ 공 수 × 100';
+  const LOC_NOTE = '\n아주 좋은 위치를 두 번 세므로 100 을 넘을 수 있습니다. ' + LOC_MIN + '구 미만이면 비웁니다.';
+  const loc = (label, desc) => ({ label: label, kind: 'f1', range: false, desc: desc + LOC_NOTE, formula: LOC_FORMULA });
+  const LOC = {
+    gln: { label: '투구 수', kind: 'int', range: false, desc: '구종과 위치가 있는 공 수입니다(정규시즌).' },
+    gl: loc('GoodLOC%', '좋은 위치에 던진 비율입니다. 카운트와 구종(빠른 공·변화구)에 따라 정한 좋은 위치는 1점, 아주 좋은 위치는 2점으로 셉니다. 배점은 Foolish Baseball 이 직관으로 정했습니다.'),
+    glfb: loc('빠른 공', '포심·싱커·커터의 GoodLOC% 입니다.'),
+    glbb: loc('변화구', '빠른 공이 아닌 모든 공의 GoodLOC% 입니다.'),
+    glah: loc('앞선 카운트', '투수가 앞선 카운트(0-1·0-2·1-2)의 GoodLOC% 입니다.'),
+    glev: loc('같은 카운트', '볼과 스트라이크 수가 같은 카운트(0-0·1-1·2-2)의 GoodLOC% 입니다.'),
+    glbh: loc('뒤진 카운트', '볼이 더 많은 카운트의 GoodLOC% 입니다. 3-2 도 여기에 듭니다.'),
+    glsl: loc('슬라이더', '슬라이더·스위퍼의 GoodLOC% 입니다. 배점은 다른 변화구와 같습니다.'),
+    glcu: loc('커브', '커브의 GoodLOC% 입니다. 배점은 다른 변화구와 같습니다.'),
+    glch: loc('체인지업', '체인지업의 GoodLOC% 입니다. 배점은 다른 변화구와 같습니다.'),
+    glfs: loc('스플리터', '스플리터의 GoodLOC% 입니다. 배점은 다른 변화구와 같습니다.'),
+  };
+
   const PGROUPS = {
     bat: {
       dash: GROUPS.bat.dash.concat('war'),
@@ -180,6 +200,7 @@
       dash: GROUPS.pit.dash.concat('war'),
       std: GROUPS.pit.std.slice(),
       adv: GROUPS.pit.adv.slice(),
+      loc: Object.keys(LOC),
     },
   };
   const PORDER = { bat: Object.keys(PBAT), pit: Object.keys(PPIT) };
@@ -257,6 +278,7 @@
     const t = PTABLES[tab];
     let d = t && Object.prototype.hasOwnProperty.call(t, key) ? t[key] : null;
     if (!d && tab === 'pit' && Object.prototype.hasOwnProperty.call(PITCH, key)) d = PITCH[key];
+    if (!d && tab === 'pit' && Object.prototype.hasOwnProperty.call(LOC, key)) d = LOC[key];
     return d ? Object.assign({ key: key }, d) : null;
   }
 
@@ -311,7 +333,7 @@
   }
 
   const api = { BAT, PIT, REC, ORDER, GROUPS, REC_KEYS, def, fmt, PBAT, PPIT, PGROUPS, PORDER, pdef,
-    PITCH_STATS, PITCH_STATS_GROUPS, ARSENAL_CODES, PITCH_MIN, pitchKeys, setArsenalVal, arsenalDefs };
+    PITCH_STATS, PITCH_STATS_GROUPS, ARSENAL_CODES, PITCH_MIN, LOC_MIN, pitchKeys, setArsenalVal, arsenalDefs };
   TS.columns = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1032,6 +1032,20 @@
         "source_url": "출처 주소",
         "source_date": "출처 날짜"
       }
+    },
+    "good_location_season": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 2026 은 7월 9일까지). 선수 통계 '위치' 묶음이 GoodLOC% 를 계산할 때 읽습니다.",
+      "update_freq": "손으로 실행(예약 없음)",
+      "columns": {
+        "season": "시즌 연도",
+        "pitcher_ID": "투수 고유 ID",
+        "pitch_group": "구종 묶음(fb 빠른 공·sl 슬라이더와 스위퍼·cu 커브·ch 체인지업·fs 스플리터·ot 그 밖)",
+        "count_state": "투수 기준 카운트(ahead 앞섬·even 같음·behind 뒤짐)",
+        "n": "공 수(구종·위치가 있는 공)",
+        "n_good": "좋은 위치(1점) 공 수",
+        "n_great": "아주 좋은 위치(2점) 공 수"
+      }
     }
   }
 }

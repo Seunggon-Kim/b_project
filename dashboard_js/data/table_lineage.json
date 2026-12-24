@@ -241,6 +241,10 @@
    "to": "table:wrc_plus_comparison"
   },
   {
+   "from": "table:good_location_season",
+   "to": "page:pages/player-stats.html"
+  },
+  {
    "from": "table:kbo_official_batter_stats",
    "to": "page:index.html"
   },
@@ -1124,6 +1128,7 @@
     "/standings",
     "/stats/batter_values",
     "/stats/batters",
+    "/stats/good_location",
     "/stats/pitch_arsenal",
     "/stats/pitchers",
     "/stats/regulation",
@@ -1201,6 +1206,7 @@
     "futures_season_stats",
     "futures_teams",
     "games",
+    "good_location_season",
     "kbo_official_batter_stats",
     "kbo_official_pitcher_stats",
     "kbo_roster",
@@ -1255,6 +1261,7 @@
     "futures_season_stats",
     "futures_teams",
     "games",
+    "good_location_season",
     "kbo_official_batter_stats",
     "kbo_official_pitcher_stats",
     "kbo_roster",
@@ -1311,6 +1318,7 @@
     "futures_season_stats",
     "futures_teams",
     "games",
+    "good_location_season",
     "kbo_official_batter_stats",
     "kbo_official_pitcher_stats",
     "kbo_roster",
@@ -1645,6 +1653,18 @@
     "kbo_official_pitcher_stats",
     "players",
     "wrc_plus_comparison"
+   ]
+  },
+  {
+   "file": "src/routes/goodLocation.js",
+   "live": false,
+   "pages": [
+    "pages/player-stats.html"
+   ],
+   "path": "/stats/good_location",
+   "reads_all_tables": false,
+   "tables": [
+    "good_location_season"
    ]
   },
   {
@@ -2889,6 +2909,23 @@
    "written_by": [
     "data_collection/daily_games_to_d1.py"
    ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [],
+   "desc": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 2026 은 7월 9일까지). 선수 통계 '위치' 묶음이 GoodLOC% 를 계산할 때 읽습니다.",
+   "kind": "manual",
+   "manual_note": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py 를 손으로 돌려 채우고, 예약 작업은 없습니다. 2026 은 7월 16일부터 공 높이 자료가 어긋나 7월 9일 경기까지만 셉니다.",
+   "name": "good_location_season",
+   "pages": [
+    "pages/player-stats.html"
+   ],
+   "routes": [
+    "/stats/good_location"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
   },
   {
    "category": "공식 통계",

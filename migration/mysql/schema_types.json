@@ -2576,5 +2576,38 @@
    ]
   ],
   "renumber": null
+ },
+ "good_location_season": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "pitcher_ID",
+    "int"
+   ],
+   [
+    "pitch_group",
+    "text"
+   ],
+   [
+    "count_state",
+    "text"
+   ],
+   [
+    "n",
+    "int"
+   ],
+   [
+    "n_good",
+    "int"
+   ],
+   [
+    "n_great",
+    "int"
+   ]
+  ],
+  "renumber": null
  }
 }

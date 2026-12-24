@@ -18,6 +18,7 @@
     <script src="../js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="../js/chart-tip.js"></script>
+    <script src="../js/article/good-location.js"></script>
     <style>
         .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-6); }
         /* 색은 테마 변수를 씁니다(다크 모드에서 흰 카드에 밝은 글자가 겹쳐 안 보이던 문제, 2026-12-21). */
@@ -49,7 +50,7 @@
         .hidden { display: none !important; }
 
         /* ===== 아티클 뷰 (가운데 정렬) ===== */
-        #view-list, #view-article { max-width: 860px; margin: 0 auto; }
+        #view-list, #view-article, #view-good-location { max-width: 860px; margin: 0 auto; }
 
         /* 글 목록 */
         .list-title { display: flex; align-items: center; gap: var(--sp-2); }
@@ -91,6 +92,32 @@
                       border-left: 3px solid var(--primary-dark); border-radius: 6px;
                       padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0; font-size: 0.96rem;
                       overflow-x: auto; color: var(--text-primary); }
+        /* GoodLOC% 글의 그림입니다. 1점·2점은 한 색의 옅고 짙음, 아래·옆은 두 색으로 나눕니다. */
+        #view-good-location { --gl-1: #9dc8f7; --gl-2: #1b64be; --gl-dn: #2a78d6; --gl-sd: #eb6834; }
+        [data-theme="dark"] #view-good-location { --gl-1: #2f5d92; --gl-2: #84b9f3; }
+        .gl-maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+        .gl-map { margin: 0; text-align: center; }
+        .gl-map svg { width: 100%; max-width: 180px; }
+        .gl-map figcaption { font-size: 0.85rem; color: var(--text-secondary); }
+        .gl-map rect { shape-rendering: crispEdges; }
+        .gl-p1 { fill: var(--gl-1); } .gl-p2 { fill: var(--gl-2); }
+        .gl-zone { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+        .gl-key { display: flex; flex-wrap: wrap; gap: var(--sp-4); font-size: 0.85rem; color: var(--text-secondary); margin-bottom: var(--sp-3); }
+        .gl-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: var(--sp-1); vertical-align: -1px; }
+        .gl-key .k1 { background: var(--gl-1); } .gl-key .k2 { background: var(--gl-2); }
+        .gl-key .kd { background: var(--gl-dn); } .gl-key .ks { background: var(--gl-sd); }
+        .gl-chase { overflow-x: auto; }
+        .gl-chase svg { width: 100%; min-width: 480px; display: block; }
+        .gl-dn { fill: var(--gl-dn); } .gl-sd { fill: var(--gl-sd); }
+        .gl-grid { stroke: var(--plot-grid); } .gl-base { stroke: var(--plot-axes); }
+        .gl-err { stroke: var(--text-primary); stroke-width: 1.5; opacity: 0.55; }
+        .gl-ax { font-size: 12px; fill: var(--text-muted); }
+        .gl-val { font-size: 13px; font-weight: 600; fill: var(--text-primary); }
+        .gl-cat { font-size: 13px; fill: var(--text-secondary); }
+        table.gl-table th { cursor: default; }
+        table.gl-table .gl-low tr:first-child td { border-top: 2px solid var(--border-color); }
+        .article .gl-src { font-size: 0.85rem; color: var(--text-muted); margin-top: var(--sp-6); }
+        .article .gl-src a { color: var(--primary); }
         .interactive-intro { color: var(--text-secondary); font-size: 0.92rem; margin-bottom: var(--sp-6); }
     </style>
     <script src="../js/theme-toggle.js"></script>
@@ -122,6 +149,14 @@
             <h1 class="list-title"><span class="material-symbols-outlined">article</span> 아티클</h1>
             <p class="list-sub">데이터와 방법론을 글로 풀어낸 분석 노트입니다. 제목을 누르면 글이 열립니다.</p>
             <div class="article-list">
+                <a class="article-card" href="#good-location">
+                    <div class="ac-icon"><span class="material-symbols-outlined">my_location</span></div>
+                    <div class="ac-body">
+                        <div class="ac-title">감으로 그린 스트라이크존, KBO에서도 통할까</div>
+                        <div class="ac-desc">좋은 위치를 직관으로 정해 채점하는 GoodLOC%를 KBO 투구 약 207만 개에 적용했습니다. 2026년 전반기 순위와 채점표가 빗나간 곳, 변화구를 구종과 방향으로 나눠 본 결과를 담았습니다.</div>
+                        <div class="ac-meta">투구 · 제구 · 변화구</div>
+                    </div>
+                </a>
                 <a class="article-card" href="#wrc-plus">
                     <div class="ac-icon"><span class="material-symbols-outlined">analytics</span></div>
                     <div class="ac-body">
@@ -273,13 +308,49 @@
                 </div>
             </div>
         </section>
+
+        <!-- ===== GoodLOC% 아티클(2026-12-24). 그림은 js/article/good-location.js ===== -->
+        <section id="view-good-location" class="hidden">
+            <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
+            <article class="article fade-in">
+                <h1><span class="material-symbols-outlined">article</span> 감으로 그린 스트라이크존, KBO에서도 통할까</h1>
+                <p>2026년 전반기 고영표의 볼넷 비율은 3.1%였습니다. 제구가 좋다는 뜻입니다. 그런데 볼넷은 타석이 끝나야 남는 기록이라 공 하나하나를 좋은 자리에 던졌는지는 말해 주지 않습니다.</p>
+                <p>야구 유튜버 Foolish Baseball의 베일리는 이 문제를 단순하게 풀었습니다. "내가 투수라면 어디에 던질까"를 스스로 묻고, 답을 그림으로 그린 뒤 채점했습니다. 복잡한 모형은 없고 본인 말로는 근거가 '느낌'뿐입니다. 이 채점표를 2017년부터 2026년 전반기까지 KBO 투구 약 207만 개에 대 보았습니다.</p>
+                <h2>카운트마다 달라지는 정답</h2>
+                <p>카운트는 투수를 기준으로 셋으로 나눕니다. 볼-스트라이크 순서로 0-1, 0-2, 1-2는 투수가 앞선 카운트(앞섬), 0-0, 1-1, 2-2는 같은 카운트(같음)입니다. 볼이 더 많은 1-0, 2-0, 3-0, 2-1, 3-1, 3-2는 뒤진 카운트(뒤짐)입니다. 구종은 빠른 공(포심, 싱커, 커터)과 나머지 변화구로 나눕니다. 여섯 상황마다 좋은 위치는 1점, 아주 좋은 위치는 2점입니다. 점수를 모두 더해 공 수로 나누고 100을 곱하면 GoodLOC%입니다. 2점이 있어 100을 넘을 수도 있습니다.</p>
+                <div class="chart-card"><h3>상황별 배점</h3><div class="subtitle">포수 시점, 네모가 스트라이크존입니다. 앞섬·같음·뒤짐은 투수 기준입니다.</div><div class="gl-key"><span><i class="k1"></i>좋은 위치(1점)</span><span><i class="k2"></i>아주 좋은 위치(2점)</span></div><div class="gl-maps" id="gl-maps"></div></div>
+                <p>원리는 하나입니다. 불리하면 존 안으로 들어오고, 유리하면 존 밖으로 나갑니다.</p>
+                <h2>2026년 전반기 1위는 보쉴리</h2>
+                <div class="chart-card"><h3>2026년 전반기 GoodLOC% 상위 5명과 하위 5명</h3><div class="subtitle">정규시즌 7월 9일까지, 750구 이상 52명. 리그 전체 69.4</div><div class="table-wrap"><table class="wrc-table gl-table"><thead><tr><th>순위</th><th class="left">선수</th><th>팀</th><th>투구 수</th><th>GoodLOC%</th><th>빠른 공</th><th>변화구</th><th>볼넷%</th><th>삼진%</th></tr></thead><tbody><tr><td>1</td><td class="left"><a class="player-link" href="player-analytics?id=56036">보쉴리</a></td><td>KT</td><td>1,000</td><td class="bold">82.1</td><td>82.9</td><td>80.9</td><td>5.6</td><td>20.9</td></tr><tr><td>2</td><td class="left"><a class="player-link" href="player-analytics?id=55130">톨허스트</a></td><td>LG</td><td>1,506</td><td class="bold">81.1</td><td>88.3</td><td>65.2</td><td>6.3</td><td>18.6</td></tr><tr><td>3</td><td class="left"><a class="player-link" href="player-analytics?id=69045">알칸타라</a></td><td>키움</td><td>1,529</td><td class="bold">80.6</td><td>84.3</td><td>77.2</td><td>3.1</td><td>23.0</td></tr><tr><td>4</td><td class="left"><a class="player-link" href="player-analytics?id=65933">구창모</a></td><td>NC</td><td>1,440</td><td class="bold">80.1</td><td>92.0</td><td>68.2</td><td>6.0</td><td>20.6</td></tr><tr><td>5</td><td class="left"><a class="player-link" href="player-analytics?id=64001">고영표</a></td><td>KT</td><td>1,473</td><td class="bold">80.0</td><td>85.6</td><td>76.7</td><td>3.1</td><td>24.3</td></tr></tbody><tbody class="gl-low"><tr><td>48</td><td class="left"><a class="player-link" href="player-analytics?id=51867">김건우</a></td><td>SSG</td><td>1,536</td><td class="bold">66.1</td><td>74.5</td><td>57.0</td><td>12.0</td><td>16.0</td></tr><tr><td>49</td><td class="left"><a class="player-link" href="player-analytics?id=55394">박정훈</a></td><td>키움</td><td>832</td><td class="bold">64.8</td><td>63.1</td><td>72.3</td><td>13.4</td><td>18.1</td></tr><tr><td>50</td><td class="left"><a class="player-link" href="player-analytics?id=55903">라일리</a></td><td>NC</td><td>1,063</td><td class="bold">64.4</td><td>83.9</td><td>52.5</td><td>5.1</td><td>33.5</td></tr><tr><td>51</td><td class="left"><a class="player-link" href="player-analytics?id=52641">황동하</a></td><td>KIA</td><td>1,179</td><td class="bold">62.5</td><td>71.8</td><td>56.7</td><td>9.2</td><td>17.1</td></tr><tr><td>52</td><td class="left"><a class="player-link" href="player-analytics?id=56318">박준현</a></td><td>키움</td><td>917</td><td class="bold">60.2</td><td>70.8</td><td>48.1</td><td>16.1</td><td>21.1</td></tr></tbody></table></div></div>
+                <p>750구 이상 던진 52명 가운데 보쉴리가 82.1로 1위였습니다. 톨허스트, 알칸타라, 구창모, 고영표가 뒤를 이었습니다. 볼넷 비율이 가장 낮은 세 투수인 알칸타라, 고영표, 류현진은 모두 7위 안에 들었습니다.</p>
+                <p>여러 해를 놓고 보아도 비슷합니다. 2017~2025년 투수 시즌 474개에서 GoodLOC%와 볼넷 비율의 상관계수는 −0.62였습니다. 이듬해 자기 기록과의 상관은 0.71로 볼넷 비율(0.69)과 비슷했습니다. 한 해 반짝하는 숫자가 아닙니다.</p>
+                <p>다만 좋은 투수를 가려내는 지표는 아닙니다. 이듬해 평균자책점과의 상관은 −0.22에 그쳤습니다. 2026년 전반기 라일리는 52명 중 50위였지만 삼진 비율은 33.5%로 가장 높았습니다. 구위는 채점하지 않기 때문입니다.</p>
+                <h2>느낌이 빗나간 곳</h2>
+                <p>채점표가 맞았는지는 득점 가치로 확인할 수 있습니다. 공 하나가 기대 득점을 얼마나 줄였는지 재서, 100구 단위로 묶었습니다.</p>
+                <div class="chart-card"><h3>위치 점수별 득점 가치(100구당)</h3><div class="subtitle">2017~2026년 정규시즌(2026년은 전반기). 실점을 막으면 + 입니다. 굵은 글씨는 1점과 2점의 순서가 뒤집힌 상황입니다.</div><div class="table-wrap"><table class="wrc-table gl-table"><thead><tr><th class="left">상황(투수 기준)</th><th>0점 자리</th><th>1점 자리</th><th>2점 자리</th></tr></thead><tbody><tr><td class="left">빠른 공, 앞선 카운트</td><td>−1.9</td><td class="bold">+2.4</td><td class="bold">+1.3</td></tr><tr><td class="left">빠른 공, 같은 카운트</td><td>−2.4</td><td>+1.4</td><td>+3.3</td></tr><tr><td class="left">빠른 공, 뒤진 카운트</td><td>−6.1</td><td>+5.1</td><td>+6.1</td></tr><tr><td class="left">변화구, 앞선 카운트</td><td>−0.7</td><td class="bold">+1.9</td><td class="bold">+1.1</td></tr><tr><td class="left">변화구, 같은 카운트</td><td>−0.6</td><td>+0.9</td><td>+1.5</td></tr><tr><td class="left">변화구, 뒤진 카운트</td><td>−2.5</td><td>+5.0</td><td>+6.2</td></tr></tbody></table></div></div>
+                <p>0점 자리는 여섯 상황 모두 손해였습니다. 큰 틀은 맞았지만 투수가 앞선 카운트에서는 순서가 뒤집혔습니다. 2점 자리가 1점 자리보다 이득이 작았습니다. 변화구는 열 시즌 모두, 빠른 공은 2020년부터 일곱 시즌 연속 그랬습니다. 존을 벗어날수록 헛스윙을 얻을 수 있지만, 타자가 참으면 볼이 됩니다. 이 비용이 채점표에는 없습니다.</p>
+                <h2>변화구를 나눠 보면</h2>
+                <p>베일리는 슬라이더도 스플리터도 '변화구' 하나로 묶었고, 이를 약점으로 인정했습니다. 그래서 구종을 넷으로 나누고, 앞선 카운트에서 2점을 받는 유인구를 아래로 뺀 공과 옆으로 뺀 공으로 갈랐습니다.</p>
+                <div class="chart-card"><h3>앞선 카운트의 유인구, 아래와 옆의 차이</h3><div class="subtitle">100구당 득점 가치, 2017~2026년 정규시즌(2026년은 전반기). 존 끝에서 존 반 폭의 1/3 넘게 벗어난 공이고, 아래쪽 구석은 아래로 셉니다. 세로 선은 95% 구간입니다.</div><div class="gl-key"><span><i class="kd"></i>존 아래로 뺀 공</span><span><i class="ks"></i>존 옆으로 뺀 공</span></div><div class="gl-chase" id="gl-chase"></div></div>
+                <p>차이는 방향에서 났습니다. 아래로 뺀 공은 네 구종 모두 이득이었습니다. 스플리터가 100구당 2.5점으로 가장 컸습니다. 옆으로 뺀 공은 슬라이더만 0.5점을 벌었고, 커브와 체인지업, 스플리터는 오히려 손해였습니다. 채점표에서는 똑같은 2점입니다.</p>
+                <p>2026년 전반기 구종별 1위도 다릅니다(750구 이상 투수 가운데 그 구종 120구 이상). 체인지업은 네일(89.2), 스플리터는 알칸타라(81.0), 슬라이더는 보쉴리(79.2), 커브는 오원석(70.8)이었습니다.</p>
+                <p>그렇다면 배점을 고쳐야 할까요. 2017~2022년 결과로 구종별 배점을 새로 만들어 2023~2025년에 시험했습니다. 투수의 실제 변화구 성적을 더 잘 맞히지는 못했습니다. 그래서 Bstats에는 원작 배점을 그대로 두고 구종별 칸만 더했습니다.</p>
+                <h2>읽을 때 주의할 점</h2>
+                <p>GoodLOC%는 의도를 모릅니다. 포수가 바깥쪽을 요구했는데 몸쪽으로 들어간 공도 자리만 좋으면 점수를 받습니다. 타자의 좌우도 구분하지 않습니다. 빠른 공이 변화구보다 평균 17점쯤 높아, 빠른 공을 많이 던지는 투수가 유리합니다.</p>
+                <p>2026년은 7월 9일 경기까지만 셌습니다. 올스타 휴식기가 끝난 7월 16일 경기부터 공 높이가 실제보다 높게 기록돼 있기 때문입니다.</p>
+                <p>느낌으로 그린 그림은 생각보다 잘 맞았지만 틀린 곳도 분명히 있었습니다. 앞선 카운트의 유인구는 옆으로 뺄 때보다 아래로 뺄 때 이득이 컸습니다.</p>
+                <p class="gl-src">배점 원작: <a href="https://www.youtube.com/watch?v=QYdjtHdd3wk" target="_blank" rel="noopener">Foolish Baseball, I made a new pitching stat with ~VIBES~</a>. 구종 세분화와 득점 가치 검증은 필자가 더했습니다. 전체 순위는 <a href="player-stats?tab=pit&amp;group=loc&amp;season=2026">선수 통계의 위치 묶음</a>에서 볼 수 있습니다. 그 표는 처음에 규정 이닝 투수만 보여 주므로 이 글의 순위와 다릅니다.</p>
+            </article>
+        </section>
     </main>
 
     <script>
     // 주소는 js/config.js 가 정합니다.
     const API = window.KBO_API_BASE;
     let stadiumChart = null, distChart = null;
-    const ARTICLE_IDS = ['wrc-plus'];
+    const ARTICLE_IDS = ['wrc-plus', 'good-location'];
+    // 글마다 화면 구역입니다. 탭이 있는 글은 wRC+ 하나입니다.
+    const ARTICLE_VIEWS = { 'wrc-plus': 'view-article', 'good-location': 'view-good-location' };
     let interactiveInited = false;
 
     async function fetchJSON(path) {
@@ -504,13 +575,14 @@
     // ===== 뷰 / 탭 전환 =====
     function showList() {
         document.getElementById('view-list').classList.remove('hidden');
-        document.getElementById('view-article').classList.add('hidden');
+        Object.values(ARTICLE_VIEWS).forEach(v => document.getElementById(v).classList.add('hidden'));
         window.scrollTo(0, 0);
     }
     function openArticle(id) {
         document.getElementById('view-list').classList.add('hidden');
-        document.getElementById('view-article').classList.remove('hidden');
-        switchTab('text');
+        Object.keys(ARTICLE_VIEWS).forEach(k => document.getElementById(ARTICLE_VIEWS[k]).classList.toggle('hidden', k !== id));
+        if (id === 'good-location') window.GoodLocationArticle.draw();
+        else switchTab('text');
         window.scrollTo(0, 0);
     }
     function switchTab(tab) {

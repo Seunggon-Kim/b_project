@@ -854,3 +854,15 @@ CREATE TABLE `player_moves` (
   PRIMARY KEY (`move_id`),
   KEY `idx_player_moves_player` (`player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- GoodLOC% 집계(2026-12-24, migration/mysql/good_location_season.sql).
+CREATE TABLE `good_location_season` (
+  `season` SMALLINT NOT NULL,
+  `pitcher_ID` INT UNSIGNED NOT NULL,
+  `pitch_group` VARCHAR(4) NOT NULL,
+  `count_state` VARCHAR(8) NOT NULL,
+  `n` INT NOT NULL,
+  `n_good` INT NOT NULL,
+  `n_great` INT NOT NULL,
+  PRIMARY KEY (`season`, `pitcher_ID`, `pitch_group`, `count_state`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
