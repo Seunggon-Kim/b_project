@@ -154,43 +154,45 @@ def parse_runner_result(text):
     return [runner, result, before_base, after_base]
 
 
-def get_pitch_location_break(row):
-    if np.isnan(row[17]):
-        return [None]*6
-    else:
-        ax = row[16]
-        ay = row[18]
-        az = row[19]
-        vx0 = row[14]
-        vy0 = row[12]
-        vz0 = row[13]
-        x0 = row[17]
-        y0 = 50
-        z0 = row[15]
-        cpy = 1.4167
+# 추적값이 시작하는 곳(홈플레이트 꼭짓점에서 잰 거리, ft)입니다. 네이버 자료에는 이 거리가 없어
+# 경기 날짜로 정합니다. 2026-07-16 경기부터 55 로 보아야 공 위치가 맞습니다. 네이버가 알린 변경은
+# 아니고, 자동 판정(ABS) 일치율로 알아냈습니다(50 이면 77.6%, 55 면 98.7%, 그 전 경기는 98.7%).
+# 또 바뀌면 data_collection/check_pitch_start.py 가 알려 줍니다.
+START_Y = ((20260716, 55), (0, 50))
+LOCATION_COLS = ('px', 'pz', 'pfx_x', 'pfx_z', 'pfx_x_raw', 'pfx_z_raw')
 
-        # do math
-        t = (-vy0 - (vy0 * vy0 - 2 * ay * (y0 - cpy)) ** 0.5) / ay
 
-        t40 = (-vy0 - (vy0 * vy0 - 2 * ay * (y0 - 40)) ** 0.5) / ay
-        x40 = x0 + vx0 * t40 + 0.5 * ax * t40 * t40
-        vx40 = vx0 + ax * t40
-        z40 = z0 + vz0 * t40 + 0.5 * az * t40 * t40
-        vz40 = vz0 + az * t40
-        th = t - t40
-        x_no_air = x40 + vx40 * th
-        z_no_air = z40 + vz40 * th - 0.5 * 32.174 * th * th
-        z_no_induced = z0 + vz0 * t
+def pitch_start_y(game_date):
+    """그 날짜(YYYYMMDD) 경기의 추적값 시작점(ft)입니다."""
+    return next(y for since, y in START_Y if int(game_date) >= since)
 
-        px = x0 + vx0 * t + ax * t * t * 0.5
-        pz = z0 + vz0 * t + az * t * t * 0.5
 
-        pfx_x = (px - x_no_air) * 12
-        pfx_z = (pz - z_no_air) * 12
-        pfx_x_raw = px * 12
-        pfx_z_raw = (pz - z_no_induced) * 12
+def pitch_location_break(y0, x0, z0, vx0, vy0, vz0, ax, ay, az):
+    """추적값으로 LOCATION_COLS 여섯 값을 냅니다. y0 는 추적값이 시작하는 거리(ft)입니다."""
+    cpy = 1.4167
 
-        return px, pz, pfx_x, pfx_z, pfx_x_raw, pfx_z_raw
+    # do math
+    t = (-vy0 - (vy0 * vy0 - 2 * ay * (y0 - cpy)) ** 0.5) / ay
+
+    t40 = (-vy0 - (vy0 * vy0 - 2 * ay * (y0 - 40)) ** 0.5) / ay
+    x40 = x0 + vx0 * t40 + 0.5 * ax * t40 * t40
+    vx40 = vx0 + ax * t40
+    z40 = z0 + vz0 * t40 + 0.5 * az * t40 * t40
+    vz40 = vz0 + az * t40
+    th = t - t40
+    x_no_air = x40 + vx40 * th
+    z_no_air = z40 + vz40 * th - 0.5 * 32.174 * th * th
+    z_no_induced = z0 + vz0 * t
+
+    px = x0 + vx0 * t + ax * t * t * 0.5
+    pz = z0 + vz0 * t + az * t * t * 0.5
+
+    pfx_x = (px - x_no_air) * 12
+    pfx_z = (pz - z_no_air) * 12
+    pfx_x_raw = px * 12
+    pfx_z_raw = (pz - z_no_induced) * 12
+
+    return px, pz, pfx_x, pfx_z, pfx_x_raw, pfx_z_raw
 
 
 class game_status:
@@ -500,16 +502,12 @@ class game_status:
                         save_row['z0'] = row[15]
                         save_row['sz_top'] = row[10]
                         save_row['sz_bot'] = row[11]
-                        px, pz, pfx_x, pfx_z, pfx_x_raw, pfx_z_raw = get_pitch_location_break(row)
+                        y0 = pitch_start_y(self.game_date)
+                        save_row.update(zip(LOCATION_COLS, pitch_location_break(
+                            y0, x0=row[17], z0=row[15], vx0=row[14], vy0=row[12], vz0=row[13],
+                            ax=row[16], ay=row[18], az=row[19])))
 
-                        save_row['px'] = px
-                        save_row['pz'] = pz
-                        save_row['pfx_x'] = pfx_x
-                        save_row['pfx_z'] = pfx_z
-                        save_row['pfx_x_raw'] = pfx_x_raw
-                        save_row['pfx_z_raw'] = pfx_z_raw
-
-                        save_row['y0'] = 50
+                        save_row['y0'] = y0
                         save_row['vx0'] = row[14]
                         save_row['vy0'] = row[12]
                         save_row['vz0'] = row[13]
