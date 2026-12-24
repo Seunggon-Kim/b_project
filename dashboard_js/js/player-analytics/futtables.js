@@ -2,6 +2,7 @@
  * 선수 분석 Standard 표의 퓨처스(2군) 보기를 만드는 순수 함수입니다(Savant 마이너리그 표 모양, 2026-12-24).
  * 화면(DOM)에는 손대지 않습니다. 입력은 GET /players/:id/futures 의 batter·pitcher 줄입니다.
  * 자료에 선발 등판(GS)과 희생플라이가 없어 GS 칸은 두지 않고, 타자 통산 OBP·OPS 는 비웁니다.
+ * 투수 BB%·K% 는 상대 타자 수(TBF)가 없어 두지 않습니다. IP·H·BB·HBP 로 추정하면 K% 가 약 0.5%p 낮게 나옵니다.
  */
 (function (root) {
   'use strict';
@@ -35,6 +36,7 @@
 
   function int(v) { return v === null || v === undefined ? '-' : String(Math.round(v)); }
   function two(v) { return v === null || v === undefined ? '-' : v.toFixed(2); }
+  function pct(v) { return v === null || v === undefined ? '-' : (v * 100).toFixed(1) + '%'; }
   /** .347 처럼 앞 0 을 뺀 소수 셋째 자리입니다. */
   function rate(v) {
     if (v === null || v === undefined) return '-';
@@ -49,12 +51,15 @@
       ['W', 'W', '승', int], ['L', 'L', '패', int], ['ERA', 'ERA', '평균자책점 = ER × 9 ÷ IP', two], ['G', 'G', '경기', int],
       ['SV', 'SV', '세이브', int], ['HLD', 'HLD', '홀드', int], ['outs', 'IP', '이닝', ipText], ['H', 'H', '피안타', int],
       ['R', 'R', '실점', int], ['ER', 'ER', '자책점', int], ['HR', 'HR', '피홈런', int], ['BB', 'BB', '볼넷', int],
-      ['HBP', 'HBP', '몸에 맞는 볼', int], ['SO', 'SO', '탈삼진', int], ['whip', 'WHIP', '이닝당 출루 허용 = (BB + H) ÷ IP', two],
+      ['HBP', 'HBP', '몸에 맞는 볼', int], ['SO', 'SO', '탈삼진', int],
+      ['bb9', 'BB/9', '9이닝당 볼넷 = BB × 9 ÷ IP', two], ['k9', 'K/9', '9이닝당 탈삼진 = SO × 9 ÷ IP', two],
+      ['whip', 'WHIP', '이닝당 출루 허용 = (BB + H) ÷ IP', two],
     ]),
     batter: HEAD.concat([
       ['G', 'G', '경기', int], ['PA', 'PA', '타석', int], ['AB', 'AB', '타수', int], ['R', 'R', '득점', int], ['H', 'H', '안타', int],
       ['double_hit', '2B', '2루타', int], ['triple_hit', '3B', '3루타', int], ['HR', 'HR', '홈런', int], ['RBI', 'RBI', '타점', int],
       ['SB', 'SB', '도루', int], ['BB', 'BB', '볼넷', int], ['HBP', 'HBP', '몸에 맞는 볼', int], ['SO', 'SO', '삼진', int],
+      ['bbpct', 'BB%', '볼넷 비율 = BB ÷ PA', pct], ['kpct', 'K%', '삼진 비율 = SO ÷ PA', pct],
       ['AVG', 'AVG', '타율 = H ÷ AB', rate],
       ['OBP', 'OBP', '출루율. 희생플라이 기록이 없어 통산은 계산하지 않습니다', rate],
       ['SLG', 'SLG', '장타율 = 루타 ÷ AB', rate],
@@ -67,8 +72,15 @@
   };
 
   function derive(kind, v) {
-    if (kind === 'pitcher') v.whip = div(add(v.BB, v.H), v.outs === null ? null : v.outs / 3);
-    else v.ops = add(v.OBP, v.SLG);
+    if (kind === 'pitcher') {
+      v.whip = div(add(v.BB, v.H), v.outs === null ? null : v.outs / 3);
+      v.bb9 = div(v.BB === null ? null : v.BB * 27, v.outs);
+      v.k9 = div(v.SO === null ? null : v.SO * 27, v.outs);
+    } else {
+      v.ops = add(v.OBP, v.SLG);
+      v.bbpct = div(v.BB, v.PA);
+      v.kpct = div(v.SO, v.PA);
+    }
     return v;
   }
 

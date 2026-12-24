@@ -33,6 +33,8 @@ test('투수: 시즌 오름차순, 나이, WHIP, 통산은 더한 값으로 다�
   assert.equal(m.total.outs, 33);
   assert.ok(Math.abs(m.total.ERA - 5 * 9 / 11) < 1e-9);
   assert.ok(Math.abs(m.total.whip - 14 / 11) < 1e-9);
+  assert.ok(Math.abs(m.rows[1].k9 - 12 * 27 / 32) < 1e-9);
+  assert.ok(Math.abs(m.total.bb9 - 4 * 27 / 33) < 1e-9);
 });
 
 test('타자: OPS 는 OBP + SLG, 통산 AVG·SLG 는 다시 계산하고 OBP·OPS 는 비웁니다', () => {
@@ -41,6 +43,9 @@ test('타자: OPS 는 OBP + SLG, 통산 AVG·SLG 는 다시 계산하고 OBP·OP
   assert.ok(Math.abs(m.rows[0].ops - 1.05) < 1e-9);
   assert.equal(m.rows[1].ops, null);
   assert.equal(m.total.PA, 11);
+  assert.equal(m.rows[0].kpct, 0.3);
+  assert.equal(m.rows[1].bbpct, 1);
+  assert.ok(Math.abs(m.total.bbpct - 2 / 11) < 1e-9);
   assert.equal(m.total.AVG, 0.25);
   assert.equal(m.total.SLG, 0.75);
   assert.equal(m.total.OBP, null);
@@ -56,12 +61,13 @@ test('한 시즌이라도 개수가 비면 그 통산 칸은 비웁니다', () =
 test('표: 칸 순서, 통산 줄, 빈 값 -, 글자는 이스케이프', () => {
   const html = T.tableHtml('pitcher', T.build('pitcher', [{ ...P[0], team: '<b>' }], 20000615));
   const heads = [...html.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]);
-  assert.equal(heads.join(), 'Season,Team,Age,W,L,ERA,G,SV,HLD,IP,H,R,ER,HR,BB,HBP,SO,WHIP');
+  assert.equal(heads.join(), 'Season,Team,Age,W,L,ERA,G,SV,HLD,IP,H,R,ER,HR,BB,HBP,SO,BB/9,K/9,WHIP');
   assert.ok(html.includes('&lt;b&gt;') && !html.includes('<b>'));
   assert.match(html, /<tr class="pa-fut-total"><td>통산<\/td>/);
   assert.ok(html.includes('10 2/3') && html.includes('3.38'));
   const bat = T.tableHtml('batter', T.build('batter', B, null));
   assert.equal([...bat.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]).join(),
-    'Season,Team,Age,G,PA,AB,R,H,2B,3B,HR,RBI,SB,BB,HBP,SO,AVG,OBP,SLG,OPS');
+    'Season,Team,Age,G,PA,AB,R,H,2B,3B,HR,RBI,SB,BB,HBP,SO,BB%,K%,AVG,OBP,SLG,OPS');
+  assert.ok(bat.includes('<td>30.0%</td>'));
   assert.ok(bat.includes('<td>.250</td>') && bat.includes('<td>1.050</td>'));
 });
