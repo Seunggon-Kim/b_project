@@ -744,6 +744,50 @@ CREATE TABLE `swing_take` (
   KEY `idx_role_player` (`role`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- 수비 제외 WAR(2026-12-24, migration/mysql/war_season.sql).
+CREATE TABLE `batter_war_season` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `pa` INT NOT NULL,
+  `bat` DOUBLE NOT NULL,
+  `sb_runs` DOUBLE NOT NULL,
+  `gdp_runs` DOUBLE NOT NULL,
+  `pos` DOUBLE NOT NULL,
+  `lg` DOUBLE NOT NULL,
+  `rep` DOUBLE NOT NULL,
+  `pf` DOUBLE NOT NULL,
+  `war` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `pitcher_war_season` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `ip_sp` DOUBLE NOT NULL,
+  `ip_rp` DOUBLE NOT NULL,
+  `fipr9` DOUBLE NOT NULL,
+  `pf` DOUBLE NOT NULL,
+  `gmli` DOUBLE,
+  `war_sp` DOUBLE NOT NULL,
+  `war_rp` DOUBLE NOT NULL,
+  `war` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `war_constants` (
+  `season` SMALLINT NOT NULL,
+  `games` INT NOT NULL,
+  `rpw` DOUBLE NOT NULL,
+  `lg_ra9` DOUBLE NOT NULL,
+  `fip_const` DOUBLE NOT NULL,
+  `run_cs` DOUBLE NOT NULL,
+  `run_gdp` DOUBLE NOT NULL,
+  `bat_wins` DOUBLE NOT NULL,
+  `pit_wins` DOUBLE NOT NULL,
+  `pit_corr` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- 경쟁균형세(샐러리캡) 상한·하한과 구단별 상위 40명 합계(2026-12-21, migration/mysql/salary_cap.sql).
 CREATE TABLE `salary_cap_season` (
   `season` SMALLINT NOT NULL,

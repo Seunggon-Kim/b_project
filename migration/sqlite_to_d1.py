@@ -29,6 +29,9 @@ DERIVED_TABLES = [
     "weighted_pf_by_batter_season",
     "re24_matrix_by_season",
     "kbo_run_values_by_season",
+    "batter_war_season",
+    "pitcher_war_season",
+    "war_constants",
 ]
 
 # 파이프라인이 남기는 롤링 백업입니다. 올릴 이유가 없습니다.

@@ -74,11 +74,19 @@
   },
   {
    "from": "job:weekly",
+   "to": "table:batter_war_season"
+  },
+  {
+   "from": "job:weekly",
    "to": "table:kbo_run_values_by_season"
   },
   {
    "from": "job:weekly",
    "to": "table:kbo_woba_weights_by_season"
+  },
+  {
+   "from": "job:weekly",
+   "to": "table:pitcher_war_season"
   },
   {
    "from": "job:weekly",
@@ -91,6 +99,10 @@
   {
    "from": "job:weekly",
    "to": "table:self_park_factor"
+  },
+  {
+   "from": "job:weekly",
+   "to": "table:war_constants"
   },
   {
    "from": "job:weekly",
@@ -137,6 +149,18 @@
    "to": "page:pages/player-analytics.html"
   },
   {
+   "from": "table:batter_season_extra",
+   "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:batter_season_extra",
+   "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:batter_season_extra",
+   "to": "table:war_constants"
+  },
+  {
    "from": "table:fa_contracts",
    "to": "page:pages/team-record.html"
   },
@@ -170,6 +194,10 @@
   },
   {
    "from": "table:games",
+   "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:games",
    "to": "table:kbo_official_batter_stats"
   },
   {
@@ -186,11 +214,19 @@
   },
   {
    "from": "table:games",
+   "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:games",
    "to": "table:re24_matrix_by_season"
   },
   {
    "from": "table:games",
    "to": "table:self_park_factor"
+  },
+  {
+   "from": "table:games",
+   "to": "table:war_constants"
   },
   {
    "from": "table:games",
@@ -226,11 +262,23 @@
   },
   {
    "from": "table:kbo_official_batter_stats",
+   "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
    "to": "table:kbo_woba_weights_by_season"
   },
   {
    "from": "table:kbo_official_batter_stats",
+   "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
    "to": "table:players"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
+   "to": "table:war_constants"
   },
   {
    "from": "table:kbo_official_batter_stats",
@@ -262,7 +310,19 @@
   },
   {
    "from": "table:kbo_official_pitcher_stats",
+   "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
+   "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
    "to": "table:players"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
+   "to": "table:war_constants"
   },
   {
    "from": "table:kbo_roster",
@@ -282,7 +342,19 @@
   },
   {
    "from": "table:kbo_woba_weights_by_season",
+   "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:kbo_woba_weights_by_season",
+   "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:kbo_woba_weights_by_season",
    "to": "table:rolling_leaderboard"
+  },
+  {
+   "from": "table:kbo_woba_weights_by_season",
+   "to": "table:war_constants"
   },
   {
    "from": "table:kbo_woba_weights_by_season",
@@ -350,6 +422,10 @@
   },
   {
    "from": "table:play_by_play",
+   "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:play_by_play",
    "to": "table:kbo_official_batter_stats"
   },
   {
@@ -378,6 +454,10 @@
   },
   {
    "from": "table:play_by_play",
+   "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:play_by_play",
    "to": "table:plate_discipline_league"
   },
   {
@@ -403,6 +483,10 @@
   {
    "from": "table:play_by_play",
    "to": "table:swing_take"
+  },
+  {
+   "from": "table:play_by_play",
+   "to": "table:war_constants"
   },
   {
    "from": "table:play_by_play",
@@ -447,6 +531,18 @@
   {
    "from": "table:re24_matrix_by_season",
    "to": "page:pages/factor-stats.html"
+  },
+  {
+   "from": "table:re24_matrix_by_season",
+   "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:re24_matrix_by_season",
+   "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:re24_matrix_by_season",
+   "to": "table:war_constants"
   },
   {
    "from": "table:rolling_leaderboard",
@@ -591,6 +687,18 @@
   {
    "from": "table:weighted_pf_by_batter_season",
    "to": "page:pages/article.html"
+  },
+  {
+   "from": "table:weighted_pf_by_batter_season",
+   "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:weighted_pf_by_batter_season",
+   "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:weighted_pf_by_batter_season",
+   "to": "table:war_constants"
   },
   {
    "from": "table:wrc_plus_comparison",
@@ -874,6 +982,11 @@
      "status_key": "park_factors"
     },
     {
+     "name": "WAR 계산",
+     "script": "park_factors/build_war.py",
+     "status_key": "park_factors"
+    },
+    {
      "name": "결과 표 적재",
      "script": "migration/sqlite_to_d1.py",
      "status_key": null
@@ -1072,6 +1185,7 @@
     "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
+    "batter_war_season",
     "fa_contracts",
     "franchises",
     "futures_games",
@@ -1088,6 +1202,7 @@
     "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
+    "pitcher_war_season",
     "plate_discipline_league",
     "play_by_play",
     "player_moves",
@@ -1108,6 +1223,7 @@
     "team_seasons",
     "team_stadium_by_season",
     "teams",
+    "war_constants",
     "weighted_pf_by_batter_season",
     "wrc_plus_comparison"
    ]
@@ -1123,6 +1239,7 @@
     "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
+    "batter_war_season",
     "fa_contracts",
     "franchises",
     "futures_games",
@@ -1139,6 +1256,7 @@
     "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
+    "pitcher_war_season",
     "plate_discipline_league",
     "play_by_play",
     "player_moves",
@@ -1159,6 +1277,7 @@
     "team_seasons",
     "team_stadium_by_season",
     "teams",
+    "war_constants",
     "weighted_pf_by_batter_season",
     "wrc_plus_comparison"
    ]
@@ -1176,6 +1295,7 @@
     "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
+    "batter_war_season",
     "fa_contracts",
     "franchises",
     "futures_games",
@@ -1192,6 +1312,7 @@
     "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
+    "pitcher_war_season",
     "plate_discipline_league",
     "play_by_play",
     "player_moves",
@@ -1212,6 +1333,7 @@
     "team_seasons",
     "team_stadium_by_season",
     "teams",
+    "war_constants",
     "weighted_pf_by_batter_season",
     "wrc_plus_comparison"
    ]
@@ -2359,6 +2481,35 @@
    ]
   },
   {
+   "desc": "공식 기록과 누적 PBP 로 2008년부터의 수비 제외 WAR(batter_war_season·pitcher_war_season·war_constants)을 다시 계산합니다. 합계 검사를 통과하지 못하면 표를 바꾸지 않습니다. 주 1회 돌고, 결과 표는 MySQL 에 올립니다.",
+   "jobs": [
+    "weekly"
+   ],
+   "note": null,
+   "path": "park_factors/build_war.py",
+   "reads": [
+    "batter_season_extra",
+    "games",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "kbo_woba_weights_by_season",
+    "play_by_play",
+    "re24_matrix_by_season",
+    "weighted_pf_by_batter_season"
+   ],
+   "sources": [],
+   "status_keys": {
+    "weekly": "park_factors"
+   },
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "writes": [
+    "batter_war_season",
+    "pitcher_war_season",
+    "war_constants"
+   ]
+  },
+  {
    "desc": "리그 합계와 이벤트별 득점 가치로 시즌별 wOBA 가중치(kbo_woba_weights_by_season)를 다시 계산합니다. 주 1회 파크팩터 계산과 함께 돌고, 결과 표는 MySQL 에 올립니다.",
    "jobs": [
     "weekly"
@@ -2573,6 +2724,30 @@
    "stopped": true,
    "written_by": [
     "data_collection/batter_season_extra.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "batter_season_extra",
+    "games",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "kbo_woba_weights_by_season",
+    "play_by_play",
+    "re24_matrix_by_season",
+    "weighted_pf_by_batter_season"
+   ],
+   "desc": "타자·시즌마다 수비 기여를 뺀 WAR 과 그 항목입니다(2008~). 선수 통계 WAR 칸과 '가치' 보기가 읽습니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "batter_war_season",
+   "pages": [],
+   "routes": [],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "park_factors/build_war.py"
    ]
   },
   {
@@ -2978,6 +3153,30 @@
    "stopped": true,
    "written_by": [
     "data_collection/pitch_run_value.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "batter_season_extra",
+    "games",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "kbo_woba_weights_by_season",
+    "play_by_play",
+    "re24_matrix_by_season",
+    "weighted_pf_by_batter_season"
+   ],
+   "desc": "투수·시즌마다 FIP 로 잰 WAR 입니다(2008~). 선발과 구원을 따로 계산해 더합니다. 선수 통계 WAR 칸이 읽습니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "pitcher_war_season",
+   "pages": [],
+   "routes": [],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "park_factors/build_war.py"
    ]
   },
   {
@@ -3411,6 +3610,30 @@
    "stop_reason": null,
    "stopped": false,
    "written_by": []
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "batter_season_extra",
+    "games",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "kbo_woba_weights_by_season",
+    "play_by_play",
+    "re24_matrix_by_season",
+    "weighted_pf_by_batter_season"
+   ],
+   "desc": "시즌마다 WAR 계산에 쓴 리그 값입니다(2008~). 계산이 맞는지 볼 때 씁니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "war_constants",
+   "pages": [],
+   "routes": [],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "park_factors/build_war.py"
+   ]
   },
   {
    "category": "세이버메트릭스 분석",

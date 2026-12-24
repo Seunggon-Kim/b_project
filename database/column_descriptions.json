@@ -45,7 +45,10 @@
         "batter_pitch_run_value",
         "batter_pitch_run_value_zone",
         "rolling_leaderboard",
-        "swing_take"
+        "swing_take",
+        "batter_war_season",
+        "pitcher_war_season",
+        "war_constants"
       ]
     },
     {
@@ -904,6 +907,58 @@
         "rv_sw": "스윙한 공의 가치 합(그 역할 쪽 부호)",
         "n_tk": "보낸(테이크) 공 수",
         "rv_tk": "보낸 공의 가치 합(그 역할 쪽 부호)"
+      }
+    },
+    "batter_war_season": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "타자·시즌마다 수비 기여를 뺀 WAR 과 그 항목입니다(2008~). 선수 통계 WAR 칸과 '가치' 보기가 읽습니다.",
+      "update_freq": "매주 화 05:47 (weekly)",
+      "columns": {
+        "season": "시즌 연도",
+        "player_id": "선수 ID",
+        "pa": "타석(공식 기록)",
+        "bat": "타격 점수. 고의4구를 뺀 wOBA 로 재고 타석을 선 구장으로 보정합니다",
+        "sb_runs": "도루 점수(리그 평균과의 차이)",
+        "gdp_runs": "병살 점수(기회 대비 리그 평균과의 차이)",
+        "pos": "포지션 점수. 수비 이닝과 지명타자 타석을 팬그래프 자리 값으로 셉니다",
+        "lg": "리그 조정 점수. 앞 네 항목의 리그 합을 0 으로 맞춥니다",
+        "rep": "대체 선수 점수(타석 비율로 나눈 타자 몫)",
+        "pf": "구장 보정(1 이 중립)",
+        "war": "WAR(승). 여섯 점수의 합 ÷ 승당 득점"
+      }
+    },
+    "pitcher_war_season": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "투수·시즌마다 FIP 로 잰 WAR 입니다(2008~). 선발과 구원을 따로 계산해 더합니다. 선수 통계 WAR 칸이 읽습니다.",
+      "update_freq": "매주 화 05:47 (weekly)",
+      "columns": {
+        "season": "시즌 연도",
+        "player_id": "선수 ID",
+        "ip_sp": "선발로 던진 이닝",
+        "ip_rp": "구원으로 던진 이닝",
+        "fipr9": "9이닝당 FIP 실점(리그 평균이 리그 9이닝당 실점과 같음, 구장 보정 전)",
+        "pf": "FIP 구장 보정(1 이 중립, 홈 절반 반영)",
+        "gmli": "구원으로 들어온 순간의 중요도 평균(1 이 보통). 구원 등판이 없으면 NULL",
+        "war_sp": "선발 WAR",
+        "war_rp": "구원 WAR",
+        "war": "WAR(승). 선발 + 구원"
+      }
+    },
+    "war_constants": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "시즌마다 WAR 계산에 쓴 리그 값입니다(2008~). 계산이 맞는지 볼 때 씁니다.",
+      "update_freq": "매주 화 05:47 (weekly)",
+      "columns": {
+        "season": "시즌 연도",
+        "games": "끝난 정규시즌 경기 수(순위결정전 제외)",
+        "rpw": "승당 득점. 9 × 이닝당 득점 × 1.5 + 3",
+        "lg_ra9": "리그 9이닝당 실점",
+        "fip_const": "FIP 실점 상수",
+        "run_cs": "도루 실패 하나의 점수",
+        "run_gdp": "병살 하나의 점수",
+        "bat_wins": "타자 몫(승)",
+        "pit_wins": "투수 몫(승)",
+        "pit_corr": "투수 합계를 몫에 맞추려고 이닝당 더한 승"
       }
     },
     "salary_cap_season": {

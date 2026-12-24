@@ -131,6 +131,16 @@ jobs:
         if: steps.wrc.outcome == 'success'
         run: python park_factors/build_re24_run_values.py --write
 
+      # 수비 제외 WAR 입니다(2026-12-24). 실패하거나 합계 검사에 걸리면 WAR 표를 만들지
+      # 않아 MySQL 의 옛 값이 남습니다. 앞 단계 결과는 그대로 올라가고, 마지막의
+      # "WAR 판정"이 실행을 빨갛게 끝냅니다.
+      - name: WAR 계산
+        id: war
+        if: steps.re24.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: python park_factors/build_war.py --write
+
       # 계산 결과를 MySQL 에 씁니다(sqlite_to_d1 의 mirror).
       - name: 결과 표 적재
         id: push
@@ -255,6 +265,7 @@ jobs:
             echo "| 파크팩터 | ${{ steps.pf.outcome }} |"
             echo "| wRC+ | ${{ steps.wrc.outcome }} |"
             echo "| RE24 | ${{ steps.re24.outcome }} |"
+            echo "| WAR | ${{ steps.war.outcome }} |"
             echo "| 결과 표 적재 | ${{ steps.push.outcome }} |"
             echo "| 캐시 비우기 | ${{ steps.purge.outcome }} |"
             echo "| 빅쿼리 복사 | ${{ steps.bq_copy.outcome }} |"
@@ -273,6 +284,12 @@ jobs:
         if: ${{ always() && steps.players_team.outcome == 'failure' }}
         run: |
           echo "선수 소속(네이버 상세) 갱신이 실패했습니다. MySQL 적재·빅쿼리 복사와는 따로입니다."
+          exit 1
+
+      - name: WAR 판정
+        if: ${{ always() && steps.war.outcome == 'failure' }}
+        run: |
+          echo "WAR 계산이 실패했습니다. 다른 표는 올라갔고 WAR 은 지난주 값입니다. WAR 계산 단계 기록을 보십시오."
           exit 1
 
       - name: 빅쿼리 복사 판정

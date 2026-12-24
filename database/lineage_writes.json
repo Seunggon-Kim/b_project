@@ -333,6 +333,28 @@
       },
       "desc": "누적 PBP 로 시즌별 RE24 표와 이벤트별 득점 가치(re24_matrix_by_season·kbo_run_values_by_season)를 다시 계산합니다. 주 1회 돌고, 결과 표는 MySQL 에 올립니다."
     },
+    "park_factors/build_war.py": {
+      "sources": [],
+      "writes": [
+        "batter_war_season",
+        "pitcher_war_season",
+        "war_constants"
+      ],
+      "reads": [
+        "play_by_play",
+        "games",
+        "kbo_official_batter_stats",
+        "kbo_official_pitcher_stats",
+        "batter_season_extra",
+        "kbo_woba_weights_by_season",
+        "weighted_pf_by_batter_season",
+        "re24_matrix_by_season"
+      ],
+      "status_keys": {
+        "weekly": "park_factors"
+      },
+      "desc": "공식 기록과 누적 PBP 로 2008년부터의 수비 제외 WAR(batter_war_season·pitcher_war_season·war_constants)을 다시 계산합니다. 합계 검사를 통과하지 못하면 표를 바꾸지 않습니다. 주 1회 돌고, 결과 표는 MySQL 에 올립니다."
+    },
     "data_collection/pitch_run_value.py": {
       "sources": [],
       "writes": [
