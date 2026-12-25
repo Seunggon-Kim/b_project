@@ -39,7 +39,7 @@
 
 ## 미리 확인한 것
 
-이 계획의 코드는 2026-12-25 에 저장소 밖 사본에서 먼저 돌려 봤습니다. 작업마다 커밋을 나눠 쌓으면서 그 단계의 테스트가 통과하는지 봤고, 마지막에 전체 테스트(JS 657개, Python 1,136개 통과·2개 건너뜀)가 통과했습니다.
+이 계획의 코드는 2026-12-25 에 저장소 밖 사본에서 먼저 돌려 봤습니다. 작업마다 커밋을 나눠 쌓으면서 그 단계의 테스트가 통과하는지 봤고, 마지막에 전체 테스트(JS 657개, Python 1,164개 통과·2개 건너뜀)가 통과했습니다.
 
 - 실제 자료로 155명 465줄이 나왔습니다. 계산은 1초가 안 걸리고, 시험 때의 계산과 가장 큰 차이는 0.05점(반올림)입니다.
 - 80% 예측 구간은 앞선 해의 오차로 폭을 정해 다음 해에 대 보니 79~81%가 들었습니다.
@@ -59,7 +59,7 @@ git fetch origin && git status --short && git log --oneline origin/main..HEAD
 git switch -c feat/wrc-forecast
 ```
 
-Expected: `status` 는 비어 있고 앞선 커밋은 모두 `docs(forecast)` 입니다. origin/main 이 `3cd94c4` 가 아니면 새 커밋이 이 계획의 파일을 바꿨는지 먼저 봅니다.
+Expected: `status` 는 비어 있고 앞선 커밋은 모두 `docs(forecast)` 입니다. origin/main 이 `50f4508` 이 아니면 새 커밋이 이 계획의 파일을 바꿨는지 먼저 봅니다.
 
 ### Task 1: 식(DB 를 모르는 계산)
 
@@ -1163,7 +1163,7 @@ index dfcd512..e2a6dbd 100644
 
 ````diff
 diff --git a/database/column_descriptions.json b/database/column_descriptions.json
-index f29139a..4e34214 100644
+index 307f179..9aaaa1f 100644
 --- a/database/column_descriptions.json
 +++ b/database/column_descriptions.json
 @@ -48,7 +48,8 @@
@@ -1232,14 +1232,14 @@ index f29139a..4e34214 100644
 +    },
      "good_location_season": {
        "category": "세이버메트릭스 분석",
-       "table_desc": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 2026 은 7월 9일까지). 선수 통계 '위치' 묶음이 GoodLOC% 를 계산할 때 읽습니다.",
+       "table_desc": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). 선수 통계 '위치' 묶음이 GoodLOC% 를 계산할 때 읽습니다.",
 ````
 
 `database/lineage_writes.json` (고침)
 
 ````diff
 diff --git a/database/lineage_writes.json b/database/lineage_writes.json
-index 9a39caa..d525ebc 100644
+index 8c0d538..8863a62 100644
 --- a/database/lineage_writes.json
 +++ b/database/lineage_writes.json
 @@ -355,6 +355,23 @@
@@ -1271,7 +1271,7 @@ index 9a39caa..d525ebc 100644
      "fa_contracts": "FA·비FA 다년 계약입니다. 기사·구단 보도자료의 숫자를 사람이 확인해 migration/mysql/fa_contracts.sql(2026 시즌에 걸린 84건)과 fa_contracts_2027.sql(2027 시즌에 시작하는 20건)로 넣었습니다. 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
      "player_moves": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 migration/mysql/player_moves.sql 로 넣었습니다. 새 이적이 발표되면 같은 방식으로 한 줄씩 더합니다.",
 +    "player_military": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 scripts/military/entry.py 로 넣습니다. 입력 파일은 저장소에 올리지 않습니다.",
-     "good_location_season": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py 를 손으로 돌려 채우고, 예약 작업은 없습니다. 2026 은 7월 16일부터 공 높이 자료가 어긋나 7월 9일 경기까지만 셉니다."
+     "good_location_season": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py 를 손으로 돌려 채우고, 예약 작업은 없습니다."
    },
    "no_status_ok": {},
 ````
@@ -2026,7 +2026,7 @@ index d82edc0..da64e4a 100644
 
 ````diff
 diff --git a/dashboard_js/js/player-stats/page.js b/dashboard_js/js/player-stats/page.js
-index 9585f52..e145495 100644
+index 11705d1..a68d781 100644
 --- a/dashboard_js/js/player-stats/page.js
 +++ b/dashboard_js/js/player-stats/page.js
 @@ -17,7 +17,8 @@
@@ -2072,7 +2072,7 @@ index 9585f52..e145495 100644
      if (st.group === 'loc') return !!locMissing(st.season) || !!(store.loc && store.loc[st.season]);
      return !isPitchGroup(st) || !!(store.arsenal && store.arsenal[st.season]);
    }
-@@ -354,6 +358,8 @@
+@@ -349,6 +353,8 @@
      swtk: {},
      // 수비 제외 WAR(loadWar 결과)입니다. 키는 warKey(시즌:탭)입니다.
      war: {},
@@ -2081,7 +2081,7 @@ index 9585f52..e145495 100644
      // 좋은 위치 집계(loadGoodLocation 결과)입니다. 키는 시즌입니다.
      loc: {},
      custom: { bat: null, pit: null }, panelOpen: false,
-@@ -437,13 +443,14 @@
+@@ -432,13 +438,14 @@
        if (stale(S.rolls[rk])) jobs.push(D.loadRolling(base, y, st.tab === 'pit' ? 'P' : 'B').then(r => { S.rolls[rk] = r; }));
      }
      if (needWar(st) && stale(S.war[warKey(st)])) jobs.push(D.loadWar(base, y, st.tab).then(r => { S.war[warKey(st)] = r; }));
@@ -2099,7 +2099,7 @@ index 9585f52..e145495 100644
        const sd = S.season[y];
        const list = (st.tab === 'bat' ? sd.batters : sd.pitchers) || [];
        if (needRegulation(list.map(p => p.player_team).filter(Boolean), rankNow(null).rank)) {
-@@ -479,6 +486,7 @@
+@@ -474,6 +481,7 @@
      document.querySelectorAll('#ts-groups [data-group]').forEach(b => b.classList.toggle('active', b.dataset.group === st.group));
      $('group-sit').hidden = st.tab !== 'bat';
      $('group-val').hidden = st.tab !== 'bat';
@@ -2107,7 +2107,7 @@ index 9585f52..e145495 100644
      $('group-pitch').hidden = st.tab !== 'pit';
      $('group-loc').hidden = st.tab !== 'pit';
      // 구종 묶음 고르기: 보기는 늘, 구종·최소 투구 수·최소 PA 는 구종별 성적, 값·손은 구종 구성에서만 보입니다.
-@@ -513,8 +521,11 @@
+@@ -508,8 +516,11 @@
      }
      // 여러 시즌 보기는 시즌 하나·규정이 뜻이 없어 숨깁니다. 롤링은 'THEN·NOW 를 다 채운 선수(2N타석)'가
      // 기준이라 최소를 쓰지 않습니다(evan 26-12-21).
@@ -2121,7 +2121,7 @@ index 9585f52..e145495 100644
      $('season-select').disabled = multi;
      $('rm-select').value = st.rm || 'woba';
      $('col-panel').classList.toggle('hidden', !(st.group === 'custom' && S.panelOpen));
-@@ -649,6 +660,12 @@
+@@ -644,6 +655,12 @@
        Object.assign(tbl, addLoc(tbl, lc && lc.values));
      }
      $('ts-note').hidden = !(needWar(st) && keysNow().includes('war'));
@@ -2134,7 +2134,7 @@ index 9585f52..e145495 100644
      let qualOf = () => null;
      if (st.min === 'q') {
        const rk = rankNow(alerts);
-@@ -810,11 +827,41 @@
+@@ -805,11 +822,41 @@
      setPager(rows.length ? pagerHtml(pg, rows.length, st.size).replace(/명/g, st.sy === 'all' ? '줄' : '명') : '');
    }
  
@@ -2177,7 +2177,7 @@ index 9585f52..e145495 100644
      return null;
    }
  
-@@ -908,7 +955,7 @@
+@@ -903,7 +950,7 @@
          if (g !== 'pitch') Object.assign(S.st, { view: 'stats', pt: '', mp: 'q', mpa: 1, val: 'pct', hand: '' });
          resetView();
          // 구종 묶음은 구종 집계를 따로 받아야 해서 refresh 로 갑니다(이미 받았으면 바로 그림).
@@ -2728,7 +2728,7 @@ for i in 0 1 2; do a=(); for k in "${!T[@]}"; do [ $((k%3)) = $i ] && a+=("${T[$
 for p in "${pid[@]}"; do wait $p || echo FAIL; done; grep -hE "passed|failed|^ℹ (pass|fail)" /tmp/js.txt /tmp/py?.txt
 ```
 
-Expected: `FAIL` 이 없고 JS 657개, Python 1,136개 통과·2개 건너뜀입니다.
+Expected: `FAIL` 이 없고 JS 657개, Python 1,164개 통과·2개 건너뜀입니다.
 
 - [ ] **Step 2: 실제 자료로 계산해 기준값과 견주기**
 
