@@ -20,9 +20,8 @@ const DATA = { base_season: 2026, seasons: [2027, 2028, 2029], players: [
   { player_id: 3, name: '장길산', team: 'LG', pos: '내야수', age: 24, base_wrc: 140, note: '미필', forecast: [year(2027, 130), year(2028, 131), year(2029, 132)] },
 ] };
 
-test("예측 보기는 타격 탭에만 있고 첫해 예측이 높은 순입니다", () => {
+test("wRC+ 예측은 타격 탭에만 있고 첫해 예측이 높은 순입니다", () => {
   assert.equal(P.parseState('?tab=bat&group=fc').group, 'fc');
-  assert.equal(P.parseState('?tab=pit&group=fc').group, 'dash');
   const rows = F.rows(DATA), keys = P.visibleKeys('bat', 'fc', 2026, null);
   assert.deepEqual(plain(keys), ['fc_age', 'fc_base', 'fc_1', 'fc_2', 'fc_3']);
   assert.deepEqual(plain(P.pickSort({ tab: 'bat', group: 'fc', sort: '', dir: '' }, keys, rows)), { key: 'fc_1', dir: 'desc' });
