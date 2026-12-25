@@ -296,7 +296,7 @@
   const LOC_CELLS = { gl: ['', ''], glfb: ['fb', ''], glbb: ['bb', ''], glah: ['', 'ahead'], glev: ['', 'even'],
     glbh: ['', 'behind'], glsl: ['sl', ''], glcu: ['cu', ''], glch: ['ch', ''], glfs: ['fs', ''] };
 
-  /** 집계 줄([구종 묶음, 카운트, 공, 1점, 2점])을 위치 묶음 칸 값으로 바꿉니다. LOC_MIN 구 미만은 null 입니다. */
+  /** 집계 줄([구종 묶음, 카운트, 공, 1점, 2점, 위치 가치 합])을 위치 묶음 칸 값으로 바꿉니다. 공이 모자라면 null 입니다. */
   function locValues(cells) {
     const out = { gln: cells.length ? cells.reduce((s, c) => s + c[2], 0) : null };
     Object.keys(LOC_CELLS).forEach(function (k) {
@@ -309,6 +309,9 @@
       });
       out[k] = n >= TS.columns.LOC_MIN ? 100 * pts / n : null;
     });
+    // 위치 가치 합이 빈 줄이 하나라도 있으면(표를 다시 채우기 전) 비웁니다.
+    out.lv = out.gln >= TS.columns.LV_MIN && cells.every(x => typeof x[5] === 'number')
+      ? 100 * cells.reduce((s, x) => s + x[5], 0) / out.gln : null;
     return out;
   }
 

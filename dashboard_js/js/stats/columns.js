@@ -171,12 +171,16 @@
   // ===== 투구 탭 '위치' 묶음 칸(GoodLOC%, 2026-12-24) =====
   // Foolish Baseball(Bailey)의 배점을 그대로 씁니다. 구종별 칸은 원작에 없는 보강입니다.
   const LOC_MIN = 50;
+  const LV_MIN = 200;   // 위치 가치의 최소 공 수입니다(200구씩 나눠 잰 일치가 0.52, 50구는 0.24).
   const LOC_FORMULA = '(좋은 위치 공 + 2 × 아주 좋은 위치 공) ÷ 공 수 × 100';
   const LOC_NOTE = '\n아주 좋은 위치를 두 번 세므로 100 을 넘을 수 있습니다. ' + LOC_MIN + '구 미만이면 비웁니다.';
   const loc = (label, desc) => ({ label: label, kind: 'f1', range: false, desc: desc + LOC_NOTE, formula: LOC_FORMULA });
   const LOC = {
     gln: { label: '투구 수', kind: 'int', range: false, desc: '구종과 위치가 있는 공 수입니다(정규시즌).' },
     gl: loc('GoodLOC%', '좋은 위치에 던진 비율입니다. 카운트와 구종(빠른 공·변화구)에 따라 정한 좋은 위치는 1점, 아주 좋은 위치는 2점으로 셉니다. 배점은 Foolish Baseball 이 직관으로 정했습니다.'),
+    lv: { label: '위치 가치', kind: 'f2', range: false, desc: '공을 던진 자리가 실점을 얼마나 막는 자리인지 공 100개당 득점으로 나타냅니다. 0 이 리그 평균이고 + 가 좋습니다. '
+      + '같은 구종과 카운트끼리 견줍니다. 구위와 포수가 요구한 자리는 반영하지 않습니다.\n' + LV_MIN + '구 미만이면 비웁니다.',
+    formula: '(공마다 그 자리의 평균 득점 가치 − 같은 구종·카운트의 리그 평균)의 합 ÷ 공 수 × 100' },
     glfb: loc('빠른 공', '포심·싱커·커터의 GoodLOC% 입니다.'),
     glbb: loc('변화구', '빠른 공이 아닌 모든 공의 GoodLOC% 입니다.'),
     glah: loc('앞선 카운트', '투수가 앞선 카운트(0-1·0-2·1-2)의 GoodLOC% 입니다.'),
@@ -333,7 +337,7 @@
   }
 
   const api = { BAT, PIT, REC, ORDER, GROUPS, REC_KEYS, def, fmt, PBAT, PPIT, PGROUPS, PORDER, pdef,
-    PITCH_STATS, PITCH_STATS_GROUPS, ARSENAL_CODES, PITCH_MIN, LOC_MIN, pitchKeys, setArsenalVal, arsenalDefs };
+    PITCH_STATS, PITCH_STATS_GROUPS, ARSENAL_CODES, PITCH_MIN, LOC_MIN, LV_MIN, pitchKeys, setArsenalVal, arsenalDefs };
   TS.columns = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

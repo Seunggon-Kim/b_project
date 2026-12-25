@@ -13,10 +13,12 @@ const req = (q) => new Request(`https://x.test/stats/good_location${q}`);
 
 test('응답: 시즌 하나만 주고, 잘못된 시즌은 DB 에 묻지 않습니다', async () => {
   const seen = [];
-  const res = await goodLocation(req('?season=2025'), { MYSQL: db([[1, 'fb', 'even', 10, 3, 2]], seen) });
+  const res = await goodLocation(req('?season=2025'), { MYSQL: db([[1, 'fb', 'even', 10, 3, 2, 0.1]], seen) });
   const b = await res.json();
   assert.deepEqual([b.season, b.cols, b.rows.length], [2025, GOOD_LOCATION_COLS, 1]);
   assert.deepEqual(seen[0][1], [2025]);
+  // 옛 화면은 자리로 읽으므로 새 칸은 맨 끝에 둡니다.
+  assert.deepEqual(GOOD_LOCATION_COLS.slice(-2), ['n_great', 'loc_value']);
   for (const q of ['', '?season=25', '?season=all']) assert.equal((await goodLocation(req(q), { MYSQL: db([], seen) })).status, 400);
   assert.equal(seen.length, 1);
 });
@@ -45,6 +47,18 @@ test('칸 값: 묶음과 카운트로 더하고, 50구 미만은 비웁니다', 
   assert.equal(v.glbb, 80);
   assert.equal(v.glch, 100);
   assert.deepEqual([v.glsl, v.glah, v.glcu], [null, null, null]);
+});
+
+test('위치 가치: 공 100개당 득점이고, 200구 미만이거나 값이 빈 줄이 있으면 비웁니다', () => {
+  assert.deepEqual(plain(C.PGROUPS.pit.loc.slice(0, 3)), ['gln', 'gl', 'lv']);
+  const v = P.locValues([['fb', 'even', 150, 0, 0, 1.5], ['sl', 'ahead', 50, 0, 0, -0.5]]);
+  assert.equal(v.lv, 0.5);
+  assert.equal(P.locValues([['fb', 'even', 199, 0, 0, 1.5]]).lv, null);
+  for (const x of [null, undefined]) assert.equal(P.locValues([['fb', 'even', 150, 0, 0, 1.5], ['sl', 'even', 150, 0, 0, x]]).lv, null);
+  assert.equal(P.locValues([]).lv, null);
+  assert.equal(C.pdef('pit', 'lv').kind, 'f2');
+  // 리그 합은 0 이고 아주 작은 음수여도 -0.00 으로 보이지 않습니다.
+  assert.equal(C.fmt(P.locValues([['fb', 'even', 300, 0, 0, -1e-9]]).lv, 'f2'), '0.00');
 });
 
 test('선수 줄은 ID 로, 리그 줄은 모든 투수의 합으로 붙입니다', () => {

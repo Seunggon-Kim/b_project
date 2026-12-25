@@ -62,9 +62,12 @@ def test_skipped_seasons_and_columns():
     assert set(gs.SKIP) == {2016}
     assert gs.date_range(2025) == (20250000, 20260000)
     assert gs.date_range(2026) == (20260000, 20270000)      # 시즌 전체를 셉니다
-    ddl = (ROOT / "migration/mysql/good_location_season.sql").read_text(encoding="utf-8")
+    ddl = "".join((ROOT / "migration/mysql" / f).read_text(encoding="utf-8")
+                  for f in ("good_location_season.sql", "good_location_value.sql"))
     assert all("`%s`" % c in ddl for c in gs.COLS)
-    assert gs.table_rows(2025, {(1, "fb", "even"): [2, 0, 1]}) == [(2025, 1, "fb", "even", 2, 0, 1)]
+    assert gs.COLS[-1] == "loc_value"
+    k = (1, "fb", "even")
+    assert gs.table_rows(2025, {k: [2, 0, 1]}, {k: .12345678}) == [(2025,) + k + (2, 0, 1, .123457)]
 
 
 def test_article_map_matches_score():

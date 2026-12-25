@@ -856,7 +856,7 @@ CREATE TABLE `player_moves` (
   KEY `idx_player_moves_player` (`player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- GoodLOC% 집계(2026-12-24, migration/mysql/good_location_season.sql).
+-- GoodLOC% 와 위치 가치 집계(2026-12-24, migration/mysql/good_location_season.sql, good_location_value.sql).
 CREATE TABLE `good_location_season` (
   `season` SMALLINT NOT NULL,
   `pitcher_ID` INT UNSIGNED NOT NULL,
@@ -865,5 +865,6 @@ CREATE TABLE `good_location_season` (
   `n` INT NOT NULL,
   `n_good` INT NOT NULL,
   `n_great` INT NOT NULL,
+  `loc_value` DOUBLE,
   PRIMARY KEY (`season`, `pitcher_ID`, `pitch_group`, `count_state`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

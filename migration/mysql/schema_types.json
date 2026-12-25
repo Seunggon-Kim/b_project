@@ -2610,6 +2610,10 @@
    [
     "n_great",
     "int"
+   ],
+   [
+    "loc_value",
+    "double"
    ]
   ],
   "renumber": null

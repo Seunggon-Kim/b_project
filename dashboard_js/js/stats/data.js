@@ -193,7 +193,7 @@
     return { values: {}, errors: [{ what: 'WAR', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
   }
 
-  /** 좋은 위치 집계(/stats/good_location)를 { 투수 ID: [[구종 묶음, 카운트, 공, 1점, 2점], ...] } 로 받습니다. */
+  /** 좋은 위치 집계(/stats/good_location)를 { 투수 ID: [[구종 묶음, 카운트, 공, 1점, 2점, 위치 가치 합], ...] } 로 받습니다. */
   async function loadGoodLocation(base, season, opts) {
     const r = await getJson(`${base}/stats/good_location?season=${season}`, null, (opts || {}).fetch);
     if (r.ok && Array.isArray(r.data.rows)) {
