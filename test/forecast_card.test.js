@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ctx = vm.createContext({ console, URLSearchParams });
-for (const f of ['stats/forecast.js', 'player-analytics/forecast.js']) {
+for (const f of ['stats/columns.js', 'stats/forecast.js', 'stats/warforecast.js', 'player-analytics/forecast.js']) {
   vm.runInContext(readFileSync(`dashboard_js/js/${f}`, 'utf8'), ctx);
 }
 const F = ctx.TeamStats.forecast;
@@ -66,6 +66,40 @@ test('두 화면이 같은 한계 문구를 적습니다', () => {
   assert.deepEqual(plain(F.NOTES), plain(A.NOTES));
   assert.equal(F.helpText(), A.helpText());
   assert.match(F.NOTES[0], /74%, 2년 뒤 64%, 3년 뒤 58%/);
+});
+
+const WAR = A.UNITS.war;
+const warYear = (season, war) => ({ season, vol: 518.2, vol_lo: 350, vol_hi: 650, war, lo: war - 2.1, hi: war + 2.1, chance: 0.968 });
+const warCard = (forecast) => ({ base_season: 2026, note: null, forecast, comps: [],
+  history: [{ season: 2024, war: -0.6 }, { season: 2025, war: 2.5 }, { season: 2026, war: 3.94 }] });
+
+test('타석·WAR 카드: 값, 범위, 타석과 가능성', () => {
+  const html = A.bodyHtml(warCard([warYear(2027, 4.12), away(2028), warYear(2029, -0.02)]), WAR);
+  assert.ok(html.includes('<b>4.1</b><span class="pa-fc-range">2.0~6.2<br>518타석, 가능성 97%</span>'));
+  assert.ok(html.includes('<b class="pa-fc-away">군 복무</b>') && html.includes('<b>0.0</b>'));
+  assert.ok(html.includes('100타석 이상 들어섰을 때의 값이고, 가능성은 그럴 확률입니다.') && !html.includes('리그 평균'));
+  assert.ok(!html.includes('비슷했던'));
+});
+
+test('타석·WAR 그래프: 0 이 기준선이고 음수 시즌까지 담습니다', () => {
+  const svg = A.chartSvg(warCard([warYear(2027, 4.12), warYear(2028, 3.8), warYear(2029, 3.5)]), 800, WAR);
+  const labels = [...svg.matchAll(/text-anchor="end">(-?\d+)</g)].map((m) => Number(m[1]));
+  assert.deepEqual(labels, [-2, 0, 2, 4, 6, 8]);
+  assert.equal(count(svg, 'class="pa-fc-avg"'), 1);
+  assert.equal(count(svg, 'class="pa-fc-band"'), 1);
+  assert.ok(svg.includes('data-tip="2027년 예측\nWAR 4.1\n80% 구간 2.0~6.2\n518타석, 가능성 97%"') && !svg.includes('NaN'));
+  assert.ok(svg.includes('data-tip="2026년 기록\nWAR 3.9"'));
+});
+
+test('타석·WAR 도움말은 선수 통계와 같은 말입니다', () => {
+  assert.equal(A.helpText(WAR), ctx.TeamStats.warForecast.helpText());
+});
+
+test('화면 파일: 단추는 두 예측이 다 있을 때만 켭니다', () => {
+  const html = readFileSync('dashboard_js/pages/player-analytics.html', 'utf8');
+  assert.match(html, /<span class="pa-fc-seg hidden" id="pa-fc-seg">/);
+  assert.match(html, /seg\.classList\.toggle\('hidden', !both\)/);
+  assert.match(readFileSync('dashboard_js/js/api.js', 'utf8'), /\/war-forecast`/);
 });
 
 test('화면 파일: 자리와 스크립트, 퓨처스 보기에서 감추기', () => {

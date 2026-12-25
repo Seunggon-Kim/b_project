@@ -169,6 +169,18 @@
    "to": "table:war_constants"
   },
   {
+   "from": "table:batter_war_forecast",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:batter_war_forecast",
+   "to": "page:pages/player-stats.html"
+  },
+  {
+   "from": "table:batter_war_season",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
    "from": "table:batter_war_season",
    "to": "page:pages/player-stats.html"
   },
@@ -1197,6 +1209,7 @@
     "/players/:id/pitch_trend",
     "/players/:id/pitch_values",
     "/players/:id/usage",
+    "/players/:id/war-forecast",
     "/players/search",
     "/standings",
     "/stats/batter_values",
@@ -1228,7 +1241,8 @@
     "/stats/rolling",
     "/stats/seasons",
     "/stats/swing_take",
-    "/stats/war"
+    "/stats/war",
+    "/stats/war-forecast"
    ],
    "title": "선수 통계 - Bstats"
   },
@@ -1694,7 +1708,9 @@
   {
    "file": "src/routes/warforecast.js",
    "live": false,
-   "pages": [],
+   "pages": [
+    "pages/player-analytics.html"
+   ],
    "path": "/players/:id/war-forecast",
    "reads_all_tables": false,
    "tables": [
@@ -1990,7 +2006,9 @@
   {
    "file": "src/routes/warforecast.js",
    "live": false,
-   "pages": [],
+   "pages": [
+    "pages/player-stats.html"
+   ],
    "path": "/stats/war-forecast",
    "reads_all_tables": false,
    "tables": [
@@ -3011,7 +3029,10 @@
    "kind": "derived",
    "manual_note": null,
    "name": "batter_war_forecast",
-   "pages": [],
+   "pages": [
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
+   ],
    "routes": [
     "/players/:id/war-forecast",
     "/stats/war-forecast"
@@ -3039,6 +3060,7 @@
    "manual_note": null,
    "name": "batter_war_season",
    "pages": [
+    "pages/player-analytics.html",
     "pages/player-stats.html"
    ],
    "routes": [

@@ -200,11 +200,15 @@
 .pa-futures > #pa-fut-section { display: block; }
 .pa-futures > .detailed-stats-container:not(#pa-fut-section) { display: none; }
 .pa-fut-total td { font-weight: 700; border-top: 2px solid var(--border-color); }
-/* wRC+ 예측 카드(2026-12-25): 카드 줄 전체 폭입니다. 1군 성적의 예측이라 퓨처스 보기에서는 감춥니다. */
+/* 3년 예측 카드(2026-12-25): 카드 줄 전체 폭입니다. 1군 성적의 예측이라 퓨처스 보기에서는 감춥니다. */
 .pa-card--fc { grid-column: 1 / -1; }
 .pa-futures > .pa-card--fc { display: none; }
 .pa-card--fc .pa-card-tabs { align-items: center; }
 .pa-fc-tag { padding: 0 var(--sp-1); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.75rem; color: var(--text-muted); }
+.pa-fc-seg { display: inline-flex; gap: var(--sp-1); margin-left: var(--sp-3); }
+.pa-fc-seg.hidden { display: none; }
+.pa-fc-btn { padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.pa-fc-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 .pa-fc-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-8); margin-bottom: var(--sp-4); font-variant-numeric: tabular-nums; }
 .pa-fc-num { display: flex; align-items: baseline; gap: var(--sp-2); }
 .pa-fc-num b { font-size: 1.6rem; line-height: 1.2; }

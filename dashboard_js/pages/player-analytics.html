@@ -129,10 +129,11 @@
                     <div class="pa-card-body" id="pa-move-body"></div>
                 </div>
 
-                <!-- wRC+ 3년 예측 카드입니다(2026-12-25). 예측 대상 타자만 켭니다(setupForecastCard). -->
+                <!-- 3년 예측 카드입니다(2026-12-25). 예측 대상 타자만 켭니다(setupForecastCard). 단추는 두 예측이 다 있을 때만 나옵니다. -->
                 <div class="pa-card pa-card--fc hidden" id="pa-fc-card">
-                    <div class="pa-card-tabs"><span class="pa-card-tabs-left"><span class="pa-card-tab">wRC+ 예측</span>
-                        <button type="button" class="fc-help" id="pa-fc-help" aria-label="예측 설명" aria-describedby="pa-fc-help-text">?</button><span id="pa-fc-help-text" class="sr-only"></span></span><span class="pa-fc-tag hidden" id="pa-fc-tag"></span></div>
+                    <div class="pa-card-tabs"><span class="pa-card-tabs-left"><span class="pa-card-tab" id="pa-fc-title">wRC+ 예측</span>
+                        <button type="button" class="fc-help" id="pa-fc-help" aria-label="예측 설명" aria-describedby="pa-fc-help-text">?</button><span id="pa-fc-help-text" class="sr-only"></span>
+                        <span class="pa-fc-seg hidden" id="pa-fc-seg"><button type="button" class="pa-fc-btn" data-fc="wrc">wRC+</button><button type="button" class="pa-fc-btn" data-fc="war">타석·WAR</button></span></span><span class="pa-fc-tag hidden" id="pa-fc-tag"></span></div>
                     <div class="pa-card-body" id="pa-fc-body"></div>
                 </div>
 
@@ -991,14 +992,15 @@
             }));
         }
 
-        // ---- wRC+ 3년 예측 카드(2026-12-25) ----
+        // ---- 3년 예측 카드(2026-12-25): wRC+ 와 타석·WAR ----
         let fcToken = 0;
-        let fcLast = null;  // 마지막으로 그린 { data, w }
+        let fcLast = null;  // 마지막으로 그린 { data, unit, w }
+        let fcGot = {};     // 받은 예측 { wrc, war }
         function drawForecast() {
             const box = document.getElementById('pa-fc-chart');
             if (!fcLast || !box || !box.clientWidth) return;
             fcLast.w = box.clientWidth;
-            box.innerHTML = window.PlayerAnalytics.forecast.chartSvg(fcLast.data, fcLast.w);
+            box.innerHTML = window.PlayerAnalytics.forecast.chartSvg(fcLast.data, fcLast.w, fcLast.unit);
         }
         const fcObserver = new ResizeObserver(() => {
             const box = document.getElementById('pa-fc-chart');
@@ -1007,6 +1009,7 @@
         function hideForecast() {
             fcToken++;
             fcLast = null;
+            fcGot = {};
             fcObserver.disconnect();
             document.getElementById('pa-fc-card').classList.add('hidden');
             document.getElementById('pa-fc-body').innerHTML = '';
@@ -1014,20 +1017,38 @@
         /** 예측 대상이면 카드를 켭니다. 대상이 아니거나 못 받으면 카드가 나오지 않습니다. */
         async function setupForecastCard(playerId) {
             const token = ++fcToken;
-            const data = await API.getPlayerForecast(playerId);
-            if (token !== fcToken || !data) return;
+            const [wrc, war] = await Promise.all([API.getPlayerForecast(playerId), API.getPlayerWarForecast(playerId)]);
+            if (token !== fcToken || !(wrc || war)) return;
+            fcGot = { wrc, war };
+            showForecast(wrc ? 'wrc' : 'war');
+        }
+        /** 받은 예측 가운데 하나를 보입니다. key 는 'wrc' 또는 'war' 입니다. */
+        function showForecast(key) {
+            const data = fcGot[key], unit = window.PlayerAnalytics.forecast.UNITS[key], both = !!(fcGot.wrc && fcGot.war);
+            fcObserver.disconnect();
+            document.getElementById('pa-fc-title').textContent = both ? '예측' : unit.tab;
+            const seg = document.getElementById('pa-fc-seg');
+            seg.classList.toggle('hidden', !both);
+            seg.querySelectorAll('[data-fc]').forEach(b => {
+                b.classList.toggle('active', b.dataset.fc === key);
+                b.setAttribute('aria-pressed', String(b.dataset.fc === key));
+            });
             const tag = document.getElementById('pa-fc-tag');
             tag.textContent = data.note || '';
             tag.classList.toggle('hidden', !data.note);
-            const help = window.PlayerAnalytics.forecast.helpText();
+            const help = window.PlayerAnalytics.forecast.helpText(unit);
             document.getElementById('pa-fc-help').dataset.tip = help;
             document.getElementById('pa-fc-help-text').textContent = help;
-            document.getElementById('pa-fc-body').innerHTML = window.PlayerAnalytics.forecast.bodyHtml(data);
+            document.getElementById('pa-fc-body').innerHTML = window.PlayerAnalytics.forecast.bodyHtml(data, unit);
             document.getElementById('pa-fc-card').classList.remove('hidden');
-            fcLast = { data, w: 0 };
+            fcLast = { data, unit, w: 0 };
             drawForecast();
             fcObserver.observe(document.getElementById('pa-fc-chart'));
         }
+        document.getElementById('pa-fc-seg').addEventListener('click', e => {
+            const b = e.target.closest('[data-fc]');
+            if (b && !b.classList.contains('active')) showForecast(b.dataset.fc);
+        });
 
         // ---- 퓨처스(2군) 보기(2026-12-24) ----
         // Standard 제목 오른쪽 단추로 바꿉니다. 1군 구역은 늦게 온 응답이 hidden 을 풀기도 해서
@@ -1274,7 +1295,7 @@
                 if (isPitcher) hideBatPctCard(); else setupBatPctCard(player, playerId);
                 // 타자 Standard·Advanced 표(1군 타자만).
                 if (!isPitcher) setupBatTables(player, playerId);
-                // wRC+ 예측(예측 대상 타자만).
+                // 3년 예측(예측 대상 타자만).
                 if (!isPitcher) setupForecastCard(playerId);
                 // Standard 표의 퓨처스 보기.
                 setupFutures(player, playerId, isPitcher ? 'pitcher' : 'batter');
