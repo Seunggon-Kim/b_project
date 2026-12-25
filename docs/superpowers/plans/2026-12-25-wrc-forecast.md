@@ -39,11 +39,11 @@
 
 ## 미리 확인한 것
 
-이 계획의 코드는 2026-12-25 에 저장소 밖 사본에서 먼저 돌려 봤습니다. 작업마다 커밋을 나눠 쌓으면서 그 단계의 테스트가 통과하는지 봤고, 마지막에 전체 테스트(JS 657개, Python 1,164개 통과·2개 건너뜀)가 통과했습니다.
+이 계획의 코드는 2026-12-25 에 저장소 밖 사본에서 먼저 돌려 봤습니다. 작업마다 커밋을 나눠 쌓으면서 그 단계의 테스트가 통과하는지 봤고, 마지막에 전체 테스트(JS 658개, Python 1,164개 통과·2개 건너뜀)가 통과했습니다.
 
 - 실제 자료로 155명 465줄이 나왔습니다. 계산은 1초가 안 걸리고, 시험 때의 계산과 가장 큰 차이는 0.05점(반올림)입니다.
 - 80% 예측 구간은 앞선 해의 오차로 폭을 정해 다음 해에 대 보니 79~81%가 들었습니다.
-- 화면은 운영 API 를 읽는 미리보기로 밝은 화면, 다크 화면, 휴대폰 폭을 봤습니다. 화면 오류와 가로 넘침은 없었습니다.
+- 화면은 운영 API 를 읽는 미리보기로 밝은 화면, 다크 화면, 휴대폰 폭을 봤습니다. 화면 오류와 가로 넘침은 없었습니다. evan 이 미리보기를 보고 고쳐 달라고 한 것(여백, 비슷했던 타자의 링크와 wRC+, 긴 설명을 도움말로)도 들어 있습니다.
 - 병역 표는 공개되는 길이 없습니다. 주간 작업은 표를 첨부 파일로 올리지 않고, 데이터 탐색과 빅쿼리 복사에서 뺐습니다.
 
 아직 돌려 보지 않은 것은 운영 DDL, 병역 입력(`military.py` 의 검사와 `--apply`), 주간 워크플로, Worker·Pages 배포, `after.py` 입니다.
@@ -1669,13 +1669,15 @@ test("병역에서 나가는 것은 '군 복무'와 '미필' 두 표시뿐입니
   for (const sql of [LIST_SQL, ONE_SQL]) assert.doesNotMatch(sql, /source_|m\.checked|m\.\*/);
 });
 
-test('한 선수: 기록, 예측, 비슷했던 타자의 이름', async () => {
+test('한 선수: 기록, 예측, 비슷했던 타자의 이름과 그해 wRC+', async () => {
   const res = await one({ rows: three(1), history: [{ season: 2025, wrc: 110.2 }, { season: 2026, wrc: 131.26 }],
-    names: [{ player_id: '8', player_name: '나타자' }, { player_id: '7', player_name: '가타자' }] });
+    names: [{ player_id: '8', player_name: '나타자', season: null, wrc: null }, { player_id: '7', player_name: '가타자', season: 2014, wrc: 99 },
+      { player_id: '7', player_name: '가타자', season: 2015, wrc: 142.6 }] });
   assert.equal(res.status, 200);
   const b = await res.json();
   assert.deepEqual([b.player_id, b.base_season, b.forecast.length, b.history.length], [1, 2026, 3, 2]);
-  assert.deepEqual(b.comps, [{ player_id: 7, name: '가타자', season: 2015 }, { player_id: 8, name: '나타자', season: 2012 }]);
+  assert.deepEqual(b.comps, [{ player_id: 7, name: '가타자', season: 2015, wrc: 142.6 },
+    { player_id: 8, name: '나타자', season: 2012, wrc: null }]);
 });
 
 test('대상이 아니면 빈 목록, 없는 선수는 404, DB 오류는 503', async () => {
@@ -1856,14 +1858,20 @@ export async function forecastList(request, env) {
   }
 }
 
-/** 비슷했던 타자의 [선수, 시즌]에 이름을 붙입니다. */
+/** 비슷했던 타자의 [선수, 시즌]에 이름과 그해 wRC+ 를 붙입니다. */
 async function withNames(db, comps) {
   if (!comps.length) return [];
   const { results } = await db.prepare(
-    `SELECT player_id, player_name FROM players WHERE player_id IN (${comps.map(() => '?').join(',')})`,
+    `SELECT p.player_id, p.player_name, w.season, w.wRC_half AS wrc FROM players p
+     LEFT JOIN wrc_plus_comparison w ON w.batter_ID = p.player_id WHERE p.player_id IN (${comps.map(() => '?').join(',')})`,
   ).bind(...comps.map((c) => c[0])).all();
-  const names = new Map((results || []).map((r) => [Number(r.player_id), r.player_name]));
-  return comps.filter((c) => names.has(c[0])).map(([id, season]) => ({ player_id: id, name: names.get(id), season }));
+  const names = new Map(), wrc = new Map();
+  for (const r of results || []) {
+    names.set(Number(r.player_id), r.player_name);
+    wrc.set(`${r.player_id}:${r.season}`, num(r.wrc));
+  }
+  return comps.filter((c) => names.has(c[0]))
+    .map(([id, season]) => ({ player_id: id, name: names.get(id), season, wrc: wrc.get(`${id}:${season}`) ?? null }));
 }
 
 export async function playerForecast(request, env, ctx, params) {
@@ -1912,14 +1920,14 @@ git commit -m "feat(forecast): forecast API" -m "Co-Authored-By: Claude Opus 5.6
 
 **Files:**
 - Create: `dashboard_js/js/stats/forecast.js`
-- Modify: `dashboard_js/css/stats.css`, `dashboard_js/js/player-stats/page.js`, `dashboard_js/js/stats/table.js`, `dashboard_js/pages/player-stats.html`
+- Modify: `dashboard_js/css/stats.css`, `dashboard_js/css/style.css`, `dashboard_js/js/player-stats/page.js`, `dashboard_js/js/stats/table.js`, `dashboard_js/pages/player-stats.html`
 - Test: `test/forecast_stats.test.js`
 
 **Interfaces:**
 - Consumes: Task 5 의 `loadForecast`.
-- Produces: `TeamStats.forecast` 의 `NOTES`, `keys()`, `def(key, base)`, `rows(data)`, `title(st, base, n)`.
+- Produces: `TeamStats.forecast` 의 `NOTES`, `helpText()`, `keys()`, `def(key, base)`, `rows(data)`, `title(st, base, n)`, 공용 단추 모양 `.fc-help`(`css/style.css`).
 
-타격 탭에 '예측' 묶음을 더합니다. 이 보기에서는 팀과 포지션 고르기만 보입니다.
+타격 탭에 '예측' 묶음을 더합니다. 이 보기에서는 팀과 포지션 고르기만 보입니다. 긴 설명은 제목 옆 ? 단추의 도움말(`js/chart-tip.js`)에 담습니다.
 
 - [ ] **Step 1: 실패하는 테스트 쓰기**
 
@@ -1989,7 +1997,10 @@ test('화면 파일: 단추와 감출 자리, 스크립트 순서', () => {
   const html = readFileSync('dashboard_js/pages/player-stats.html', 'utf8');
   assert.match(html, /data-group="fc" id="group-fc"/);
   assert.match(html, /id="season-group"/);
-  assert.match(html, /id="fc-note"[^>]*hidden/);
+  // 설명은 표 아래에 늘어놓지 않고 제목 옆 도움말에 담습니다. 툴팁은 선수 분석과 같은 chart-tip.js 입니다.
+  assert.doesNotMatch(html, /fc-note/);
+  assert.match(html, /id="ts-title">[^<]*<\/h3>\s*<button type="button" class="fc-help" id="fc-help" aria-label="예측 설명" aria-describedby="fc-help-text" hidden>/);
+  assert.match(html, /js\/chart-tip\.js/);
   assert.ok(html.indexOf('js/stats/forecast.js') < html.indexOf('js/player-stats/page.js'));
 });
 ````
@@ -2005,7 +2016,7 @@ Expected: FAIL. `stats/forecast.js` 가 없어 실패
 
 ````diff
 diff --git a/dashboard_js/css/stats.css b/dashboard_js/css/stats.css
-index d82edc0..da64e4a 100644
+index d82edc0..eca9f0e 100644
 --- a/dashboard_js/css/stats.css
 +++ b/dashboard_js/css/stats.css
 @@ -125,6 +125,11 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
@@ -2013,7 +2024,7 @@ index d82edc0..da64e4a 100644
  .ts-empty { margin: 0 0 var(--sp-2); font-size: 0.9rem; }
  .ts-note { margin: var(--sp-2) 0 0; font-size: 0.85rem; }
 +/* 예측 묶음(2026-12-25): 값 옆의 범위, '군 복무' 칸, 이름 옆 '미필' 표시 */
-+.fc-note span { display: block; }
++.ts-head { display: flex; align-items: baseline; min-width: 0; }
 +.ts-table .fc-cell { white-space: nowrap; }
 +.fc-range, .fc-away { color: var(--text-muted); font-size: 0.8rem; }
 +.fc-tag { margin-left: var(--sp-1); padding: 0 var(--sp-1); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.72rem; color: var(--text-muted); }
@@ -2022,11 +2033,30 @@ index d82edc0..da64e4a 100644
  .rl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
 ````
 
+`dashboard_js/css/style.css` (고침)
+
+````diff
+diff --git a/dashboard_js/css/style.css b/dashboard_js/css/style.css
+index 4ba6b26..23f1e79 100644
+--- a/dashboard_js/css/style.css
++++ b/dashboard_js/css/style.css
+@@ -1628,6 +1628,9 @@ h4 {
+     text-decoration: underline;
+     text-underline-offset: 2px;
+ }
++/* wRC+ 예측 제목 옆 ? 단추(선수 분석 카드, 선수 통계 예측 보기). 설명은 js/chart-tip.js 가 보여 줍니다. */
++.fc-help { margin-left: var(--sp-1); flex: none; width: 1.15rem; height: 1.15rem; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1; cursor: help; }
++.fc-help[hidden] { display: none; }
+ /* 개인 순위 이름 링크: .lr-name(flex:1·말줄임) 레이아웃·기본색 유지 */
+ a.lr-name.player-link {
+     color: var(--text-primary);
+````
+
 `dashboard_js/js/player-stats/page.js` (고침)
 
 ````diff
 diff --git a/dashboard_js/js/player-stats/page.js b/dashboard_js/js/player-stats/page.js
-index 11705d1..a68d781 100644
+index 11705d1..474c4da 100644
 --- a/dashboard_js/js/player-stats/page.js
 +++ b/dashboard_js/js/player-stats/page.js
 @@ -17,7 +17,8 @@
@@ -2125,7 +2155,7 @@ index 11705d1..a68d781 100644
        Object.assign(tbl, addLoc(tbl, lc && lc.values));
      }
      $('ts-note').hidden = !(needWar(st) && keysNow().includes('war'));
-+    $('fc-note').hidden = st.group !== 'fc';
++    $('fc-help').hidden = st.group !== 'fc';
 +    if (st.group === 'fc') {
 +      renderForecastGroup(alerts);
 +      renderAlerts(alerts);
@@ -2164,7 +2194,7 @@ index 11705d1..a68d781 100644
 +      $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다.</p>')
 +        + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids, page: { size: st.size, index: st.page } });
 +    }
-+    $('fc-note').innerHTML = B.NOTES.map(n => `<span>${esc(n)}</span>`).join('');
++    $('fc-help').dataset.tip = $('fc-help-text').textContent = B.helpText();
 +    setPager(rows.length ? pagerHtml(pg, rows.length, st.size) : '');
 +  }
 +
@@ -2251,7 +2281,10 @@ index 11705d1..a68d781 100644
     return `타자 wRC+ 예측 (${parts.join(', ')})`;
   }
 
-  const api = { NOTES, keys, def, rows, title };
+  /** 제목 옆 ? 단추의 도움말입니다(js/chart-tip.js: 첫 줄이 제목). */
+  function helpText() { return ['예측 읽는 법'].concat(NOTES).join('\n'); }
+
+  const api = { NOTES, keys, def, rows, title, helpText };
   TS.forecast = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2295,7 +2328,7 @@ index b5c8a38..62aa26a 100644
 
 ````diff
 diff --git a/dashboard_js/pages/player-stats.html b/dashboard_js/pages/player-stats.html
-index 6b3790d..2a79aba 100644
+index 6b3790d..670433d 100644
 --- a/dashboard_js/pages/player-stats.html
 +++ b/dashboard_js/pages/player-stats.html
 @@ -62,6 +62,7 @@
@@ -2315,15 +2348,27 @@ index 6b3790d..2a79aba 100644
                      <label for="season-select"><strong>시즌</strong></label>
                      <select id="season-select" class="input" style="max-width:120px;">
                          <option value="">불러오는 중…</option>
-@@ -218,6 +219,7 @@
-                 <div class="card-body">
-                     <div id="ts-table"></div>
-                     <p id="ts-note" class="text-muted ts-note" hidden>WAR 은 수비 제외 값입니다.</p>
-+                    <p id="fc-note" class="text-muted ts-note fc-note" hidden></p>
-                     <div id="ts-pager" class="ts-pager"></div>
-                 </div>
-             </div>
-@@ -234,6 +236,7 @@
+@@ -208,7 +209,10 @@
+         <section>
+             <div class="card ts-card">
+                 <div class="card-header">
+-                    <h3 class="card-title" id="ts-title">타자</h3>
++                    <div class="ts-head">
++                        <h3 class="card-title" id="ts-title">타자</h3>
++                        <button type="button" class="fc-help" id="fc-help" aria-label="예측 설명" aria-describedby="fc-help-text" hidden>?</button><span id="fc-help-text" class="sr-only" hidden></span>
++                    </div>
+                     <div class="ts-actions">
+                         <!-- 위쪽 쪽 넘기기: 아래 쪽 넘기기와 같은 내용입니다(evan 26-12-20). -->
+                         <div id="ts-pager-top" class="ts-pager ts-pager-top"></div>
+@@ -226,6 +230,7 @@
+ 
+     <script src="../js/api.js"></script>
+     <script src="../js/components.js"></script>
++    <script src="../js/chart-tip.js"></script>
+     <script src="../js/stats/metrics.js"></script>
+     <script src="../js/stats/columns.js"></script>
+     <script src="../js/stats/data.js"></script>
+@@ -234,6 +239,7 @@
      <script src="../js/stats/pctboard.js"></script>
      <script src="../js/stats/rollboard.js"></script>
      <script src="../js/stats/swtake.js"></script>
@@ -2341,7 +2386,7 @@ Expected: JS 651개 통과
 - [ ] **Step 5: Commit**
 
 ```bash
-git add dashboard_js/css/stats.css dashboard_js/js/player-stats/page.js dashboard_js/js/stats/forecast.js dashboard_js/js/stats/table.js dashboard_js/pages/player-stats.html test/forecast_stats.test.js
+git add dashboard_js/css/stats.css dashboard_js/css/style.css dashboard_js/js/player-stats/page.js dashboard_js/js/stats/forecast.js dashboard_js/js/stats/table.js dashboard_js/pages/player-stats.html test/forecast_stats.test.js
 git commit -m "feat(stats): forecast view in player stats" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 ```
 
@@ -2354,10 +2399,10 @@ git commit -m "feat(stats): forecast view in player stats" -m "Co-Authored-By: C
 - Test: `test/forecast_card.test.js`
 
 **Interfaces:**
-- Consumes: Task 5 의 `GET /players/:id/forecast`, Task 6 의 `NOTES`(같은 문구인지 테스트가 견줌).
+- Consumes: Task 5 의 `GET /players/:id/forecast`, Task 6 의 `NOTES`·`helpText()`(같은 문구인지 테스트가 견줌)와 `.fc-help`.
 - Produces: `PlayerAnalytics.forecast`, `api.getPlayerForecast(id)`.
 
-Percentile Rankings 카드 아래에 둡니다. 대상이 아닌 선수와 퓨처스 보기에서는 나오지 않습니다.
+Percentile Rankings 카드 아래에 둡니다. 대상이 아닌 선수와 퓨처스 보기에서는 나오지 않습니다. 비슷했던 타자는 이름에 링크를 걸고 그해 wRC+ 를 적습니다.
 
 - [ ] **Step 1: 실패하는 테스트 쓰기**
 
@@ -2385,7 +2430,7 @@ const BACK = [away(2027), away(2028), year(2029, 101)];
 
 const card = (forecast, history) => ({ base_season: 2026, note: null, forecast,
   history: history || [{ season: 2022, wrc: 80 }, { season: 2023, wrc: 95 }, { season: 2025, wrc: 110 }, { season: 2026, wrc: 131 }],
-  comps: [{ player_id: 7, name: '가<타자', season: 2015 }] });
+  comps: [{ player_id: 7, name: '가<타자', season: 2015, wrc: 142.6 }, { player_id: 8, name: '나타자', season: 2012, wrc: null }] });
 const count = (s, w) => s.split(w).length - 1;
 
 test('그래프: 빈 시즌에서 기록 선이 끊기고 예측은 마지막 기록에서 이어집니다', () => {
@@ -2416,11 +2461,21 @@ test('카드: 값과 범위, 군 복무, 비슷했던 타자', () => {
   const html = A.bodyHtml(card(BACK));
   assert.equal(count(html, '<b class="pa-fc-away">군 복무</b>'), 2);
   assert.ok(html.includes('<b>101</b><span class="pa-fc-range">71~131</span>'));
-  assert.ok(html.includes('<a class="player-link" href="player-analytics?id=7">가&lt;타자</a> 2015년'));
+  assert.ok(html.includes('<a class="player-link" href="player-analytics?id=7">가&lt;타자</a> 2015년 <span>wRC+ 143</span></li>'));
+  assert.ok(html.includes('>나타자</a> 2012년</li>'));
+});
+
+test('긴 설명은 카드에 늘어놓지 않고 제목 옆 도움말에 담습니다', () => {
+  const html = A.bodyHtml(card(PLAIN));
+  A.NOTES.forEach(n => assert.ok(!html.includes(n)));
+  assert.deepEqual(A.helpText().split('\n'), ['예측 읽는 법', ...A.NOTES]);
+  const page = readFileSync('dashboard_js/pages/player-analytics.html', 'utf8');
+  assert.match(page, /<button type="button" class="fc-help" id="pa-fc-help" aria-label="예측 설명" aria-describedby="pa-fc-help-text">/);
 });
 
 test('두 화면이 같은 한계 문구를 적습니다', () => {
   assert.deepEqual(plain(F.NOTES), plain(A.NOTES));
+  assert.equal(F.helpText(), A.helpText());
   assert.match(F.NOTES[0], /74%, 2년 뒤 64%, 3년 뒤 58%/);
 });
 
@@ -2444,10 +2499,10 @@ Expected: FAIL. `player-analytics/forecast.js` 가 없어 실패
 
 ````diff
 diff --git a/dashboard_js/css/player-analytics.css b/dashboard_js/css/player-analytics.css
-index 38ef688..70bd744 100644
+index 38ef688..0585c85 100644
 --- a/dashboard_js/css/player-analytics.css
 +++ b/dashboard_js/css/player-analytics.css
-@@ -200,6 +200,30 @@
+@@ -200,6 +200,32 @@
  .pa-futures > #pa-fut-section { display: block; }
  .pa-futures > .detailed-stats-container:not(#pa-fut-section) { display: none; }
  .pa-fut-total td { font-weight: 700; border-top: 2px solid var(--border-color); }
@@ -2456,7 +2511,7 @@ index 38ef688..70bd744 100644
 +.pa-futures > .pa-card--fc { display: none; }
 +.pa-card--fc .pa-card-tabs { align-items: center; }
 +.pa-fc-tag { padding: 0 var(--sp-1); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.75rem; color: var(--text-muted); }
-+.pa-fc-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-8); margin-bottom: var(--sp-2); font-variant-numeric: tabular-nums; }
++.pa-fc-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-8); margin-bottom: var(--sp-4); font-variant-numeric: tabular-nums; }
 +.pa-fc-num { display: flex; align-items: baseline; gap: var(--sp-2); }
 +.pa-fc-num b { font-size: 1.6rem; line-height: 1.2; }
 +.pa-fc-num b.pa-fc-away { font-size: 1rem; color: var(--text-muted); }
@@ -2472,9 +2527,11 @@ index 38ef688..70bd744 100644
 +.pa-fc-dash { stroke-dasharray: 5 4; }
 +.pa-fc-pt { fill: var(--primary); stroke: var(--bg-secondary); stroke-width: 1.5; }
 +.pa-fc-pt--new { fill: var(--bg-secondary); stroke: var(--primary); stroke-width: 2; }
-+.pa-fc-comps { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: var(--sp-2) 0; font-size: 0.9rem; }
++.pa-fc-comps { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: var(--sp-3) 0 0; font-size: 0.9rem; }
 +.pa-fc-comps ul { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: 0; padding: 0; list-style: none; color: var(--text-muted); }
-+.pa-fc-note { margin: var(--sp-1) 0 0; font-size: 0.8rem; color: var(--text-muted); }
++.pa-fc-comps .player-link { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
++.pa-fc-comps li span { color: var(--text-primary); }
++.pa-fc-note { margin: var(--sp-4) 0 0; font-size: 0.8rem; color: var(--text-muted); }
  /* 시즌이 많아도 통산 줄까지 보이게 공용 표의 높이 제한(800px)을 풉니다. */
  #pa-fut-content .table-container { max-height: none; }
  
@@ -2594,14 +2651,17 @@ index 7ac3ae9..4305c39 100644
   function bodyHtml(data) {
     const nums = data.forecast.map(f => `<div class="pa-fc-num"><span class="pa-fc-year">${f.season}</span>`
       + (f.note ? `<b class="pa-fc-away">${esc(f.note)}</b>` : `<b>${Math.round(f.wrc)}</b><span class="pa-fc-range">${range(f)}</span>`) + '</div>').join('');
-    const comps = (data.comps || []).map(c => `<li><a class="player-link" href="player-analytics?id=${encodeURIComponent(c.player_id)}">${esc(c.name)}</a> ${c.season}년</li>`).join('');
+    const comps = (data.comps || []).map(c => `<li><a class="player-link" href="player-analytics?id=${encodeURIComponent(c.player_id)}">${esc(c.name)}</a> ${c.season}년`
+      + (c.wrc === null || c.wrc === undefined ? '' : ` <span>wRC+ ${Math.round(c.wrc)}</span>`) + '</li>').join('');
     return `<div class="pa-fc-nums">${nums}</div><div id="pa-fc-chart"></div>`
       + '<p class="pa-fc-note">실선은 기록, 점선은 예측, 옅은 띠는 80% 예측 구간입니다. 100은 리그 평균입니다.</p>'
-      + (comps ? `<div class="pa-fc-comps"><b>비슷했던 타자</b><ul>${comps}</ul></div>` : '')
-      + NOTES.map(n => `<p class="pa-fc-note">${n}</p>`).join('');
+      + (comps ? `<div class="pa-fc-comps"><b>비슷했던 타자</b><ul>${comps}</ul></div>` : '');
   }
 
-  PA.forecast = { NOTES, runs, ticks, chartSvg, bodyHtml };
+  /** 제목 옆 ? 단추의 도움말입니다(js/chart-tip.js: 첫 줄이 제목). */
+  function helpText() { return ['예측 읽는 법'].concat(NOTES).join('\n'); }
+
+  PA.forecast = { NOTES, runs, ticks, chartSvg, bodyHtml, helpText };
 })(typeof window !== 'undefined' ? window : globalThis);
 ````
 
@@ -2609,23 +2669,24 @@ index 7ac3ae9..4305c39 100644
 
 ````diff
 diff --git a/dashboard_js/pages/player-analytics.html b/dashboard_js/pages/player-analytics.html
-index edbb52f..925c62c 100644
+index edbb52f..b4e0813 100644
 --- a/dashboard_js/pages/player-analytics.html
 +++ b/dashboard_js/pages/player-analytics.html
-@@ -129,6 +129,12 @@
+@@ -129,6 +129,13 @@
                      <div class="pa-card-body" id="pa-move-body"></div>
                  </div>
  
 +                <!-- wRC+ 3년 예측 카드입니다(2026-12-25). 예측 대상 타자만 켭니다(setupForecastCard). -->
 +                <div class="pa-card pa-card--fc hidden" id="pa-fc-card">
-+                    <div class="pa-card-tabs"><span class="pa-card-tab">wRC+ 예측</span><span class="pa-fc-tag hidden" id="pa-fc-tag"></span></div>
++                    <div class="pa-card-tabs"><span class="pa-card-tabs-left"><span class="pa-card-tab">wRC+ 예측</span>
++                        <button type="button" class="fc-help" id="pa-fc-help" aria-label="예측 설명" aria-describedby="pa-fc-help-text">?</button><span id="pa-fc-help-text" class="sr-only"></span></span><span class="pa-fc-tag hidden" id="pa-fc-tag"></span></div>
 +                    <div class="pa-card-body" id="pa-fc-body"></div>
 +                </div>
 +
                  <!-- 퓨처스(2군) Standard 표(Savant 마이너리그 표 모양, 2026-12-24). 카드 줄에 pa-futures 가 붙으면
                       이 구역만 보이고 아래 1군 구역은 CSS 로 감춥니다(player-analytics.css). -->
                  <div id="pa-fut-section" class="detailed-stats-container">
-@@ -277,6 +283,7 @@
+@@ -277,6 +284,7 @@
      <script src="../js/player-analytics/rolling.js"></script>
      <script src="../js/player-analytics/battables.js"></script>
      <script src="../js/player-analytics/futtables.js"></script>
@@ -2633,7 +2694,7 @@ index edbb52f..925c62c 100644
      <script src="../js/player-analytics/movement.js"></script>
      <script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js"></script>
      <script src="https://cdn.jsdelivr.net/npm/d3-contour@4/dist/d3-contour.min.js"></script>
-@@ -983,6 +990,41 @@
+@@ -983,6 +991,44 @@
              }));
          }
  
@@ -2665,6 +2726,9 @@ index edbb52f..925c62c 100644
 +            const tag = document.getElementById('pa-fc-tag');
 +            tag.textContent = data.note || '';
 +            tag.classList.toggle('hidden', !data.note);
++            const help = window.PlayerAnalytics.forecast.helpText();
++            document.getElementById('pa-fc-help').dataset.tip = help;
++            document.getElementById('pa-fc-help-text').textContent = help;
 +            document.getElementById('pa-fc-body').innerHTML = window.PlayerAnalytics.forecast.bodyHtml(data);
 +            document.getElementById('pa-fc-card').classList.remove('hidden');
 +            fcLast = { data, w: 0 };
@@ -2675,7 +2739,7 @@ index edbb52f..925c62c 100644
          // ---- 퓨처스(2군) 보기(2026-12-24) ----
          // Standard 제목 오른쪽 단추로 바꿉니다. 1군 구역은 늦게 온 응답이 hidden 을 풀기도 해서
          // 구역마다 감추지 않고 카드 줄의 pa-futures 클래스 하나로 감춥니다.
-@@ -1157,6 +1199,7 @@
+@@ -1157,6 +1203,7 @@
              hideMovementCard();
              hideBatPctCard();
              hideFutures();
@@ -2683,7 +2747,7 @@ index edbb52f..925c62c 100644
              hideBatTables();
              headerBar.innerHTML = '';
              cardDiv.innerHTML = createLoadingSpinner();
-@@ -1227,6 +1270,8 @@
+@@ -1227,6 +1274,8 @@
                  if (isPitcher) hideBatPctCard(); else setupBatPctCard(player, playerId);
                  // 타자 Standard·Advanced 표(1군 타자만).
                  if (!isPitcher) setupBatTables(player, playerId);
@@ -2703,7 +2767,7 @@ PYTHONUTF8=1 py scripts/build_lineage.py
 - [ ] **Step 4: 통과하는지 보기**
 
 Run: `npm test`
-Expected: JS 657개 통과
+Expected: JS 658개 통과
 
 - [ ] **Step 5: Commit**
 
@@ -2728,7 +2792,7 @@ for i in 0 1 2; do a=(); for k in "${!T[@]}"; do [ $((k%3)) = $i ] && a+=("${T[$
 for p in "${pid[@]}"; do wait $p || echo FAIL; done; grep -hE "passed|failed|^ℹ (pass|fail)" /tmp/js.txt /tmp/py?.txt
 ```
 
-Expected: `FAIL` 이 없고 JS 657개, Python 1,164개 통과·2개 건너뜀입니다.
+Expected: `FAIL` 이 없고 JS 658개, Python 1,164개 통과·2개 건너뜀입니다.
 
 - [ ] **Step 2: 실제 자료로 계산해 기준값과 견주기**
 
@@ -2762,6 +2826,8 @@ KBO_DB=C:/tmp/forecast_check/verify.db PYTHONUTF8=1 py forecast/build_wrc_foreca
 Expected: `반영 완료: 465줄` 이고 `<- 다름` 이 없습니다.
 
 - [ ] **Step 3: 미리보기**
+
+직접 보며 고칠 때는 `node C:/tmp/forecast_check/preview.mjs`(파일의 `R` 을 작업 폴더로 바꿈)로 http://127.0.0.1:8795 를 엽니다. 저장하면 새로 고쳐지고, 운영 API 는 읽기만 합니다.
 
 `C:/tmp/zips/pvfc.mjs` 의 `R` 을 `C:/tmp/b_project_weekly` 로 바꿔 `node C:/tmp/zips/pvfc.mjs light`, `node C:/tmp/zips/pvfc.mjs dark` 를 차례로 돌립니다. 테스트와 동시에 돌리면 느려져 카드가 빈 채로 찍힙니다.
 Expected: 줄마다 `준비 true`, `오류 []` 이고, 끝나면 9560·9561 포트가 닫혀 있습니다. 그림을 바탕화면 폴더와 대화창에 보이고 evan 확인을 받습니다.
