@@ -99,6 +99,7 @@
    * 줄 하나입니다. at 은 정렬한 전체 줄에서의 자리(0부터)와 줄 수 { i, n } 입니다.
    * opt.shadeSorted 면 정렬한 칸을 위에서부터 빨간 농도로, opt.heat(줄, 칸) 이 -1~1 을 주면
    * 그 칸을 빨강(+)·파랑(-)으로 칠합니다(선수 통계 구종 묶음, Savant 모양, 2026-12-19).
+   * 데이터 칸 정의에 html(줄) 이 있으면 값 대신 그 HTML 을 씁니다(예측 범위, 2026-12-25). cls 는 칸 클래스입니다.
    * 앞 칸에 html(줄) 이 있으면 그 HTML 을 그대로 씁니다(사진·로고·구종 배지, 부르는 쪽이 이스케이프).
    * 칸 정의·묶음 머리글에 sep 이 있으면 그 칸 왼쪽에 세로선(ts-sep)을 긋습니다(Swing/Take 존 구분, 2026-12-21).
    */
@@ -123,6 +124,7 @@
       if (c.index && !isLeague) k.push(indexClass(v, c.index));
       if ((c.kind === 'signed0' || c.kind === 'signed1') && !missing(v)) k.push(v > 0 ? 'ts-pos' : v < 0 ? 'ts-neg' : '');
       if (c.sep) k.push('ts-sep');
+      if (c.cls) k.push(c.cls);
       const cl = k.filter(Boolean).join(' ');
       let st = '';
       const ht = !isLeague && opt.heat && !missing(v) ? opt.heat(r, c) : null;
@@ -130,7 +132,7 @@
       else if (!isLeague && opt.shadeSorted && at && opt.sort && opt.sort.key === c.key && !missing(v)) {
         st = bg(HOT, 0.85 * (at.n > 1 ? 1 - at.i / (at.n - 1) : 1));
       }
-      h += `<td${cl ? ` class="${cl}"` : ''}${st}>${esc(C().fmt(v, c.kind))}</td>`;
+      h += `<td${cl ? ` class="${cl}"` : ''}${st}>${c.html && !isLeague ? c.html(r) : esc(C().fmt(v, c.kind))}</td>`;
     }
     return h + '</tr>';
   }

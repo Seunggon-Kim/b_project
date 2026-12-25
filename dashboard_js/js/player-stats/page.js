@@ -17,7 +17,8 @@
   // 'pct' 는 백분위 묶음(Savant Percentile Rankings 순위표, js/stats/pctboard.js, 2026-12-20)입니다.
   // 'roll' 은 롤링 묶음(Savant Rolling Windows 순위표, js/stats/rollboard.js, 2026-12-20)입니다.
   // 'swtk' 는 Swing/Take 묶음(Savant Swing/Take 순위표, js/stats/swtake.js, 2026-12-20)입니다.
-  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'val', 'roll', 'swtk', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'loc', 'roll', 'swtk', 'pct', 'custom'] };
+  // 'fc' 는 예측 묶음(wRC+ 3년 예측, js/stats/forecast.js, 2026-12-25)입니다. 시즌·최소를 쓰지 않습니다.
+  const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'val', 'fc', 'roll', 'swtk', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'pitch', 'loc', 'roll', 'swtk', 'pct', 'custom'] };
   const SY_MODES = ['season', 'all', 'career'];
   const SPT_KEYS = ['', 'fb', 'br', 'os', 'FF', 'SI', 'FC', 'SL', 'ST', 'CU', 'CH', 'FS', 'KN', 'SV'];
   const SMIN_STEPS = [1, 100, 250, 500, 1000, 2000];
@@ -121,6 +122,7 @@
     if (group === 'pct') return TS.pctboard.keys(tab);
     if (group === 'roll') return TS.rollboard.keys();
     if (group === 'swtk') return TS.swtake.keys();
+    if (group === 'fc') return TS.forecast.keys();
     if (group === 'custom') keys = (custom && custom.length ? custom : G.dash).slice();
     else keys = (G[group] || G.dash).slice();
     // 2007 이전은 wRC+ 가 비므로 대시보드에 OPS+ 를 붙입니다(팀 통계와 같음).
@@ -142,6 +144,7 @@
     pct: [['pr_prv', 'desc'], ['pr_brv', 'desc']],
     swtk: [['st_all', 'desc']],
     loc: [['gl', 'desc'], ['gln', 'desc']],
+    fc: [['fc_1', 'desc'], ['fc_2', 'desc'], ['fc_3', 'desc']],
   };
 
   // rows 를 주면 모든 선수가 값 없음(null)인 칸(예: 2007년 이전 wRC+)은 기본 정렬에서 건너뜁니다.
@@ -154,7 +157,7 @@
     const pref = tab === 'bat' && (group === 'sit' || group === 'val') ? SORT_PREF[group]
       : tab === 'pit' && group === 'pitch' ? SORT_PREF.pitch
         : group === 'pct' ? SORT_PREF.pct
-            : group === 'swtk' || group === 'loc' ? SORT_PREF[group] : SORT_PREF[tab];
+            : group === 'swtk' || group === 'loc' || group === 'fc' ? SORT_PREF[group] : SORT_PREF[tab];
     for (const [k, d] of pref) if (keys.includes(k) && has(k)) return { key: k, dir: d };
     return { key: keys[0], dir: 'desc' };
   }
@@ -272,6 +275,7 @@
     }
     if (st.group === 'roll') return !!(store.rolls && store.rolls[rollKey(st)]);
     if (st.group === 'swtk') return !!(store.swtk && store.swtk[swtkKey(st)]);
+    if (st.group === 'fc') return !!store.forecast;
     if (st.group === 'loc') return !!locMissing(st.season) || !!(store.loc && store.loc[st.season]);
     return !isPitchGroup(st) || !!(store.arsenal && store.arsenal[st.season]);
   }
@@ -352,6 +356,8 @@
     swtk: {},
     // 수비 제외 WAR(loadWar 결과)입니다. 키는 warKey(시즌:탭)입니다.
     war: {},
+    // wRC+ 예측(loadForecast 결과)입니다. 시즌과 상관없이 한 벌입니다.
+    forecast: null,
     // 좋은 위치 집계(loadGoodLocation 결과)입니다. 키는 시즌입니다.
     loc: {},
     custom: { bat: null, pit: null }, panelOpen: false,
@@ -435,13 +441,14 @@
       if (stale(S.rolls[rk])) jobs.push(D.loadRolling(base, y, st.tab === 'pit' ? 'P' : 'B').then(r => { S.rolls[rk] = r; }));
     }
     if (needWar(st) && stale(S.war[warKey(st)])) jobs.push(D.loadWar(base, y, st.tab).then(r => { S.war[warKey(st)] = r; }));
+    if (st.group === 'fc' && stale(S.forecast)) jobs.push(D.loadForecast(base).then(r => { S.forecast = r; }));
     if (st.group === 'loc' && !locMissing(y) && stale(S.loc[y])) jobs.push(D.loadGoodLocation(base, y).then(r => { S.loc[y] = r; }));
-    // 롤링은 최소(규정)를 쓰지 않아 순위표가 필요 없습니다.
-    const needGames = (st.min === 'q' && st.group !== 'roll') || (isPitchGroup(st) && st.view === 'stats' && st.mp === 'q');
+    // 롤링과 예측은 최소(규정)를 쓰지 않아 순위표가 필요 없습니다.
+    const needGames = (st.min === 'q' && st.group !== 'roll' && st.group !== 'fc') || (isPitchGroup(st) && st.view === 'stats' && st.mp === 'q');
     if (needGames && y === liveYear() && stale(S.standings)) jobs.push(D.loadStandings(base).then(r => { S.standings = r; }));
     await Promise.all(jobs);
     // 순위표에 경기 수가 없는 팀이 있을 때만 시즌 공통 규정을 받습니다.
-    if (st.min === 'q' && stale(S.reg)) {
+    if (st.min === 'q' && st.group !== 'fc' && stale(S.reg)) {
       const sd = S.season[y];
       const list = (st.tab === 'bat' ? sd.batters : sd.pitchers) || [];
       if (needRegulation(list.map(p => p.player_team).filter(Boolean), rankNow(null).rank)) {
@@ -477,6 +484,7 @@
     document.querySelectorAll('#ts-groups [data-group]').forEach(b => b.classList.toggle('active', b.dataset.group === st.group));
     $('group-sit').hidden = st.tab !== 'bat';
     $('group-val').hidden = st.tab !== 'bat';
+    $('group-fc').hidden = st.tab !== 'bat';
     $('group-pitch').hidden = st.tab !== 'pit';
     $('group-loc').hidden = st.tab !== 'pit';
     // 구종 묶음 고르기: 보기는 늘, 구종·최소 투구 수·최소 PA 는 구종별 성적, 값·손은 구종 구성에서만 보입니다.
@@ -511,8 +519,11 @@
     }
     // 여러 시즌 보기는 시즌 하나·규정이 뜻이 없어 숨깁니다. 롤링은 'THEN·NOW 를 다 채운 선수(2N타석)'가
     // 기준이라 최소를 쓰지 않습니다(evan 26-12-21).
-    $('min-group').hidden = multi || st.group === 'roll';
-    $('min-divider').hidden = st.group === 'roll';
+    // 예측은 마지막 시즌 100타석 이상이 정해진 대상이라 시즌과 최소를 고르지 않습니다.
+    const fc = st.group === 'fc';
+    $('season-group').hidden = fc;
+    $('min-group').hidden = multi || st.group === 'roll' || fc;
+    $('min-divider').hidden = st.group === 'roll' || fc;
     $('season-select').disabled = multi;
     $('rm-select').value = st.rm || 'woba';
     $('col-panel').classList.toggle('hidden', !(st.group === 'custom' && S.panelOpen));
@@ -647,6 +658,12 @@
       Object.assign(tbl, addLoc(tbl, lc && lc.values));
     }
     $('ts-note').hidden = !(needWar(st) && keysNow().includes('war'));
+    $('fc-help').hidden = st.group !== 'fc';
+    if (st.group === 'fc') {
+      renderForecastGroup(alerts);
+      renderAlerts(alerts);
+      return;
+    }
     let qualOf = () => null;
     if (st.min === 'q') {
       const rk = rankNow(alerts);
@@ -808,11 +825,41 @@
     setPager(rows.length ? pagerHtml(pg, rows.length, st.size).replace(/명/g, st.sy === 'all' ? '줄' : '명') : '');
   }
 
-  /** 다른 묶음 칸 정의(columns.pdef)에 없는 백분위·롤링·Swing/Take 칸 정의입니다. */
+  /**
+   * 예측 묶음(wRC+ 3년 예측)을 그립니다. 대상은 API 가 정하므로 팀·포지션만 거릅니다. 팀은 겨울에 옮긴
+   * 새 팀이라 고르개도 예측 줄로 채웁니다. 미필 선수는 이름 옆에 표시합니다.
+   */
+  function renderForecastGroup(alerts) {
+    const st = S.st, T = TS.table, B = TS.forecast, esc = T.esc;
+    errAlerts(alerts, S.forecast.errors);
+    const base = S.forecast.data.base_season, all = B.rows(S.forecast.data);
+    fillSelect('team-select', teamsOf(all), 'team');
+    fillSelect('pos-select', positionsOf(all), 'pos');
+    const rows = filterRows(all, Object.assign({}, st, { min: 'all' }), () => null);
+    const keys = B.keys(), cols = keys.map(k => B.def(k, base));
+    const sort = pickSort(st, keys, all);
+    const pg = T.pageOf(rows.length, { size: st.size, index: st.page });
+    if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
+    const [name, team] = idCols();
+    const ids = [Object.assign({}, name, { html: r => name.html(r) + (r.note ? ` <span class="fc-tag">${esc(r.note)}</span>` : '') }), team];
+    S.last = { cols: cols, rows: rows, league: null, sort: sort, idCols: ids, all: all };
+    $('ts-title').textContent = B.title(st, base, rows.length);
+    if (!all.length) {
+      $('ts-table').innerHTML = createEmptyState('예측 자료가 없습니다.');
+    } else {
+      $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다.</p>')
+        + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids, page: { size: st.size, index: st.page } });
+    }
+    $('fc-help').dataset.tip = $('fc-help-text').textContent = B.helpText();
+    setPager(rows.length ? pagerHtml(pg, rows.length, st.size) : '');
+  }
+
+  /** 다른 묶음 칸 정의(columns.pdef)에 없는 백분위·롤링·Swing/Take·예측 칸 정의입니다. */
   function extraDef(key) {
     if (S.st.group === 'pct' && TS.pctboard) return TS.pctboard.def(S.st.tab, key);
     if (S.st.group === 'roll' && TS.rollboard) return TS.rollboard.def(S.st.tab, key, S.st.rm);
     if (S.st.group === 'swtk' && TS.swtake) return TS.swtake.def(S.st.tab, key);
+    if (S.st.group === 'fc' && TS.forecast) return TS.forecast.def(key, S.forecast && S.forecast.data.base_season);
     return null;
   }
 
@@ -906,7 +953,7 @@
         if (g !== 'pitch') Object.assign(S.st, { view: 'stats', pt: '', mp: 'q', mpa: 1, val: 'pct', hand: '' });
         resetView();
         // 구종 묶음은 구종 집계를 따로 받아야 해서 refresh 로 갑니다(이미 받았으면 바로 그림).
-        if (isPitchGroup(S.st) || g === 'pct' || g === 'roll' || g === 'swtk' || g === 'loc' || needWar(S.st)) { refresh(); return; }
+        if (isPitchGroup(S.st) || g === 'pct' || g === 'roll' || g === 'swtk' || g === 'loc' || g === 'fc' || needWar(S.st)) { refresh(); return; }
         writeUrl();
       }
       render();

@@ -62,6 +62,7 @@
             <button type="button" class="tabbtn" data-group="adv">고급</button>
             <button type="button" class="tabbtn" data-group="sit" id="group-sit">상황</button>
             <button type="button" class="tabbtn" data-group="val" id="group-val" title="WAR 을 타격·주루·포지션·조정+대체로 나눠 봅니다.">가치</button>
+            <button type="button" class="tabbtn" data-group="fc" id="group-fc" title="앞으로 3년의 wRC+ 예측과 범위">예측</button>
             <button type="button" class="tabbtn" data-group="pitch" id="group-pitch" hidden>구종</button>
             <button type="button" class="tabbtn" data-group="loc" id="group-loc" title="카운트와 구종에 맞는 좋은 위치에 던진 비율(GoodLOC%)" hidden>위치</button>
             <button type="button" class="tabbtn" data-group="roll" title="Savant Rolling Windows 모양: 시즌 마지막 N타석과 시즌 전체의 wOBA·타율·장타율">롤링</button>
@@ -72,7 +73,7 @@
 
         <div class="card ctrl-card">
             <div class="card-body ctrl-bar">
-                <div class="ctrl-group">
+                <div class="ctrl-group" id="season-group">
                     <label for="season-select"><strong>시즌</strong></label>
                     <select id="season-select" class="input" style="max-width:120px;">
                         <option value="">불러오는 중…</option>
@@ -208,7 +209,10 @@
         <section>
             <div class="card ts-card">
                 <div class="card-header">
-                    <h3 class="card-title" id="ts-title">타자</h3>
+                    <div class="ts-head">
+                        <h3 class="card-title" id="ts-title">타자</h3>
+                        <button type="button" class="fc-help" id="fc-help" aria-label="예측 설명" aria-describedby="fc-help-text" hidden>?</button><span id="fc-help-text" class="sr-only" hidden></span>
+                    </div>
                     <div class="ts-actions">
                         <!-- 위쪽 쪽 넘기기: 아래 쪽 넘기기와 같은 내용입니다(evan 26-12-20). -->
                         <div id="ts-pager-top" class="ts-pager ts-pager-top"></div>
@@ -226,6 +230,7 @@
 
     <script src="../js/api.js"></script>
     <script src="../js/components.js"></script>
+    <script src="../js/chart-tip.js"></script>
     <script src="../js/stats/metrics.js"></script>
     <script src="../js/stats/columns.js"></script>
     <script src="../js/stats/data.js"></script>
@@ -234,6 +239,7 @@
     <script src="../js/stats/pctboard.js"></script>
     <script src="../js/stats/rollboard.js"></script>
     <script src="../js/stats/swtake.js"></script>
+    <script src="../js/stats/forecast.js"></script>
     <script src="../js/stats/table.js"></script>
     <script src="../js/player-stats/page.js"></script>
 </body>

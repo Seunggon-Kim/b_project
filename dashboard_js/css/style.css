@@ -1628,6 +1628,9 @@ h4 {
     text-decoration: underline;
     text-underline-offset: 2px;
 }
+/* wRC+ 예측 제목 옆 ? 단추(선수 분석 카드, 선수 통계 예측 보기). 설명은 js/chart-tip.js 가 보여 줍니다. */
+.fc-help { margin-left: var(--sp-1); flex: none; width: 1.15rem; height: 1.15rem; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1; cursor: help; }
+.fc-help[hidden] { display: none; }
 /* 개인 순위 이름 링크: .lr-name(flex:1·말줄임) 레이아웃·기본색 유지 */
 a.lr-name.player-link {
     color: var(--text-primary);
