@@ -92,6 +92,8 @@
                       border-left: 3px solid var(--primary-dark); border-radius: 6px;
                       padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0; font-size: 0.96rem;
                       overflow-x: auto; color: var(--text-primary); }
+        /* 휴대폰에서 숫자 칸이 잘리지 않게 첫 칸만 줄을 바꿉니다. */
+        table.wrc-table.gl-wrap td.left { white-space: normal; }
         /* GoodLOC% 글의 그림입니다. 1점·2점은 한 색의 옅고 짙음, 아래·옆은 두 색으로 나눕니다. */
         #view-good-location { --gl-1: #9dc8f7; --gl-2: #1b64be; --gl-dn: #2a78d6; --gl-sd: #eb6834; }
         [data-theme="dark"] #view-good-location { --gl-1: #2f5d92; --gl-2: #84b9f3; }
@@ -337,7 +339,7 @@
                 <h2>배점을 실제 결과로 바꾸면</h2>
                 <p>그래서 느낌으로 정한 점수를 실제 득점으로 바꾼 '위치 가치'를 만들었습니다. 구종 둘, 카운트 셋, 구역 열하나로 나눈 66칸마다 공 하나의 평균 득점 가치를 구해 배점으로 썼습니다. 여기서 같은 구종과 카운트의 리그 평균을 빼고 100구 단위로 나타냅니다. 0이 리그 평균이고, +가 클수록 좋은 자리에 던졌다는 뜻입니다.</p>
                 <p>원작이 0점으로 묶은 공도 서로 달랐습니다. 뒤진 카운트에서 존 옆으로 살짝 빠진 빠른 공은 100구당 0.7점 이득이었지만, 크게 벗어난 공은 14.2점 손해였습니다.</p>
-                <div class="chart-card"><h3>GoodLOC%와 위치 가치 비교</h3><div class="subtitle">투수 단위 상관계수, 0에서 멀수록 관계가 강합니다. 2020~2026년 정규시즌 800구 이상 투수 시즌 743개, 이듬해 비교는 361개.</div><div class="table-wrap"><table class="wrc-table gl-table"><thead><tr><th class="left">무엇과 견줬나</th><th>GoodLOC%</th><th>위치 가치</th></tr></thead><tbody><tr><td class="left">홀수 날과 짝수 날의 자기 기록</td><td>0.64</td><td>0.76</td></tr><tr><td class="left">이듬해 자기 기록</td><td>0.66</td><td>0.75</td></tr><tr><td class="left">이듬해 볼넷 비율</td><td>−0.47</td><td>−0.65</td></tr><tr><td class="left">같은 시즌 나머지 절반의 득점 가치</td><td>0.17</td><td>0.15</td></tr></tbody></table></div></div>
+                <div class="chart-card"><h3>GoodLOC%와 위치 가치 비교</h3><div class="subtitle">투수 단위 상관계수, 0에서 멀수록 관계가 강합니다. 2020~2026년 정규시즌 800구 이상 투수 시즌 743개, 이듬해 비교는 361개.</div><div class="table-wrap"><table class="wrc-table gl-table gl-wrap"><thead><tr><th class="left">무엇과 견줬나</th><th>GoodLOC%</th><th>위치 가치</th></tr></thead><tbody><tr><td class="left">홀수 날과 짝수 날의 자기 기록</td><td>0.64</td><td>0.76</td></tr><tr><td class="left">이듬해 자기 기록</td><td>0.66</td><td>0.75</td></tr><tr><td class="left">이듬해 볼넷 비율</td><td>−0.47</td><td>−0.65</td></tr><tr><td class="left">같은 시즌 나머지 절반의 득점 가치</td><td>0.17</td><td>0.15</td></tr></tbody></table></div></div>
                 <p>제구를 재는 힘은 뚜렷하게 좋아졌습니다. 그러나 실점을 더 잘 맞히지는 못했습니다. 구위를 보지 않는 한계는 그대로입니다.</p>
                 <p>2026년 시즌 전체로 보면 1,250구 이상 던진 54명 가운데 알칸타라가 0.90으로 1위, 고영표가 0.86으로 2위였습니다. 라일리는 GoodLOC% 49위에서 위치 가치 13위로 올랐고, 벤자민은 14위에서 36위로 내려갔습니다. Bstats에는 원작 GoodLOC%와 위치 가치를 나란히 두었습니다.</p>
                 <h2>읽을 때 주의할 점</h2>
