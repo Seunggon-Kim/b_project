@@ -33,6 +33,15 @@ def test_새_시즌을_표에_더하면_그_시즌을_씁니다(monkeypatch):
     assert pf.classify_player(QUOTA, "호주")[2] == "외국인"
 
 
+def test_경력에_외국_학교만_적힌_외국인도_외국인입니다():
+    for pid, career in (("53827", "Eide Luis Agusto Tursios Lima"), ("54529", "Dr. Felipe Guevara(고)"),
+                        ("67559", "Indian river community(대)")):
+        assert pf.classify_player(pid, career)[1:] == (1, "외국인")
+        assert pf.classify_player(int(pid), career)[0] in pf.FOREIGN_COUNTRIES
+    # 외국 대학을 나온 국내 선수는 그대로 국내입니다.
+    assert pf.classify_player("51005", "Boise State(대)")[1] == 0
+
+
 def test_부르는_곳이_시즌을_박지_않습니다():
     for name in ("player_info_scraper.py", "player_registry_sync.py"):
         src = (ROOT / "data_collection" / name).read_text(encoding="utf-8")
