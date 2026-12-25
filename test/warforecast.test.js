@@ -13,10 +13,15 @@ const line = (id, season, more = {}) => ({
 });
 const three = (id, more) => [2027, 2028, 2029].map((y) => line(id, y, more));
 
-function db({ rows = [], moves = [], history = [], player = { player_id: '1' }, fail = false } = {}) {
+const arm = (id, season, more = {}) => line(id, season, { vol: 161.4, vol_lo: 95.2, vol_hi: 200, war: 3.71, lo: 2.2, hi: 5.31, chance: 0.952,
+  pos: '투수', base_war: 4.5, base_vol: 158.7, role: 'SP', comps: '[[7,2015],[8,2012],[9,2011],[10,2016],[11,2019]]', ...more });
+const arms = (id, more) => [2027, 2028, 2029].map((y) => arm(id, y, more));
+
+function db({ rows = [], pit = [], names = [], moves = [], history = [], player = { player_id: '1' }, fail = false } = {}) {
   return {
     prepare(sql) {
-      const pick = () => (sql.includes('FROM batter_war_forecast') ? rows : sql.includes('FROM player_moves') ? moves : history);
+      const pick = () => (sql.includes('FROM batter_war_forecast') ? rows : sql.includes('FROM pitcher_war_forecast') ? pit
+        : sql.includes('p.player_name, w.season') ? names : sql.includes('FROM player_moves') ? moves : history);
       return {
         bind() { return this; },
         async all() { if (fail) throw new Error('끊김'); return { results: pick() }; },
@@ -65,10 +70,41 @@ test('한 선수: 시즌별 WAR 과 예측', async () => {
 
 test('대상이 아니면 빈 목록, 모르는 kind 는 400, 없는 선수는 404, DB 오류는 503', async () => {
   assert.deepEqual(await (await one({})).json(), { player_id: 1, forecast: [] });
-  for (const q of ['', '?kind=pit', '?kind=x']) assert.equal((await list({}, q)).status, 400);
+  for (const q of ['', '?kind=x', '?kind=constructor']) assert.equal((await list({}, q)).status, 400);
   assert.equal((await one({ player: null })).status, 404);
   assert.equal((await list({ fail: true })).status, 503);
   assert.equal((await one({ fail: true })).status, 503);
+});
+
+test('투수 목록: 타자와 같은 모양에 역할이 더 있습니다', async () => {
+  const pit = [...arms(1), ...arms(2, { role: 'RP', status: '입대 예정', out_from: 2027, out_to: 2028 }), ...arms(3, { status: '미필' })];
+  const moves = [{ move_id: 1, player_id: 1, from_team: 'LG', to_team: '두산', move_type: 'FA', season: 2027, announced: '2026-12-01' }];
+  const res = await list({ pit, moves }, '?kind=pit'), b = await res.json();
+  assert.deepEqual([b.kind, b.base_season, b.seasons], ['pit', 2026, [2027, 2028, 2029]]);
+  assert.deepEqual(b.players.map((p) => [p.role, p.note, p.team]), [['SP', null, '두산'], ['RP', null, 'LG'], ['SP', '미필', 'LG']]);
+  assert.deepEqual(b.players[0].forecast[0], { season: 2027, vol: 161.4, vol_lo: 95.2, vol_hi: 200, war: 3.71, lo: 2.2, hi: 5.31, chance: 0.952 });
+  assert.deepEqual([b.players[0].base_war, b.players[0].base_vol], [4.5, 158.7]);
+  assert.deepEqual(b.players[1].forecast.slice(0, 2), [{ season: 2027, note: '군 복무' }, { season: 2028, note: '군 복무' }]);
+  const text = JSON.stringify(b);
+  for (const w of ['입대 예정', 'status', 'out_from', 'out_to', 'source', 'comps']) assert.ok(!text.includes(w), w);
+  for (const sql of [LIST_SQL.pit, ONE_SQL.pit]) assert.doesNotMatch(sql, /source_|m\.checked|m\.\*/);
+});
+
+test('투수 한 명: 비슷했던 투수의 이름과 그해 WAR 이 가까운 순서로 나옵니다', async () => {
+  // 11번은 선수 표에 없어 빠지고, 10번은 그해 WAR 이 없습니다.
+  const names = [{ player_id: '8', player_name: '나투수', season: 2012, war: '4.12' }, { player_id: '7', player_name: '가투수', season: 2014, war: '9' },
+    { player_id: '7', player_name: '가투수', season: 2015, war: '3.5' }, { player_id: '9', player_name: '다투수', season: 2011, war: '-0.2' },
+    { player_id: '10', player_name: '라투수', season: null, war: null }];
+  const b = await (await one({ pit: arms(1), names, history: [{ season: 2026, war: '4.5' }] })).json();
+  assert.deepEqual([b.kind, b.role, b.base_season, b.forecast.length, b.history], ['pit', 'SP', 2026, 3, [{ season: 2026, war: 4.5 }]]);
+  assert.deepEqual(b.comps, [{ player_id: 7, name: '가투수', season: 2015, war: 3.5 }, { player_id: 8, name: '나투수', season: 2012, war: 4.12 },
+    { player_id: 9, name: '다투수', season: 2011, war: -0.2 }, { player_id: 10, name: '라투수', season: 2016, war: null }]);
+});
+
+test('타자 응답에는 역할이 없습니다', async () => {
+  const b = await (await list({ rows: three(1) })).json(), c = await (await one({ rows: three(1) })).json();
+  assert.deepEqual(Object.keys(b.players[0]), ['player_id', 'name', 'pos', 'team', 'age', 'base_war', 'base_vol', 'note', 'forecast']);
+  assert.deepEqual(Object.keys(c), ['player_id', 'kind', 'base_season', 'note', 'forecast', 'history', 'comps']);
 });
 
 test('주소가 이어져 있고, 화면이 받는 함수는 실패하면 이유와 빈 목록을 돌려줍니다', async () => {

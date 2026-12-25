@@ -473,6 +473,18 @@
    "to": "page:pages/player-analytics.html"
   },
   {
+   "from": "table:pitcher_war_forecast",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:pitcher_war_forecast",
+   "to": "page:pages/player-stats.html"
+  },
+  {
+   "from": "table:pitcher_war_season",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
    "from": "table:pitcher_war_season",
    "to": "page:pages/player-stats.html"
   },
@@ -1788,6 +1800,9 @@
     "batter_war_forecast",
     "batter_war_season",
     "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "pitcher_war_forecast",
+    "pitcher_war_season",
     "player_military",
     "players"
    ]
@@ -2086,6 +2101,9 @@
     "batter_war_forecast",
     "batter_war_season",
     "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "pitcher_war_forecast",
+    "pitcher_war_season",
     "player_military",
     "players"
    ]
@@ -3390,6 +3408,7 @@
     "/players/:id",
     "/players/:id/arsenal",
     "/players/:id/usage",
+    "/players/:id/war-forecast",
     "/players/search",
     "/stats/batters",
     "/stats/pitchers",
@@ -3397,6 +3416,7 @@
     "/stats/salary_cap",
     "/stats/seasons",
     "/stats/war",
+    "/stats/war-forecast",
     "/teams/:id"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
@@ -3633,8 +3653,14 @@
    "kind": "derived",
    "manual_note": null,
    "name": "pitcher_war_forecast",
-   "pages": [],
-   "routes": [],
+   "pages": [
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
+   ],
+   "routes": [
+    "/players/:id/war-forecast",
+    "/stats/war-forecast"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
@@ -3658,10 +3684,13 @@
    "manual_note": null,
    "name": "pitcher_war_season",
    "pages": [
+    "pages/player-analytics.html",
     "pages/player-stats.html"
    ],
    "routes": [
-    "/stats/war"
+    "/players/:id/war-forecast",
+    "/stats/war",
+    "/stats/war-forecast"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
