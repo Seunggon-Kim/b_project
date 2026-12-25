@@ -129,6 +129,13 @@
                     <div class="pa-card-body" id="pa-move-body"></div>
                 </div>
 
+                <!-- wRC+ 3년 예측 카드입니다(2026-12-25). 예측 대상 타자만 켭니다(setupForecastCard). -->
+                <div class="pa-card pa-card--fc hidden" id="pa-fc-card">
+                    <div class="pa-card-tabs"><span class="pa-card-tabs-left"><span class="pa-card-tab">wRC+ 예측</span>
+                        <button type="button" class="fc-help" id="pa-fc-help" aria-label="예측 설명" aria-describedby="pa-fc-help-text">?</button><span id="pa-fc-help-text" class="sr-only"></span></span><span class="pa-fc-tag hidden" id="pa-fc-tag"></span></div>
+                    <div class="pa-card-body" id="pa-fc-body"></div>
+                </div>
+
                 <!-- 퓨처스(2군) Standard 표(Savant 마이너리그 표 모양, 2026-12-24). 카드 줄에 pa-futures 가 붙으면
                      이 구역만 보이고 아래 1군 구역은 CSS 로 감춥니다(player-analytics.css). -->
                 <div id="pa-fut-section" class="detailed-stats-container">
@@ -277,6 +284,7 @@
     <script src="../js/player-analytics/rolling.js"></script>
     <script src="../js/player-analytics/battables.js"></script>
     <script src="../js/player-analytics/futtables.js"></script>
+    <script src="../js/player-analytics/forecast.js"></script>
     <script src="../js/player-analytics/movement.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-contour@4/dist/d3-contour.min.js"></script>
@@ -983,6 +991,44 @@
             }));
         }
 
+        // ---- wRC+ 3년 예측 카드(2026-12-25) ----
+        let fcToken = 0;
+        let fcLast = null;  // 마지막으로 그린 { data, w }
+        function drawForecast() {
+            const box = document.getElementById('pa-fc-chart');
+            if (!fcLast || !box || !box.clientWidth) return;
+            fcLast.w = box.clientWidth;
+            box.innerHTML = window.PlayerAnalytics.forecast.chartSvg(fcLast.data, fcLast.w);
+        }
+        const fcObserver = new ResizeObserver(() => {
+            const box = document.getElementById('pa-fc-chart');
+            if (fcLast && box && box.clientWidth !== fcLast.w) drawForecast();
+        });
+        function hideForecast() {
+            fcToken++;
+            fcLast = null;
+            fcObserver.disconnect();
+            document.getElementById('pa-fc-card').classList.add('hidden');
+            document.getElementById('pa-fc-body').innerHTML = '';
+        }
+        /** 예측 대상이면 카드를 켭니다. 대상이 아니거나 못 받으면 카드가 나오지 않습니다. */
+        async function setupForecastCard(playerId) {
+            const token = ++fcToken;
+            const data = await API.getPlayerForecast(playerId);
+            if (token !== fcToken || !data) return;
+            const tag = document.getElementById('pa-fc-tag');
+            tag.textContent = data.note || '';
+            tag.classList.toggle('hidden', !data.note);
+            const help = window.PlayerAnalytics.forecast.helpText();
+            document.getElementById('pa-fc-help').dataset.tip = help;
+            document.getElementById('pa-fc-help-text').textContent = help;
+            document.getElementById('pa-fc-body').innerHTML = window.PlayerAnalytics.forecast.bodyHtml(data);
+            document.getElementById('pa-fc-card').classList.remove('hidden');
+            fcLast = { data, w: 0 };
+            drawForecast();
+            fcObserver.observe(document.getElementById('pa-fc-chart'));
+        }
+
         // ---- 퓨처스(2군) 보기(2026-12-24) ----
         // Standard 제목 오른쪽 단추로 바꿉니다. 1군 구역은 늦게 온 응답이 hidden 을 풀기도 해서
         // 구역마다 감추지 않고 카드 줄의 pa-futures 클래스 하나로 감춥니다.
@@ -1157,6 +1203,7 @@
             hideMovementCard();
             hideBatPctCard();
             hideFutures();
+            hideForecast();
             hideBatTables();
             headerBar.innerHTML = '';
             cardDiv.innerHTML = createLoadingSpinner();
@@ -1227,6 +1274,8 @@
                 if (isPitcher) hideBatPctCard(); else setupBatPctCard(player, playerId);
                 // 타자 Standard·Advanced 표(1군 타자만).
                 if (!isPitcher) setupBatTables(player, playerId);
+                // wRC+ 예측(예측 대상 타자만).
+                if (!isPitcher) setupForecastCard(playerId);
                 // Standard 표의 퓨처스 보기.
                 setupFutures(player, playerId, isPitcher ? 'pitcher' : 'batter');
 

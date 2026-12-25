@@ -169,6 +169,14 @@
    "to": "page:pages/player-stats.html"
   },
   {
+   "from": "table:batter_wrc_forecast",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:batter_wrc_forecast",
+   "to": "page:pages/player-stats.html"
+  },
+  {
    "from": "table:fa_contracts",
    "to": "page:pages/team-record.html"
   },
@@ -519,6 +527,14 @@
   {
    "from": "table:play_by_play",
    "to": "table:wrc_plus_comparison"
+  },
+  {
+   "from": "table:player_military",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:player_military",
+   "to": "page:pages/player-stats.html"
   },
   {
    "from": "table:player_military",
@@ -1134,6 +1150,7 @@
     "/players/:id",
     "/players/:id/arsenal",
     "/players/:id/bat_extra",
+    "/players/:id/forecast",
     "/players/:id/futures",
     "/players/:id/pa_log",
     "/players/:id/pitch_trend",
@@ -1162,6 +1179,7 @@
     "/standings",
     "/stats/batter_values",
     "/stats/batters",
+    "/stats/forecast",
     "/stats/good_location",
     "/stats/pitch_arsenal",
     "/stats/pitchers",
@@ -1548,7 +1566,9 @@
   {
    "file": "src/routes/forecast.js",
    "live": false,
-   "pages": [],
+   "pages": [
+    "pages/player-analytics.html"
+   ],
    "path": "/players/:id/forecast",
    "reads_all_tables": false,
    "tables": [
@@ -1724,7 +1744,9 @@
   {
    "file": "src/routes/forecast.js",
    "live": false,
-   "pages": [],
+   "pages": [
+    "pages/player-stats.html"
+   ],
    "path": "/stats/forecast",
    "reads_all_tables": false,
    "tables": [
@@ -2915,7 +2937,10 @@
    "kind": "derived",
    "manual_note": null,
    "name": "batter_wrc_forecast",
-   "pages": [],
+   "pages": [
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
+   ],
    "routes": [
     "/players/:id/forecast",
     "/stats/forecast"
@@ -3448,7 +3473,10 @@
    "kind": "manual",
    "manual_note": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 scripts/military/entry.py 로 넣습니다. 입력 파일은 저장소에 올리지 않습니다.",
    "name": "player_military",
-   "pages": [],
+   "pages": [
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
+   ],
    "routes": [
     "/players/:id/forecast",
     "/stats/forecast"

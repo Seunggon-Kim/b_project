@@ -150,6 +150,19 @@ class API {
         }
     }
 
+    /** 타자 wRC+ 3년 예측입니다. 대상이 아니거나 못 받으면 null 이고, 화면은 카드를 보이지 않습니다. */
+    static async getPlayerForecast(playerId) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/players/${encodeURIComponent(playerId)}/forecast`);
+            if (!response.ok) return null;
+            const data = await response.json();
+            return data.forecast && data.forecast.length ? data : null;
+        } catch (error) {
+            console.error('Error fetching forecast:', error);
+            return null;
+        }
+    }
+
     /** 퓨처스(2군) 시즌 기록 { batter, pitcher }. 실패하면 null 입니다(기록이 없는 것과 구분합니다). */
     static async getPlayerFutures(playerId) {
         try {
