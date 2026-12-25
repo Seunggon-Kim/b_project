@@ -4,12 +4,13 @@
 설계: docs/superpowers/specs/2026-12-25-war-forecast-design.md 3장
 
 해마다 세 가지를 구합니다.
-  출전량   그해 기준(타자 100타석)을 넘겼을 때의 타석. 릿지 회귀
-  WAR     그해 기준을 넘겼을 때의 WAR. 타자는 wRC+ 예측과 타석 예측으로 계산
+  출전량   그해 기준(타자 100타석, 투수 30이닝)을 넘겼을 때의 타석이나 이닝. 릿지 회귀
+  WAR     그해 기준을 넘겼을 때의 WAR. 타자는 wRC+ 예측과 타석 예측으로 계산하고,
+          투수는 릿지 회귀와 비슷했던 투수 50명의 평균
   가능성   그해 기준을 넘길 확률. 로지스틱 회귀
 
 세 해를 따로 학습하지 않고 한 식으로 학습합니다. 따로 학습하면 먼 해의 가능성이 앞 해보다 높아지는
-선수가 많습니다. 타석과 WAR 은 모두 144경기 기준으로 바꿔 셉니다. 외국인은 학습에서도 뺍니다.
+선수가 많습니다. 타석, 이닝, WAR 은 모두 144경기 기준으로 바꿔 셉니다. 외국인은 학습에서도 뺍니다.
 """
 from collections import namedtuple
 
@@ -20,7 +21,11 @@ from forecast import wrc_forecast as wf
 War = namedtuple("War", "pa war pos run")        # 한 시즌: 타석, WAR, 포지션 점수, 주루 점수(도루 + 병살)
 Use = namedtuple("Use", "starts late pa")        # 한 시즌: 선발 출전 경기, 마지막 3분의 1 기간 타석, 문자중계 타석
 Bats = namedtuple("Bats", "stats born gaps wars use foreign")
+Arm = namedtuple("Arm", "sp rp level li war")    # 한 시즌: 선발 이닝, 구원 이닝, 실점 수준(리그 100), 등판 상황 중요도, WAR
+Line = namedtuple("Line", "k bb hr games")       # 한 시즌: 삼진, 볼넷과 사구, 홈런, 경기 수
+Arms = namedtuple("Arms", "arms lines born gaps velo foreign")   # velo 는 그해 리그 평균과의 구속 차이
 Table = namedtuple("Table", "keys h end X vol war")   # 학습·예측 줄. end 는 결과 시즌, vol·war 는 실제 값
+PitTable = namedtuple("PitTable", "table start near now")   # 선발인지, 비슷한 투수를 찾는 칸, 최근 3년 WAR 평균
 Test = namedtuple("Test", "vol war chance")
 Row = namedtuple("Row", "player_id season vol vol_lo vol_hi war war_lo war_hi chance more")
 
@@ -37,6 +42,14 @@ BAT_WAR_EDGES = (0.5, 2.0)
 BAT_STEPS = (0, 1, 3, 5)     # 햇수와 곱하는 재료: 올해·작년 타석, 나이, 최근 성적
 EXTRA_WEIGHTS = (3, 2, 1)
 EXTRA_REGRESS = 300          # 포지션·주루 점수를 0 으로 당기는 타석
+
+PIT_LIMITS = (30, 200)
+PIT_EDGES = {"SP": {"vol": (110,), "war": (1.5,)}, "RP": {"vol": (50,), "war": (0.6,)}}
+PIT_STEPS = (0, 3, 5, 18)    # 햇수와 곱하는 재료: 올해 이닝, 나이, 실점 수준, 실력 × 이닝
+PIT_WEIGHTS = (5, 4, 3)
+LEVEL_REGRESS = 400          # 실점 수준을 리그 평균(100)으로 당기는 가중 이닝
+LEVEL_MAX = 250
+SIMILAR_ARMS = 50
 
 
 # --- 공용 ------------------------------------------------------------------
@@ -111,6 +124,19 @@ def fit(table, train, test, limits):
     a = train & ok
     vol = np.clip(wf.ridge(table.X[a], table.vol[a], np.ones(a.sum()), table.X[test]), *limits)
     return vol, logistic(table.X[train], ok[train].astype(float), table.X[test])
+
+
+def measure(table, tested, rows, least, vol_edges, war_edges):
+    """과거 예측의 오차로 (출전량 범위, WAR 범위, 해마다의 오차)를 구합니다. rows 는 볼 줄, least 는 뛴 기준입니다."""
+    vol_widths, war_widths, err = [], [], {"vol": [], "war": []}
+    for h in wf.HORIZONS:
+        k = rows & (table.h == h) & (table.vol >= least) & ~np.isnan(tested.vol)
+        dv, dw = (table.vol - tested.vol)[k], (table.war - tested.war)[k]
+        vol_widths.append(bands(dv, tested.vol[k], vol_edges))
+        war_widths.append(bands(dw, tested.war[k], war_edges))
+        err["vol"].append(rmse(dv))
+        err["war"].append(rmse(dw))
+    return (vol_widths, vol_edges), (war_widths, war_edges), err
 
 
 # --- 타자 ------------------------------------------------------------------
@@ -198,24 +224,17 @@ def backtest_bat(d, table, last):
 def forecast_bat(d, base, skip=()):
     """base 시즌 100타석 이상인 국내 타자의 1~3년 뒤입니다. (줄 목록, 해마다의 오차)를 돌려줍니다."""
     table = bat_table(d, base)
-    tested = backtest_bat(d, table, base)
-    vol_widths, war_widths, err = [], [], {"vol": [], "war": []}
-    for h in wf.HORIZONS:
-        k = (table.h == h) & (table.vol >= BAT_LIMITS[0]) & ~np.isnan(tested.vol)
-        dv, dw = (table.vol - tested.vol)[k], (table.war - tested.war)[k]
-        vol_widths.append(bands(dv, tested.vol[k], BAT_VOL_EDGES))
-        war_widths.append(bands(dw, tested.war[k], BAT_WAR_EDGES))
-        err["vol"].append(rmse(dv))
-        err["war"].append(rmse(dw))
+    everyone = np.ones(len(table.keys), bool)
+    vol_bands, war_bands, err = measure(table, backtest_bat(d, table, base), everyone, BAT_LIMITS[0], BAT_VOL_EDGES, BAT_WAR_EDGES)
     test = np.array([s == base and p not in skip for p, s in table.keys])
     vol, chance = fit(table, table.end <= base, test, BAT_LIMITS)
     war, wrc = bat_war(d, table, test, vol, base)
-    return rows_of(table, test, base, vol, war, chance, wrc, (vol_widths, BAT_VOL_EDGES), (war_widths, BAT_WAR_EDGES),
-                   BAT_LIMITS), err
+    more = [round(float(x), 1) for x in wrc]
+    return rows_of(table, test, base, vol, war, chance, more, vol_bands, war_bands, BAT_LIMITS), err
 
 
 def rows_of(table, test, base, vol, war, chance, more, vol_bands, war_bands, limits):
-    """예측 줄을 선수마다 세 해로 묶고 범위를 붙입니다."""
+    """예측 줄을 선수마다 세 해로 묶고 범위를 붙입니다. vol 부터 more 까지는 test 줄의 순서대로입니다."""
     by = {}
     for n, i in enumerate(np.where(test)[0]):
         by.setdefault(table.keys[i][0], {})[int(table.h[i])] = n
@@ -227,5 +246,136 @@ def rows_of(table, test, base, vol, war, chance, more, vol_bands, war_bands, lim
             r1 = lambda x: round(float(x), 1)  # noqa: E731
             r2 = lambda x: round(float(x), 2)  # noqa: E731
             out.append(Row(p, base + h, r1(vol[n]), r1(max(limits[0], v[0])), r1(min(limits[1], v[1])),
-                           r2(war[n]), r2(w[0]), r2(w[1]), round(float(chance[n]), 3), r1(more[n])))
+                           r2(war[n]), r2(w[0]), r2(w[1]), round(float(chance[n]), 3), more[n]))
     return out
+
+
+# --- 투수 ------------------------------------------------------------------
+
+def run_level(fipr9, lg_ra9, pf):
+    """구장을 보정한 FIP 기반 실점 수준입니다. 리그 평균이 100 이고 낮을수록 좋습니다."""
+    return min(fipr9 / lg_ra9 * 100 / max(pf, .5), LEVEL_MAX)
+
+
+def innings(arms, player, season):
+    """144경기 기준 이닝입니다. 던지지 않은 해는 0 입니다."""
+    x = arms.get((player, season))
+    return (x.sp + x.rp) * scale(season) if x else 0.0
+
+
+def pit_inputs(d, p, s, h):
+    """투수 재료 20칸입니다(설계 3-4)."""
+    seasons = seasons3(d.gaps, p, s)
+    ip = ([innings(d.arms, p, y) for y in seasons] + [0.0] * 3)[:3]
+    war = ([value(d.arms, p, y) for y in seasons] + [0.0] * 3)[:3]
+    n = total = 0.0
+    for w, y in zip(PIT_WEIGHTS, seasons):
+        x = d.arms.get((p, y))
+        if x:
+            n += w * (x.sp + x.rp)
+            total += w * (x.sp + x.rp) * x.level
+    level = (total + LEVEL_REGRESS * 100) / (n + LEVEL_REGRESS)
+    age, x, z, k = s + h - d.born[p], d.arms[(p, s)], d.lines.get((p, s)) or Line(0, 0, 0, 0), scale(s)
+    raw = max(x.sp + x.rp, 1)
+    return [*ip, age, age * age / 30, level, x.sp / raw, x.sp * k, x.li, *war,
+            z.k / raw * 9, z.bb / raw * 9, z.hr / raw * 9, z.games * k, max(0, age - LATE_AGE),
+            level * ip[0] / 100, (200 - level) * float(np.mean(ip)) / 100, sum(v > 0 for v in ip)]
+
+
+def pit_table(d, base):
+    """기준 시즌 30이닝 이상인 국내 투수의 줄입니다. 복무로 빠진 해가 결과인 줄은 뺍니다(예측할 줄은 둡니다)."""
+    who = sorted((p, s) for (p, s), x in d.arms.items()
+                 if FIRST_BASE <= s <= base and x.sp + x.rp >= PIT_LIMITS[0] and p in d.born and p not in d.foreign)
+    keys, hs, parts = [], [], []
+    for h in wf.HORIZONS:
+        now = [(p, s) for p, s in who if (p, s + h) not in d.gaps or s == base]
+        parts.append((h, np.array([pit_inputs(d, p, s, h) for p, s in now], float)))
+        keys += now
+        hs += [h] * len(now)
+    end = np.array([s + h for (_, s), h in zip(keys, hs)])
+    X = stack(parts, PIT_STEPS)
+    table = Table(keys, np.array(hs), end, X,
+                  np.array([innings(d.arms, p, e) for (p, _), e in zip(keys, end)]),
+                  np.array([value(d.arms, p, e) for (p, _), e in zip(keys, end)]))
+    w = np.array(PIT_WEIGHTS) / sum(PIT_WEIGHTS)
+    velo = [d.velo.get(k, 0.0) for k in keys]
+    # 비슷한 투수를 찾는 칸: 나이, 가중 이닝, 실점 수준, 9이닝당 삼진·볼넷과 사구·홈런, 구속
+    near = np.c_[X[:, 3], X[:, :3] @ w, X[:, 5], X[:, 12:15], velo]
+    return PitTable(table, np.array([d.arms[k].sp >= d.arms[k].rp for k in keys]), near, X[:, 9:12] @ w)
+
+
+def distances(S, S_new):
+    """S_new 의 줄마다 S 와의 마할라노비스 거리를 차례로 냅니다. 칸끼리의 상관을 감안한 거리입니다."""
+    inverse = np.linalg.pinv(np.cov(S.T))
+    for s in S_new:
+        yield np.sqrt((((S - s) @ inverse) * (S - s)).sum(1))
+
+
+def similar_arms(S, change, S_new):
+    """비슷했던 투수 50명의 평균 변화입니다. 가까울수록 크게 셉니다."""
+    out = []
+    for d in distances(S, S_new):
+        order = np.argsort(d, kind="stable")[:SIMILAR_ARMS]
+        out.append(np.average(change[order], weights=1 / (d[order] + .3)))
+    return np.array(out)
+
+
+def pit_fit(t, train, test):
+    """(이닝, 가능성, 회귀 WAR, 비슷했던 투수 WAR)입니다. 모든 줄 길이이고, test 가 아닌 줄은 NaN 입니다."""
+    table = t.table
+    vol, chance, by_ridge, by_similar = np.full((4, len(table.keys)), np.nan)
+    for role in (t.start, ~t.start):
+        a, b = train & role, test & role
+        if not b.any():
+            continue
+        vol[b], chance[b] = fit(table, a, b, PIT_LIMITS)
+        ok = a & (table.vol >= PIT_LIMITS[0])
+        by_ridge[b] = wf.ridge(table.X[ok], table.war[ok], np.ones(ok.sum()), table.X[b])
+        for h in wf.HORIZONS:
+            k, q = ok & (table.h == h), b & (table.h == h)
+            if q.any():
+                by_similar[q] = t.now[q] + similar_arms(t.near[k], (table.war - t.now)[k], t.near[q])
+    return vol, chance, by_ridge, by_similar
+
+
+def backtest_pit(t, last):
+    """해마다 그 전 자료만으로 예측한 값입니다. 예측하지 않은 줄은 NaN 입니다."""
+    end = t.table.end
+    out = Test(*(np.full(len(end), np.nan) for _ in range(3)))
+    for year in range(wf.FIRST_TEST, last + 1):
+        test = end == year
+        vol, chance, a, b = pit_fit(t, end < year, test)
+        out.vol[test], out.chance[test], out.war[test] = vol[test], chance[test], ((a + b) / 2)[test]
+    return out
+
+
+def comps_of(t, base, i):
+    """i 번째 줄(1년 뒤 예측)과 비슷했던 투수 5명의 [선수, 시즌]입니다. 이듬해 기록까지 있는 시즌에서 찾습니다."""
+    table = t.table
+    k = np.where((table.end <= base) & (table.h == 1) & (table.vol >= PIT_LIMITS[0]) & (t.start == t.start[i]))[0]
+    out, seen = [], {table.keys[i][0]}
+    for j in k[np.argsort(next(distances(t.near[k], t.near[[i]])), kind="stable")]:
+        p, s = table.keys[j]
+        if p not in seen:
+            seen.add(p)
+            out.append([p, s])
+            if len(out) == wf.COMPS:
+                break
+    return out
+
+
+def forecast_pit(d, base, skip=()):
+    """base 시즌 30이닝 이상인 국내 투수의 1~3년 뒤입니다. (줄 목록, 역할마다 해마다의 오차)를 돌려줍니다."""
+    t = pit_table(d, base)
+    table = t.table
+    tested = backtest_pit(t, base)
+    test = np.array([s == base and p not in skip for p, s in table.keys])
+    vol, chance, a, b = pit_fit(t, table.end <= base, test)
+    comps = {table.keys[i][0]: comps_of(t, base, i) for i in np.where(test & (table.h == 1))[0]}
+    rows, err = [], {}
+    for role, mask in (("SP", t.start), ("RP", ~t.start)):
+        vol_bands, war_bands, err[role] = measure(table, tested, mask, PIT_LIMITS[0], PIT_EDGES[role]["vol"], PIT_EDGES[role]["war"])
+        now = test & mask
+        more = [(role, round(float(a[i]), 2), round(float(b[i]), 2), comps[table.keys[i][0]]) for i in np.where(now)[0]]
+        rows += rows_of(table, now, base, vol[now], ((a + b) / 2)[now], chance[now], more, vol_bands, war_bands, PIT_LIMITS)
+    return sorted(rows, key=lambda r: (r.player_id, r.season)), err

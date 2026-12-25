@@ -120,3 +120,99 @@ def test_WAR_은_wRC_예측과_타석_예측에서_나옵니다():
     r = rows[0]
     extra = w.extra_runs(d, r.player_id, 2026)
     assert r.war == pytest.approx((c0 + c1 * r.more + c2 * extra) * r.vol, abs=.02)
+
+
+# --- 투수 ------------------------------------------------------------------
+
+def league_arms(last=2026, n=120, seed=3):
+    """실점 수준이 낮을수록 WAR 이 높은 가상 리그입니다. 1~50번은 선발, 나머지는 구원입니다.
+
+    1번은 외국인이고, 2번은 2024~2025년에 복무했습니다.
+    """
+    rng = np.random.default_rng(seed)
+    arms, lines, born, velo = {}, {}, {}, {}
+    for p in range(1, n + 1):
+        born[p], talent, start = 1975 + p % 25, rng.normal(100, 15), p <= 50
+        for y in range(2008, last + 1):
+            ip = float(rng.integers(80, 180) if start else rng.integers(35, 75))
+            # 해마다 25% 는 30이닝을 못 채워 '못 던진 해'가 됩니다.
+            if rng.random() < .25 and y != last:
+                ip = 12.0
+            level = talent + rng.normal(0, 12)
+            arms[(p, y)] = w.Arm(ip if start else 0.0, 0.0 if start else ip, level, 1.0,
+                                 ip / 150 * (130 - level) / 12 + rng.normal(0, .2))
+            lines[(p, y)] = w.Line(int(ip * rng.uniform(.6, 1.1)), int(ip * .4), int(ip * .1), 28 if start else 55)
+            velo[(p, y)] = rng.normal(0, 2)
+    return w.Arms(arms, lines, born, {(2, 2024), (2, 2025)}, velo, {1})
+
+
+def test_실점_수준은_리그와_구장으로_나누고_250_에서_자릅니다():
+    assert w.run_level(4.0, 5.0, 1.0) == pytest.approx(80)
+    assert w.run_level(4.0, 5.0, 1.25) == pytest.approx(64)
+    assert w.run_level(4.0, 5.0, 0.1) == pytest.approx(160), "구장 값은 0.5 보다 작게 쓰지 않습니다"
+    assert w.run_level(40.0, 5.0, 1.0) == 250
+
+
+def test_투수_재료를_손으로_계산한_값과_견줍니다():
+    arms = {(1, 2026): w.Arm(100, 20, 90, 1.2, 3.0), (1, 2023): w.Arm(0, 60, 120, .8, 1.0)}
+    d = w.Arms(arms, {(1, 2026): w.Line(120, 48, 12, 25)}, {1: 1992}, {(1, 2024), (1, 2025)}, {}, set())
+    # 복무 두 해를 건너뛰어 2023 이 작년 자리(가중치 4)에 옵니다. 나이는 2028 − 1992 = 36 입니다.
+    level = (5 * 120 * 90 + 4 * 60 * 120 + 400 * 100) / (5 * 120 + 4 * 60 + 400)
+    assert w.pit_inputs(d, 1, 2026, 2) == pytest.approx([
+        120, 60, 0, 36, 36 * 36 / 30, level, 100 / 120, 100, 1.2, 3.0, 1.0, 0,
+        9, 3.6, .9, 25, 3, level * 120 / 100, (200 - level) * 60 / 100, 2])
+
+
+def test_비슷했던_투수는_칸의_상관을_감안한_거리로_가중_평균합니다():
+    rng = np.random.default_rng(2)
+    S = rng.normal(0, 1, (80, 2)) @ np.array([[1, .8], [0, .6]])
+    change, new = rng.normal(0, 1, 80), np.array([[.3, -.2]])
+    inv = np.linalg.inv(np.cov(S.T))
+    dist = np.array([np.sqrt((s - new[0]) @ inv @ (s - new[0])) for s in S])
+    near = np.argsort(dist)[:50]
+    want = sum(change[i] / (dist[i] + .3) for i in near) / sum(1 / (dist[i] + .3) for i in near)
+    assert w.similar_arms(S, change, new) == pytest.approx([want])
+
+
+def test_투수_학습_줄에_외국인과_복무한_결과_해가_없습니다():
+    t = w.pit_table(league_arms(), 2026).table
+    ends = {(p, s + h) for (p, s), h in zip(t.keys, t.h)}
+    assert 1 not in {p for p, _ in t.keys}
+    assert (2, 2024) not in ends and (2, 2025) not in ends and min(s for _, s in t.keys) == 2010
+
+
+def test_선발과_구원은_따로_학습합니다():
+    d = league_arms()
+    other = d._replace(arms={k: x._replace(war=x.war * 3, li=2.0) if x.rp else x for k, x in d.arms.items()})
+    a, b = (w.forecast_pit(x, 2026) for x in (d, other))
+    pick = lambda got, role: [r for r in got[0] if r.more[0] == role]  # noqa: E731
+    assert pick(a, "SP") == pick(b, "SP") and a[1]["SP"] == b[1]["SP"]
+    assert pick(a, "RP") != pick(b, "RP")
+
+
+def test_투수도_뒤_시즌_기록은_과거_예측을_바꾸지_않습니다():
+    full = league_arms(last=2018)
+    old = lambda x: {k: v for k, v in x.items() if k[1] <= 2016}  # noqa: E731
+    cut = full._replace(arms=old(full.arms), lines=old(full.lines), velo=old(full.velo))
+    a = w.backtest_pit(w.pit_table(full, 2018), last=2016)
+    b = w.backtest_pit(w.pit_table(cut, 2016), last=2016)
+    for x, y in zip(a, b):
+        assert x[~np.isnan(x)] == pytest.approx(y[~np.isnan(y)])
+    assert (~np.isnan(a.vol)).sum() == (~np.isnan(b.vol)).sum() > 100
+
+
+def test_투수마다_세_줄이고_비슷했던_투수가_다섯_명입니다():
+    d = league_arms()
+    rows, rmse = w.forecast_pit(d, 2026, skip={7})
+    people = {r.player_id for r in rows}
+    assert len(rows) == len(people) * 3 and len(people) == 118 and not people & {1, 7}
+    assert [(r.player_id, r.season) for r in rows] == sorted((r.player_id, r.season) for r in rows)
+    for r in rows:
+        role, ridge, similar, comps = r.more
+        assert role == ("SP" if r.player_id <= 50 else "RP")
+        assert 30 <= r.vol_lo <= r.vol <= r.vol_hi <= 200 and r.war_lo <= r.war <= r.war_hi and 0 < r.chance < 1
+        assert r.war == pytest.approx((ridge + similar) / 2, abs=.011)
+        who = [p for p, _ in comps]
+        assert len(set(who)) == 5 and r.player_id not in who
+        assert all((p <= 50) == (role == "SP") and y <= 2025 for p, y in comps)
+    assert {role: [len(rmse[role][k]) for k in ("vol", "war")] for role in rmse} == {"SP": [3, 3], "RP": [3, 3]}
