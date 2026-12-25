@@ -59,6 +59,10 @@ PIPELINE_TABLES = [
     # WAR 의 도루·병살 기회입니다(build_war.py). WAR 표 자체는 받지 않습니다. 받아 두면
     # 계산이 실패한 주에 옛 값을 다시 올립니다. 없으면 올리기가 건너뛰어 MySQL 값이 남습니다.
     "batter_season_extra",
+    # wRC+ 예측의 나이·병역·은퇴입니다(forecast/build_wrc_forecast.py). 예측 표도 WAR 표처럼 받지 않습니다.
+    "players",
+    "player_military",
+    "player_moves",
 ]
 
 NO_PK = {"play_by_play"}

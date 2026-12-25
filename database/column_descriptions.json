@@ -48,7 +48,8 @@
         "swing_take",
         "batter_war_season",
         "pitcher_war_season",
-        "war_constants"
+        "war_constants",
+        "batter_wrc_forecast"
       ]
     },
     {
@@ -69,7 +70,8 @@
         "team_logos",
         "player_photos",
         "team_seasons",
-        "player_moves"
+        "player_moves",
+        "player_military"
       ]
     },
     {
@@ -961,6 +963,24 @@
         "pit_corr": "투수 합계를 몫에 맞추려고 이닝당 더한 승"
       }
     },
+    "batter_wrc_forecast": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "마지막 시즌에 100타석 이상 들어선 타자의 1~3년 뒤 wRC+ 예측과 범위입니다. 세 방법(Marcel, 비슷한 선수 30명, 나이 회귀)의 평균이고, 그해 100타석 이상 들어섰을 때의 값입니다.",
+      "update_freq": "매주 화 05:47 (weekly)",
+      "columns": {
+        "season": "예측하는 시즌",
+        "player_id": "선수 ID",
+        "base_season": "예측의 출발점인 마지막 시즌",
+        "wrc_plus": "예측 wRC+(세 방법의 평균)",
+        "lo": "80% 예측 구간의 아래 끝",
+        "hi": "80% 예측 구간의 위 끝",
+        "m_marcel": "Marcel 방법의 값(최근 5년 평균 × 나이 계수)",
+        "m_similar": "비슷한 선수 30명 방법의 값",
+        "m_ridge": "나이 회귀(릿지) 방법의 값",
+        "wpa": "최근 5년 가중 타석(가중치 5·4·3·2·1). 범위 폭을 정합니다",
+        "comps": "가장 비슷했던 타자 다섯 명([[선수 ID, 시즌], ...])"
+      }
+    },
     "salary_cap_season": {
       "category": "공식 통계",
       "table_desc": "경쟁균형세(샐러리캡) 시즌별 상한액·하한액(만원)과 비고·출처입니다. KBO 보도자료의 숫자를 사람이 옮겨 넣으며 자동 수집은 없습니다. 2028년 하한은 발표 전이라 2027년의 105%로 계산한 값입니다(floor_estimated=1).",
@@ -1031,6 +1051,21 @@
         "source_title": "출처 기사·구단 발표 제목",
         "source_url": "출처 주소",
         "source_date": "출처 날짜"
+      }
+    },
+    "player_military": {
+      "category": "선수·팀·구장 마스터",
+      "table_desc": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 손으로 넣습니다. wRC+ 예측이 빈 시즌을 건너뛰는 데 쓰고, 데이터 탐색에서는 보이지 않습니다.",
+      "update_freq": "수동",
+      "columns": {
+        "player_id": "선수 ID",
+        "status": "완료·복무 중·입대 예정·미필·예술체육요원",
+        "out_from": "빠진(빠질) 첫 시즌, 없으면 NULL",
+        "out_to": "빠진(빠질) 끝 시즌, 없으면 NULL",
+        "source_title": "근거 제목",
+        "source_url": "근거 주소(2군 기록이면 NULL)",
+        "source_date": "근거 날짜(2군 기록이면 NULL)",
+        "checked": "확인한 날"
       }
     },
     "good_location_season": {

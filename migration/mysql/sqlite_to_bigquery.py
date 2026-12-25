@@ -144,7 +144,8 @@ SNAPSHOT_TABLE = "meta_bq_tables"
 
 # MySQL 에 있어도 빅쿼리에 복사하지 않는 표와 까닭입니다. 선수 사진은 BLOB 이 약
 # 100MB 이고 분석에 쓰지 않습니다(2026-12-18, data_collection/naver_player_photos.py).
-NO_COPY = {"player_photos": "선수 사진 BLOB 이라 빅쿼리에 복사하지 않습니다"}
+NO_COPY = {"player_photos": "선수 사진 BLOB 이라 빅쿼리에 복사하지 않습니다",
+           "player_military": "병역 자료라 사본을 만들지 않습니다"}
 
 
 # --- 타입과 이름 -----------------------------------------------------------

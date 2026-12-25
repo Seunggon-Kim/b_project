@@ -789,6 +789,22 @@ CREATE TABLE `war_constants` (
   PRIMARY KEY (`season`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- 타자 wRC+ 3년 예측(2026-12-25, migration/mysql/wrc_forecast.sql). 주간 작업이 채웁니다.
+CREATE TABLE `batter_wrc_forecast` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `base_season` SMALLINT NOT NULL,
+  `wrc_plus` DOUBLE NOT NULL,
+  `lo` DOUBLE NOT NULL,
+  `hi` DOUBLE NOT NULL,
+  `m_marcel` DOUBLE NOT NULL,
+  `m_similar` DOUBLE NOT NULL,
+  `m_ridge` DOUBLE NOT NULL,
+  `wpa` INT NOT NULL,
+  `comps` VARCHAR(255) NOT NULL,
+  PRIMARY KEY (`season`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- 경쟁균형세(샐러리캡) 상한·하한과 구단별 상위 40명 합계(2026-12-21, migration/mysql/salary_cap.sql).
 CREATE TABLE `salary_cap_season` (
   `season` SMALLINT NOT NULL,
@@ -854,6 +870,19 @@ CREATE TABLE `player_moves` (
   `source_date` DATE,
   PRIMARY KEY (`move_id`),
   KEY `idx_player_moves_player` (`player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 병역(2026-12-25, migration/mysql/wrc_forecast.sql). 손으로 넣고 데이터 탐색에서는 숨깁니다.
+CREATE TABLE `player_military` (
+  `player_id` INT UNSIGNED NOT NULL,
+  `status` VARCHAR(16) NOT NULL,
+  `out_from` SMALLINT,
+  `out_to` SMALLINT,
+  `source_title` VARCHAR(256) NOT NULL,
+  `source_url` VARCHAR(512),
+  `source_date` DATE,
+  `checked` DATE NOT NULL,
+  PRIMARY KEY (`player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- GoodLOC% 와 위치 가치 집계(2026-12-24, migration/mysql/good_location_season.sql, good_location_value.sql).

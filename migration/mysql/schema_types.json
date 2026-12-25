@@ -2377,6 +2377,55 @@
   ],
   "renumber": null
  },
+ "batter_wrc_forecast": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "base_season",
+    "int"
+   ],
+   [
+    "wrc_plus",
+    "double"
+   ],
+   [
+    "lo",
+    "double"
+   ],
+   [
+    "hi",
+    "double"
+   ],
+   [
+    "m_marcel",
+    "double"
+   ],
+   [
+    "m_similar",
+    "double"
+   ],
+   [
+    "m_ridge",
+    "double"
+   ],
+   [
+    "wpa",
+    "int"
+   ],
+   [
+    "comps",
+    "text"
+   ]
+  ],
+  "renumber": null
+ },
  "salary_cap_season": {
   "columns": [
    [
@@ -2576,6 +2625,43 @@
    ],
    [
     "source_date",
+    "text"
+   ]
+  ],
+  "renumber": null
+ },
+ "player_military": {
+  "columns": [
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "status",
+    "text"
+   ],
+   [
+    "out_from",
+    "int"
+   ],
+   [
+    "out_to",
+    "int"
+   ],
+   [
+    "source_title",
+    "text"
+   ],
+   [
+    "source_url",
+    "text"
+   ],
+   [
+    "source_date",
+    "text"
+   ],
+   [
+    "checked",
     "text"
    ]
   ],

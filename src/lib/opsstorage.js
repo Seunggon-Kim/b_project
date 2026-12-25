@@ -13,7 +13,7 @@ import { KBO_TOS_HIDDEN_TABLES } from './tos.js';
 
 // 빅쿼리에 일부러 복사하지 않는 표입니다(migration/mysql/sqlite_to_bigquery.py 의 NO_COPY 와
 // 같은 목록, test/opsstorage.test.js 가 대조). 화면이 '빅쿼리에 없음' 대신 '복사 안 함'으로 보입니다.
-export const BQ_NOT_COPIED = new Set(['player_photos']);
+export const BQ_NOT_COPIED = new Set(['player_photos', 'player_military']);
 
 export const SIZE_SQL =
   'SELECT table_name AS name, data_length AS data_bytes, index_length AS index_bytes '

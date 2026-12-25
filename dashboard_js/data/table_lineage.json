@@ -78,6 +78,10 @@
   },
   {
    "from": "job:weekly",
+   "to": "table:batter_wrc_forecast"
+  },
+  {
+   "from": "job:weekly",
    "to": "table:kbo_run_values_by_season"
   },
   {
@@ -275,6 +279,10 @@
   {
    "from": "table:kbo_official_batter_stats",
    "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
+   "to": "table:batter_wrc_forecast"
   },
   {
    "from": "table:kbo_official_batter_stats",
@@ -513,12 +521,20 @@
    "to": "table:wrc_plus_comparison"
   },
   {
+   "from": "table:player_military",
+   "to": "table:batter_wrc_forecast"
+  },
+  {
    "from": "table:player_moves",
    "to": "page:index.html"
   },
   {
    "from": "table:player_moves",
    "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:player_moves",
+   "to": "table:batter_wrc_forecast"
   },
   {
    "from": "table:player_photos",
@@ -543,6 +559,10 @@
   {
    "from": "table:players",
    "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:players",
+   "to": "table:batter_wrc_forecast"
   },
   {
    "from": "table:re24_matrix_by_season",
@@ -735,6 +755,10 @@
   {
    "from": "table:wrc_plus_comparison",
    "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:wrc_plus_comparison",
+   "to": "table:batter_wrc_forecast"
   }
  ],
  "jobs": [
@@ -1003,6 +1027,11 @@
      "status_key": "park_factors"
     },
     {
+     "name": "wRC+ 예측 계산",
+     "script": "forecast/build_wrc_forecast.py",
+     "status_key": "park_factors"
+    },
+    {
      "name": "결과 표 적재",
      "script": "migration/sqlite_to_d1.py",
      "status_key": null
@@ -1205,6 +1234,7 @@
     "batter_run_value",
     "batter_season_extra",
     "batter_war_season",
+    "batter_wrc_forecast",
     "fa_contracts",
     "franchises",
     "futures_games",
@@ -1225,6 +1255,7 @@
     "pitcher_war_season",
     "plate_discipline_league",
     "play_by_play",
+    "player_military",
     "player_moves",
     "player_photos",
     "players",
@@ -1260,6 +1291,7 @@
     "batter_run_value",
     "batter_season_extra",
     "batter_war_season",
+    "batter_wrc_forecast",
     "fa_contracts",
     "franchises",
     "futures_games",
@@ -1280,6 +1312,7 @@
     "pitcher_war_season",
     "plate_discipline_league",
     "play_by_play",
+    "player_military",
     "player_moves",
     "player_photos",
     "players",
@@ -1317,6 +1350,7 @@
     "batter_run_value",
     "batter_season_extra",
     "batter_war_season",
+    "batter_wrc_forecast",
     "fa_contracts",
     "franchises",
     "futures_games",
@@ -1337,6 +1371,7 @@
     "pitcher_war_season",
     "plate_discipline_league",
     "play_by_play",
+    "player_military",
     "player_moves",
     "player_photos",
     "players",
@@ -2431,6 +2466,30 @@
    ]
   },
   {
+   "desc": "최근 5년 성적으로 타자의 1~3년 뒤 wRC+ 를 예측합니다(batter_wrc_forecast). 검사를 통과하지 못하면 표를 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다.",
+   "jobs": [
+    "weekly"
+   ],
+   "note": null,
+   "path": "forecast/build_wrc_forecast.py",
+   "reads": [
+    "kbo_official_batter_stats",
+    "player_military",
+    "player_moves",
+    "players",
+    "wrc_plus_comparison"
+   ],
+   "sources": [],
+   "status_keys": {
+    "weekly": "park_factors"
+   },
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "writes": [
+    "batter_wrc_forecast"
+   ]
+  },
+  {
    "desc": "전체 내려받기용 CSV 파일을 만듭니다.",
    "jobs": [],
    "note": "전체 내려받기 CSV 를 만듭니다.",
@@ -2813,6 +2872,27 @@
    "stopped": true,
    "written_by": [
     "park_factors/build_war.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "kbo_official_batter_stats",
+    "player_military",
+    "player_moves",
+    "players",
+    "wrc_plus_comparison"
+   ],
+   "desc": "마지막 시즌에 100타석 이상 들어선 타자의 1~3년 뒤 wRC+ 예측과 범위입니다. 세 방법(Marcel, 비슷한 선수 30명, 나이 회귀)의 평균이고, 그해 100타석 이상 들어섰을 때의 값입니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "batter_wrc_forecast",
+   "pages": [],
+   "routes": [],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "forecast/build_wrc_forecast.py"
    ]
   },
   {
@@ -3327,6 +3407,19 @@
    "written_by": [
     "data_collection/daily_pbp_to_d1.py"
    ]
+  },
+  {
+   "category": "선수·팀·구장 마스터",
+   "derived_from": [],
+   "desc": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 손으로 넣습니다. wRC+ 예측이 빈 시즌을 건너뛰는 데 쓰고, 데이터 탐색에서는 보이지 않습니다.",
+   "kind": "manual",
+   "manual_note": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 scripts/military/entry.py 로 넣습니다. 입력 파일은 저장소에 올리지 않습니다.",
+   "name": "player_military",
+   "pages": [],
+   "routes": [],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
   },
   {
    "category": "선수·팀·구장 마스터",

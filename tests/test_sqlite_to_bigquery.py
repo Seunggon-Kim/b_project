@@ -657,7 +657,7 @@ TO_SQL = re.compile(r"\.to_sql\(\s*[\"'](\w+)")
 
 
 def weekly_park_scripts():
-    return sorted(set(re.findall(r"python\s+(park_factors/\w+\.py)",
+    return sorted(set(re.findall(r"python\s+((?:park_factors|forecast)/\w+\.py)",
                                  WEEKLY.read_text(encoding="utf-8"))))
 
 
