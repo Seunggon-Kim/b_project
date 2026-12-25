@@ -42,7 +42,7 @@ test('칸과 처음 정렬: 2027 WAR 이 높은 순이고 군 복무는 맨 아�
 test('칸 모양: WAR, 범위, 타석과 가능성', () => {
   const cols = W.keys().map((k) => W.def(k, 2026));
   const html = T.renderTable({ cols, rows: W.rows(DATA), league: null, sort: { key: 'fw_1', dir: 'desc' }, idCols: [{ key: 'name', label: '이름', cls: 'n' }] });
-  assert.ok(html.includes('<td class="fc-cell">4.1 <small class="fc-range">2.1~6.1</small><small class="fc-vol">518타석, 가능성 97%</small></td>'));
+  assert.ok(html.includes('<td class="fc-cell">4.1 <small class="fc-range">2.1~6.1</small><small class="fc-vol">518타석<span class="fc-sep">, </span><span class="fc-ch">가능성 97%</span></small></td>'));
   assert.equal(html.split('<span class="fc-away">군 복무</span>').length - 1, 2);
   assert.ok(html.includes('<td>3.9</td>') && html.includes('<td>27</td>'));
   assert.ok(html.includes('0.0 <small') && !html.includes('-0.0'));
@@ -62,5 +62,8 @@ test('화면 파일: 보기 단추, 한 줄 문구 자리, 스크립트 순서',
   assert.ok(html.indexOf('js/stats/warforecast.js') < html.indexOf('js/player-stats/page.js'));
   const css = readFileSync('dashboard_js/css/stats.css', 'utf8');
   assert.match(css, /\.fc-vol \{ display: block;/);
+  // 휴대폰에서는 이름 칸 옆에 남는 폭이 좁아 타석과 가능성을 두 줄로 나눕니다.
+  assert.match(css, /\.ts-table \.fc-sep \{ display: none; \}/);
+  assert.match(css, /\.ts-table \.fc-ch \{ display: block; \}/);
   assert.match(css, /th\[data-key\^="fw_"\]/);
 });

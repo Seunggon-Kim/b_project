@@ -135,6 +135,8 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 /* 휴대폰: 이름 칸이 고정이라 남는 폭이 80px 남짓입니다. 머리글·범위·'미필'의 줄을 바꿔 한 해가 한 번에 보이게 합니다. */
 @media (max-width: 640px) {
     .ts-table .fc-range { display: block; }
+    .ts-table .fc-ch { display: block; }
+    .ts-table .fc-sep { display: none; }
     .ts-table th[data-key^="fw_"], .ts-table th[data-key^="fc_"] { white-space: normal; word-break: keep-all; }
     .ts-table .ts-name .fc-tag { display: block; width: fit-content; margin-left: calc(var(--sp-8) + var(--sp-2)); }
 }

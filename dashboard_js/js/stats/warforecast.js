@@ -39,14 +39,16 @@
 
   const f1 = v => TS.columns.fmt(v, 'f1');
 
-  /** '518타석, 가능성 97%' 입니다. */
-  function volText(f) { return `${Math.round(f.vol)}타석, 가능성 ${Math.round(f.chance * 100)}%`; }
+  /** '518타석, 가능성 97%' 입니다. 휴대폰에서는 쉼표를 숨기고 두 줄로 나눕니다(css/stats.css .fc-sep·.fc-ch). */
+  function volHtml(f) {
+    return `${Math.round(f.vol)}타석<span class="fc-sep">, </span><span class="fc-ch">가능성 ${Math.round(f.chance * 100)}%</span>`;
+  }
 
   function cellHtml(r, n) {
     const f = r.fc[n - 1];
     if (!f) return '-';
     if (f.note) return `<span class="fc-away">${TS.table.esc(f.note)}</span>`;
-    return `${f1(f.war)} <small class="fc-range">${f1(f.lo)}~${f1(f.hi)}</small><small class="fc-vol">${volText(f)}</small>`;
+    return `${f1(f.war)} <small class="fc-range">${f1(f.lo)}~${f1(f.hi)}</small><small class="fc-vol">${volHtml(f)}</small>`;
   }
 
   /** API 응답을 표 줄로 바꿉니다. */
