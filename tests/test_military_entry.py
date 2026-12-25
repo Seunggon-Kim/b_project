@@ -29,6 +29,11 @@ def test_2군_기록으로_확인한_줄은_주소가_없습니다():
     assert (r["source_title"], r["source_url"], r["source_date"]) == ("퓨처스 기록(상무)", None, None)
 
 
+def test_직접_확인한_줄은_주소가_없습니다():
+    r, = m.make_rows([one(source={"title": "직접 확인"}, status="미필")], KNOWN)
+    assert (r["source_title"], r["source_url"], r["source_date"]) == ("직접 확인", None, None)
+
+
 @pytest.mark.parametrize("change,word", [
     ({"name": "임꺽정"}, "이름"),
     ({"status": "면제"}, "상태"),

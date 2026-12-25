@@ -11,6 +11,7 @@
     {"player_id": 90001, "name": "홍길동", "status": "완료", "out_from": 2020, "out_to": 2021,
      "source": {"title": "기사 제목", "url": "https://...", "date": "2021-09-20"}, "checked": "2026-12-25"}
 2군 기록(상무·경찰)으로 확인한 줄은 source 를 {"title": "퓨처스 기록(상무)"} 처럼 제목만 적습니다.
+기사가 없어 저장소 주인이 직접 확인해 준 줄은 {"title": "직접 확인"} 으로 적습니다.
 
 known.json 은 선수 이름과 1군 타석입니다: {"names": {선수 ID: 이름}, "pa": {"선수 ID:시즌": 타석}}
 """
@@ -26,7 +27,7 @@ from scripts.contracts.news import is_kbo
 
 STATUS = ("완료", "복무 중", "입대 예정", "미필", "예술체육요원")
 KEYS = {"player_id", "name", "status", "out_from", "out_to", "source", "checked"}
-RECORD_TITLES = ("퓨처스 기록(상무)", "퓨처스 기록(경찰)")
+NO_URL_TITLES = ("퓨처스 기록(상무)", "퓨처스 기록(경찰)", "직접 확인")
 WIKI = ("wikipedia.org", "namu.wiki")
 COLS = ("player_id", "status", "out_from", "out_to", "source_title", "source_url", "source_date", "checked")
 MAX_OUT = 3        # 한 번에 빠지는 최대 시즌 수
@@ -45,7 +46,7 @@ def source_of(s):
         raise Bad("source 에 title 이 없습니다")
     if set(s) - {"title", "url", "date"}:
         raise Bad("source 에 모르는 칸이 있습니다")
-    if s["title"] in RECORD_TITLES:
+    if s["title"] in NO_URL_TITLES:
         return s["title"], None, None
     url = str(s.get("url") or "")
     host = (urlsplit(url).hostname or "").lower()
