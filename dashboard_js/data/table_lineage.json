@@ -1546,6 +1546,20 @@
    ]
   },
   {
+   "file": "src/routes/forecast.js",
+   "live": false,
+   "pages": [],
+   "path": "/players/:id/forecast",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_wrc_forecast",
+    "kbo_official_batter_stats",
+    "player_military",
+    "players",
+    "wrc_plus_comparison"
+   ]
+  },
+  {
    "file": "src/routes/futuresSeasons.js",
    "live": false,
    "pages": [
@@ -1703,6 +1717,20 @@
    "tables": [
     "kbo_official_batter_stats",
     "kbo_official_pitcher_stats",
+    "players",
+    "wrc_plus_comparison"
+   ]
+  },
+  {
+   "file": "src/routes/forecast.js",
+   "live": false,
+   "pages": [],
+   "path": "/stats/forecast",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_wrc_forecast",
+    "kbo_official_batter_stats",
+    "player_military",
     "players",
     "wrc_plus_comparison"
    ]
@@ -2888,7 +2916,10 @@
    "manual_note": null,
    "name": "batter_wrc_forecast",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/players/:id/forecast",
+    "/stats/forecast"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
@@ -3052,9 +3083,11 @@
     "/leaders",
     "/players/:id",
     "/players/:id/arsenal",
+    "/players/:id/forecast",
     "/players/:id/usage",
     "/players/search",
     "/stats/batters",
+    "/stats/forecast",
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/salary_cap",
@@ -3416,7 +3449,10 @@
    "manual_note": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 scripts/military/entry.py 로 넣습니다. 입력 파일은 저장소에 올리지 않습니다.",
    "name": "player_military",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/players/:id/forecast",
+    "/stats/forecast"
+   ],
    "stop_reason": null,
    "stopped": false,
    "written_by": []
@@ -3484,9 +3520,11 @@
     "/leaders",
     "/players/:id",
     "/players/:id/arsenal",
+    "/players/:id/forecast",
     "/players/:id/usage",
     "/players/search",
     "/stats/batters",
+    "/stats/forecast",
     "/stats/pitch_arsenal",
     "/stats/pitchers",
     "/stats/regulation",
@@ -3877,7 +3915,9 @@
    ],
    "routes": [
     "/leaders",
+    "/players/:id/forecast",
     "/stats/batters",
+    "/stats/forecast",
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/seasons",

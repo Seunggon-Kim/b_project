@@ -39,6 +39,7 @@ import { rollingBoard } from './routes/rollingBoard.js';
 import { salaryCap } from './routes/salaryCap.js';
 import { swingTake } from './routes/swingTake.js';
 import { war } from './routes/war.js';
+import { forecastList, playerForecast } from './routes/forecast.js';
 import { goodLocation } from './routes/goodLocation.js';
 import {
   wrcSeasons, wrcByStadium, wrcLeaderboard,
@@ -98,6 +99,8 @@ router.add('GET', '/players/:id/pa_log', paLog);
 router.add('GET', '/players/:id/bat_extra', batExtra);
 // 선수의 퓨처스(2군) 시즌 기록입니다. 저장된 표만 읽습니다.
 router.add('GET', '/players/:id/futures', futuresSeasons);
+// 타자 한 명의 wRC+ 예측 카드입니다. 예측 대상이 아니면 빈 목록입니다.
+router.add('GET', '/players/:id/forecast', playerForecast);
 router.add('GET', '/stats/team_range', statsTeamRange);
 // 투수 손별 리그 평균 무브먼트입니다. 선수 분석 무브먼트 카드의 비교 기준입니다.
 // 캐시 수명은 라우트가 시즌을 보고 직접 붙입니다(지난 시즌 30일, 올해 하루).
@@ -111,6 +114,8 @@ router.add('GET', '/stats/salary_cap', salaryCap);
 router.add('GET', '/stats/swing_take', swingTake);
 // 수비 제외 WAR. 주간 작업이 미리 계산해 둔 표를 시즌 하나씩 줍니다.
 router.add('GET', '/stats/war', war);
+// 타자 wRC+ 3년 예측. 병역은 '군 복무'·'미필' 표시만 내보냅니다.
+router.add('GET', '/stats/forecast', forecastList);
 // GoodLOC%(좋은 위치 비율). 미리 세어 둔 표를 시즌 하나씩 줍니다.
 router.add('GET', '/stats/good_location', goodLocation);
 router.add('GET', '/stats/batters', statsBatters);
