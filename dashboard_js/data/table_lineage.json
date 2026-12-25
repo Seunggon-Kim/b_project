@@ -94,6 +94,10 @@
   },
   {
    "from": "job:weekly",
+   "to": "table:pitcher_war_forecast"
+  },
+  {
+   "from": "job:weekly",
    "to": "table:pitcher_war_season"
   },
   {
@@ -189,6 +193,10 @@
    "to": "table:batter_war_forecast"
   },
   {
+   "from": "table:batter_war_season",
+   "to": "table:pitcher_war_forecast"
+  },
+  {
    "from": "table:batter_wrc_forecast",
    "to": "page:pages/player-analytics.html"
   },
@@ -211,6 +219,14 @@
   {
    "from": "table:futures_season_stats",
    "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:futures_season_stats",
+   "to": "table:batter_war_forecast"
+  },
+  {
+   "from": "table:futures_season_stats",
+   "to": "table:pitcher_war_forecast"
   },
   {
    "from": "table:games",
@@ -255,6 +271,10 @@
   {
    "from": "table:games",
    "to": "table:kbo_woba_weights_by_season"
+  },
+  {
+   "from": "table:games",
+   "to": "table:pitcher_war_forecast"
   },
   {
    "from": "table:games",
@@ -326,6 +346,10 @@
   },
   {
    "from": "table:kbo_official_batter_stats",
+   "to": "table:pitcher_war_forecast"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
    "to": "table:pitcher_war_season"
   },
   {
@@ -366,7 +390,15 @@
   },
   {
    "from": "table:kbo_official_pitcher_stats",
+   "to": "table:batter_war_forecast"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
    "to": "table:batter_war_season"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
+   "to": "table:pitcher_war_forecast"
   },
   {
    "from": "table:kbo_official_pitcher_stats",
@@ -445,6 +477,14 @@
    "to": "page:pages/player-stats.html"
   },
   {
+   "from": "table:pitcher_war_season",
+   "to": "table:batter_war_forecast"
+  },
+  {
+   "from": "table:pitcher_war_season",
+   "to": "table:pitcher_war_forecast"
+  },
+  {
    "from": "table:plate_discipline_league",
    "to": "page:pages/player-analytics.html"
   },
@@ -518,6 +558,10 @@
   },
   {
    "from": "table:play_by_play",
+   "to": "table:pitcher_war_forecast"
+  },
+  {
+   "from": "table:play_by_play",
    "to": "table:pitcher_war_season"
   },
   {
@@ -577,6 +621,10 @@
    "to": "table:batter_wrc_forecast"
   },
   {
+   "from": "table:player_military",
+   "to": "table:pitcher_war_forecast"
+  },
+  {
    "from": "table:player_moves",
    "to": "page:index.html"
   },
@@ -591,6 +639,10 @@
   {
    "from": "table:player_moves",
    "to": "table:batter_wrc_forecast"
+  },
+  {
+   "from": "table:player_moves",
+   "to": "table:pitcher_war_forecast"
   },
   {
    "from": "table:player_photos",
@@ -623,6 +675,10 @@
   {
    "from": "table:players",
    "to": "table:batter_wrc_forecast"
+  },
+  {
+   "from": "table:players",
+   "to": "table:pitcher_war_forecast"
   },
   {
    "from": "table:re24_matrix_by_season",
@@ -781,6 +837,14 @@
    "to": "page:pages/team-stats.html"
   },
   {
+   "from": "table:war_constants",
+   "to": "table:batter_war_forecast"
+  },
+  {
+   "from": "table:war_constants",
+   "to": "table:pitcher_war_forecast"
+  },
+  {
    "from": "table:weighted_pf_by_batter_season",
    "to": "page:pages/article.html"
   },
@@ -823,6 +887,10 @@
   {
    "from": "table:wrc_plus_comparison",
    "to": "table:batter_wrc_forecast"
+  },
+  {
+   "from": "table:wrc_plus_comparison",
+   "to": "table:pitcher_war_forecast"
   }
  ],
  "jobs": [
@@ -1326,6 +1394,7 @@
     "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
+    "pitcher_war_forecast",
     "pitcher_war_season",
     "plate_discipline_league",
     "play_by_play",
@@ -1384,6 +1453,7 @@
     "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
+    "pitcher_war_forecast",
     "pitcher_war_season",
     "plate_discipline_league",
     "play_by_play",
@@ -1444,6 +1514,7 @@
     "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
+    "pitcher_war_forecast",
     "pitcher_war_season",
     "plate_discipline_league",
     "play_by_play",
@@ -2606,7 +2677,7 @@
    ]
   },
   {
-   "desc": "국내 타자의 1~3년 뒤 타석, 수비 제외 WAR, 100타석을 넘길 가능성을 예측합니다(batter_war_forecast). 검사를 통과하지 못하면 표를 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다.",
+   "desc": "국내 타자의 1~3년 뒤 타석과 수비 제외 WAR, 100타석을 넘길 가능성(batter_war_forecast), 국내 투수의 이닝과 WAR, 30이닝을 넘길 가능성(pitcher_war_forecast)을 예측합니다. 검사를 통과하지 못한 표는 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다.",
    "jobs": [
     "weekly"
    ],
@@ -2614,12 +2685,16 @@
    "path": "forecast/build_war_forecast.py",
    "reads": [
     "batter_war_season",
+    "futures_season_stats",
     "games",
     "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "pitcher_war_season",
     "play_by_play",
     "player_military",
     "player_moves",
     "players",
+    "war_constants",
     "wrc_plus_comparison"
    ],
    "sources": [],
@@ -2629,7 +2704,8 @@
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
-    "batter_war_forecast"
+    "batter_war_forecast",
+    "pitcher_war_forecast"
    ]
   },
   {
@@ -3017,12 +3093,16 @@
    "category": "세이버메트릭스 분석",
    "derived_from": [
     "batter_war_season",
+    "futures_season_stats",
     "games",
     "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "pitcher_war_season",
     "play_by_play",
     "player_military",
     "player_moves",
     "players",
+    "war_constants",
     "wrc_plus_comparison"
    ],
    "desc": "마지막 시즌에 100타석 이상 들어선 국내 타자의 1~3년 뒤 타석과 수비 제외 WAR 예측입니다. 그해 100타석 이상 들어섰을 때의 값이고, 그럴 가능성은 따로 적습니다. 144경기 기준입니다.",
@@ -3531,6 +3611,34 @@
    "stopped": true,
    "written_by": [
     "data_collection/pitch_run_value.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "batter_war_season",
+    "futures_season_stats",
+    "games",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "pitcher_war_season",
+    "play_by_play",
+    "player_military",
+    "player_moves",
+    "players",
+    "war_constants",
+    "wrc_plus_comparison"
+   ],
+   "desc": "마지막 시즌에 30이닝 이상 던진 국내 투수의 1~3년 뒤 이닝과 수비 제외 WAR 예측입니다. 그해 30이닝 이상 던졌을 때의 값이고, 그럴 가능성은 따로 적습니다. 144경기 기준입니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "pitcher_war_forecast",
+   "pages": [],
+   "routes": [],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "forecast/build_war_forecast.py"
    ]
   },
   {

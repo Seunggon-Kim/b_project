@@ -55,6 +55,18 @@ def base_season(con, today=None):
     raise SystemExit("wrc_plus_comparison 에 끝난 시즌이 없습니다")
 
 
+def people(con, base):
+    """(태어난 해, 복무로 빠진 시즌, 은퇴하거나 해외로 간 선수)입니다. 타석·이닝·WAR 예측도 씁니다."""
+    born = {int(p): wf.born_year(b) for p, b in con.execute("SELECT player_id, birthday FROM players") if b}
+    gaps = {(int(p), y) for p, a, b in con.execute(
+        "SELECT player_id, out_from, out_to FROM player_military WHERE out_from IS NOT NULL")
+        for y in range(int(a), int(b) + 1)}
+    gone = {int(p) for p, in con.execute(
+        "SELECT player_id FROM player_moves WHERE to_team IN ('은퇴', '해외') AND season > ? "
+        "AND player_id IS NOT NULL", (base,))}
+    return born, gaps, gone
+
+
 def load(con, base):
     """(기록, 태어난 해, 복무로 빠진 시즌, 뺄 선수)를 읽습니다. base 뒤 시즌의 기록은 읽지 않습니다."""
     # wRC+ 는 선수 통계·선수 분석 화면과 같은 값(홈구장 절반 보정, wRC_half)입니다.
@@ -74,14 +86,7 @@ def load(con, base):
         ab = max(ab, 1)
         stats[key] = wf.Bat(*wrc[key], so / tpa, bb / tpa, (d2 + 2 * d3 + 3 * hr) / ab,
                             (h - hr) / max(ab - so - hr + sf, 1))
-    born = {int(p): wf.born_year(b) for p, b in con.execute("SELECT player_id, birthday FROM players") if b}
-    gaps = {(int(p), y) for p, a, b in con.execute(
-        "SELECT player_id, out_from, out_to FROM player_military WHERE out_from IS NOT NULL")
-        for y in range(int(a), int(b) + 1)}
-    gone = {int(p) for p, in con.execute(
-        "SELECT player_id FROM player_moves WHERE to_team IN ('은퇴', '해외') AND season > ? "
-        "AND player_id IS NOT NULL", (base,))}
-    return stats, born, gaps, gone
+    return (stats, *people(con, base))
 
 
 def check(rows, rmse):

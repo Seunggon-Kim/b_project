@@ -14,7 +14,8 @@ from scripts.military import entry
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLES = {"batter_wrc_forecast": ("wrc_forecast.sql", b.COLS), "player_military": ("wrc_forecast.sql", entry.COLS),
-          "batter_war_forecast": ("war_forecast.sql", bw.COLS)}
+          "batter_war_forecast": ("war_forecast.sql", bw.KINDS["bat"].cols),
+          "pitcher_war_forecast": ("pitcher_war_forecast.sql", bw.KINDS["pit"].cols)}
 
 
 def step(name):
@@ -37,15 +38,19 @@ def test_표_칸이_DDL_과_등록_파일에서_모두_같습니다(table):
 
 
 def test_예측은_올리고_병역은_올리지_않습니다():
-    assert {"batter_wrc_forecast", "batter_war_forecast"} <= set(sqlite_to_d1.DERIVED_TABLES)
-    assert "player_military" not in sqlite_to_d1.DERIVED_TABLES
+    assert {"batter_wrc_forecast", "batter_war_forecast", "pitcher_war_forecast"} <= set(sqlite_to_d1.DERIVED_TABLES)
+    # 2군 기록은 투수의 복무 시즌을 찾느라 내려받기만 합니다.
+    assert not {"player_military", "futures_season_stats"} & set(sqlite_to_d1.DERIVED_TABLES)
 
 
 def test_예측에_쓰는_표를_내려받습니다():
     pull = set(mysql_to_sqlite.PIPELINE_TABLES)
-    assert {"players", "player_military", "player_moves", "wrc_plus_comparison", "kbo_official_batter_stats"} <= pull
+    assert {"players", "player_military", "player_moves", "wrc_plus_comparison", "kbo_official_batter_stats",
+            "kbo_official_pitcher_stats", "futures_season_stats"} <= pull
     # 예측 표를 내려받으면, 계산이 실패한 주에 옛 값을 다시 올립니다.
-    assert not {"batter_wrc_forecast", "batter_war_forecast"} & pull
+    assert not {"batter_wrc_forecast", "batter_war_forecast", "pitcher_war_forecast"} & pull
+    # 투수 WAR 과 상수도 이번 실행의 WAR 단계가 만든 것만 씁니다.
+    assert not {"pitcher_war_season", "war_constants"} & pull
 
 
 def test_병역_표는_빅쿼리에_복사하지_않습니다():

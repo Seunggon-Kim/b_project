@@ -375,12 +375,17 @@
     "forecast/build_war_forecast.py": {
       "sources": [],
       "writes": [
-        "batter_war_forecast"
+        "batter_war_forecast",
+        "pitcher_war_forecast"
       ],
       "reads": [
         "batter_war_season",
+        "pitcher_war_season",
+        "war_constants",
         "wrc_plus_comparison",
         "kbo_official_batter_stats",
+        "kbo_official_pitcher_stats",
+        "futures_season_stats",
         "play_by_play",
         "games",
         "players",
@@ -390,7 +395,7 @@
       "status_keys": {
         "weekly": "park_factors"
       },
-      "desc": "국내 타자의 1~3년 뒤 타석, 수비 제외 WAR, 100타석을 넘길 가능성을 예측합니다(batter_war_forecast). 검사를 통과하지 못하면 표를 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다."
+      "desc": "국내 타자의 1~3년 뒤 타석과 수비 제외 WAR, 100타석을 넘길 가능성(batter_war_forecast), 국내 투수의 이닝과 WAR, 30이닝을 넘길 가능성(pitcher_war_forecast)을 예측합니다. 검사를 통과하지 못한 표는 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다."
     },
     "data_collection/pitch_run_value.py": {
       "sources": [],

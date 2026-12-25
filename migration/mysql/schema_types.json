@@ -2475,6 +2475,67 @@
   ],
   "renumber": null
  },
+ "pitcher_war_forecast": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "base_season",
+    "int"
+   ],
+   [
+    "role",
+    "text"
+   ],
+   [
+    "ip",
+    "double"
+   ],
+   [
+    "ip_lo",
+    "double"
+   ],
+   [
+    "ip_hi",
+    "double"
+   ],
+   [
+    "war",
+    "double"
+   ],
+   [
+    "war_lo",
+    "double"
+   ],
+   [
+    "war_hi",
+    "double"
+   ],
+   [
+    "chance",
+    "double"
+   ],
+   [
+    "m_ridge",
+    "double"
+   ],
+   [
+    "m_similar",
+    "double"
+   ],
+   [
+    "comps",
+    "text"
+   ]
+  ],
+  "renumber": null
+ },
  "salary_cap_season": {
   "columns": [
    [

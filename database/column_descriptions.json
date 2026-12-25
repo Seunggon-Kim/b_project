@@ -1000,6 +1000,27 @@
         "wrc_plus": "WAR 계산에 쓴 wRC+ 예측(batter_wrc_forecast 와 같은 값)"
       }
     },
+    "pitcher_war_forecast": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "마지막 시즌에 30이닝 이상 던진 국내 투수의 1~3년 뒤 이닝과 수비 제외 WAR 예측입니다. 그해 30이닝 이상 던졌을 때의 값이고, 그럴 가능성은 따로 적습니다. 144경기 기준입니다.",
+      "update_freq": "매주 화 05:47 (weekly)",
+      "columns": {
+        "season": "예측하는 시즌",
+        "player_id": "선수 ID",
+        "base_season": "예측의 출발점인 마지막 시즌",
+        "role": "마지막 시즌의 역할. SP(선발) 또는 RP(구원)",
+        "ip": "예측 이닝",
+        "ip_lo": "이닝 80% 예측 구간의 아래 끝",
+        "ip_hi": "이닝 80% 예측 구간의 위 끝",
+        "war": "예측 수비 제외 WAR(m_ridge 와 m_similar 의 평균)",
+        "war_lo": "WAR 80% 예측 구간의 아래 끝",
+        "war_hi": "WAR 80% 예측 구간의 위 끝",
+        "chance": "그해 30이닝 이상 던질 확률(0~1)",
+        "m_ridge": "릿지 회귀로 구한 WAR",
+        "m_similar": "비슷했던 투수 50명으로 구한 WAR",
+        "comps": "가장 비슷했던 투수 5명의 [선수 ID, 시즌](JSON)"
+      }
+    },
     "salary_cap_season": {
       "category": "공식 통계",
       "table_desc": "경쟁균형세(샐러리캡) 시즌별 상한액·하한액(만원)과 비고·출처입니다. KBO 보도자료의 숫자를 사람이 옮겨 넣으며 자동 수집은 없습니다. 2028년 하한은 발표 전이라 2027년의 105%로 계산한 값입니다(floor_estimated=1).",

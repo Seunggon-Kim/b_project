@@ -63,6 +63,8 @@ PIPELINE_TABLES = [
     "players",
     "player_military",
     "player_moves",
+    # 은퇴한 투수까지 복무 시즌을 찾는 2군 기록입니다(forecast/build_war_forecast.py). 올리지는 않습니다.
+    "futures_season_stats",
 ]
 
 NO_PK = {"play_by_play"}
