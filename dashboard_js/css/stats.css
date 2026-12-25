@@ -129,11 +129,13 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-head { display: flex; align-items: baseline; min-width: 0; }
 .ts-table .fc-cell { white-space: nowrap; }
 .fc-range, .fc-away { color: var(--text-muted); font-size: 0.8rem; }
+.fc-vol { display: block; color: var(--text-muted); font-size: 0.78rem; }
+.ts-lead { margin: 0 0 var(--sp-3); font-size: 0.85rem; color: var(--text-muted); }
 .fc-tag { margin-left: var(--sp-1); padding: 0 var(--sp-1); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.72rem; color: var(--text-muted); }
 /* 휴대폰: 이름 칸이 고정이라 남는 폭이 80px 남짓입니다. 머리글·범위·'미필'의 줄을 바꿔 한 해가 한 번에 보이게 합니다. */
 @media (max-width: 640px) {
     .ts-table .fc-range { display: block; }
-    .ts-table th[data-key^="fc_"] { white-space: normal; word-break: keep-all; }
+    .ts-table th[data-key^="fw_"], .ts-table th[data-key^="fc_"] { white-space: normal; word-break: keep-all; }
     .ts-table .ts-name .fc-tag { display: block; width: fit-content; margin-left: calc(var(--sp-8) + var(--sp-2)); }
 }
 /* 롤링 묶음(Savant Rolling Windows 모양, 2026-12-21): 카드 세 장(50·100·250타석), 줄마다 THEN·NOW·Δ.
