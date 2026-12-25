@@ -67,3 +67,14 @@ test('화면 파일: 단추와 감출 자리, 스크립트 순서', () => {
   assert.match(html, /js\/chart-tip\.js/);
   assert.ok(html.indexOf('js/stats/forecast.js') < html.indexOf('js/player-stats/page.js'));
 });
+
+test("휴대폰: 머리글·범위·'미필'은 줄을 바꾸고 낱말은 끊지 않습니다", () => {
+  const css = readFileSync('dashboard_js/css/stats.css', 'utf8').replace(/\r/g, '');
+  const phone = css.match(/@media \(max-width: 640px\) \{\n    \.ts-table \.fc-range[^@]*?\n\}/);
+  assert.ok(phone, '휴대폰 규칙이 있습니다');
+  assert.match(phone[0], /\.fc-range \{ display: block; \}/);
+  assert.match(phone[0], /th\[data-key\^="fc_"\] \{ white-space: normal; word-break: keep-all; \}/);
+  assert.match(phone[0], /\.fc-tag \{ display: block;/);
+  // 넓은 화면에서는 값과 범위가 한 줄입니다.
+  assert.doesNotMatch(css.replace(phone[0], ''), /\.fc-range \{ display: block/);
+});
