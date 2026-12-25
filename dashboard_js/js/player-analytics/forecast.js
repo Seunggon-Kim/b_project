@@ -1,6 +1,6 @@
 /*
  * 선수 분석의 예측 카드(2026-12-25)를 만드는 순수 함수입니다. 화면(DOM)에는 손대지 않습니다.
- * 입력은 GET /players/:id/forecast(wRC+) 와 /players/:id/war-forecast(타석·WAR) 입니다. 기록은 실선, 예측은 점선, 범위는 옅은 띠입니다.
+ * 입력은 GET /players/:id/forecast(wRC+) 와 /players/:id/war-forecast(타자 타석·WAR, 투수 이닝·WAR) 입니다. 기록은 실선, 예측은 점선, 범위는 옅은 띠입니다.
  * '군 복무'인 해는 값이 없어 점선과 띠를 끊습니다. 기록도 빈 시즌에서는 선을 잇지 않습니다.
  */
 (function (root) {
@@ -20,18 +20,32 @@
     '수비 제외 WAR 이라 수비 실력은 반영하지 않습니다. 한 시즌 144경기를 치른다고 보고 계산합니다.',
     '외국인 타자는 재계약 여부에 따라 출전이 크게 달라져 이 예측에 넣지 않습니다.',
   ];
+  // 이닝·WAR 쪽 도움말입니다. 선수 통계 투구 탭의 '예측'과 같은 말입니다.
+  const PIT_NOTES = [
+    '30이닝 이상 던졌을 때의 값입니다. 가능성은 그해 30이닝 이상 던질 확률입니다.',
+    '범위는 80% 예측 구간입니다. 실제 값이 10번 중 8번 이 안에 드는 폭입니다.',
+    '가능성에는 앞으로의 입대나 해외 진출이 들어 있지 않습니다.',
+    '수비 제외 WAR 이라 수비 실력은 반영하지 않습니다. 한 시즌 144경기를 치른다고 보고 계산합니다.',
+    '마지막 시즌에 선발과 구원 가운데 더 많이 던진 역할이 이어진다고 보고 계산합니다.',
+    '외국인 투수는 재계약 여부에 따라 등판이 크게 달라져 이 예측에 넣지 않습니다.',
+  ];
   const whole = v => String(Math.round(v));
   const tenth = v => v.toFixed(1).replace(/^-0\.0$/, '0.0');
-  const volText = f => `${Math.round(f.vol)}타석, 가능성 ${Math.round(f.chance * 100)}%`;
+  const volText = unit => f => `${Math.round(f.vol)}${unit}, 가능성 ${Math.round(f.chance * 100)}%`;
   /*
-   * 카드가 보이는 값 두 가지입니다. step·lo·hi 는 세로축 눈금 간격과 늘 담는 범위, base 는 기준선입니다.
-   * more 는 한 해 값 아래에 덧붙이는 말입니다(없으면 null).
+   * 카드가 보이는 값 세 가지입니다(타자 wrc·war, 투수 pit). step·lo·hi 는 세로축 눈금 간격과 늘 담는 범위, base 는 기준선입니다.
+   * more 는 한 해 값 아래에 덧붙이는 말입니다(없으면 null). comps 는 비슷했던 선수의 제목, comp 는 그 선수의 값입니다.
    */
   const UNITS = {
     wrc: { key: 'wrc', name: 'wRC+', tab: 'wRC+ 예측', fmt: whole, step: 50, lo: 50, hi: 150, base: 100, more: null,
-      notes: NOTES, foot: '100은 리그 평균입니다.' },
-    war: { key: 'war', name: 'WAR', tab: '타석·WAR 예측', fmt: tenth, step: 2, lo: 0, hi: 4, base: 0, more: volText,
-      notes: WAR_NOTES, foot: '100타석 이상 들어섰을 때의 값이고, 가능성은 그럴 확률입니다.' },
+      notes: NOTES, foot: '100은 리그 평균입니다.',
+      comps: '비슷했던 타자', comp: c => c.wrc },
+    war: { key: 'war', name: 'WAR', tab: '타석·WAR 예측', fmt: tenth, step: 2, lo: 0, hi: 4, base: 0, more: volText('타석'),
+      notes: WAR_NOTES, foot: '100타석 이상 들어섰을 때의 값이고, 가능성은 그럴 확률입니다.',
+      comps: '비슷했던 타자', comp: c => c.war },
+    pit: { key: 'war', name: 'WAR', tab: '이닝·WAR 예측', fmt: tenth, step: 2, lo: 0, hi: 4, base: 0, more: volText('이닝'),
+      notes: PIT_NOTES, foot: '30이닝 이상 던졌을 때의 값이고, 가능성은 그럴 확률입니다.',
+      comps: '비슷했던 투수', comp: c => c.war },
   };
   const HEIGHT = 260;
   const BOX = { left: 36, right: 16, top: 12, bottom: 28 };
@@ -105,10 +119,10 @@
     const nums = data.forecast.map(f => `<div class="pa-fc-num"><span class="pa-fc-year">${f.season}</span>`
       + (f.note ? `<b class="pa-fc-away">${esc(f.note)}</b>` : `<b>${u.fmt(f[u.key])}</b><span class="pa-fc-range">${range(f, u)}${u.more ? `<br>${u.more(f)}` : ''}</span>`) + '</div>').join('');
     const comps = (data.comps || []).map(c => `<li><a class="player-link" href="player-analytics?id=${encodeURIComponent(c.player_id)}">${esc(c.name)}</a> ${c.season}년`
-      + (c.wrc === null || c.wrc === undefined ? '' : ` <span>wRC+ ${Math.round(c.wrc)}</span>`) + '</li>').join('');
+      + (u.comp(c) === null || u.comp(c) === undefined ? '' : ` <span>${u.name} ${u.fmt(u.comp(c))}</span>`) + '</li>').join('');
     return `<div class="pa-fc-nums">${nums}</div><div id="pa-fc-chart"></div>`
       + '<p class="pa-fc-note">실선은 기록, 점선은 예측, 옅은 띠는 80% 예측 구간입니다. ' + u.foot + '</p>'
-      + (comps ? `<div class="pa-fc-comps"><b>비슷했던 타자</b><ul>${comps}</ul></div>` : '');
+      + (comps ? `<div class="pa-fc-comps"><b>${u.comps}</b><ul>${comps}</ul></div>` : '');
   }
 
   /** 제목 옆 ? 단추의 도움말입니다(js/chart-tip.js: 첫 줄이 제목). */

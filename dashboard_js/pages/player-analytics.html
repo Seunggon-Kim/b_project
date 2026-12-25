@@ -129,7 +129,7 @@
                     <div class="pa-card-body" id="pa-move-body"></div>
                 </div>
 
-                <!-- 3년 예측 카드입니다(2026-12-25). 예측 대상 타자만 켭니다(setupForecastCard). 단추는 두 예측이 다 있을 때만 나옵니다. -->
+                <!-- 3년 예측 카드입니다(2026-12-25). 예측 대상 선수만 켭니다(setupForecastCard). 단추는 타자의 두 예측이 다 있을 때만 나옵니다. -->
                 <div class="pa-card pa-card--fc hidden" id="pa-fc-card">
                     <div class="pa-card-tabs"><span class="pa-card-tabs-left"><span class="pa-card-tab" id="pa-fc-title">wRC+ 예측</span>
                         <button type="button" class="fc-help" id="pa-fc-help" aria-label="예측 설명" aria-describedby="pa-fc-help-text">?</button><span id="pa-fc-help-text" class="sr-only"></span>
@@ -992,7 +992,7 @@
             }));
         }
 
-        // ---- 3년 예측 카드(2026-12-25): wRC+ 와 타석·WAR ----
+        // ---- 3년 예측 카드(2026-12-25): 타자 wRC+ 와 타석·WAR, 투수 이닝·WAR ----
         let fcToken = 0;
         let fcLast = null;  // 마지막으로 그린 { data, unit, w }
         let fcGot = {};     // 받은 예측 { wrc, war }
@@ -1015,16 +1015,16 @@
             document.getElementById('pa-fc-body').innerHTML = '';
         }
         /** 예측 대상이면 카드를 켭니다. 대상이 아니거나 못 받으면 카드가 나오지 않습니다. */
-        async function setupForecastCard(playerId) {
+        async function setupForecastCard(playerId, isPitcher) {
             const token = ++fcToken;
-            const [wrc, war] = await Promise.all([API.getPlayerForecast(playerId), API.getPlayerWarForecast(playerId)]);
+            const [wrc, war] = await Promise.all([isPitcher ? null : API.getPlayerForecast(playerId), API.getPlayerWarForecast(playerId)]);
             if (token !== fcToken || !(wrc || war)) return;
             fcGot = { wrc, war };
             showForecast(wrc ? 'wrc' : 'war');
         }
         /** 받은 예측 가운데 하나를 보입니다. key 는 'wrc' 또는 'war' 입니다. */
         function showForecast(key) {
-            const data = fcGot[key], unit = window.PlayerAnalytics.forecast.UNITS[key], both = !!(fcGot.wrc && fcGot.war);
+            const data = fcGot[key], unit = window.PlayerAnalytics.forecast.UNITS[data.kind === 'pit' ? 'pit' : key], both = !!(fcGot.wrc && fcGot.war);
             fcObserver.disconnect();
             document.getElementById('pa-fc-title').textContent = both ? '예측' : unit.tab;
             const seg = document.getElementById('pa-fc-seg');
@@ -1295,8 +1295,8 @@
                 if (isPitcher) hideBatPctCard(); else setupBatPctCard(player, playerId);
                 // 타자 Standard·Advanced 표(1군 타자만).
                 if (!isPitcher) setupBatTables(player, playerId);
-                // 3년 예측(예측 대상 타자만).
-                if (!isPitcher) setupForecastCard(playerId);
+                // 3년 예측(예측 대상 선수만).
+                setupForecastCard(playerId, isPitcher);
                 // Standard 표의 퓨처스 보기.
                 setupFutures(player, playerId, isPitcher ? 'pitcher' : 'batter');
 
