@@ -33,6 +33,7 @@ DERIVED_TABLES = [
     "pitcher_war_season",
     "war_constants",
     "batter_wrc_forecast",
+    "batter_war_forecast",
 ]
 
 # 파이프라인이 남기는 롤링 백업입니다. 올릴 이유가 없습니다.

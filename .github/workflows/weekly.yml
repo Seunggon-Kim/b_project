@@ -150,6 +150,15 @@ jobs:
         timeout-minutes: 10
         run: python forecast/build_wrc_forecast.py --write
 
+      # 타자 타석·WAR 3년 예측입니다(2026-12-25). 이번에 계산한 WAR 표를 읽으므로 WAR 이 성공한
+      # 때만 돕니다. 실패하면 MySQL 의 옛 값이 남고 "예측 판정"이 실행을 빨갛게 끝냅니다.
+      - name: 타석·WAR 예측 계산
+        id: war_forecast
+        if: steps.war.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python forecast/build_war_forecast.py --write
+
       # 계산 결과를 MySQL 에 씁니다(sqlite_to_d1 의 mirror).
       - name: 결과 표 적재
         id: push
@@ -276,6 +285,7 @@ jobs:
             echo "| RE24 | ${{ steps.re24.outcome }} |"
             echo "| WAR | ${{ steps.war.outcome }} |"
             echo "| wRC+ 예측 | ${{ steps.forecast.outcome }} |"
+            echo "| 타석·WAR 예측 | ${{ steps.war_forecast.outcome }} |"
             echo "| 결과 표 적재 | ${{ steps.push.outcome }} |"
             echo "| 캐시 비우기 | ${{ steps.purge.outcome }} |"
             echo "| 빅쿼리 복사 | ${{ steps.bq_copy.outcome }} |"
@@ -306,6 +316,12 @@ jobs:
         if: ${{ always() && steps.forecast.outcome == 'failure' }}
         run: |
           echo "wRC+ 예측 계산이 실패했습니다. 다른 표는 올라갔고 예측은 옛 값입니다. wRC+ 예측 계산 단계 기록을 보십시오."
+          exit 1
+
+      - name: 타석·WAR 예측 판정
+        if: ${{ always() && steps.war_forecast.outcome == 'failure' }}
+        run: |
+          echo "타석·WAR 예측 계산이 실패했습니다. 다른 표는 올라갔고 이 예측은 옛 값입니다. 타석·WAR 예측 계산 단계 기록을 보십시오."
           exit 1
 
       - name: 빅쿼리 복사 판정

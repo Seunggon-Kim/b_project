@@ -74,6 +74,10 @@
   },
   {
    "from": "job:weekly",
+   "to": "table:batter_war_forecast"
+  },
+  {
+   "from": "job:weekly",
    "to": "table:batter_war_season"
   },
   {
@@ -169,6 +173,10 @@
    "to": "page:pages/player-stats.html"
   },
   {
+   "from": "table:batter_war_season",
+   "to": "table:batter_war_forecast"
+  },
+  {
    "from": "table:batter_wrc_forecast",
    "to": "page:pages/player-analytics.html"
   },
@@ -211,6 +219,10 @@
   {
    "from": "table:games",
    "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:games",
+   "to": "table:batter_war_forecast"
   },
   {
    "from": "table:games",
@@ -283,6 +295,10 @@
   {
    "from": "table:kbo_official_batter_stats",
    "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
+   "to": "table:batter_war_forecast"
   },
   {
    "from": "table:kbo_official_batter_stats",
@@ -454,6 +470,10 @@
   },
   {
    "from": "table:play_by_play",
+   "to": "table:batter_war_forecast"
+  },
+  {
+   "from": "table:play_by_play",
    "to": "table:batter_war_season"
   },
   {
@@ -538,6 +558,10 @@
   },
   {
    "from": "table:player_military",
+   "to": "table:batter_war_forecast"
+  },
+  {
+   "from": "table:player_military",
    "to": "table:batter_wrc_forecast"
   },
   {
@@ -547,6 +571,10 @@
   {
    "from": "table:player_moves",
    "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:player_moves",
+   "to": "table:batter_war_forecast"
   },
   {
    "from": "table:player_moves",
@@ -575,6 +603,10 @@
   {
    "from": "table:players",
    "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:players",
+   "to": "table:batter_war_forecast"
   },
   {
    "from": "table:players",
@@ -771,6 +803,10 @@
   {
    "from": "table:wrc_plus_comparison",
    "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:wrc_plus_comparison",
+   "to": "table:batter_war_forecast"
   },
   {
    "from": "table:wrc_plus_comparison",
@@ -1048,6 +1084,11 @@
      "status_key": "park_factors"
     },
     {
+     "name": "타석·WAR 예측 계산",
+     "script": "forecast/build_war_forecast.py",
+     "status_key": "park_factors"
+    },
+    {
      "name": "결과 표 적재",
      "script": "migration/sqlite_to_d1.py",
      "status_key": null
@@ -1251,6 +1292,7 @@
     "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
+    "batter_war_forecast",
     "batter_war_season",
     "batter_wrc_forecast",
     "fa_contracts",
@@ -1308,6 +1350,7 @@
     "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
+    "batter_war_forecast",
     "batter_war_season",
     "batter_wrc_forecast",
     "fa_contracts",
@@ -1367,6 +1410,7 @@
     "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
+    "batter_war_forecast",
     "batter_war_season",
     "batter_wrc_forecast",
     "fa_contracts",
@@ -2516,6 +2560,33 @@
    ]
   },
   {
+   "desc": "국내 타자의 1~3년 뒤 타석, 수비 제외 WAR, 100타석을 넘길 가능성을 예측합니다(batter_war_forecast). 검사를 통과하지 못하면 표를 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다.",
+   "jobs": [
+    "weekly"
+   ],
+   "note": null,
+   "path": "forecast/build_war_forecast.py",
+   "reads": [
+    "batter_war_season",
+    "games",
+    "kbo_official_batter_stats",
+    "play_by_play",
+    "player_military",
+    "player_moves",
+    "players",
+    "wrc_plus_comparison"
+   ],
+   "sources": [],
+   "status_keys": {
+    "weekly": "park_factors"
+   },
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "writes": [
+    "batter_war_forecast"
+   ]
+  },
+  {
    "desc": "최근 5년 성적으로 타자의 1~3년 뒤 wRC+ 를 예측합니다(batter_wrc_forecast). 검사를 통과하지 못하면 표를 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다.",
    "jobs": [
     "weekly"
@@ -2894,6 +2965,30 @@
    "stopped": true,
    "written_by": [
     "data_collection/batter_season_extra.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "batter_war_season",
+    "games",
+    "kbo_official_batter_stats",
+    "play_by_play",
+    "player_military",
+    "player_moves",
+    "players",
+    "wrc_plus_comparison"
+   ],
+   "desc": "마지막 시즌에 100타석 이상 들어선 국내 타자의 1~3년 뒤 타석과 수비 제외 WAR 예측입니다. 그해 100타석 이상 들어섰을 때의 값이고, 그럴 가능성은 따로 적습니다. 144경기 기준입니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "batter_war_forecast",
+   "pages": [],
+   "routes": [],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "forecast/build_war_forecast.py"
    ]
   },
   {

@@ -805,6 +805,22 @@ CREATE TABLE `batter_wrc_forecast` (
   PRIMARY KEY (`season`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- 타자 타석·WAR 3년 예측(2026-12-25, migration/mysql/war_forecast.sql). 주간 작업이 채웁니다.
+CREATE TABLE `batter_war_forecast` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `base_season` SMALLINT NOT NULL,
+  `pa` DOUBLE NOT NULL,
+  `pa_lo` DOUBLE NOT NULL,
+  `pa_hi` DOUBLE NOT NULL,
+  `war` DOUBLE NOT NULL,
+  `war_lo` DOUBLE NOT NULL,
+  `war_hi` DOUBLE NOT NULL,
+  `chance` DOUBLE NOT NULL,
+  `wrc_plus` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- 경쟁균형세(샐러리캡) 상한·하한과 구단별 상위 40명 합계(2026-12-21, migration/mysql/salary_cap.sql).
 CREATE TABLE `salary_cap_season` (
   `season` SMALLINT NOT NULL,

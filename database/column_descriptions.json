@@ -49,7 +49,8 @@
         "batter_war_season",
         "pitcher_war_season",
         "war_constants",
-        "batter_wrc_forecast"
+        "batter_wrc_forecast",
+        "batter_war_forecast"
       ]
     },
     {
@@ -979,6 +980,24 @@
         "m_ridge": "나이 회귀(릿지) 방법의 값",
         "wpa": "최근 5년 가중 타석(가중치 5·4·3·2·1). 범위 폭을 정합니다",
         "comps": "가장 비슷했던 타자 다섯 명([[선수 ID, 시즌], ...])"
+      }
+    },
+    "batter_war_forecast": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "마지막 시즌에 100타석 이상 들어선 국내 타자의 1~3년 뒤 타석과 수비 제외 WAR 예측입니다. 그해 100타석 이상 들어섰을 때의 값이고, 그럴 가능성은 따로 적습니다. 144경기 기준입니다.",
+      "update_freq": "매주 화 05:47 (weekly)",
+      "columns": {
+        "season": "예측하는 시즌",
+        "player_id": "선수 ID",
+        "base_season": "예측의 출발점인 마지막 시즌",
+        "pa": "예측 타석",
+        "pa_lo": "타석 80% 예측 구간의 아래 끝",
+        "pa_hi": "타석 80% 예측 구간의 위 끝",
+        "war": "예측 수비 제외 WAR",
+        "war_lo": "WAR 80% 예측 구간의 아래 끝",
+        "war_hi": "WAR 80% 예측 구간의 위 끝",
+        "chance": "그해 100타석 이상 들어설 확률(0~1)",
+        "wrc_plus": "WAR 계산에 쓴 wRC+ 예측(batter_wrc_forecast 와 같은 값)"
       }
     },
     "salary_cap_season": {

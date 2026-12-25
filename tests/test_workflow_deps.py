@@ -85,6 +85,7 @@ ENTRYPOINTS = {
         "park_factors/build_re24_run_values.py",
         "park_factors/build_war.py",
         "forecast/build_wrc_forecast.py",
+        "forecast/build_war_forecast.py",
         "migration/sqlite_to_d1.py",
         "migration/export_csv.py",
         # 결과 표를 MySQL 에 올린 뒤 빅쿼리에 통째로 복사합니다.

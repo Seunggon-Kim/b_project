@@ -2426,6 +2426,55 @@
   ],
   "renumber": null
  },
+ "batter_war_forecast": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "base_season",
+    "int"
+   ],
+   [
+    "pa",
+    "double"
+   ],
+   [
+    "pa_lo",
+    "double"
+   ],
+   [
+    "pa_hi",
+    "double"
+   ],
+   [
+    "war",
+    "double"
+   ],
+   [
+    "war_lo",
+    "double"
+   ],
+   [
+    "war_hi",
+    "double"
+   ],
+   [
+    "chance",
+    "double"
+   ],
+   [
+    "wrc_plus",
+    "double"
+   ]
+  ],
+  "renumber": null
+ },
  "salary_cap_season": {
   "columns": [
    [
