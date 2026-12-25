@@ -50,7 +50,8 @@ test('칸 값: 묶음과 카운트로 더하고, 50구 미만은 비웁니다', 
 });
 
 test('위치 가치: 공 100개당 득점이고, 200구 미만이거나 값이 빈 줄이 있으면 비웁니다', () => {
-  assert.deepEqual(plain(C.PGROUPS.pit.loc.slice(0, 3)), ['gln', 'gl', 'lv']);
+  assert.deepEqual(plain(C.PGROUPS.pit.loc.slice(0, 3)), ['gln', 'gl', 'glfb']);
+  assert.equal(C.PGROUPS.pit.loc.at(-1), 'lv');   // GoodLOC% 의 세부 칸 사이에 끼지 않게 맨 오른쪽입니다
   const v = P.locValues([['fb', 'even', 150, 0, 0, 1.5], ['sl', 'ahead', 50, 0, 0, -0.5]]);
   assert.equal(v.lv, 0.5);
   assert.equal(P.locValues([['fb', 'even', 199, 0, 0, 1.5]]).lv, null);
