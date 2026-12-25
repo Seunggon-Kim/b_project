@@ -28,16 +28,24 @@ export const HISTORY_SQL = 'SELECT season, wRC_half AS wrc FROM wrc_plus_compari
 
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 
+/** 예측하는 해가 복무로 빠질 시즌인지 봅니다. */
+export function isAway(r) {
+  const season = Number(r.season);
+  return r.out_from !== null && r.out_from !== undefined && Number(r.out_from) <= season && season <= Number(r.out_to);
+}
+
 /** 한 해의 예측입니다. 빠질 시즌이면 값 대신 '군 복무'만 담습니다. */
 function cell(r) {
   const season = Number(r.season);
-  if (r.out_from !== null && r.out_from !== undefined
-      && Number(r.out_from) <= season && season <= Number(r.out_to)) return { season, note: AWAY };
+  if (isAway(r)) return { season, note: AWAY };
   return { season, wrc: Number(r.wrc_plus), lo: Number(r.lo), hi: Number(r.hi) };
 }
 
-/** 질의 줄(선수 × 해)을 선수마다 한 줄로 묶습니다. moves 는 이적 줄(player_moves)입니다. */
-export function group(rows, moves) {
+/**
+ * 질의 줄(선수 × 해)을 선수마다 한 줄로 묶습니다. moves 는 이적 줄(player_moves)입니다.
+ * 타석·WAR 예측(warforecast.js)도 씁니다. opt.cell 은 한 해의 값, opt.base 는 마지막 시즌 값의 칸 이름입니다.
+ */
+export function group(rows, moves, opt = { cell, base: ['base_wrc'] }) {
   const by = new Map();
   for (const r of rows || []) {
     const id = Number(r.player_id);
@@ -48,10 +56,10 @@ export function group(rows, moves) {
         team: applyMove({ player_id: id }, moves, base).team_id || r.team || null,
         // 화면의 나이는 선수 분석 표와 같이 연도 − 태어난 연도입니다(예측 첫 해 기준).
         age: r.birthday ? base + 1 - Number(String(r.birthday).slice(0, 4)) : null,
-        base_wrc: num(r.base_wrc), note: r.status === UNSERVED ? UNSERVED : null, forecast: [],
+        ...Object.fromEntries(opt.base.map((k) => [k, num(r[k])])), note: r.status === UNSERVED ? UNSERVED : null, forecast: [],
       });
     }
-    by.get(id).forecast.push(cell(r));
+    by.get(id).forecast.push(opt.cell(r));
   }
   return [...by.values()];
 }

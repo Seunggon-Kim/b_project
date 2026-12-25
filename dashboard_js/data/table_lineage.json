@@ -1692,6 +1692,20 @@
    ]
   },
   {
+   "file": "src/routes/warforecast.js",
+   "live": false,
+   "pages": [],
+   "path": "/players/:id/war-forecast",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_war_forecast",
+    "batter_war_season",
+    "kbo_official_batter_stats",
+    "player_military",
+    "players"
+   ]
+  },
+  {
    "file": "src/routes/players.js",
    "live": false,
    "pages": [
@@ -1971,6 +1985,20 @@
     "kbo_official_batter_stats",
     "kbo_official_pitcher_stats",
     "pitcher_war_season"
+   ]
+  },
+  {
+   "file": "src/routes/warforecast.js",
+   "live": false,
+   "pages": [],
+   "path": "/stats/war-forecast",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_war_forecast",
+    "batter_war_season",
+    "kbo_official_batter_stats",
+    "player_military",
+    "players"
    ]
   },
   {
@@ -2984,7 +3012,10 @@
    "manual_note": null,
    "name": "batter_war_forecast",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/players/:id/war-forecast",
+    "/stats/war-forecast"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
@@ -3011,7 +3042,9 @@
     "pages/player-stats.html"
    ],
    "routes": [
-    "/stats/war"
+    "/players/:id/war-forecast",
+    "/stats/war",
+    "/stats/war-forecast"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
@@ -3205,6 +3238,7 @@
     "/players/:id/arsenal",
     "/players/:id/forecast",
     "/players/:id/usage",
+    "/players/:id/war-forecast",
     "/players/search",
     "/stats/batters",
     "/stats/forecast",
@@ -3213,6 +3247,7 @@
     "/stats/salary_cap",
     "/stats/seasons",
     "/stats/war",
+    "/stats/war-forecast",
     "/teams/:id",
     "/wrc/batter-search",
     "/wrc/batter/:id",
@@ -3574,7 +3609,9 @@
    ],
    "routes": [
     "/players/:id/forecast",
-    "/stats/forecast"
+    "/players/:id/war-forecast",
+    "/stats/forecast",
+    "/stats/war-forecast"
    ],
    "stop_reason": null,
    "stopped": false,
@@ -3645,6 +3682,7 @@
     "/players/:id/arsenal",
     "/players/:id/forecast",
     "/players/:id/usage",
+    "/players/:id/war-forecast",
     "/players/search",
     "/stats/batters",
     "/stats/forecast",
@@ -3653,7 +3691,8 @@
     "/stats/regulation",
     "/stats/salary_cap",
     "/stats/seasons",
-    "/stats/swing_take"
+    "/stats/swing_take",
+    "/stats/war-forecast"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,

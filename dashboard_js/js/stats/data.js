@@ -200,6 +200,13 @@
     return { data: { base_season: null, players: [] }, errors: [{ what: '예측', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
   }
 
+  /** 타석·WAR 3년 예측(/stats/war-forecast)입니다. kind 는 'bat' 입니다(2026-12-25). */
+  async function loadWarForecast(base, kind, opts) {
+    const r = await getJson(`${base}/stats/war-forecast?kind=${kind}`, null, (opts || {}).fetch);
+    if (r.ok && Array.isArray(r.data.players)) return { data: r.data, errors: [] };
+    return { data: { base_season: null, players: [] }, errors: [{ what: '예측', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
+  }
+
   /** 좋은 위치 집계(/stats/good_location)를 { 투수 ID: [[구종 묶음, 카운트, 공, 1점, 2점, 위치 가치 합], ...] } 로 받습니다. */
   async function loadGoodLocation(base, season, opts) {
     const r = await getJson(`${base}/stats/good_location?season=${season}`, null, (opts || {}).fetch);
@@ -271,7 +278,7 @@
     return { regulation: {}, errors: [{ what: '규정 기준', error: r.ok ? 'regulation 이 없습니다' : r.error }] };
   }
 
-  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadBatterValues, loadRolling, loadSwingTake, loadWar, loadForecast, loadGoodLocation, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
+  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadBatterValues, loadRolling, loadSwingTake, loadWar, loadForecast, loadWarForecast, loadGoodLocation, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
   TS.data = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
