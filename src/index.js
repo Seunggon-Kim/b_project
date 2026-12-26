@@ -37,6 +37,7 @@ import { plateDiscipline } from './routes/plateDiscipline.js';
 import { batterValues } from './routes/batterValues.js';
 import { rollingBoard } from './routes/rollingBoard.js';
 import { salaryCap } from './routes/salaryCap.js';
+import { payValue } from './routes/payvalue.js';
 import { swingTake } from './routes/swingTake.js';
 import { war } from './routes/war.js';
 import { forecastList, playerForecast } from './routes/forecast.js';
@@ -114,6 +115,8 @@ router.add('GET', '/stats/batter_values', batterValues);
 router.add('GET', '/stats/rolling', rollingBoard);
 // 경쟁균형세(샐러리캡). 상한·구단 합계는 KBO 보도자료를 손으로 넣은 표, 추정은 players 연봉입니다.
 router.add('GET', '/stats/salary_cap', salaryCap);
+// 연봉 효율. 시즌 연봉·계약·WAR 표를 읽어 요청 때 계산합니다.
+router.add('GET', '/stats/pay_value', payValue);
 router.add('GET', '/stats/swing_take', swingTake);
 // 수비 제외 WAR. 주간 작업이 미리 계산해 둔 표를 시즌 하나씩 줍니다.
 router.add('GET', '/stats/war', war);
