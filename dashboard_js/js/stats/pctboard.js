@@ -60,7 +60,7 @@
     const d = DEFS[tab === 'pit' ? 'pit' : 'bat'].find(function (x) { return 'pr_' + x[0] === key; });
     if (!d) return null;
     return { key: key, label: d[1], kind: 'int', range: false, better: 'high',
-      desc: d[1] + ' 백분위입니다. 그 시즌 비교 대상(고른 최소 기준을 넘는 선수) 가운데 몇 % 보다 나은지(1~100, 높을수록 좋음)입니다.\n'
+      desc: d[1] + ' 백분위입니다. 그 시즌 비교 대상(고른 최소 기준을 넘는 선수) 가운데 몇 %보다 나은지(1~100, 높을수록 좋음)입니다.\n'
         + d[3] + (d[2] === 'low' ? '\n값이 낮을수록 백분위가 높습니다.' : '') };
   }
 
