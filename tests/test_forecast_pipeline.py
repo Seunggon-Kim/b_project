@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from forecast import build_depth as bd
 from forecast import build_war_forecast as bw
 from forecast import build_wrc_forecast as b
 from migration import sqlite_to_d1
@@ -15,7 +16,10 @@ from scripts.military import entry
 ROOT = Path(__file__).resolve().parent.parent
 TABLES = {"batter_wrc_forecast": ("wrc_forecast.sql", b.COLS), "player_military": ("wrc_forecast.sql", entry.COLS),
           "batter_war_forecast": ("war_forecast.sql", bw.KINDS["bat"].cols),
-          "pitcher_war_forecast": ("pitcher_war_forecast.sql", bw.KINDS["pit"].cols)}
+          "pitcher_war_forecast": ("pitcher_war_forecast.sql", bw.KINDS["pit"].cols),
+          "depth_usage_season": ("depth_chart.sql", bd.COLS[bd.USAGE]), "foreign_war_forecast": ("depth_chart.sql", bd.COLS[bd.FOREIGN]),
+          "depth_roster": ("depth_roster.sql", ("roster_id", "season", "kind", "player_id", "player_name", "team_id", "quota", "is_new", "pos",
+                                                "source_title", "source_url", "source_date"))}
 
 
 def step(name):
@@ -51,6 +55,22 @@ def test_예측에_쓰는_표를_내려받습니다():
     assert not {"batter_wrc_forecast", "batter_war_forecast", "pitcher_war_forecast"} & pull
     # 투수 WAR 과 상수도 이번 실행의 WAR 단계가 만든 것만 씁니다.
     assert not {"pitcher_war_season", "war_constants"} & pull
+
+
+def test_뎁스차트_표는_올리기만_하고_내려받지_않습니다():
+    tables = {bd.USAGE, bd.FOREIGN}
+    assert tables <= set(sqlite_to_d1.DERIVED_TABLES) and not tables & set(mysql_to_sqlite.PIPELINE_TABLES)
+    # 명단은 손으로 넣으므로 주간 작업이 건드리지 않습니다.
+    assert "depth_roster" not in sqlite_to_d1.DERIVED_TABLES
+
+
+def test_뎁스차트_계산이_실패해도_다른_결과는_올리고_실행은_빨갛게_끝냅니다():
+    run, judge = step("뎁스차트 계산"), step("뎁스차트 판정")
+    assert "if: steps.war.outcome == 'success'" in run and "continue-on-error: true" in run
+    assert "python forecast/build_depth.py --write" in run
+    assert "steps.depth.outcome == 'failure'" in judge and "exit 1" in judge
+    text = (ROOT / ".github/workflows/weekly.yml").read_text(encoding="utf-8")
+    assert text.index("타석·WAR 예측 계산\n") < text.index("뎁스차트 계산\n") < text.index("결과 표 적재\n")
 
 
 def test_병역_표는_빅쿼리에_복사하지_않습니다():

@@ -159,6 +159,15 @@ jobs:
         timeout-minutes: 15
         run: python forecast/build_war_forecast.py --write
 
+      # 뎁스차트의 자리별 기용과 외국인 예측입니다(2026-12-26). 이번에 계산한 WAR 표를 읽습니다.
+      # 두 표를 따로 저장하고, 실패한 쪽은 MySQL 의 옛 값이 남으며 "뎁스차트 판정"이 실행을 빨갛게 끝냅니다.
+      - name: 뎁스차트 계산
+        id: depth
+        if: steps.war.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python forecast/build_depth.py --write
+
       # 계산 결과를 MySQL 에 씁니다(sqlite_to_d1 의 mirror).
       - name: 결과 표 적재
         id: push
@@ -286,6 +295,7 @@ jobs:
             echo "| WAR | ${{ steps.war.outcome }} |"
             echo "| wRC+ 예측 | ${{ steps.forecast.outcome }} |"
             echo "| 타석·WAR 예측 | ${{ steps.war_forecast.outcome }} |"
+            echo "| 뎁스차트 | ${{ steps.depth.outcome }} |"
             echo "| 결과 표 적재 | ${{ steps.push.outcome }} |"
             echo "| 캐시 비우기 | ${{ steps.purge.outcome }} |"
             echo "| 빅쿼리 복사 | ${{ steps.bq_copy.outcome }} |"
@@ -322,6 +332,12 @@ jobs:
         if: ${{ always() && steps.war_forecast.outcome == 'failure' }}
         run: |
           echo "타자나 투수의 WAR 예측 계산이 실패했습니다. 다른 표는 올라갔고 실패한 예측은 옛 값입니다. 타석·WAR 예측 계산 단계 기록을 보십시오."
+          exit 1
+
+      - name: 뎁스차트 판정
+        if: ${{ always() && steps.depth.outcome == 'failure' }}
+        run: |
+          echo "뎁스차트 계산이 실패했습니다. 다른 표는 올라갔고 실패한 표는 옛 값입니다. 뎁스차트 계산 단계 기록을 보십시오."
           exit 1
 
       - name: 빅쿼리 복사 판정

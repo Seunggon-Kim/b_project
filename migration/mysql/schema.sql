@@ -941,3 +941,43 @@ CREATE TABLE `good_location_season` (
   `loc_value` DOUBLE,
   PRIMARY KEY (`season`, `pitcher_ID`, `pitch_group`, `count_state`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 뎁스차트의 자리별 기용과 외국인 예측(2026-12-26, migration/mysql/depth_chart.sql). 주간 작업이 채웁니다.
+CREATE TABLE `depth_usage_season` (
+  `season` SMALLINT NOT NULL,
+  `team_id` VARCHAR(8) NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `pos` TINYINT NOT NULL,
+  `n` INT NOT NULL,
+  `is_foreign` TINYINT NOT NULL,
+  PRIMARY KEY (`season`, `team_id`, `player_id`, `pos`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `foreign_war_forecast` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `base_season` SMALLINT NOT NULL,
+  `role` VARCHAR(3) NOT NULL,
+  `vol_mix` DOUBLE,
+  `war_mix` DOUBLE,
+  `vol_dom` DOUBLE NOT NULL,
+  `war_dom` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 뎁스차트의 외국인 계약과 미계약 FA 명단(2026-12-26, migration/mysql/depth_roster.sql). 손으로 넣습니다.
+CREATE TABLE `depth_roster` (
+  `roster_id` INT NOT NULL,
+  `season` SMALLINT NOT NULL,
+  `kind` VARCHAR(8) NOT NULL,
+  `player_id` INT UNSIGNED,
+  `player_name` VARCHAR(32) NOT NULL,
+  `team_id` VARCHAR(8),
+  `quota` VARCHAR(8),
+  `is_new` TINYINT,
+  `pos` VARCHAR(2),
+  `source_title` VARCHAR(255) NOT NULL,
+  `source_url` VARCHAR(255) NOT NULL,
+  `source_date` DATE NOT NULL,
+  PRIMARY KEY (`roster_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

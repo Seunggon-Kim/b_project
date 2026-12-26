@@ -397,6 +397,31 @@
       },
       "desc": "국내 타자의 1~3년 뒤 타석과 수비 제외 WAR, 100타석을 넘길 가능성(batter_war_forecast), 국내 투수의 이닝과 WAR, 30이닝을 넘길 가능성(pitcher_war_forecast)을 예측합니다. 검사를 통과하지 못한 표는 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다."
     },
+    "forecast/build_depth.py": {
+      "sources": [],
+      "writes": [
+        "depth_usage_season",
+        "foreign_war_forecast"
+      ],
+      "reads": [
+        "batter_war_season",
+        "pitcher_war_season",
+        "war_constants",
+        "wrc_plus_comparison",
+        "kbo_official_batter_stats",
+        "kbo_official_pitcher_stats",
+        "futures_season_stats",
+        "play_by_play",
+        "games",
+        "players",
+        "player_military",
+        "player_moves"
+      ],
+      "status_keys": {
+        "weekly": "park_factors"
+      },
+      "desc": "마지막으로 끝난 정규시즌의 문자중계에서 구단·선수·자리마다 타석을 세고(depth_usage_season), 외국인 선수의 1년 뒤 타석·이닝과 WAR을 예측합니다(foreign_war_forecast). 팀 통계 뎁스차트 탭이 씁니다. 검사를 통과하지 못한 표는 바꾸지 않습니다."
+    },
     "data_collection/pitch_run_value.py": {
       "sources": [],
       "writes": [
@@ -560,6 +585,7 @@
     "player_salary_season": "국내 선수의 시즌 연봉입니다. players의 연봉을 시즌마다 한 번 migration/mysql/player_salary_season.sql로 옮깁니다. 새 시즌 연봉을 받기 전에 지난 시즌이 들어 있는지 먼저 확인합니다.",
     "fa_contracts": "FA·비FA 다년 계약입니다. 기사·구단 보도자료의 숫자를 사람이 확인해 migration/mysql/fa_contracts.sql(2026 시즌에 걸린 84건)과 fa_contracts_2027.sql(2027 시즌에 시작하는 20건)로 넣었습니다. 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
     "player_moves": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 migration/mysql/player_moves.sql로 넣었습니다. 새 이적이 발표되면 같은 방식으로 한 줄씩 더합니다.",
+    "depth_roster": "다음 시즌 외국인 계약과 미계약 FA 명단입니다. 기사를 사람이 확인해 migration/mysql/depth_roster.sql로 넣었습니다. 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
     "player_military": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 scripts/military/entry.py로 넣습니다. 입력 파일은 저장소에 올리지 않습니다.",
     "good_location_season": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py를 손으로 돌려 채우고, 예약 작업은 없습니다."
   },

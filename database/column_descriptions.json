@@ -22,7 +22,9 @@
         "salary_cap_season",
         "salary_cap_team",
         "player_salary_season",
-        "fa_contracts"
+        "fa_contracts",
+        "depth_usage_season",
+        "depth_roster"
       ]
     },
     {
@@ -51,7 +53,8 @@
         "pitcher_war_season",
         "war_constants",
         "batter_wrc_forecast",
-        "batter_war_forecast"
+        "batter_war_forecast",
+        "foreign_war_forecast"
       ]
     },
     {
@@ -1132,6 +1135,53 @@
         "n_good": "좋은 위치(1점) 공 수",
         "n_great": "아주 좋은 위치(2점) 공 수",
         "loc_value": "위치 가치 합(득점). 자리마다 정한 득점 가치에서 같은 시즌·구종·카운트의 리그 평균을 뺀 값이고, 실점을 막는 쪽이 +입니다. 100을 곱해 공 수로 나누면 화면의 위치 가치입니다."
+      }
+    },
+    "depth_usage_season": {
+      "category": "공식 통계",
+      "table_desc": "마지막으로 끝난 정규시즌에 구단·선수·자리마다 맡은 타석입니다. 문자중계에서 셉니다. 팀 통계 뎁스차트 탭이 씁니다.",
+      "update_freq": "매주 화 05:47 (weekly)",
+      "columns": {
+        "season": "시즌 연도(PK)",
+        "team_id": "그 경기에서 뛴 구단(PK, players.team_id와 같은 표기 예: SSG, 키움)",
+        "player_id": "선수 ID(PK)",
+        "pos": "자리(PK). 1 투수, 2~9 포수~우익수, 10 지명타자, 0 수비도 한 경기의 타석",
+        "n": "타석. pos 1은 상대한 타석, 2~9는 수비한 타석, 10은 지명타자로 들어선 타석, 0은 수비도 한 경기에서 들어선 타석",
+        "is_foreign": "외국인 선수면 1"
+      }
+    },
+    "foreign_war_forecast": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "마지막 시즌에 100타석이나 30이닝을 넘긴 외국인 선수의 1년 뒤 타석·이닝과 수비 제외 WAR 예측입니다. 팀 통계 뎁스차트 탭이 씁니다. 계약 구분에 따라 mix나 dom 가운데 하나를 고릅니다.",
+      "update_freq": "매주 화 05:47 (weekly)",
+      "columns": {
+        "season": "예측하는 시즌",
+        "player_id": "선수 ID",
+        "base_season": "예측의 출발점인 마지막 시즌",
+        "role": "마지막 시즌의 역할. BAT(타자), SP(선발), RP(구원)",
+        "vol_mix": "외국인도 넣어 학습한 식의 타석이나 이닝. 과거 사례가 12건보다 적으면 NULL",
+        "war_mix": "외국인도 넣어 학습한 식의 WAR과 과거에 다음 해에도 뛴 외국인의 평균 WAR을 반씩 섞은 값(재계약 외국인). 사례가 적으면 NULL",
+        "vol_dom": "국내 선수로 학습한 식의 타석이나 이닝",
+        "war_dom": "국내 선수로 학습한 식의 WAR(아시아쿼터)"
+      }
+    },
+    "depth_roster": {
+      "category": "공식 통계",
+      "table_desc": "다음 시즌 외국인 선수 계약과 아직 계약하지 않은 FA 명단입니다. 기사를 사람이 확인해 옮겨 넣으며 자동 수집은 없습니다. 팀 통계 뎁스차트 탭이 씁니다.",
+      "update_freq": "수동(새 계약 발표 때)",
+      "columns": {
+        "roster_id": "번호(PK)",
+        "season": "계약이 걸린 시즌",
+        "kind": "외국인 또는 FA(미계약)",
+        "player_id": "선수 ID. 새로 온 외국인은 NULL",
+        "player_name": "선수 이름(기사 표기)",
+        "team_id": "계약한 구단. FA는 NULL",
+        "quota": "외국인 또는 아시아쿼터. FA는 NULL",
+        "is_new": "새로 온 외국인이면 1, 재계약이면 0. FA는 NULL",
+        "pos": "자리. 타자 2~10, 투수 SP·RP. 재계약 타자와 FA는 NULL",
+        "source_title": "근거 기사 제목",
+        "source_url": "근거 기사 주소",
+        "source_date": "기사 날짜"
       }
     }
   }

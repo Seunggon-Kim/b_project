@@ -2834,5 +2834,124 @@
    ]
   ],
   "renumber": null
+ },
+ "depth_usage_season": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "team_id",
+    "text"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "pos",
+    "int"
+   ],
+   [
+    "n",
+    "int"
+   ],
+   [
+    "is_foreign",
+    "int"
+   ]
+  ],
+  "renumber": null
+ },
+ "foreign_war_forecast": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "base_season",
+    "int"
+   ],
+   [
+    "role",
+    "text"
+   ],
+   [
+    "vol_mix",
+    "double"
+   ],
+   [
+    "war_mix",
+    "double"
+   ],
+   [
+    "vol_dom",
+    "double"
+   ],
+   [
+    "war_dom",
+    "double"
+   ]
+  ],
+  "renumber": null
+ },
+ "depth_roster": {
+  "columns": [
+   [
+    "roster_id",
+    "int"
+   ],
+   [
+    "season",
+    "int"
+   ],
+   [
+    "kind",
+    "text"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "player_name",
+    "text"
+   ],
+   [
+    "team_id",
+    "text"
+   ],
+   [
+    "quota",
+    "text"
+   ],
+   [
+    "is_new",
+    "int"
+   ],
+   [
+    "pos",
+    "text"
+   ],
+   [
+    "source_title",
+    "text"
+   ],
+   [
+    "source_url",
+    "text"
+   ],
+   [
+    "source_date",
+    "text"
+   ]
+  ],
+  "renumber": null
  }
 }
