@@ -341,7 +341,7 @@
 
   /** 위치 묶음에 값이 없는 시즌의 안내입니다. 값이 있는 시즌은 null 입니다. */
   function locMissing(season) {
-    return season < 2017 ? '공 위치 자료가 모자라 GoodLOC% 는 2017년부터 있습니다.' : null;
+    return season < 2017 ? '공 위치 자료가 모자라 GoodLOC%는 2017년부터 있습니다.' : null;
   }
 
   /** 롤링 묶음 데이터 키입니다(시즌·역할, 세 구간을 한 번에 받음). */
@@ -844,7 +844,7 @@
     if (!multi && !tbl.rows.length) {
       $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
     } else {
-      $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다(Swing/Take 는 2016년부터 있습니다).</p>')
+      $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다(Swing/Take는 2016년부터 있습니다).</p>')
         + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids, groups: B.groups(),
           page: { size: st.size, index: st.page }, heat: (r, c) => B.heat(c.key, r[c.key], sc[c.key]) });
     }

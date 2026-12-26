@@ -33,16 +33,16 @@
   // 우리 데이터에서 잰 값입니다(26-10-11, .superpowers/api-batter-percentile-response.md).
   const METRICS = [
     ['brv', 'Value', 'Batting Run Value', 'pa', 420, 'high', function (v) { return (v > 0 ? '+' : '') + v.toFixed(1); },
-      '공마다 볼카운트·주자·아웃별 기대 득점이 얼마나 바뀌었는지 더한 값입니다. 득점을 만들면 + 입니다(투수 구종 가치와 같은 계산, 부호 반대).'],
+      '공마다 볼카운트·주자·아웃별 기대 득점이 얼마나 바뀌었는지 더한 값입니다. 득점을 만들면 +입니다(투수 구종 가치와 같은 계산, 부호 반대).'],
     ['woba', 'Batting', 'wOBA', 'pa', 420, 'high', r3, '가중 출루율입니다. 계산식: (wBB·BB + wHBP·HBP + w1B·1B + w2B·2B + w3B·3B + wHR·HR) ÷ (AB + BB + SF + HBP)'],
-    ['wrc', 'Batting', 'wRC+', 'pa', 420, 'high', function (v) { return String(Math.round(v)); }, '리그 평균을 100 으로 둔 득점 생산력입니다. 구장 영향을 고쳤습니다.'],
+    ['wrc', 'Batting', 'wRC+', 'pa', 420, 'high', function (v) { return String(Math.round(v)); }, '리그 평균을 100으로 둔 득점 생산력입니다. 구장 영향을 고쳤습니다.'],
     ['obp', 'Batting', 'OBP', 'pa', 420, 'high', r3, '출루율입니다. 계산식: (H + BB + HBP) ÷ (AB + BB + HBP + SF)'],
     ['slg', 'Batting', 'SLG', 'ab', 300, 'high', r3, '장타율입니다. 계산식: 루타 ÷ AB'],
     ['iso', 'Batting', 'ISO', 'ab', 240, 'high', r3, '순장타율입니다. 계산식: SLG − AVG'],
-    ['bb', 'Batting', 'BB%', 'pa', 400, 'high', pct1, '볼넷 ÷ 타석 × 100 입니다(고의4구 포함).'],
-    ['k', 'Batting', 'K%', 'pa', 200, 'low', pct1, '삼진 ÷ 타석 × 100 입니다. 낮을수록 좋습니다.'],
-    ['chase', 'Batting', 'Chase%', 'o_n', 240, 'low', pct1, '존 밖 공에 스윙 ÷ 존 밖 공 × 100 입니다(O-Swing%). 존은 공 반지름을 더한 20인치입니다. 낮을수록 좋습니다.'],
-    ['whiff', 'Batting', 'Whiff%', 'sw', 120, 'low', pct1, '헛스윙 ÷ 스윙 × 100 입니다. 낮을수록 좋습니다.'],
+    ['bb', 'Batting', 'BB%', 'pa', 400, 'high', pct1, '볼넷 ÷ 타석 × 100입니다(고의4구 포함).'],
+    ['k', 'Batting', 'K%', 'pa', 200, 'low', pct1, '삼진 ÷ 타석 × 100입니다. 낮을수록 좋습니다.'],
+    ['chase', 'Batting', 'Chase%', 'o_n', 240, 'low', pct1, '존 밖 공에 스윙 ÷ 존 밖 공 × 100입니다(O-Swing%). 존은 공 반지름을 더한 20인치입니다. 낮을수록 좋습니다.'],
+    ['whiff', 'Batting', 'Whiff%', 'sw', 120, 'low', pct1, '헛스윙 ÷ 스윙 × 100입니다. 낮을수록 좋습니다.'],
   ].map(function (a) { return { key: a[0], group: a[1], label: a[2], unit: a[3], min: a[4], better: a[5], fmt: a[6], tip: a[7] }; });
   // 선구 지표(BB%·K%·Chase%·Whiff%)도 Batting 묶음에 둡니다(evan 2026-12-19, Plate Discipline 묶음 뺌).
   const GROUPS = ['Value', 'Batting'];

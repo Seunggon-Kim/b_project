@@ -22,27 +22,27 @@
   // [키, 제목, 우열, 설명]
   const DEFS = {
     pit: [
-      ['prv', 'Pitching Run Value', 'high', '모든 공의 구종 가치 합(점)입니다. 실점을 막으면 + 입니다.' + RV_TIP],
+      ['prv', 'Pitching Run Value', 'high', '모든 공의 구종 가치 합(점)입니다. 실점을 막으면 +입니다.' + RV_TIP],
       ['fbrv', 'Fastball Run Value', 'high', '패스트볼(포심·싱커·커터) 구종 가치 합입니다.' + RV_TIP],
       ['brrv', 'Breaking Run Value', 'high', '브레이킹(슬라이더·커브·스위퍼·슬러브·너클볼 등) 구종 가치 합입니다.' + RV_TIP],
       ['osrv', 'Offspeed Run Value', 'high', '오프스피드(체인지업·스플리터) 구종 가치 합입니다.' + RV_TIP],
-      ['kpct', 'K%', 'high', '삼진 ÷ 상대 타자 × 100 입니다.'],
-      ['bbpct', 'BB%', 'low', '볼넷 ÷ 상대 타자 × 100 입니다. 낮을수록 좋습니다.'],
-      ['whiff', 'Whiff%', 'high', '헛스윙 ÷ 스윙 × 100 입니다.'],
-      ['chase', 'Chase%', 'high', '존 밖 공에 스윙 ÷ 존 밖 공 × 100 입니다(O-Swing%). 존은 20인치입니다.'],
+      ['kpct', 'K%', 'high', '삼진 ÷ 상대 타자 × 100입니다.'],
+      ['bbpct', 'BB%', 'low', '볼넷 ÷ 상대 타자 × 100입니다. 낮을수록 좋습니다.'],
+      ['whiff', 'Whiff%', 'high', '헛스윙 ÷ 스윙 × 100입니다.'],
+      ['chase', 'Chase%', 'high', '존 밖 공에 스윙 ÷ 존 밖 공 × 100입니다(O-Swing%). 존은 20인치입니다.'],
       ['velo', 'FB Velo', 'high', '포심 패스트볼 평균 구속(km/h)입니다. 추적된 포심이 50구 이상일 때만 셉니다.'],
     ],
     bat: [
-      ['brv', 'Batting Run Value', 'high', '타석에서 상대한 모든 공의 가치 합(점)입니다. 득점을 만들면 + 입니다.' + RV_TIP],
+      ['brv', 'Batting Run Value', 'high', '타석에서 상대한 모든 공의 가치 합(점)입니다. 득점을 만들면 +입니다.' + RV_TIP],
       ['woba', 'wOBA', 'high', '가중 출루율입니다(선수 통계와 같은 계산).'],
       ['wrcp', 'wRC+', 'high', '조정 득점 창출력입니다. 리그 평균 100, 구장 보정.'],
       ['obp', 'OBP', 'high', '출루율입니다.'],
       ['slg', 'SLG', 'high', '장타율입니다.'],
-      ['iso', 'ISO', 'high', '순장타율 = SLG − AVG 입니다.'],
-      ['bbpct', 'BB%', 'high', '볼넷 ÷ 타석 × 100 입니다.'],
-      ['kpct', 'K%', 'low', '삼진 ÷ 타석 × 100 입니다. 낮을수록 좋습니다.'],
-      ['chase', 'Chase%', 'low', '존 밖 공에 스윙 ÷ 존 밖 공 × 100 입니다(O-Swing%). 낮을수록 좋습니다.'],
-      ['whiff', 'Whiff%', 'low', '헛스윙 ÷ 스윙 × 100 입니다. 낮을수록 좋습니다.'],
+      ['iso', 'ISO', 'high', '순장타율 = SLG − AVG입니다.'],
+      ['bbpct', 'BB%', 'high', '볼넷 ÷ 타석 × 100입니다.'],
+      ['kpct', 'K%', 'low', '삼진 ÷ 타석 × 100입니다. 낮을수록 좋습니다.'],
+      ['chase', 'Chase%', 'low', '존 밖 공에 스윙 ÷ 존 밖 공 × 100입니다(O-Swing%). 낮을수록 좋습니다.'],
+      ['whiff', 'Whiff%', 'low', '헛스윙 ÷ 스윙 × 100입니다. 낮을수록 좋습니다.'],
     ],
   };
 

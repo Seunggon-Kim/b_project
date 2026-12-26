@@ -98,13 +98,13 @@
       v: function (s) { return s.pa > 0 ? s.hr : null; }, note: function (s) { return comma(s.pa) + '타석'; } },
     { key: 'bbe', group: '기본', label: '타구 수', tip: '이 구종으로 끝난 타석 가운데 공이 맞아 나간 수입니다(삼진·볼넷·몸에 맞는 볼 제외).',
       v: function (s) { return s.pa > 0 ? s.bbe : null; }, note: function (s) { return comma(s.pa) + '타석'; } },
-    { key: 'bb_pct', group: '기본', label: '볼넷% (%)', tip: '볼넷 ÷ 이 구종으로 끝난 타석 × 100 입니다. 고의4구 포함, 몸에 맞는 볼 제외.',
+    { key: 'bb_pct', group: '기본', label: '볼넷% (%)', tip: '볼넷 ÷ 이 구종으로 끝난 타석 × 100입니다. 고의4구 포함, 몸에 맞는 볼 제외.',
       v: function (s) { const r = ratio(s.bb, s.pa); return r === null ? null : 100 * r; }, note: function (s) { return comma(s.pa) + '타석'; } },
-    { key: 'k_pct', group: '기본', label: '삼진% (%)', tip: '삼진 ÷ 이 구종으로 끝난 타석 × 100 입니다. 낫아웃 출루 포함.',
+    { key: 'k_pct', group: '기본', label: '삼진% (%)', tip: '삼진 ÷ 이 구종으로 끝난 타석 × 100입니다. 낫아웃 출루 포함.',
       v: function (s) { const r = ratio(s.so, s.pa); return r === null ? null : 100 * r; }, note: function (s) { return comma(s.pa) + '타석'; } },
-    { key: 'pfx_x', group: '무브먼트', label: '수평 무브먼트 (cm)', tip: '중력 영향을 뺀 좌우 움직임 평균입니다. 포수 시점, + 는 1루 쪽입니다.',
+    { key: 'pfx_x', group: '무브먼트', label: '수평 무브먼트 (cm)', tip: '중력 영향을 뺀 좌우 움직임 평균입니다. 포수 시점, +는 1루 쪽입니다.',
       v: function (s) { const r = ratio(s.pfx_x_sum, s.pfx_n); return r === null ? null : r * IN2CM; }, note: function (s) { return comma(s.pfx_n) + '구'; } },
-    { key: 'pfx_z', group: '무브먼트', label: '수직 무브먼트 (Induced, cm)', tip: '중력 영향을 뺀 위아래 움직임 평균입니다. + 는 솟는 쪽입니다.',
+    { key: 'pfx_z', group: '무브먼트', label: '수직 무브먼트 (Induced, cm)', tip: '중력 영향을 뺀 위아래 움직임 평균입니다. +는 솟는 쪽입니다.',
       v: function (s) { const r = ratio(s.pfx_z_sum, s.pfx_n); return r === null ? null : r * IN2CM; }, note: function (s) { return comma(s.pfx_n) + '구'; } },
     { key: 'ba', group: '결과', label: '타율', tip: '안타 ÷ 타수 입니다(이 구종으로 끝난 타석).',
       v: function (s) { return ratio(s.h, s.ab); }, note: function (s) { return comma(s.ab) + '타수'; } },
@@ -118,23 +118,23 @@
       v: function (s) { return ratio(s.spd_sum, s.spd_n); }, note: function (s) { return comma(s.spd_n) + '구'; } },
     { key: 'vaa', group: '투구', label: 'VAA (°)',
       // **…** 은 설명 문단에서 굵게 보입니다(tipHtml).
-      tip: '**수직 진입각입니다.** 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. **0 에 가까울수록 flat, 멀수록 steep 입니다.**\n계산식: vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)\n**포심 패스트볼·싱커만 보입니다**(Pitches 가 구종별일 때만). KBO 2023~2024 분석에서 **포심은 flat 할수록 헛스윙이 많았고, 싱커는 로우존에서 steep 할 때 헛스윙이 많았습니다**.\n공 추적값이 있는 공만 셉니다(2016 은 절반쯤).',
+      tip: '**수직 진입각입니다.** 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 -입니다. **0에 가까울수록 flat, 멀수록 steep입니다.**\n계산식: vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)\n**포심 패스트볼·싱커만 보입니다**(Pitches가 구종별일 때만). KBO 2023~2024 분석에서 **포심은 flat 할수록 헛스윙이 많았고, 싱커는 로우존에서 steep 할 때 헛스윙이 많았습니다**.\n공 추적값이 있는 공만 셉니다(2016은 절반쯤).',
       v: function (s) { return ratio(s.vaa_sum, s.vaa_n); }, note: function (s) { return comma(s.vaa_n) + '구'; } },
     // 선구(Plate Discipline): FanGraphs·Savant 정의. 존은 투구 분포와 같은 20인치 존(공 반지름 포함)입니다.
-    pdm('swing', '스윙% (Swing%)', '스윙 ÷ 공 × 100 입니다. 번트 시도도 스윙으로 셉니다(Savant).', function (s) { return [s.sw, s.pd_n]; }, '구'),
-    pdm('whiff', '헛스윙/스윙 (Whiff%)', '헛스윙 ÷ 스윙 × 100 입니다(Savant Swing & Miss %).', function (s) { return [s.wh, s.sw]; }, '스윙'),
-    pdm('swstr', '헛스윙% (SwStr%)', '헛스윙 ÷ 공 × 100 입니다(FanGraphs).', function (s) { return [s.wh, s.pd_n]; }, '구'),
-    pdm('contact', '컨택% (Contact%)', '컨택(파울·타격) ÷ 스윙 × 100 입니다.', function (s) { return [s.ct, s.sw]; }, '스윙'),
-    pdm('zone', '존% (Zone%)', '스트라이크 존 안 공 ÷ 위치가 있는 공 × 100 입니다. 존 폭은 공 반지름을 더한 20인치입니다.', function (s) { return [s.z_n, s.z_n + s.o_n]; }, '구'),
-    pdm('edge', '엣지% (Edge%)', '존 끝 근처(Shadow, 존 끝 100% 기준 67~133%) 공 ÷ 위치가 있는 공 × 100 입니다(Savant).', function (s) { return [s.edge_n, s.z_n + s.o_n]; }, '구'),
-    pdm('z_swing', '존 스윙% (Z-Swing%)', '존 안 공에 스윙 ÷ 존 안 공 × 100 입니다.', function (s) { return [s.z_sw, s.z_n]; }, '구'),
-    pdm('o_swing', '체이스% (O-Swing%)', '존 밖 공에 스윙 ÷ 존 밖 공 × 100 입니다(Savant Chase %).', function (s) { return [s.o_sw, s.o_n]; }, '구'),
-    pdm('z_contact', '존 컨택% (Z-Contact%)', '존 안 컨택 ÷ 존 안 스윙 × 100 입니다.', function (s) { return [s.z_ct, s.z_sw]; }, '스윙'),
-    pdm('o_contact', '존 밖 컨택% (O-Contact%)', '존 밖 컨택 ÷ 존 밖 스윙 × 100 입니다.', function (s) { return [s.o_ct, s.o_sw]; }, '스윙'),
-    pdm('f_strike', '초구 스트라이크% (F-Strike%)', '0-0 에서 볼이 아닌 공(루킹·헛스윙·파울·타격) ÷ 0-0 공 × 100 입니다.', function (s) { return [s.fp_str, s.fp_n]; }, '초구'),
-    pdm('cstr', '루킹 스트라이크% (CStr%)', '루킹 스트라이크 ÷ 공 × 100 입니다.', function (s) { return [s.cs, s.pd_n]; }, '구'),
-    pdm('csw', 'CSW%', '(루킹 스트라이크 + 헛스윙) ÷ 공 × 100 입니다.', function (s) { return [s.cs + s.wh, s.pd_n]; }, '구'),
-    { key: 'rv', group: '구종 가치', label: '구종 가치 (점)', tip: '이 구종으로 던진 공의 득점 가치 합입니다. 실점을 막으면 + 입니다. 카운트를 고르면 쓸 수 없습니다.',
+    pdm('swing', '스윙% (Swing%)', '스윙 ÷ 공 × 100입니다. 번트 시도도 스윙으로 셉니다(Savant).', function (s) { return [s.sw, s.pd_n]; }, '구'),
+    pdm('whiff', '헛스윙/스윙 (Whiff%)', '헛스윙 ÷ 스윙 × 100입니다(Savant Swing & Miss %).', function (s) { return [s.wh, s.sw]; }, '스윙'),
+    pdm('swstr', '헛스윙% (SwStr%)', '헛스윙 ÷ 공 × 100입니다(FanGraphs).', function (s) { return [s.wh, s.pd_n]; }, '구'),
+    pdm('contact', '컨택% (Contact%)', '컨택(파울·타격) ÷ 스윙 × 100입니다.', function (s) { return [s.ct, s.sw]; }, '스윙'),
+    pdm('zone', '존% (Zone%)', '스트라이크 존 안 공 ÷ 위치가 있는 공 × 100입니다. 존 폭은 공 반지름을 더한 20인치입니다.', function (s) { return [s.z_n, s.z_n + s.o_n]; }, '구'),
+    pdm('edge', '엣지% (Edge%)', '존 끝 근처(Shadow, 존 끝 100% 기준 67~133%) 공 ÷ 위치가 있는 공 × 100입니다(Savant).', function (s) { return [s.edge_n, s.z_n + s.o_n]; }, '구'),
+    pdm('z_swing', '존 스윙% (Z-Swing%)', '존 안 공에 스윙 ÷ 존 안 공 × 100입니다.', function (s) { return [s.z_sw, s.z_n]; }, '구'),
+    pdm('o_swing', '체이스% (O-Swing%)', '존 밖 공에 스윙 ÷ 존 밖 공 × 100입니다(Savant Chase %).', function (s) { return [s.o_sw, s.o_n]; }, '구'),
+    pdm('z_contact', '존 컨택% (Z-Contact%)', '존 안 컨택 ÷ 존 안 스윙 × 100입니다.', function (s) { return [s.z_ct, s.z_sw]; }, '스윙'),
+    pdm('o_contact', '존 밖 컨택% (O-Contact%)', '존 밖 컨택 ÷ 존 밖 스윙 × 100입니다.', function (s) { return [s.o_ct, s.o_sw]; }, '스윙'),
+    pdm('f_strike', '초구 스트라이크% (F-Strike%)', '0-0에서 볼이 아닌 공(루킹·헛스윙·파울·타격) ÷ 0-0 공 × 100입니다.', function (s) { return [s.fp_str, s.fp_n]; }, '초구'),
+    pdm('cstr', '루킹 스트라이크% (CStr%)', '루킹 스트라이크 ÷ 공 × 100입니다.', function (s) { return [s.cs, s.pd_n]; }, '구'),
+    pdm('csw', 'CSW%', '(루킹 스트라이크 + 헛스윙) ÷ 공 × 100입니다.', function (s) { return [s.cs + s.wh, s.pd_n]; }, '구'),
+    { key: 'rv', group: '구종 가치', label: '구종 가치 (점)', tip: '이 구종으로 던진 공의 득점 가치 합입니다. 실점을 막으면 +입니다. 카운트를 고르면 쓸 수 없습니다.',
       v: function (s) { return s.rv_n > 0 ? s.rv : null; }, note: function (s) { return comma(s.rv_n) + '구'; } },
   ];
   // 타자 화면(선수 분석 타자 '시즌별 구종 추이', 2026-12-20): 같은 합계를 '그 타자가 상대한 공'으로 읽습니다.
@@ -527,9 +527,9 @@
     ['# LHB', null, '# LHB\n좌타자에게 던진 공 수입니다.', function (s) { return i0(s.n_l); }],
     ['%', 'pct', '%\n그 시즌 전체 공 가운데 이 구종의 비율입니다.', function (s, t) { return p1(s.n, t); }],
     ['km/h', 'spd', 'km/h\n평균 구속입니다.', function (s) { return s.spd_n > 0 ? (s.spd_sum / s.spd_n).toFixed(1) : '-'; }],
-    ['수직(cm)', 'pfx_z', '수직(cm)\n중력 영향을 뺀 위아래 움직임 평균입니다(Induced). + 는 솟는 쪽입니다.', function (s) { return s.pfx_n > 0 ? (s.pfx_z_sum / s.pfx_n * IN2CM).toFixed(1) : '-'; }],
-    ['수평(cm)', 'pfx_x', '수평(cm)\n중력 영향을 뺀 좌우 움직임 평균입니다. 포수 시점, + 는 1루 쪽입니다.', function (s) { return s.pfx_n > 0 ? (s.pfx_x_sum / s.pfx_n * IN2CM).toFixed(1) : '-'; }],
-    ['VAA(°)', 'vaa', 'VAA(°)\n수직 진입각 평균입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고, 0 에 가까울수록 flat 합니다.\n계산식: VAA = -atan(vz_f ÷ vy_f), 홈플레이트 앞면 기준(FanGraphs)\n포심 패스트볼·싱커만 계산합니다(다른 구종은 -).', function (s) { return s.vaa_n > 0 ? (s.vaa_sum / s.vaa_n).toFixed(2) : '-'; }],
+    ['수직(cm)', 'pfx_z', '수직(cm)\n중력 영향을 뺀 위아래 움직임 평균입니다(Induced). +는 솟는 쪽입니다.', function (s) { return s.pfx_n > 0 ? (s.pfx_z_sum / s.pfx_n * IN2CM).toFixed(1) : '-'; }],
+    ['수평(cm)', 'pfx_x', '수평(cm)\n중력 영향을 뺀 좌우 움직임 평균입니다. 포수 시점, +는 1루 쪽입니다.', function (s) { return s.pfx_n > 0 ? (s.pfx_x_sum / s.pfx_n * IN2CM).toFixed(1) : '-'; }],
+    ['VAA(°)', 'vaa', 'VAA(°)\n수직 진입각 평균입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고, 0에 가까울수록 flat합니다.\n계산식: VAA = -atan(vz_f ÷ vy_f), 홈플레이트 앞면 기준(FanGraphs)\n포심 패스트볼·싱커만 계산합니다(다른 구종은 -).', function (s) { return s.vaa_n > 0 ? (s.vaa_sum / s.vaa_n).toFixed(2) : '-'; }],
     ['PA', null, 'PA\n이 구종으로 끝난 타석 수입니다.', function (s) { return i0(s.pa); }],
     ['AB', null, 'AB\n타수입니다(볼넷·몸에 맞는 볼·희생타 제외).', function (s) { return i0(s.ab); }],
     ['H', 'h', 'H\n안타입니다.', function (s) { return i0(s.h); }],
@@ -542,7 +542,7 @@
     ['BA', 'ba', 'BA\n타율입니다.\n계산식: H ÷ AB', function (s) { return r3(s.h, s.ab); }],
     ['SLG', 'slg', 'SLG\n장타율입니다.\n계산식: (1B + 2×2B + 3×3B + 4×HR) ÷ AB', function (s) { return r3(s.b1 + 2 * s.b2 + 3 * s.b3 + 4 * s.hr, s.ab); }],
     ['wOBA', 'woba', 'wOBA\n가중 출루율입니다. 시즌 가중치는 선수 통계와 같습니다.\n계산식: (wBB·BB + wHBP·HBP + w1B·1B + w2B·2B + w3B·3B + wHR·HR) ÷ (AB + BB + SF + HBP)', function (s, t, w) { const v = wobaValue(s, w); return v === null ? '-' : r3(v, 1); }],
-    ['Whiff%', 'whiff', 'Whiff%\n헛스윙 ÷ 스윙 × 100 입니다.', function (s) { return p1(s.wh, s.sw); }],
+    ['Whiff%', 'whiff', 'Whiff%\n헛스윙 ÷ 스윙 × 100입니다.', function (s) { return p1(s.wh, s.sw); }],
     ['PutAway%', null, 'PutAway%\n2스트라이크에서 던진 공 가운데 삼진으로 끝난 비율입니다(Savant).\n계산식: 2스트라이크 삼진 ÷ 2스트라이크 공 × 100', function (s) { return p1(s.ts_so, s.ts_n); }],
   ];
   // 타자 화면 머리글입니다(상대 투수 손·받은 공).
@@ -581,7 +581,7 @@
     // 단위(시즌·월·경기)마다 첫 칸 머리글과 더 보기 글자가 다릅니다(Savant: Season · Month / Year · Date).
     // [머리글, 머리글 설명, '최근 N…만' 단위, '… 더 보기' 이름]
     const U = { season: ['시즌', '시즌\n정규시즌입니다.', '시즌', '시즌'], month: ['월', '월\n정규시즌 경기 날짜의 달입니다.', '개월', '월'],
-      game: ['날짜', '날짜\n정규시즌 경기 날짜입니다. 같은 날 두 경기면 (1)·(2) 를 붙입니다.', '경기', '경기'] }[agg.unit];
+      game: ['날짜', '날짜\n정규시즌 경기 날짜입니다. 같은 날 두 경기면 (1)·(2)를 붙입니다.', '경기', '경기'] }[agg.unit];
     const seasons = agg.seasons.slice().reverse();
     const shown = showAll ? seasons : seasons.slice(0, TB_SEASONS);
     const th = function (label, tip, key) {
@@ -619,7 +619,7 @@
   function signed(v, d) { return (v > 0 ? '+' : '') + v.toFixed(d); }
   function rvCls(v) { return 'pa-rv' + (v > 0 ? ' pa-rv--pos' : v < 0 ? ' pa-rv--neg' : ''); }
   const RVCOLS = [
-    ['RV/100', 'RV/100\n공 100개당 구종 가치입니다. 실점을 막으면 + 입니다.\n계산식: Run Value ÷ 공 × 100', function (s) { return s.rv_n > 0 ? 100 * s.rv / s.rv_n : null; }, 2],
+    ['RV/100', 'RV/100\n공 100개당 구종 가치입니다. 실점을 막으면 +입니다.\n계산식: Run Value ÷ 공 × 100', function (s) { return s.rv_n > 0 ? 100 * s.rv / s.rv_n : null; }, 2],
     ['Run Value', 'Run Value\n이 구종으로 던진 공의 득점 가치 합입니다. 볼카운트·주자·아웃별 기대 득점으로 셉니다(폭투·포일·보크 제외).', function (s) { return s.rv_n > 0 ? s.rv : null; }, 1],
   ];
   const RVSTAT = [
@@ -629,8 +629,8 @@
     ['BA', 'BA\n타율입니다.\n계산식: H ÷ AB', function (s) { return r3(s.h, s.ab); }],
     ['SLG', 'SLG\n장타율입니다.\n계산식: (1B + 2×2B + 3×3B + 4×HR) ÷ AB', function (s) { return r3(s.b1 + 2 * s.b2 + 3 * s.b3 + 4 * s.hr, s.ab); }],
     ['wOBA', 'wOBA\n가중 출루율입니다. 시즌 가중치는 선수 통계와 같습니다.', function (s, t, w) { const v = wobaValue(s, w); return v === null ? '-' : r3(v, 1); }],
-    ['Whiff%', 'Whiff%\n헛스윙 ÷ 스윙 × 100 입니다.', function (s) { return p1(s.wh, s.sw); }],
-    ['K%', 'K%\n삼진 ÷ 이 구종으로 끝난 타석 × 100 입니다.', function (s) { return p1(s.so, s.pa); }],
+    ['Whiff%', 'Whiff%\n헛스윙 ÷ 스윙 × 100입니다.', function (s) { return p1(s.wh, s.sw); }],
+    ['K%', 'K%\n삼진 ÷ 이 구종으로 끝난 타석 × 100입니다.', function (s) { return p1(s.so, s.pa); }],
     ['PutAway%', 'PutAway%\n2스트라이크 공 가운데 삼진으로 끝난 비율입니다.\n계산식: 2스트라이크 삼진 ÷ 2스트라이크 공 × 100', function (s) { return p1(s.ts_so, s.ts_n); }],
   ];
 
@@ -683,19 +683,19 @@
   const PD_FIRST = 2017;
   const PDCOLS = [
     ['Pitches', 'Pitches\n그 시즌 던진 공 수입니다.', function (s) { return i0(s.n); }],
-    ['Zone %', 'Zone %\n스트라이크 존 안 공 ÷ 위치가 있는 공 × 100 입니다. 존 폭은 공 반지름을 더한 20인치입니다.', function (s) { return p1(s.z_n, s.z_n + s.o_n); }],
-    ['Zone Swing %', 'Zone Swing %\n존 안 공에 스윙 ÷ 존 안 공 × 100 입니다(Z-Swing%).', function (s) { return p1(s.z_sw, s.z_n); }],
-    ['Zone Contact %', 'Zone Contact %\n존 안 컨택 ÷ 존 안 스윙 × 100 입니다(Z-Contact%).', function (s) { return p1(s.z_ct, s.z_sw); }],
-    ['Chase %', 'Chase %\n존 밖 공에 스윙 ÷ 존 밖 공 × 100 입니다(O-Swing%).', function (s) { return p1(s.o_sw, s.o_n); }],
-    ['Chase Contact %', 'Chase Contact %\n존 밖 컨택 ÷ 존 밖 스윙 × 100 입니다(O-Contact%).', function (s) { return p1(s.o_ct, s.o_sw); }],
-    ['Edge %', 'Edge %\n존 끝 근처(Shadow) 공 ÷ 위치가 있는 공 × 100 입니다.', function (s) { return p1(s.edge_n, s.z_n + s.o_n); }],
-    ['1st Pitch Strike %', '1st Pitch Strike %\n0-0 에서 볼이 아닌 공 ÷ 0-0 공 × 100 입니다(F-Strike%).', function (s) { return p1(s.fp_str, s.fp_n); }],
-    ['Swing %', 'Swing %\n스윙 ÷ 공 × 100 입니다.', function (s) { return p1(s.sw, s.pd_n); }],
-    ['Whiff %', 'Whiff %\n헛스윙 ÷ 스윙 × 100 입니다.', function (s) { return p1(s.wh, s.sw); }],
-    ['Meatball %', 'Meatball %\n존 한가운데(Gameday Zone 5)로 들어온 공 ÷ 위치가 있는 공 × 100 입니다.', function (s) { return p1(s.mb_n, s.z_n + s.o_n); }, 'mb'],
-    ['Meatball Swing %', 'Meatball Swing %\n존 한가운데(Zone 5) 공에 스윙 ÷ 존 한가운데 공 × 100 입니다.', function (s) { return p1(s.mb_sw, s.mb_n); }, 'mb'],
-    ['CStr %', 'CStr %\n루킹 스트라이크 ÷ 공 × 100 입니다.', function (s) { return p1(s.cs, s.pd_n); }],
-    ['CSW %', 'CSW %\n(루킹 스트라이크 + 헛스윙) ÷ 공 × 100 입니다.', function (s) { return p1(s.cs + s.wh, s.pd_n); }],
+    ['Zone %', 'Zone %\n스트라이크 존 안 공 ÷ 위치가 있는 공 × 100입니다. 존 폭은 공 반지름을 더한 20인치입니다.', function (s) { return p1(s.z_n, s.z_n + s.o_n); }],
+    ['Zone Swing %', 'Zone Swing %\n존 안 공에 스윙 ÷ 존 안 공 × 100입니다(Z-Swing%).', function (s) { return p1(s.z_sw, s.z_n); }],
+    ['Zone Contact %', 'Zone Contact %\n존 안 컨택 ÷ 존 안 스윙 × 100입니다(Z-Contact%).', function (s) { return p1(s.z_ct, s.z_sw); }],
+    ['Chase %', 'Chase %\n존 밖 공에 스윙 ÷ 존 밖 공 × 100입니다(O-Swing%).', function (s) { return p1(s.o_sw, s.o_n); }],
+    ['Chase Contact %', 'Chase Contact %\n존 밖 컨택 ÷ 존 밖 스윙 × 100입니다(O-Contact%).', function (s) { return p1(s.o_ct, s.o_sw); }],
+    ['Edge %', 'Edge %\n존 끝 근처(Shadow) 공 ÷ 위치가 있는 공 × 100입니다.', function (s) { return p1(s.edge_n, s.z_n + s.o_n); }],
+    ['1st Pitch Strike %', '1st Pitch Strike %\n0-0에서 볼이 아닌 공 ÷ 0-0 공 × 100입니다(F-Strike%).', function (s) { return p1(s.fp_str, s.fp_n); }],
+    ['Swing %', 'Swing %\n스윙 ÷ 공 × 100입니다.', function (s) { return p1(s.sw, s.pd_n); }],
+    ['Whiff %', 'Whiff %\n헛스윙 ÷ 스윙 × 100입니다.', function (s) { return p1(s.wh, s.sw); }],
+    ['Meatball %', 'Meatball %\n존 한가운데(Gameday Zone 5)로 들어온 공 ÷ 위치가 있는 공 × 100입니다.', function (s) { return p1(s.mb_n, s.z_n + s.o_n); }, 'mb'],
+    ['Meatball Swing %', 'Meatball Swing %\n존 한가운데(Zone 5) 공에 스윙 ÷ 존 한가운데 공 × 100입니다.', function (s) { return p1(s.mb_sw, s.mb_n); }, 'mb'],
+    ['CStr %', 'CStr %\n루킹 스트라이크 ÷ 공 × 100입니다.', function (s) { return p1(s.cs, s.pd_n); }],
+    ['CSW %', 'CSW %\n(루킹 스트라이크 + 헛스윙) ÷ 공 × 100입니다.', function (s) { return p1(s.cs + s.wh, s.pd_n); }],
   ];
 
   /** 그 시즌 모든 구종을 더한 합계입니다. */
@@ -718,7 +718,7 @@
     const cols = PDCOLS.filter(function (c) { return c[3] !== 'mb' || hasMb; });
     const agg = aggregate(data, '', '');
     const seasons = agg.seasons.filter(function (y) { return y >= PD_FIRST; }).sort(function (a, b) { return b - a; });
-    let h = '<div class="pa-tb-wrap"><table class="pa-tb pa-pdt"><thead><tr><th data-tip="시즌\n정규시즌입니다(2016 은 공 위치 추적이 절반쯤이라 뺍니다).">시즌</th>';
+    let h = '<div class="pa-tb-wrap"><table class="pa-tb pa-pdt"><thead><tr><th data-tip="시즌\n정규시즌입니다(2016은 공 위치 추적이 절반쯤이라 뺍니다).">시즌</th>';
     cols.forEach(function (c) { h += '<th data-tip="' + esc(c[1]) + '">' + esc(c[0]) + '</th>'; });
     h += '</tr></thead><tbody>';
     const total = emptySums();
@@ -742,7 +742,7 @@
         Object.keys(L).forEach(function (f) { L[f] += num(r[f]) || 0; });
       });
       h += '<tr class="pa-tb-league"><td data-tip="KBO\n2017~ KBO 모든 ' + (ROLE === 'batter' ? '타자' : '투수')
-        + '의 공을 같은 기준으로 합친 값입니다(Savant 의 MLB 줄).">KBO</td>';
+        + '의 공을 같은 기준으로 합친 값입니다(Savant의 MLB 줄).">KBO</td>';
       cols.forEach(function (c, i) { h += '<td>' + (i === 0 ? '' : esc(c[2](L))) + '</td>'; });
       h += '</tr>';
     }
@@ -775,10 +775,10 @@
     if (!seasons.length) return '';
     const cell = function (v) { return v === null || v === undefined ? '<td>-</td>' : '<td class="' + rvCls(v) + '">' + signed(v, 1) + '</td>'; };
     let h = '<div class="pa-tb-wrap"><table class="pa-tb pa-prvt"><thead><tr>'
-      + '<th data-tip="시즌\n정규시즌입니다(2016 은 공 위치 추적이 절반쯤이라 뺍니다).">시즌</th>'
+      + '<th data-tip="시즌\n정규시즌입니다(2016은 공 위치 추적이 절반쯤이라 뺍니다).">시즌</th>'
       + '<th data-tip="PA\n타석 수입니다.">PA</th><th data-tip="Pitches\n던진 공 수입니다.">Pitches</th>';
     ZONES.forEach(function (z) { h += '<th data-tip="' + esc(z[2]) + '">' + z[1] + '</th>'; });
-    h += '<th data-tip="All\n모든 공의 Run Value 합입니다(구종별 Run Value 의 합과 같음). 위치가 없는 공은 네 존에 들지 않아 네 존 합과 조금 다를 수 있습니다.">All</th>';
+    h += '<th data-tip="All\n모든 공의 Run Value 합입니다(구종별 Run Value의 합과 같음). 위치가 없는 공은 네 존에 들지 않아 네 존 합과 조금 다를 수 있습니다.">All</th>';
     h += '</tr></thead><tbody>';
     seasons.forEach(function (y) {
       const S = agg.bySeason[y], s = seasonSums(S), z = byZ[y];

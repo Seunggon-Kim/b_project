@@ -173,23 +173,23 @@
   const LOC_MIN = 50;
   const LV_MIN = 200;   // 위치 가치의 최소 공 수입니다(200구씩 나눠 잰 일치가 0.52, 50구는 0.24).
   const LOC_FORMULA = '(좋은 위치 공 + 2 × 아주 좋은 위치 공) ÷ 공 수 × 100';
-  const LOC_NOTE = '\n아주 좋은 위치를 두 번 세므로 100 을 넘을 수 있습니다. ' + LOC_MIN + '구 미만이면 비웁니다.';
+  const LOC_NOTE = '\n아주 좋은 위치를 두 번 세므로 100을 넘을 수 있습니다. ' + LOC_MIN + '구 미만이면 비웁니다.';
   const loc = (label, desc) => ({ label: label, kind: 'f1', range: false, desc: desc + LOC_NOTE, formula: LOC_FORMULA });
   const LOC = {
     gln: { label: '투구 수', kind: 'int', range: false, desc: '구종과 위치가 있는 공 수입니다(정규시즌).' },
-    gl: loc('GoodLOC%', '좋은 위치에 던진 비율입니다. 카운트와 구종(빠른 공·변화구)에 따라 정한 좋은 위치는 1점, 아주 좋은 위치는 2점으로 셉니다. 배점은 Foolish Baseball 이 직관으로 정했습니다.'),
-    glfb: loc('빠른 공', '포심·싱커·커터의 GoodLOC% 입니다.'),
-    glbb: loc('변화구', '빠른 공이 아닌 모든 공의 GoodLOC% 입니다.'),
-    glah: loc('앞선 카운트', '투수가 앞선 카운트(0-1·0-2·1-2)의 GoodLOC% 입니다.'),
-    glev: loc('같은 카운트', '볼과 스트라이크 수가 같은 카운트(0-0·1-1·2-2)의 GoodLOC% 입니다.'),
-    glbh: loc('뒤진 카운트', '볼이 더 많은 카운트의 GoodLOC% 입니다. 3-2 도 여기에 듭니다.'),
-    glsl: loc('슬라이더', '슬라이더·스위퍼의 GoodLOC% 입니다. 배점은 다른 변화구와 같습니다.'),
-    glcu: loc('커브', '커브의 GoodLOC% 입니다. 배점은 다른 변화구와 같습니다.'),
-    glch: loc('체인지업', '체인지업의 GoodLOC% 입니다. 배점은 다른 변화구와 같습니다.'),
-    glfs: loc('스플리터', '스플리터의 GoodLOC% 입니다. 배점은 다른 변화구와 같습니다.'),
+    gl: loc('GoodLOC%', '좋은 위치에 던진 비율입니다. 카운트와 구종(빠른 공·변화구)에 따라 정한 좋은 위치는 1점, 아주 좋은 위치는 2점으로 셉니다. 배점은 Foolish Baseball이 직관으로 정했습니다.'),
+    glfb: loc('빠른 공', '포심·싱커·커터의 GoodLOC%입니다.'),
+    glbb: loc('변화구', '빠른 공이 아닌 모든 공의 GoodLOC%입니다.'),
+    glah: loc('앞선 카운트', '투수가 앞선 카운트(0-1·0-2·1-2)의 GoodLOC%입니다.'),
+    glev: loc('같은 카운트', '볼과 스트라이크 수가 같은 카운트(0-0·1-1·2-2)의 GoodLOC%입니다.'),
+    glbh: loc('뒤진 카운트', '볼이 더 많은 카운트의 GoodLOC%입니다. 3-2도 여기에 듭니다.'),
+    glsl: loc('슬라이더', '슬라이더·스위퍼의 GoodLOC%입니다. 배점은 다른 변화구와 같습니다.'),
+    glcu: loc('커브', '커브의 GoodLOC%입니다. 배점은 다른 변화구와 같습니다.'),
+    glch: loc('체인지업', '체인지업의 GoodLOC%입니다. 배점은 다른 변화구와 같습니다.'),
+    glfs: loc('스플리터', '스플리터의 GoodLOC%입니다. 배점은 다른 변화구와 같습니다.'),
     // GoodLOC% 의 세부 칸 사이에 끼면 '빠른 공'·'변화구'가 위치 가치의 세부 값으로 읽혀 맨 끝에 둡니다(evan 2026-12-25).
-    lv: { label: '위치 가치', kind: 'f2', range: false, desc: '공을 던진 자리가 실점을 얼마나 막는 자리인지 공 100개당 득점으로 나타냅니다. 0 이 리그 평균이고 + 가 좋습니다. '
-      + '같은 구종과 카운트끼리 견줍니다. 구위와 포수가 요구한 자리는 반영하지 않습니다.\n' + LV_MIN + '구 미만이면 비웁니다.',
+    lv: { label: '위치 가치', kind: 'f2', range: false, desc: '공을 던진 자리가 실점을 얼마나 막는지 공 100개당 득점으로 나타냅니다. 0이 리그 평균이고 높을수록 좋습니다. '
+      + '같은 구종과 카운트끼리 견줍니다. 포수가 요구한 자리와 구위는 반영하지 않습니다.\n' + LV_MIN + '구 미만이면 비웁니다.',
     formula: '(공마다 그 자리의 평균 득점 가치 − 같은 구종·카운트의 리그 평균)의 합 ÷ 공 수 × 100' },
   };
 
@@ -217,16 +217,16 @@
   // 넣지 않습니다. 추적 칸은 그 구종 추적된 공이 50구 이상일 때만 값이 있습니다. 정규시즌만 셉니다.
   // Savant 의 Statcast 타구 칸(xBA·xSLG·xwOBA·Hard Hit%)과 회전수는 데이터에 없어 두지 않습니다.
   const PITCH_MIN = 50;
-  const MIN_NOTE = '\n그 구종 추적된 공이 ' + PITCH_MIN + '구 미만이면 비웁니다(2016 은 추적이 절반쯤).';
+  const MIN_NOTE = '\n그 구종 추적된 공이 ' + PITCH_MIN + '구 미만이면 비웁니다(2016은 추적이 절반쯤).';
   // 릴리스(홈에서 50ft 지점 공 위치)는 실제 릴리스와 달라 칸으로 두지 않습니다(evan 26-12-20).
-  const VAA_DESC = '수직 진입각입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 - 입니다. 0 에 가까울수록 flat 합니다. 포심은 flat 할수록, 싱커는 로우존에서 steep 할수록 헛스윙이 많았습니다(KBO 2023~2024 분석).';
+  const VAA_DESC = '수직 진입각입니다. 공이 홈플레이트 앞면을 지날 때 위아래로 들어오는 각도이고 늘 -입니다. 0에 가까울수록 flat합니다. 포심은 flat할수록, 싱커는 로우존에서 steep할수록 헛스윙이 많았습니다(KBO 2023~2024 분석).';
   const VAA_FORMULA = 'vy_f = -√(vy0² - 2·ay·(y0 - 17/12)), t = (vy_f - vy0) ÷ ay, vz_f = vz0 + az·t, VAA = -atan(vz_f ÷ vy_f)';
-  const PER_PA = '\n그 구종 공으로 끝난 타석으로 셉니다(Savant 와 같음).';
+  const PER_PA = '\n그 구종 공으로 끝난 타석으로 셉니다(Savant와 같음).';
 
   // 구종별 성적 칸입니다(Savant Pitch Arsenal Stats 순서).
   const PITCH_STATS = {
-    rv100: { label: 'RV/100', kind: 'f1', range: false, desc: '공 100개당 구종 가치입니다. 실점을 막으면 + 입니다. 볼카운트·주자·아웃별 기대 득점이 그 공으로 얼마나 바뀌었는지로 셉니다(폭투·포일·보크 제외).', formula: 'Run Value ÷ 가치를 잰 공 × 100' },
-    rv: { label: 'Run Value', kind: 'int', range: false, desc: '이 구종으로 던진 공의 구종 가치 합(점)입니다. 실점을 막으면 + 입니다. 선수 분석 구종별 Run Value 와 같은 값입니다.' },
+    rv100: { label: 'RV/100', kind: 'f1', range: false, desc: '공 100개당 구종 가치입니다. 실점을 막으면 +입니다. 볼카운트·주자·아웃별 기대 득점이 그 공으로 얼마나 바뀌었는지로 셉니다(폭투·포일·보크 제외).', formula: 'Run Value ÷ 가치를 잰 공 × 100' },
+    rv: { label: 'Run Value', kind: 'int', range: false, desc: '이 구종으로 던진 공의 구종 가치 합(점)입니다. 실점을 막으면 +입니다. 선수 분석 구종별 Run Value와 같은 값입니다.' },
     n: { label: '투구 수', kind: 'int', range: false, desc: '이 구종으로 던진 공 수입니다(정규시즌).' },
     pct: { label: '%', kind: 'f1', range: false, desc: '그 투수가 그 시즌 던진 공 가운데 이 구종의 비율입니다.', formula: '구종 공 수 ÷ 구종이 있는 모든 공 × 100' },
     pa: { label: 'PA', kind: 'int', range: false, desc: '이 구종 공으로 끝난 타석 수입니다.' },
@@ -237,8 +237,8 @@
     kpct: { label: 'K%', kind: 'f1', range: false, desc: '이 구종 공으로 끝난 타석 가운데 삼진 비율입니다(낫아웃 포함).', formula: '삼진 ÷ 타석 × 100' },
     putaway: { label: 'PutAway%', kind: 'f1', range: false, desc: '2스트라이크에서 던진 이 구종 공 가운데 삼진으로 끝난 비율입니다.', formula: '2스트라이크 삼진 ÷ 2스트라이크 공 × 100' },
     kmh: { label: 'km/h', kind: 'f1', range: false, desc: '평균 구속입니다.' + MIN_NOTE },
-    ivb: { label: '수직', kind: 'f1', range: false, desc: '중력을 뺀 위아래 움직임 평균(cm, Induced)입니다. + 는 솟는 쪽입니다.' + MIN_NOTE },
-    hb: { label: '수평', kind: 'f1', range: false, desc: '중력을 뺀 좌우 움직임 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다.' + MIN_NOTE },
+    ivb: { label: '수직', kind: 'f1', range: false, desc: '중력을 뺀 위아래 움직임 평균(cm, Induced)입니다. +는 솟는 쪽입니다.' + MIN_NOTE },
+    hb: { label: '수평', kind: 'f1', range: false, desc: '중력을 뺀 좌우 움직임 평균(cm)입니다. 포수 시점, +는 1루 쪽입니다.' + MIN_NOTE },
     vaa: { label: 'VAA', kind: 'f2', range: false, desc: VAA_DESC + '\n포심 패스트볼·싱커만 보입니다.' + MIN_NOTE, formula: VAA_FORMULA },
   };
   // 구종별 성적의 묶음 머리글입니다(Savant 의 Usage·Standard·Statcast 자리). [이름, 칸 수]
@@ -251,8 +251,8 @@
   const ARSENAL_VAL_DESC = {
     pct: ['f1', '그 투수가 던진 공 가운데 이 구종의 비율(%)입니다. 1구라도 던졌으면 보입니다.'],
     kmh: ['f1', '이 구종의 평균 구속(km/h)입니다.' + MIN_NOTE],
-    ivb: ['f1', '이 구종의 중력을 뺀 위아래 움직임 평균(cm)입니다. + 는 솟는 쪽입니다.' + MIN_NOTE],
-    hb: ['f1', '이 구종의 중력을 뺀 좌우 움직임 평균(cm)입니다. 포수 시점, + 는 1루 쪽입니다. 칠하기는 같은 손 투수끼리 견줍니다.' + MIN_NOTE],
+    ivb: ['f1', '이 구종의 중력을 뺀 위아래 움직임 평균(cm)입니다. +는 솟는 쪽입니다.' + MIN_NOTE],
+    hb: ['f1', '이 구종의 중력을 뺀 좌우 움직임 평균(cm)입니다. 포수 시점, +는 1루 쪽입니다. 칠하기는 같은 손 투수끼리 견줍니다.' + MIN_NOTE],
     vaa: ['f2', '이 구종의 ' + VAA_DESC + MIN_NOTE],
   };
   const HEAT_NOTE = '\n칸 색: 그 구종 리그 투수들의 평균보다 높으면 빨강, 낮으면 파랑입니다(표준편차 2배에서 가장 짙음).';
