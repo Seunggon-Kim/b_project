@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>팀 통계 - Bstats</title>
-    <meta name="description" content="KBO 팀별 타격·투구·팀 성적 (시즌 누적·기간별, wOBA·wRC+·FIP·상대 전적)과 샐러리캡(경쟁균형세)">
+    <meta name="description" content="KBO 팀별 타격·투구·팀 성적 (시즌 누적·기간별, wOBA·wRC+·FIP·상대 전적)과 샐러리캡(경쟁균형세), 연봉 효율">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,13 +49,14 @@
 
     <main class="container">
         <h1 class="fade-in">팀 통계</h1>
-        <p class="text-secondary mb-3">KBO 팀별 기록입니다. 묶음 탭으로 지표 묶음을 바꾸고, 샐러리캡 탭에서 구단별 연봉 상위 40명 합계와 상한액을 봅니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
+        <p class="text-secondary mb-3">KBO 팀별 기록입니다. 묶음 탭으로 지표 묶음을 바꾸고, 샐러리캡 탭에서 구단별 연봉 상위 40명 합계와 상한액을, 연봉 효율 탭에서 보수와 WAR을 견줍니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
 
         <div class="fs-tabs" id="ts-tabs">
             <button type="button" class="fs-tab active" data-tab="bat">타격</button>
             <button type="button" class="fs-tab" data-tab="pit">투구</button>
             <button type="button" class="fs-tab" data-tab="rec">팀 성적</button>
             <button type="button" class="fs-tab" data-tab="cap">샐러리캡</button>
+            <button type="button" class="fs-tab" data-tab="pay">연봉 효율</button>
         </div>
 
         <div class="ts-groups" id="ts-groups">
@@ -65,9 +66,14 @@
             <button type="button" class="tabbtn" data-group="custom">사용자 지정</button>
         </div>
 
+        <div class="ts-groups" id="ts-pay-view" hidden>
+            <button type="button" class="tabbtn active" data-view="last">지난 시즌 평가</button>
+            <button type="button" class="tabbtn" data-view="next">계약의 앞날</button>
+        </div>
+
         <div class="card ctrl-card">
             <div class="card-body ctrl-bar">
-                <div class="ctrl-group">
+                <div class="ctrl-group" id="ts-season-ctrl">
                     <label for="season-select"><strong>시즌</strong></label>
                     <select id="season-select" class="input" style="max-width:120px;">
                         <option value="">불러오는 중…</option>
@@ -77,6 +83,22 @@
                     <label for="team-select"><strong>팀</strong></label>
                     <select id="team-select" class="input" style="max-width:120px;">
                         <option value="">전체</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="ts-pay-kind" hidden>
+                    <label for="pay-kind"><strong>선수</strong></label>
+                    <select id="pay-kind" class="input" style="max-width:120px;">
+                        <option value="">전체</option>
+                        <option value="bat">타자</option>
+                        <option value="pit">투수</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="ts-pay-term" hidden>
+                    <label for="pay-term"><strong>계약</strong></label>
+                    <select id="pay-term" class="input" style="max-width:130px;">
+                        <option value="">전체</option>
+                        <option value="multi">다년 계약</option>
+                        <option value="single">그 밖</option>
                     </select>
                 </div>
                 <div class="ctrl-divider" id="ts-range-div" aria-hidden="true"></div>
@@ -108,6 +130,7 @@
 
         <section>
             <div id="ts-cap" hidden></div>
+            <div id="ts-pay" hidden></div>
 
             <div class="card ts-card" id="ts-main-card">
                 <div class="card-header">
@@ -160,6 +183,7 @@
     <script src="../js/stats/table.js"></script>
     <script src="../js/team-stats/record.js"></script>
     <script src="../js/team-stats/cap.js"></script>
+    <script src="../js/team-stats/pay.js"></script>
     <script src="../js/team-stats/page.js"></script>
 </body>
 

@@ -205,6 +205,19 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .sc-tag { display: inline-block; font-size: 0.72rem; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 4px; padding: 0 var(--sp-1); margin-left: var(--sp-1); }
 .sc-back { margin: 0 0 var(--sp-2); font-size: 0.9rem; }
 .sc-back a { color: var(--primary); text-decoration: none; }
+/* 팀 통계 '연봉 효율' 탭(2026-12-26, js/team-stats/pay.js) */
+.pv-dots { display: block; margin: 0 0 var(--sp-4); }
+.pv-narrow { display: none; }
+@media (max-width: 640px) { .pv-wide { display: none; } .pv-narrow { display: block; } }
+.pv-dot { cursor: pointer; }
+.pv-dot:hover rect, .pv-on rect { fill: var(--bg-tertiary); }
+.pv-on circle { stroke: var(--primary); stroke-width: 3; }
+.pv-table td, .pv-table th { white-space: nowrap; }
+.pv-sub { display: block; font-size: 0.72rem; font-weight: 400; color: var(--text-muted); }
+.pv-more { margin-top: var(--sp-3); text-align: center; }
+.tip-box.tip-wide { max-width: min(420px, calc(100vw - 24px)); }
+.pv-help { margin: 0; padding-left: var(--sp-4); }
+.pv-help li + li { margin-top: var(--sp-1); }
 /* 출처 링크(표 아래 글·연도별 상한 표). 다크 모드에서는 밝은 파랑(evan 26-12-21: 안 보임). */
 #ts-cap a[target="_blank"] { color: var(--primary); }
 [data-theme="dark"] #ts-cap a[target="_blank"] { color: var(--primary-light); }

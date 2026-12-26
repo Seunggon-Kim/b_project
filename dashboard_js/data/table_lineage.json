@@ -190,6 +190,10 @@
   },
   {
    "from": "table:batter_war_season",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:batter_war_season",
    "to": "table:batter_war_forecast"
   },
   {
@@ -490,6 +494,10 @@
   },
   {
    "from": "table:pitcher_war_season",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:pitcher_war_season",
    "to": "table:batter_war_forecast"
   },
   {
@@ -626,6 +634,10 @@
   },
   {
    "from": "table:player_military",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:player_military",
    "to": "table:batter_war_forecast"
   },
   {
@@ -659,6 +671,10 @@
   {
    "from": "table:player_photos",
    "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:player_salary_season",
+   "to": "page:pages/team-stats.html"
   },
   {
    "from": "table:players",
@@ -1343,6 +1359,7 @@
     "/games",
     "/standings",
     "/stats/batters",
+    "/stats/pay_value",
     "/stats/pitchers",
     "/stats/salary_cap",
     "/stats/seasons",
@@ -1942,6 +1959,23 @@
    "reads_all_tables": false,
    "tables": [
     "play_by_play"
+   ]
+  },
+  {
+   "file": "src/routes/payvalue.js",
+   "live": false,
+   "pages": [
+    "pages/team-stats.html"
+   ],
+   "path": "/stats/pay_value",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_war_season",
+    "fa_contracts",
+    "pitcher_war_season",
+    "player_military",
+    "player_salary_season",
+    "players"
    ]
   },
   {
@@ -3162,10 +3196,12 @@
    "name": "batter_war_season",
    "pages": [
     "pages/player-analytics.html",
-    "pages/player-stats.html"
+    "pages/player-stats.html",
+    "pages/team-stats.html"
    ],
    "routes": [
     "/players/:id/war-forecast",
+    "/stats/pay_value",
     "/stats/war",
     "/stats/war-forecast"
    ],
@@ -3214,6 +3250,7 @@
     "pages/team-stats.html"
    ],
    "routes": [
+    "/stats/pay_value",
     "/stats/salary_cap"
    ],
    "stop_reason": null,
@@ -3688,10 +3725,12 @@
    "name": "pitcher_war_season",
    "pages": [
     "pages/player-analytics.html",
-    "pages/player-stats.html"
+    "pages/player-stats.html",
+    "pages/team-stats.html"
    ],
    "routes": [
     "/players/:id/war-forecast",
+    "/stats/pay_value",
     "/stats/war",
     "/stats/war-forecast"
    ],
@@ -3767,12 +3806,14 @@
    "name": "player_military",
    "pages": [
     "pages/player-analytics.html",
-    "pages/player-stats.html"
+    "pages/player-stats.html",
+    "pages/team-stats.html"
    ],
    "routes": [
     "/players/:id/forecast",
     "/players/:id/war-forecast",
     "/stats/forecast",
+    "/stats/pay_value",
     "/stats/war-forecast"
    ],
    "stop_reason": null,
@@ -3824,8 +3865,12 @@
    "kind": "manual",
    "manual_note": "국내 선수의 시즌 연봉입니다. players 의 연봉을 시즌마다 한 번 migration/mysql/player_salary_season.sql 로 옮깁니다. 새 시즌 연봉을 받기 전에 지난 시즌이 들어 있는지 먼저 확인합니다.",
    "name": "player_salary_season",
-   "pages": [],
-   "routes": [],
+   "pages": [
+    "pages/team-stats.html"
+   ],
+   "routes": [
+    "/stats/pay_value"
+   ],
    "stop_reason": null,
    "stopped": false,
    "written_by": []
@@ -3861,6 +3906,7 @@
     "/players/search",
     "/stats/batters",
     "/stats/forecast",
+    "/stats/pay_value",
     "/stats/pitch_arsenal",
     "/stats/pitchers",
     "/stats/regulation",

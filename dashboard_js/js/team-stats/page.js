@@ -3,21 +3,24 @@
  * 화면 그리기, 이벤트를 맡습니다.
  *
  * 계산은 metrics.js, 칸 정의는 columns.js, 데이터는 data.js, 표는
- * table.js, 상대 전적·월별은 record.js, 샐러리캡 탭은 cap.js 가 합니다. 위쪽 순수 함수는 Node
+ * table.js, 상대 전적·월별은 record.js, 샐러리캡 탭은 cap.js, 연봉 효율 탭은 pay.js 가 합니다. 위쪽 순수 함수는 Node
  * 로 검증하고, 아래 화면 부분은 브라우저에서만 돕니다.
  */
 (function (root) {
   'use strict';
   const TS = root.TeamStats = root.TeamStats || {};
 
-  const TABS = ['bat', 'pit', 'rec', 'cap'];
+  const TABS = ['bat', 'pit', 'rec', 'cap', 'pay'];
   // 지표 묶음(대시보드·표준·고급·사용자 지정)이 없는 탭입니다.
-  const NO_GROUP = ['rec', 'cap'];
+  const NO_GROUP = ['rec', 'cap', 'pay'];
+  // 자료와 시즌을 따로 갖고 자기 자리(ts-cap·ts-pay)에 그리는 탭입니다. 기간은 고르지 않습니다.
+  const OWN = ['cap', 'pay'];
   const GROUP_KEYS = ['dash', 'std', 'adv', 'custom'];
   const PBP_MIN = 2008;
 
   const okKey = k => /^[a-z0-9]+$/.test(k || '');
   const okDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+  const oneOf = (v, list) => (list.includes(v) ? v : '');
 
   /** 주소의 ?… 를 상태로 읽습니다. 잘못된 값은 기본값으로 둡니다. */
   function parseState(search) {
@@ -35,6 +38,11 @@
       cols: g('cols').split(',').filter(okKey),
       // 샐러리캡 예외 선수(구단:선수 ID, 쉼표로 여러 구단)입니다.
       ex: parseEx(g('ex')),
+      // 연봉 효율 탭: 보기, 타자·투수, 다년 계약·그 밖, 모두 보기입니다.
+      view: g('view') === 'next' ? 'next' : 'last',
+      kind: oneOf(g('kind'), ['bat', 'pit']),
+      term: oneOf(g('term'), ['multi', 'single']),
+      all: g('all') === '1',
     };
   }
 
@@ -53,10 +61,16 @@
     const p = new URLSearchParams();
     p.set('tab', s.tab);
     if (!NO_GROUP.includes(s.tab)) p.set('group', s.group);
-    if (s.season) p.set('season', String(s.season));
+    if (s.season && s.tab !== 'pay') p.set('season', String(s.season));
     if (s.team) p.set('team', s.team);
-    if (s.start && s.end && s.tab !== 'cap') { p.set('start', s.start); p.set('end', s.end); }
+    if (s.tab === 'pay') {
+      if (s.view === 'next') p.set('view', 'next');
+      if (s.kind) p.set('kind', s.kind);
+      if (s.term) p.set('term', s.term);
+    }
+    if (s.start && s.end && !OWN.includes(s.tab)) { p.set('start', s.start); p.set('end', s.end); }
     if (s.sort && s.tab !== 'cap') { p.set('sort', s.sort); p.set('dir', s.dir || 'desc'); }
+    if (s.tab === 'pay' && s.all) p.set('all', '1');
     if (!NO_GROUP.includes(s.tab) && s.group === 'custom' && s.cols && s.cols.length) p.set('cols', s.cols.join(','));
     const ex = s.ex ? Object.keys(s.ex).filter(k => s.ex[k]).map(k => `${k}:${s.ex[k]}`) : [];
     if (s.tab === 'cap' && ex.length) p.set('ex', ex.join(','));
@@ -132,14 +146,14 @@
     custom: { bat: null, pit: null }, panelOpen: false,
     // pbpMax: 기록이 있는 가장 최근 시즌(시즌 목록 맨 앞). '기록 있음' 판단에만 씁니다.
     // kst: 한국 시각 오늘. state: 시즌 → season.js loadSeasonState 결과(진행 중 판단·기간 기본값).
-    seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null,
+    seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null, pay: null,
     kst: null, state: {}, stateLoading: {},
   };
 
   let tipHide = function () {};
 
   function $(id) { return document.getElementById(id); }
-  function mode() { return S.st.tab !== 'cap' && S.st.start && S.st.end ? 'range' : 'season'; }
+  function mode() { return !OWN.includes(S.st.tab) && S.st.start && S.st.end ? 'range' : 'season'; }
   function ymd(d) { return Number(String(d).replace(/-/g, '')); }
   function fmtYmd(n) {
     const s = String(n === null || n === undefined ? '' : n);
@@ -226,6 +240,10 @@
       if (!S.cap || !S.cap.ok) S.cap = await TS.cap.load(base);
       return;
     }
+    if (st.tab === 'pay') {
+      if (!S.pay || !S.pay.ok) S.pay = await TS.pay.load(base);
+      return;
+    }
     const need = { season: false, games: false, range: false };
     if (mode() === 'range') {
       if (st.tab === 'rec') need.games = true; else need.range = true;
@@ -295,14 +313,22 @@
     const st = S.st;
     document.querySelectorAll('#ts-tabs [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === st.tab));
     document.querySelectorAll('#ts-groups [data-group]').forEach(b => b.classList.toggle('active', b.dataset.group === st.group));
-    const cap = st.tab === 'cap';
+    const own = OWN.includes(st.tab), pay = st.tab === 'pay';
     $('ts-groups').hidden = NO_GROUP.includes(st.tab);
     $('ts-rec-extra').hidden = st.tab !== 'rec';
-    $('ts-range-ctrl').hidden = cap;
-    $('ts-range-div').hidden = cap;
-    $('ts-main-card').hidden = cap;
-    $('ts-cap').hidden = !cap;
-    if (cap) $('range-note').textContent = '';
+    $('ts-range-ctrl').hidden = own;
+    $('ts-range-div').hidden = own;
+    $('ts-main-card').hidden = own;
+    $('ts-cap').hidden = st.tab !== 'cap';
+    $('ts-pay').hidden = $('ts-pay-view').hidden = $('ts-pay-kind').hidden = !pay;
+    $('ts-pay-term').hidden = !pay || st.view === 'next';
+    $('ts-season-ctrl').hidden = pay;
+    if (pay) {
+      document.querySelectorAll('#ts-pay-view [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === st.view));
+      $('pay-kind').value = st.kind;
+      $('pay-term').value = st.term;
+    }
+    if (own) $('range-note').textContent = '';
     $('col-panel').classList.toggle('hidden', !(!NO_GROUP.includes(st.tab) && st.group === 'custom' && S.panelOpen));
   }
 
@@ -333,6 +359,7 @@
   /** 지금 상태를 그리는 데 필요한 데이터가 다 왔는지 봅니다. */
   function dataReady(st, store) {
     if (st.tab === 'cap') return !!store.cap;
+    if (st.tab === 'pay') return !!store.pay;
     const y = st.season;
     if (st.start && st.end) {
       return st.tab === 'rec' ? !!store.games[y] : !!store.range[st.start + '|' + st.end];
@@ -346,6 +373,7 @@
     if (!dataReady(S.st, S)) return;
     tipHide();
     if (S.st.tab === 'cap') { renderCap(); return; }
+    if (S.st.tab === 'pay') { renderPay(); return; }
     const st = S.st, C = TS.columns, M = TS.metrics, T = TS.table, R = TS.record;
     const y = st.season, m = mode();
     const alerts = [];
@@ -495,13 +523,31 @@
     renderAlerts(alerts);
   }
 
+  /** 연봉 효율 탭을 그립니다. 시즌은 연봉과 WAR 이 모두 있는 가장 최근 시즌 하나입니다. */
+  function renderPay() {
+    const st = S.st, c = S.pay, box = $('ts-pay');
+    syncTabs();
+    $('caveat-note').textContent = TS.pay.CAVEAT;
+    renderAlerts(c.ok ? [] : [{ kind: 'warn', text: `연봉 효율 자료를 받지 못했습니다 (${c.error}).` }]);
+    if (!c.ok || !c.data.players.length) {
+      box.innerHTML = c.ok ? createEmptyState('연봉 효율 자료가 없습니다.') : createErrorMessage('연봉 효율 자료를 불러오지 못했습니다.');
+      return;
+    }
+    fillTeams(c.data.teams.map(t => t.team));
+    // 표를 옆으로 민 자리는 다시 그려도 그대로 둡니다(휴대폰에서 정렬할 때).
+    const old = box.querySelector('.ts-wrap'), left = old ? old.scrollLeft : 0;
+    box.innerHTML = TS.pay.html(c.data, st);
+    const now = box.querySelector('.ts-wrap');
+    if (now) now.scrollLeft = left;
+  }
+
   /** 주소를 쓰고, 필요한 데이터를 받은 뒤 그립니다. 늦게 온 이전 응답은 버립니다. */
   async function refresh(opt) {
     opt = opt || {};
     const seq = ++S.seq;
     if (!opt.noUrl) writeUrl(opt.replace);
     syncTabs();
-    $(S.st.tab === 'cap' ? 'ts-cap' : 'ts-table').innerHTML = createLoadingSpinner();
+    $(OWN.includes(S.st.tab) ? `ts-${S.st.tab}` : 'ts-table').innerHTML = createLoadingSpinner();
     try {
       await ensureData();
     } catch (e) {
@@ -531,38 +577,44 @@
     tipHide = hideTip;
     window.addEventListener('scroll', hideTip, { passive: true });
     document.addEventListener('touchstart', function (e) {
-      if (!(e.target.closest && e.target.closest('.ts-term'))) hideTip();
+      if (!(e.target.closest && e.target.closest('.ts-term, .fc-help'))) hideTip();
     }, { passive: true });
-    document.addEventListener('mouseover', function (e) {
-      const el = e.target.closest && e.target.closest('.ts-term[data-col], .ts-term[data-tip]');
+    const TERM = '.ts-term[data-col], .ts-term[data-tip], .fc-help[data-tip]';
+    function showTip(e) {
+      const el = e.target.closest && e.target.closest(TERM);
       if (!el) return;
-      const d = el.dataset.tip ? TS.cap.TIPS[el.dataset.tip] : TS.columns.def(S.st.tab, el.dataset.col);
+      const own = S.st.tab === 'pay' ? TS.pay : TS.cap;
+      const d = el.dataset.tip ? own.TIPS[el.dataset.tip] : TS.columns.def(S.st.tab, el.dataset.col);
       if (!d) return;
       if (!box) {
         box = document.createElement('div');
         box.className = 'tip-box';
         document.body.appendChild(box);
       }
-      box.innerHTML = TS.table.tipHtml(d);
+      box.innerHTML = d.html || TS.table.tipHtml(d);
+      box.classList.toggle('tip-wide', !!d.html);
       box.style.display = 'block';
       const r = el.getBoundingClientRect();
       box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - box.offsetWidth - 12)) + 'px';
-      box.style.top = (r.bottom + 6) + 'px';
-    });
-    document.addEventListener('mouseout', function (e) {
-      if (e.target.closest && e.target.closest('.ts-term[data-col], .ts-term[data-tip]')) hideTip();
-    });
+      // 긴 도움말은 화면 아래로 잘리지 않게 끌어올립니다.
+      box.style.top = Math.max(8, d.html ? Math.min(r.bottom + 6, window.innerHeight - box.offsetHeight - 8) : r.bottom + 6) + 'px';
+    }
+    function outTip(e) { if (e.target.closest && e.target.closest(TERM)) hideTip(); }
+    document.addEventListener('mouseover', showTip);
+    document.addEventListener('mouseout', outTip);
+    document.addEventListener('focusin', showTip);
+    document.addEventListener('focusout', outTip);
   }
 
   function bind() {
     $('ts-tabs').addEventListener('click', function (e) {
       const b = e.target.closest('[data-tab]');
       if (!b || b.dataset.tab === S.st.tab) return;
-      const fromCap = S.st.tab === 'cap';
+      const fromOwn = OWN.includes(S.st.tab);
       S.st.tab = b.dataset.tab;
       S.st.sort = '';
       S.st.dir = '';
-      if (fromCap) { normalize(); fillSeasons(); syncRange(); }
+      if (fromOwn) { normalize(); fillSeasons(); syncRange(); }
       refresh();
     });
     $('ts-groups').addEventListener('click', function (e) {
@@ -608,6 +660,27 @@
       refresh();
     });
     $('link-btn').addEventListener('click', copyLink);
+    // 연봉 효율 탭: 보기 단추, 고르기, 구단 점, 정렬, 모두 보기입니다. 모두 받은 자료로 다시 그리기만 합니다.
+    function payChange(change) {
+      Object.assign(S.st, change);
+      writeUrl();
+      render();
+    }
+    $('ts-pay-view').addEventListener('click', function (e) {
+      const b = e.target.closest('[data-view]');
+      if (b && b.dataset.view !== S.st.view) payChange({ view: b.dataset.view, sort: '', dir: '', all: false });
+    });
+    $('pay-kind').addEventListener('change', e => payChange({ kind: e.target.value }));
+    $('pay-term').addEventListener('change', e => payChange({ term: e.target.value }));
+    $('ts-pay').addEventListener('click', function (e) {
+      const dot = e.target.closest('[data-team]'), th = e.target.closest('th.sortable'), more = e.target.closest('[data-all]');
+      if (dot) payChange({ team: S.st.team === dot.dataset.team ? '' : dot.dataset.team });
+      else if (more) payChange({ all: more.dataset.all === '1' });
+      else if (th) {
+        const cur = TS.pay.sortOf(S.st), k = th.dataset.key;
+        payChange({ sort: k, dir: cur.key === k && cur.dir === 'desc' ? 'asc' : 'desc' });
+      }
+    });
     // 샐러리캡 탭: 구단 이름(표·막대)을 누르면 그 구단 화면, '구단 전체'를 누르면 돌아갑니다.
     $('ts-cap').addEventListener('click', function (e) {
       // 예외 선수 단추(data-ex="구단:선수")는 그 구단 예외 선수를 고르거나(다시 누르면) 취소합니다(주소 ex=).
