@@ -23,7 +23,7 @@
     const o = { key: key, kind: 'idx', range: false, better: 'high' };
     const year = n => (base ? String(base + n) : '');
     if (key === 'fc_age') return Object.assign(o, { label: '나이', better: 'low', desc: `${year(1)}년 나이(연도 − 태어난 연도)입니다.` });
-    if (key === 'fc_base') return Object.assign(o, { label: `${year(0)} wRC+`, desc: '마지막 시즌의 wRC+ 기록입니다. 리그 평균이 100 입니다.' });
+    if (key === 'fc_base') return Object.assign(o, { label: `${year(0)} wRC+`, desc: '마지막 시즌의 wRC+ 기록입니다. 리그 평균이 100입니다.' });
     const m = /^fc_([123])$/.exec(key);
     if (!m) return null;
     const n = Number(m[1]);

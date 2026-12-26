@@ -17,7 +17,7 @@
   const COMMON = [
     RANGE,
     '가능성에는 앞으로의 입대나 해외 진출이 들어 있지 않습니다.',
-    '수비 제외 WAR 이라 수비 실력은 반영하지 않습니다. 한 시즌 144경기를 치른다고 보고 계산합니다.',
+    '수비 제외 WAR이라 수비 실력은 반영하지 않습니다. 한 시즌 144경기를 치른다고 보고 계산합니다.',
   ];
   // 도움말입니다. 선수 분석의 예측 카드(js/player-analytics/forecast.js)와 같은 말입니다(test/forecast_card.test.js 가 대조).
   const BAT_NOTES = [BAT_LINE].concat(COMMON, '외국인 타자는 재계약 여부에 따라 출전이 크게 달라져 이 예측에 넣지 않습니다.');
@@ -86,10 +86,10 @@
 
   TS.warForecast = view({
     name: '타자 타석·WAR 예측', unit: '타석', line: BAT_LINE, notes: BAT_NOTES,
-    cell: 'WAR 예측과 범위, 예상 타석, 100타석 이상 들어설 가능성입니다. WAR 은 wRC+ 예측과 예상 타석, 포지션·주루로 계산합니다.',
+    cell: 'WAR 예측과 범위, 예상 타석, 100타석 이상 들어설 가능성입니다. WAR은 wRC+ 예측과 예상 타석, 포지션·주루로 계산합니다.',
   });
   const PIT = { unit: '이닝', notes: PIT_NOTES,
-    cell: 'WAR 예측과 범위, 예상 이닝, 30이닝 이상 던질 가능성입니다. WAR 은 최근 성적으로 맞춘 식과 비슷했던 투수 50명으로 구한 값의 평균입니다.' };
+    cell: 'WAR 예측과 범위, 예상 이닝, 30이닝 이상 던질 가능성입니다. WAR은 비슷했던 투수 50명으로 구한 값과 최근 성적으로 맞춘 식에서 구한 값의 평균입니다.' };
   TS.pitForecast = {
     SP: view(Object.assign({ role: 'SP', name: '선발투수 이닝·WAR 예측', line: PIT_LINE }, PIT)),
     RP: view(Object.assign({ role: 'RP', name: '구원투수 이닝·WAR 예측',

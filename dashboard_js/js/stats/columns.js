@@ -143,7 +143,7 @@
 
   // ===== 선수 통계 칸 =====
   // 수비 제외 WAR 입니다(2026-12-24, GET /stats/war). 팀 통계에는 두지 않습니다.
-  const WAR_DESC = '수비 기여를 뺀 WAR 입니다. 언제든 구할 수 있는 대체 선수보다 팀에 몇 승을 더 보탰는지 보여 줍니다. ';
+  const WAR_DESC = '수비 기여를 뺀 WAR입니다. 언제든 구할 수 있는 대체 선수보다 팀에 몇 승을 더 보탰는지 보여 줍니다. ';
   // 팀 칸을 그대로 쓰고, 뜻이 다른 칸만 설명을 바꿉니다. 팀 표는 위 BAT·PIT 를 그대로 씁니다.
   const PBAT = Object.assign({}, BAT, {
     g: Object.assign({}, BAT.g, { desc: '선수가 출장한 경기 수입니다.' }),
@@ -157,15 +157,15 @@
     xr: { label: 'XR', kind: 'f1', range: false, desc: '추정 득점입니다. 안타·볼넷·도루 같은 결과마다 득점 가치를 매겨 더합니다. 도루·도루자는 네이버 기록으로 계산합니다.' },
     gpa: { label: 'GPA', kind: 'avg3', range: false, desc: '출루율에 장타율보다 큰 무게를 둔 타격 지표입니다.', formula: '(1.8 × OBP + SLG) ÷ 4' },
     ppa: { label: 'P/PA', kind: 'f2', range: false, desc: '타석당 상대한 투구 수입니다. 네이버 문자중계로 셉니다. 중계가 끊긴 경기가 있는 시즌은 비워 둡니다.' },
-    wbat: { label: '타격', kind: 'signed1', range: false, since: 2008, desc: '리그 평균 타자보다 타격으로 더 만든 점수입니다. 타석을 선 구장으로 보정합니다. 고의4구를 빼고 세므로, 고의4구를 볼넷으로 치는 wRAA 와 조금 다릅니다.' },
-    wrun: { label: '주루', kind: 'signed1', range: false, since: 2008, desc: '도루와 병살로 리그 평균보다 더 만든 점수입니다. 안타 때 한 베이스 더 간 것은 세지 않습니다.' },
+    wbat: { label: '타격', kind: 'signed1', range: false, since: 2008, desc: '리그 평균 타자보다 타격으로 더 만든 점수입니다. 타석에 선 구장에 맞춰 보정합니다. 고의4구를 빼고 계산하므로, 고의4구를 볼넷으로 치는 wRAA와 조금 다릅니다.' },
+    wrun: { label: '주루', kind: 'signed1', range: false, since: 2008, desc: '도루와 병살로 리그 평균보다 더 만든 점수입니다. 안타 때 한 베이스 더 간 것은 넣지 않습니다.' },
     wpos: { label: '포지션', kind: 'signed1', range: false, since: 2008, desc: '수비 자리의 어려움을 점수로 매긴 값입니다. 포수·유격수는 더하고 1루수·지명타자는 뺍니다. 얼마나 잘 막았는지는 보지 않습니다.', formula: '자리마다 (수비 이닝 ÷ 9 ÷ 162 × 자리 값)의 합. 포수 +12.5, 유격수 +7.5, 2루수·3루수·중견수 +2.5, 좌익수·우익수 −7.5, 1루수 −12.5, 지명타자 −17.5' },
-    wrep: { label: '조정+대체', kind: 'signed1', range: false, since: 2008, desc: '평균 선수와 대체 선수의 차이를 타석 수만큼 준 점수입니다. 앞 세 칸의 리그 합을 0 으로 맞추는 조정을 더했습니다.' },
+    wrep: { label: '조정+대체', kind: 'signed1', range: false, since: 2008, desc: '평균 선수와 대체 선수의 차이를 타석 수만큼 준 점수입니다. 앞 세 칸의 리그 합을 0으로 맞추는 조정을 더했습니다.' },
     war: { label: 'WAR', kind: 'f1', range: false, since: 2008, desc: WAR_DESC.trim(), formula: '(타격 + 주루 + 포지션 + 조정+대체) ÷ 승당 득점(10점 안팎)' },
   });
   const PPIT = Object.assign({}, PIT, {
     g: Object.assign({}, PIT.g, { desc: '등판한 경기 수입니다.' }),
-    war: { label: 'WAR', kind: 'f1', range: false, since: 2008, desc: WAR_DESC + '홈런·볼넷·몸에 맞는 공·삼진으로 재고 구장을 보정합니다. 구원은 등판한 순간이 중요할수록 더 쳐줍니다.', formula: '((리그 9이닝당 실점 − FIP 실점) ÷ 승당 득점 + 대체 몫) × IP ÷ 9. 대체 몫은 선발 0.12, 구원 0.03' },
+    war: { label: 'WAR', kind: 'f1', range: false, since: 2008, desc: WAR_DESC + '투수가 내준 홈런·볼넷·몸에 맞는 공과 잡은 삼진으로 계산하고 구장을 보정합니다. 구원 등판은 중요한 순간일수록 더 쳐줍니다.', formula: '((리그 9이닝당 실점 − FIP 실점) ÷ 승당 득점 + 대체 몫) × IP ÷ 9. 대체 몫은 선발 0.12, 구원 0.03' },
   });
 
   // ===== 투구 탭 '위치' 묶음 칸(GoodLOC%, 2026-12-24) =====

@@ -72,7 +72,7 @@
         + (s.floor ? ` · 하한 <strong>${eok1(s.floor)}</strong>${s.floor_estimated ? '(계산값)' : ''}` : '')).join('<br>') + '</p>';
     }
     const src = rs[0].source;
-    h += '<p class="tr-note">KBO 가 발표한 구단별 연봉 상위 40명 합계와 그해 상한액입니다.'
+    h += '<p class="tr-note">KBO가 발표한 구단별 연봉 상위 40명 합계와 그해 상한액입니다.'
       + (src ? ` 출처: <a class="trc-link" href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title)}</a> (${esc(src.date)})` : '')
       + `<br><a class="trc-link" href="team-stats?tab=cap&amp;team=${encodeURIComponent(team)}">팀 통계 샐러리캡 탭에서 명단 보기</a></p>`;
     return h;

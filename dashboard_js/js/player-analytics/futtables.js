@@ -64,7 +64,7 @@
       ['SB', 'SB', '도루', int], ['BB', 'BB', '볼넷', int], ['HBP', 'HBP', '몸에 맞는 볼', int], ['SO', 'SO', '삼진', int],
       ['bbpct', 'BB%', '볼넷 비율 = BB ÷ PA', pct], ['kpct', 'K%', '삼진 비율 = SO ÷ PA', pct],
       ['AVG', 'AVG', '타율 = H ÷ AB', rate],
-      ['OBP', 'OBP', '출루율 = (H + BB + HBP) ÷ (AB + BB + HBP + 희생플라이). 희생플라이 기록이 없어 통산은 시즌 출루율로 그 수를 거꾸로 구해 계산합니다', rate],
+      ['OBP', 'OBP', '출루율 = (H + BB + HBP) ÷ (AB + BB + HBP + 희생플라이). 희생플라이 기록이 없어 통산 출루율은 시즌 출루율로 그 수를 거꾸로 구해 계산합니다', rate],
       ['SLG', 'SLG', '장타율 = 루타 ÷ AB', rate],
       ['ops', 'OPS', 'OBP + SLG', rate],
     ]),
