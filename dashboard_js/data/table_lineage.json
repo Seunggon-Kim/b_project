@@ -1413,6 +1413,7 @@
     "player_military",
     "player_moves",
     "player_photos",
+    "player_salary_season",
     "players",
     "re24_matrix_by_season",
     "rolling_leaderboard",
@@ -1472,6 +1473,7 @@
     "player_military",
     "player_moves",
     "player_photos",
+    "player_salary_season",
     "players",
     "re24_matrix_by_season",
     "rolling_leaderboard",
@@ -1533,6 +1535,7 @@
     "player_military",
     "player_moves",
     "player_photos",
+    "player_salary_season",
     "players",
     "re24_matrix_by_season",
     "rolling_leaderboard",
@@ -3810,6 +3813,19 @@
    "routes": [
     "/photo/:id"
    ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
+  },
+  {
+   "category": "공식 통계",
+   "derived_from": [],
+   "desc": "국내 선수의 시즌 연봉(만원)입니다. players 의 연봉 칸에는 가장 최근 연봉만 있어 시즌마다 옮겨 둡니다. 팀 통계 '연봉 효율' 탭이 씁니다. 2026 시즌부터 있습니다.",
+   "kind": "manual",
+   "manual_note": "국내 선수의 시즌 연봉입니다. players 의 연봉을 시즌마다 한 번 migration/mysql/player_salary_season.sql 로 옮깁니다. 새 시즌 연봉을 받기 전에 지난 시즌이 들어 있는지 먼저 확인합니다.",
+   "name": "player_salary_season",
+   "pages": [],
+   "routes": [],
    "stop_reason": null,
    "stopped": false,
    "written_by": []

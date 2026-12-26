@@ -21,6 +21,7 @@
         "team_season_rank",
         "salary_cap_season",
         "salary_cap_team",
+        "player_salary_season",
         "fa_contracts"
       ]
     },
@@ -1045,6 +1046,16 @@
         "source_title": "값을 옮겨 온 KBO 보도자료 제목",
         "source_date": "보도자료 날짜(YYYY-MM-DD)",
         "source_url": "보도자료 주소(koreabaseball.com 공지, bdSe 번호)"
+      }
+    },
+    "player_salary_season": {
+      "category": "공식 통계",
+      "table_desc": "국내 선수의 시즌 연봉(만원)입니다. players 의 연봉 칸에는 가장 최근 연봉만 있어 시즌마다 옮겨 둡니다. 팀 통계 '연봉 효율' 탭이 씁니다. 2026 시즌부터 있습니다.",
+      "columns": {
+        "season": "시즌 연도(PK)",
+        "player_id": "선수 고유 ID(PK)",
+        "team_id": "그 시즌 마지막 소속 구단(예: SSG, 키움)",
+        "salary_manwon": "시즌 연봉(만원). 계약금과 옵션은 들어 있지 않음"
       }
     },
     "fa_contracts": {

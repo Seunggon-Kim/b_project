@@ -863,6 +863,15 @@ CREATE TABLE `salary_cap_team` (
   PRIMARY KEY (`season`, `team_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- 시즌 연봉(2026-12-26, migration/mysql/player_salary_season.sql).
+CREATE TABLE `player_salary_season` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `team_id` VARCHAR(16) NOT NULL,
+  `salary_manwon` INT NOT NULL,
+  PRIMARY KEY (`season`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- FA·비FA 다년 계약(2026-12-21, migration/mysql/fa_contracts.sql).
 CREATE TABLE `fa_contracts` (
   `contract_id` INT NOT NULL,

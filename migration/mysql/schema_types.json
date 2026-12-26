@@ -2602,6 +2602,27 @@
   ],
   "renumber": null
  },
+ "player_salary_season": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "team_id",
+    "text"
+   ],
+   [
+    "salary_manwon",
+    "int"
+   ]
+  ],
+  "renumber": null
+ },
  "fa_contracts": {
   "columns": [
    [
