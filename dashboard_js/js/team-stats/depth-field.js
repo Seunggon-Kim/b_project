@@ -81,11 +81,11 @@
    *   id     한 화면에 그림이 둘 있어 clipPath 이름을 나눌 때 씁니다
    */
   function svg(o) {
-    const esc = TS.table.esc, m = o.narrow, isNext = o.isNext, real = !!o.park.outline;
+    const esc = TS.table.esc, m = o.narrow, isNext = o.isNext;
     const poly = (o.park.outline || guessOutline(o.park.guess)).map(px), inside = insideOf(poly);
     const d = 'M' + poly.map(p => p.map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
     const park = `${o.id}-park`, dirt = `${o.id}-dirt`;
-    const s = [`<path d="${d}" fill="var(--dc-fill)" class="dc-park${real ? '' : ' dc-guess'}"/>`
+    const s = [`<path d="${d}" fill="var(--dc-fill)" class="dc-park"/>`
       + `<clipPath id="${dirt}"><path d="${DIRT}"/></clipPath><clipPath id="${park}"><path d="${d}"/></clipPath>`
       + `<g clip-path="url(#${park})"><path d="M0,0L-230,-230M0,0L230,-230" stroke="#fff" stroke-width="1.6" opacity=".75"/><path d="${DIRT}" fill="#fff"/>`
       + '<path d="M0,-11 L49,-58 L0,-107 L-49,-58 Z" fill="var(--dc-fill)"/><circle cy="-55" r="6" fill="#fff"/><circle r="13" cy="-2" fill="#fff"/></g>'];

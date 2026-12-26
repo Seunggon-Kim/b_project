@@ -24,7 +24,7 @@ function data(edit) {
   return d;
 }
 const html = (d, team = '', look = 'next') => depth.html(d, { team, look });
-const lines = (h) => [...h.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
+const lines = (h) => [...h.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
 
 // ---- 구장 ----
 test('구장: LG와 두산만 해에 따라 다르고, 윤곽이나 어림 거리 가운데 하나는 있습니다', () => {
@@ -84,12 +84,13 @@ test('그림: 휴대폰에서는 외야수를 윤곽 밖에 두고 선으로 잇
   assert.deepEqual([...new Set(out(draw(next(), { narrow: true })))], ['']);
 });
 
-test('그림: 윤곽 자료가 없으면 점선이고, 사람이 없는 자리는 비웁니다. 깨진 숫자는 없습니다', () => {
+test('그림: 어느 구장이든 같은 실선 윤곽이고, 사람이 없는 자리는 비웁니다. 깨진 숫자는 없습니다', () => {
   const s = next();
   s[4] = { war: 0, plus: false, players: [] };
   for (const [t, y] of parks.TEAMS.flatMap((x) => [[x, 2026], [x, 2027]])) for (const narrow of [false, true]) {
     const park = parks.park(t, y), g = draw(s, { park, narrow });
-    assert.equal(g.includes('dc-guess'), !park.outline, t);
+    assert.equal((g.match(/class="dc-park"/g) || []).length, 1, t);
+    assert.doesNotMatch(g, /dash/);
     assert.doesNotMatch(g, /NaN|undefined|Infinity/);
     assert.doesNotMatch(g, /data-p="4"/);
   }
@@ -153,10 +154,14 @@ test('설명: *, +, FA 줄은 그 구단에 해당하는 선수가 있을 때만
 test('설명: 구장 자료를 구장마다 다르게 밝힙니다', () => {
   const park = (t, look) => lines(html(data(), t, look))[0];
   assert.match(park('LG', 'last'), /^잠실야구장: .*© OpenStreetMap contributors 자료를 .*고친 것입니다/);
-  assert.match(park('LG'), /^잠실주경기장: .*점선/);
+  assert.equal(park('LG'), '잠실주경기장: 윤곽 자료가 없어 발표된 거리로 어림해 그렸습니다.');
   assert.match(park('한화'), /© OpenStreetMap contributors 자료입니다\.$/);
-  assert.doesNotMatch(park('삼성'), /OpenStreetMap/);
-  for (const t of parks.TEAMS) assert.equal(/점선/.test(park(t)), !parks.park(t, 2027).outline, t);
+  assert.equal(park('삼성'), '대구 삼성 라이온즈파크: 담장은 발표된 거리로 그렸고, 파울 지역은 어림한 모양입니다.');
+  // OpenStreetMap 자료를 쓴 구장에만 저작권 안내로 가는 링크가 있습니다.
+  const link = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
+  for (const t of parks.TEAMS) assert.equal(html(data(), t).includes(link), park(t).includes('OpenStreetMap'), t);
+  assert.equal(parks.TEAMS.filter((t) => park(t).includes('OpenStreetMap')).join(), 'KIA,SSG,한화,NC,KT');
+  for (const t of parks.TEAMS) assert.equal(park(t).includes('윤곽 자료가 없어'), !parks.park(t, 2027).outline, t);
 });
 
 test('설명: 군 복무는 빠진 선수가 있는지와 관계없이 같은 문장 하나입니다', () => {

@@ -242,10 +242,8 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .dc-chart { display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px; gap: var(--sp-2); align-items: center; }
 .dc-field svg { display: block; width: 100%; height: auto; }
 .dc-field text { font-weight: 700; }
-.dc-guess { stroke: var(--dc-fill); stroke-width: 4; stroke-dasharray: 10 6; fill-opacity: 0.9; }
 /* 다크 모드에서는 어두운 팀 색이 배경에 묻히지 않게 윤곽을 밝은 선으로 두릅니다. */
 [data-theme="dark"] .dc-park { stroke: var(--dc-name); stroke-width: 2; }
-[data-theme="dark"] .dc-guess { stroke-width: 4; }
 .dc-note { margin-left: var(--sp-1); font-size: 0.7rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
 .dc-arm { display: grid; grid-template-columns: 1fr 44px; column-gap: var(--sp-2); align-items: center; line-height: 1.45; text-align: right; }
 .dc-arm span, .dc-names span { font-weight: 700; color: var(--dc-name); white-space: nowrap; }
@@ -256,6 +254,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .dc-pen b { align-self: center; font-size: 1.4rem; }
 .dc-notes { margin: var(--sp-4) 0 0; padding-left: var(--sp-4); font-size: 0.78rem; line-height: 1.5; color: var(--text-muted); word-break: keep-all; }
 .dc-notes li + li { margin-top: var(--sp-1); }
+.dc-notes a { color: inherit; text-decoration: underline; }
 .dc-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .dc-table th, .dc-table td { padding: var(--sp-2) var(--sp-1); text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border-color); }
 .dc-table thead th { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); vertical-align: bottom; }
