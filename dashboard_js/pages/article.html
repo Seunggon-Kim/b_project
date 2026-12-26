@@ -798,6 +798,21 @@
 
     document.querySelectorAll('.atab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
+    // Cloudflare Pages 는 영상의 부분 요청(Range)을 받지 않아 아이폰 사파리가 재생하지 못합니다.
+    // 영상이 화면에 가까워지면 파일을 통째로 받아 넣습니다. 받지 못하면 원래 주소로 재생합니다.
+    const clipObserver = new IntersectionObserver(entries => entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const v = e.target;
+        clipObserver.unobserve(v);
+        fetch(v.src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => {
+            if (v.currentTime > 0) return; // 이미 재생 중이면 그대로 둡니다.
+            const wanted = !v.paused;
+            v.src = URL.createObjectURL(b);
+            if (wanted) v.play().catch(() => {});
+        }).catch(() => {});
+    }), { rootMargin: '300px' });
+    document.querySelectorAll('.mt-clips video').forEach(v => clipObserver.observe(v));
+
     function route() {
         document.querySelectorAll('video').forEach(v => v.pause()); // 글을 옮기면 보던 영상을 멈춥니다.
         const h = decodeURIComponent(location.hash.replace(/^#/, ''));
