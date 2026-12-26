@@ -89,7 +89,7 @@ test('설명 창: THEN·NOW·Δ 뜻, 투수는 피지표', () => {
   assert.match(B.def('bat', 'rl_then', 'woba').desc, /바로 앞/);
   assert.match(B.def('bat', 'rl_now', 'ba').desc, /마지막/);
   assert.match(B.def('pit', 'rl_now', 'ba').desc, /피안타율/);
-  assert.match(B.def('pit', 'rl_d', 'woba').desc, /− 면/);
+  assert.match(B.def('pit', 'rl_d', 'woba').desc, /−면/);
   assert.equal(B.def('bat', 'woba', 'woba'), null);
 });
 

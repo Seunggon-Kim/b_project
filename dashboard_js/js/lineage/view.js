@@ -288,9 +288,9 @@
       const det = res[2].ok ? res[2].data.details : null;
       if (det && typeof det === 'object' && !Array.isArray(det)) {
         if (Object.keys(det).length) S.details = det;
-        else S.opsErrors.push('실행 기록: details 가 비어 있습니다');
+        else S.opsErrors.push('실행 기록: details가 비어 있습니다');
       } else {
-        S.opsErrors.push(`실행 기록: ${res[2].ok ? 'details 가 없습니다' : res[2].error}`);
+        S.opsErrors.push(`실행 기록: ${res[2].ok ? 'details가 없습니다' : res[2].error}`);
       }
     } catch (e) {
       S.details = null;

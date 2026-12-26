@@ -246,7 +246,7 @@
     const side = view === 'pitcher' ? '3루' : '1루';
     const diffHead = ctx
       ? '<th data-tip="' + esc('수직 차\n' + ctx.label + ' 평균보다 몇 cm 더 솟는지(+)·가라앉는지(-)입니다.\n계산식: 선수 수직 무브먼트 - ' + ctx.label + ' 평균') + '">수직 차</th>'
-        + '<th data-tip="' + esc('수평 차\n' + ctx.label + ' 평균보다 + 는 ' + side + ' 쪽으로 몇 cm 더 움직이는지입니다(그림과 같은 시점).\n계산식: 선수 수평 무브먼트 - ' + ctx.label + ' 평균') + '">수평 차</th>'
+        + '<th data-tip="' + esc('수평 차\n' + ctx.label + ' 평균보다 +는 ' + side + ' 쪽으로 몇 cm 더 움직이는지입니다(그림과 같은 시점).\n계산식: 선수 수평 무브먼트 - ' + ctx.label + ' 평균') + '">수평 차</th>'
       : '';
     return '<table class="pa-mv-legend"><thead><tr><th>구종</th><th>비율</th><th>구속(km/h)</th>'
       + (ctx ? '<th>' + esc(ctx.label) + ' 평균</th>' + diffHead : '') + '</tr></thead><tbody>'
@@ -369,7 +369,7 @@
   }
 
   // 툴팁 글은 줄바꿈으로 나눕니다: 첫 줄 제목(굵게), 둘째 줄 내용, 셋째 줄부터 흐리게(js/chart-tip.js, 선수 통계 표 툴팁과 같은 모양).
-  const RV_HELP = '구종 가치\n그 타자 손을 상대로 던진 공의 득점 가치 합입니다. 실점을 막으면 + 입니다.\n볼카운트·주자·아웃별 기대 득점으로 셉니다.';
+  const RV_HELP = '구종 가치\n그 타자 손을 상대로 던진 공의 득점 가치 합입니다. 실점을 막으면 +입니다.\n볼카운트·주자·아웃별 기대 득점으로 셉니다.';
 
   /** 한 손 상대 가치 칸입니다. 공이 0개이거나 값이 없으면 '-'. */
   function rvCell(p, side) {

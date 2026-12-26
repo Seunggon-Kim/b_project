@@ -105,7 +105,7 @@
     const off = cards.filter(c => c.stopped).length;
     $('ops-src').innerHTML = cards.map(function (c) {
       const t = tip(c.name, (c.stopped ? '수집 중단' : '사용 중') + ' · ' + c.host,
-        '이 출처를 쓰는 수집 스크립트: ' + (c.scripts.join(', ') || '없음(API 가 그때그때 읽음)'),
+        '이 출처를 쓰는 수집 스크립트: ' + (c.scripts.join(', ') || '없음(API가 그때그때 읽음)'),
         "상태 규칙: 이 출처를 쓰는 수집 스크립트가 모두 멈췄으면 '수집 중단'입니다(계보 파일 기준).");
       return '<div class="src' + (c.stopped ? ' off' : '') + '"' + t + '><div class="sh"><b>' + esc(c.name) + '</b>'
         + (c.stopped ? '<span class="chip stop">수집 중단</span>' : '<span class="chip ok">사용 중</span>')

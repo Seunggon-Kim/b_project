@@ -41,7 +41,7 @@
 
   function def(tab, key) {
     const pit = tab === 'pit';
-    const sign = pit ? '실점을 막으면 + 입니다.' : '득점을 만들면 + 입니다.';
+    const sign = pit ? '실점을 막으면 +입니다.' : '득점을 만들면 +입니다.';
     const base = { key: key, range: false, better: 'high' };
     if (key === 'st_pa') return Object.assign(base, { label: pit ? '상대 타자' : '타석', kind: 'idx', desc: (pit ? '상대 타자' : '타석') + ' 수(공식 기록)입니다.' });
     if (key === 'st_n') return Object.assign(base, { label: '공', kind: 'idx', desc: '위치가 잡힌 공 수입니다(존별 값의 분모).' });

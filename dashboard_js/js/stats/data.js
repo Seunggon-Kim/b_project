@@ -275,7 +275,7 @@
     const r = await getJson(`${base}/stats/regulation`, null, (opts || {}).fetch);
     const reg = r.ok ? r.data.regulation : null;
     if (reg && typeof reg === 'object' && !Array.isArray(reg)) return { regulation: reg, errors: [] };
-    return { regulation: {}, errors: [{ what: '규정 기준', error: r.ok ? 'regulation 이 없습니다' : r.error }] };
+    return { regulation: {}, errors: [{ what: '규정 기준', error: r.ok ? 'regulation이 없습니다' : r.error }] };
   }
 
   const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadBatterValues, loadRolling, loadSwingTake, loadWar, loadForecast, loadWarForecast, loadGoodLocation, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };

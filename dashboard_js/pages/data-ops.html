@@ -57,8 +57,8 @@
 사이트가 실제로 읽는 원본 데이터베이스입니다. 표마다 행 수와 용량을 더했습니다.
 행 수는 적재할 때마다 맞춰 두는 값이고, 용량은 데이터+인덱스의 추정치로 하루 단위로 갱신됩니다.">i</span></div><div class="v" id="ops-t-my">…</div><div class="f" id="ops-t-my-f"></div></div>
             <div class="ops-tile"><div class="k">빅쿼리 사본 <span class="info" tabindex="0" data-tip="빅쿼리 사본
-분석용으로 MySQL 표를 통째로 복사해 둔 사본입니다. 매주 복사하다가 2026-12-13 에 예약을 껐습니다. 사이트는 이 사본을 읽지 않습니다.
-마지막 복사 시각과, 행 수가 MySQL 과 같은 표 수를 보여 줍니다.">i</span></div><div class="v" id="ops-t-bq">…</div><div class="f" id="ops-t-bq-f"></div></div>
+분석용으로 MySQL 표를 통째로 복사해 둔 사본입니다. 매주 복사하다가 2026-12-13에 예약을 껐습니다. 사이트는 이 사본을 읽지 않습니다.
+마지막 복사 시각과, 행 수가 MySQL과 같은 표 수를 보여 줍니다.">i</span></div><div class="v" id="ops-t-bq">…</div><div class="f" id="ops-t-bq-f"></div></div>
             <div class="ops-tile"><div class="k">수집 작업 <span class="info" tabindex="0" data-tip="수집 작업
 예약 실행 중인 수집 단계 가운데 정상인 단계의 수입니다.
 정상 = 마지막 실행이 성공했고 작업마다 정한 시간 안에 다시 돌았습니다.
@@ -80,10 +80,10 @@ MySQL 용량은 데이터+인덱스의 추정치입니다.">i</span></h2>
                     <thead>
                         <tr><th></th><th></th><th class="grp my" colspan="2">MySQL (원본)</th><th class="grp bq" colspan="2">빅쿼리 (주간 사본)</th><th></th></tr>
                         <tr><th>표</th><th>분류</th><th>행 수</th><th>용량<span class="info" tabindex="0" data-tip="MySQL 용량
-데이터 + 인덱스 크기입니다. MySQL 이 알려 주는 추정치이고 하루 단위로 갱신됩니다.
+데이터 + 인덱스 크기입니다. MySQL이 알려 주는 추정치이고 하루 단위로 갱신됩니다.
 막대 길이는 가장 큰 표를 100으로 둔 비율입니다.">i</span></th><th>행 수</th><th>용량<span class="info" tabindex="0" data-tip="빅쿼리 용량
 마지막으로 복사에 성공했을 때 빅쿼리가 알려 준 표 크기입니다.
-인덱스가 없어 MySQL 보다 작게 나옵니다.">i</span></th><th>비교<span class="info" tabindex="0" data-tip="비교
+인덱스가 없어 MySQL보다 작게 나옵니다.">i</span></th><th>비교<span class="info" tabindex="0" data-tip="비교
 같음: 두 행 수가 같습니다.
 차이 N행: MySQL 행 수 − 빅쿼리 행 수입니다.
 복사 실패: 지난 복사에서 이 표가 실패했습니다. 빅쿼리에는 그 전 사본이 남아 있습니다.
@@ -101,7 +101,7 @@ MySQL 용량은 데이터+인덱스의 추정치입니다.">i</span></h2>
         <section class="ops-sec">
             <h2>수집 작업 상태 <span class="info" tabindex="0" data-tip="수집 작업 상태
 예약 작업과 그 안의 기록 단계입니다. 점 색: 초록 정상, 노랑 오래됨, 빨강 실패, 회색 기록 없음, 점선 예약 멈춤.
-오래됨 = 마지막 실행 뒤 작업마다 정한 시간이 지났습니다. 날짜는 KST 입니다.">i</span></h2>
+오래됨 = 마지막 실행 뒤 작업마다 정한 시간이 지났습니다. 날짜는 KST입니다.">i</span></h2>
             <p class="sub">단계에 마우스를 올리면 마지막 실행 시각과 메모가 나옵니다.</p>
             <div class="jobs" id="ops-jobs"></div>
             <a class="more" href="database-explorer">자세한 수집 일정은 데이터 탐색에서 봅니다 &rarr;</a>
