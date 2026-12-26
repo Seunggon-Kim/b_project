@@ -81,6 +81,18 @@ test('계약의 앞날: 기간, 범위, 빈 까닭, 군 복무로 뺀 해', () =
   assert.match(V.html({ ...DATA, next: null }, st({ view: 'next' })), /예측 자료를 불러오지 못했습니다/);
 });
 
+test('계약의 앞날: 휴대폰용 금액 차이 칸이 구단 바로 다음에 하나 더 있습니다', () => {
+  const h = V.html(DATA, st({ view: 'next' }));
+  const heads = [...h.slice(h.indexOf('<thead>'), h.indexOf('</thead>')).matchAll(/<th class="([^"]*)"/g)].map((m) => m[1]);
+  const at = heads.findIndex((c) => c.includes('ts-pteam'));
+  assert.match(heads[at + 1], /pv-phone/);
+  assert.equal(heads.filter((c) => /pv-phone/.test(c)).length, 1);
+  assert.equal(heads.filter((c) => /pv-wide-col/.test(c)).length, 1);
+  assert.equal((body(h).match(/<td class="pv-phone/g) || []).length, 2);
+  assert.equal((body(h).match(/<td class="pv-wide-col/g) || []).length, 2);
+  assert.doesNotMatch(V.html(DATA, st()), /pv-phone|pv-wide-col/);
+});
+
 test('점 그림: 구단마다 점 하나, 고른 구단 표시, 글자끼리 겹치지 않음', () => {
   const teams = [[78, 14], [80, 14.5], [81, 15], [100, 20], [101, 20.2], [60, 25], [61, 25.1], [120, 18], [119, 18.3], [90, 22]]
     .map(([o, w], i) => ({ team: `팀${i}`, players: 60, pay: o * 1e4, over: o * 1e4, war: w, diff: 0 }));

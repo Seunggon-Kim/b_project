@@ -217,10 +217,11 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .pv-on circle { stroke: var(--primary); stroke-width: 3; }
 .pv-table td, .pv-table th { white-space: nowrap; }
 .pv-sub { display: block; font-size: 0.72rem; font-weight: 400; color: var(--text-muted); }
-.pv-table .pv-team { display: none; }
+.pv-table .pv-team, .pv-table .pv-phone { display: none; }
 /* 휴대폰: 구단을 이름 아래로 옮겨 금액 차이까지 한 화면에 보이게 합니다. */
 @media (max-width: 640px) {
-    .pv-table .ts-pteam, .pv-table .sc-tag { display: none; }
+    .pv-table .ts-pteam, .pv-table .sc-tag, .pv-table .pv-wide-col { display: none; }
+    .pv-table .pv-phone { display: table-cell; }
     .pv-table th, .pv-table td { padding-left: var(--sp-1); padding-right: var(--sp-1); }
     .pv-table th { white-space: normal; word-break: keep-all; letter-spacing: 0; }
     .pv-table .pv-sub { white-space: normal; word-break: keep-all; }

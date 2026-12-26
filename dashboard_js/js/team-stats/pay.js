@@ -43,17 +43,17 @@
     return Object.prototype.hasOwnProperty.call(FIELD.last, st.sort) ? { key: st.sort, dir: st.dir || 'desc' } : { key: 'diff', dir: 'desc' };
   }
 
-  function head(st, key, label, tip) {
+  function head(st, key, label, tip, cls) {
     const s = sortOf(st), on = s.key === key;
-    return `<th class="sortable${on ? ' sorted' : ''}" data-key="${key}"><span class="ts-term" data-tip="${tip}">${label}</span>`
+    return `<th class="sortable${on ? ' sorted' : ''}${cls ? ' ' + cls : ''}" data-key="${key}"><span class="ts-term" data-tip="${tip}">${label}</span>`
       + `${on ? `<span class="sort-ind">${s.dir === 'asc' ? '▲' : '▼'}</span>` : ''}</th>`;
   }
   const small = t => `<small class="pv-sub">${esc(t)}</small>`;
   const nameCell = p => `<td class="ts-name"><a class="player-link" href="player-analytics?id=${encodeURIComponent(p.player_id)}">${esc(p.name)}</a>`
     + `${p.multi ? '<span class="sc-tag">다년</span>' : ''}<small class="pv-sub pv-team">${esc(p.team)}${p.multi ? ' · 다년' : ''}</small></td><td class="ts-pteam">${esc(p.team)}</td>`;
-  function diffCell(v, extra) {
-    const cls = v === null || Math.abs(v) < 500 ? '' : v > 0 ? ' class="sc-pos"' : ' class="sc-neg"';
-    return `<td${cls}>${v === null ? '' : eok(v, true)}${extra || ''}</td>`;
+  function diffCell(v, extra, more) {
+    const cls = [more, v === null || Math.abs(v) < 500 ? '' : v > 0 ? 'sc-pos' : 'sc-neg'].filter(Boolean).join(' ');
+    return `<td${cls ? ` class="${cls}"` : ''}>${v === null ? '' : eok(v, true)}${extra || ''}</td>`;
   }
 
   /** 정렬하고 고른 줄만 남깁니다. rank 는 고르기 전 전체에서의 순위입니다. */
@@ -154,13 +154,16 @@
     if (!n) return card('계약의 앞날', '<p class="text-muted">예측 자료를 불러오지 못했습니다.</p>');
     const end = n.seasons[n.seasons.length - 1];
     const lead = `<p class="ts-lead">다년 계약의 남은 보수를 예측 WAR과 견줍니다. 1승 값은 다년 계약 선수의 평균 ${won(d.price_multi)}입니다. 예측이 ${end}년까지 있으므로, 그 뒤까지 이어지는 계약은 ${end}년까지만 계산합니다. 총액에는 옵션이 들어 있고, 한 해 보수에서는 옵션을 뺐습니다.</p>`;
-    const heads = `<th class="sc-left">계약</th>${head(st, 'pay', '한 해 보수', 'pay')}<th>견주는 해</th>${head(st, 'war', '예측 WAR', 'nwar')}${head(st, 'diff', '금액 차이', 'ndiff')}`;
+    // 휴대폰에서는 옆으로 밀지 않아도 보이게 금액 차이를 이름 바로 다음에 둡니다. 두 칸 가운데 하나만 보입니다(stats.css).
+    const diffHead = cls => head(st, 'diff', '금액 차이', 'ndiff', cls);
+    const diff = (c, cls) => diffCell(c.diff, small(c.diff === null ? c.why || '-' : `${eok(c.diff_lo, true)} ~ ${eok(c.diff_hi, true)}`), cls);
+    const heads = `${diffHead('pv-phone')}<th class="sc-left">계약</th>${head(st, 'pay', '한 해 보수', 'pay')}<th>견주는 해</th>${head(st, 'war', '예측 WAR', 'nwar')}${diffHead('pv-wide-col')}`;
     const span = (a, b) => (a === null ? '-' : a === b ? `${a}` : `${a}~${b}`);
     return card(`다년 계약의 ${span(n.seasons[0], end)}년`, lead + table(pick(n.contracts, st), st, heads, c =>
-      `<td class="sc-left">${span(c.first, c.last)}${c.total === null ? '' : small(`총액 ${eok(c.total).replace('.0억', '억')}`)}</td><td>${eok(c.pay_year)}</td>`
+      `${diff(c, 'pv-phone')}<td class="sc-left">${span(c.first, c.last)}${c.total === null ? '' : small(`총액 ${eok(c.total).replace('.0억', '억')}`)}</td><td>${eok(c.pay_year)}</td>`
       + `<td>${span(c.from, c.to)}${c.away.length && c.why !== '군 복무' ? small(`${c.away.join('·')}년 군 복무 제외`) : ''}</td>`
       + `<td>${c.war === null ? '-' : c.war.toFixed(1)}</td>`
-      + diffCell(c.diff, c.diff === null ? small(c.why || '-') : small(`${eok(c.diff_lo, true)} ~ ${eok(c.diff_hi, true)}`))));
+      + diff(c, 'pv-wide-col')));
   }
 
   function html(d, st) { return st.view === 'next' ? nextHtml(d, st) : lastHtml(d, st); }
