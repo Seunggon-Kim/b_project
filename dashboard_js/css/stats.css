@@ -233,6 +233,70 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .tip-box.tip-wide { max-width: min(420px, calc(100vw - 24px)); }
 .pv-help { margin: 0; padding-left: var(--sp-4); }
 .pv-help li + li { margin-top: var(--sp-1); }
+/* 팀 통계 '뎁스차트' 탭(2026-12-26, js/team-stats/depth.js). 팀 색은 depth.js 가 --dc-light·--dc-dark·--dc-dark-name 으로 넣습니다. */
+.dc { --dc-fill: var(--dc-light); --dc-name: var(--dc-light); --dc-ink: #10233f; font-variant-numeric: tabular-nums; }
+[data-theme="dark"] .dc { --dc-fill: var(--dc-dark); --dc-name: var(--dc-dark-name); --dc-ink: var(--text-primary); }
+.dc h4 { margin: 0 0 var(--sp-2); font-size: 1.1rem; text-align: center; }
+.dc h5 { margin: 0 0 var(--sp-1); font-size: 0.95rem; }
+.dc-narrow { display: none; }
+.dc-chart { display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px; gap: var(--sp-2); align-items: center; }
+.dc-field svg { display: block; width: 100%; height: auto; }
+.dc-field text { font-weight: 700; }
+.dc-guess { stroke: var(--dc-fill); stroke-width: 4; stroke-dasharray: 10 6; fill-opacity: 0.9; }
+/* 다크 모드에서는 어두운 팀 색이 배경에 묻히지 않게 윤곽을 밝은 선으로 두릅니다. */
+[data-theme="dark"] .dc-park { stroke: var(--dc-name); stroke-width: 2; }
+[data-theme="dark"] .dc-guess { stroke-width: 4; }
+.dc-note { margin-left: var(--sp-1); font-size: 0.7rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.dc-arm { display: grid; grid-template-columns: 1fr 44px; column-gap: var(--sp-2); align-items: center; line-height: 1.45; text-align: right; }
+.dc-arm span, .dc-names span { font-weight: 700; color: var(--dc-name); white-space: nowrap; }
+.dc-arm b { font-size: 1.2rem; text-align: left; }
+.dc-pen { display: flex; align-items: stretch; gap: var(--sp-2); }
+.dc-names { line-height: 1.5; }
+.dc-brace { width: 10px; border: 5px solid var(--dc-ink); border-left: 0; }
+.dc-pen b { align-self: center; font-size: 1.4rem; }
+.dc-notes { margin: var(--sp-4) 0 0; padding-left: var(--sp-4); font-size: 0.78rem; line-height: 1.5; color: var(--text-muted); word-break: keep-all; }
+.dc-notes li + li { margin-top: var(--sp-1); }
+.dc-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.dc-table th, .dc-table td { padding: var(--sp-2) var(--sp-1); text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border-color); }
+.dc-table thead th { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); vertical-align: bottom; }
+.dc-table th:first-child { text-align: left; font-weight: 600; }
+.dc-table td.dc-none { text-align: left; color: var(--text-muted); }
+.dc-sums { table-layout: fixed; }
+.dc-sums th:first-child { width: 64px; }
+.dc-sums td, .dc-sums thead th:not(:first-child) { padding-right: var(--sp-3); }
+.dc-sums .dc-sep { border-left: 1px solid var(--border-color); }
+/* + 는 숫자의 줄을 흩뜨리지 않게 자리를 차지하지 않습니다. */
+.dc-sums i { display: inline-block; width: 0; overflow: visible; font-style: normal; }
+.dc-sums tr.dc-on > * { background: var(--bg-tertiary); font-weight: 700; }
+.dc-sums tr.dc-on th { color: var(--dc-name); }
+.dc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-8); align-items: start; }
+.dc-first { grid-column-start: 1; }
+.dc-legend { margin: 0 0 var(--sp-4); font-size: 0.78rem; color: var(--text-muted); }
+.dc-dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-1); border: 1.5px solid var(--text-muted); border-radius: 50%; }
+.dc-dot.on { background: var(--dc-name); border-color: var(--dc-name); }
+.dc-legend .dc-dot + .dc-dot { margin-left: var(--sp-3); }
+/* 좁은 화면: 외야수를 담장 밖에 둔 그림을 쓰고 선발과 구원은 그 아래에 둡니다. 구단 비교는 타자와 투수 표로 나눕니다.
+   세 칸 배치는 1000px 보다 좁으면 그림의 작은 글자가 9px 아래로 내려가 읽기 어렵습니다. */
+@media (max-width: 1000px) {
+    .dc-wide { display: none; }
+    .dc-narrow { display: block; }
+    span.dc-narrow { display: inline; }
+    .dc-chart { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .dc-field { grid-column: 1 / 3; order: -1; }
+    .dc-field svg { max-width: 600px; margin: 0 auto; }
+    .dc-cards { grid-template-columns: minmax(0, 1fr); }
+    .dc-table { font-size: 0.8rem; }
+    .dc-table thead th { font-size: 0.75rem; }
+    .dc-sums th, .dc-sums td { padding-left: 0; padding-right: 0; }
+    .dc-sums td, .dc-sums thead th:not(:first-child) { padding-right: var(--sp-2); }
+    .dc-sums th:first-child { width: 38px; }
+    .dc-few { width: 64%; }
+    .dc h5 { margin-top: var(--sp-4); }
+}
+/* 휴대폰에서 탭 여섯 개가 두 줄에 들어가게 합니다. */
+@media (max-width: 640px) { #ts-tabs .fs-tab { padding-left: var(--sp-3); padding-right: var(--sp-3); } }
+/* 휴대폰에서는 카드의 양옆 여백을 줄여 그림의 글자가 읽히는 폭을 만듭니다. */
+@media (max-width: 640px) { .dc .card { margin-left: calc(-1 * var(--sp-6)); margin-right: calc(-1 * var(--sp-6)); padding-left: var(--sp-2); padding-right: var(--sp-2); } }
 /* 출처 링크(표 아래 글·연도별 상한 표). 다크 모드에서는 밝은 파랑(evan 26-12-21: 안 보임). */
 #ts-cap a[target="_blank"] { color: var(--primary); }
 [data-theme="dark"] #ts-cap a[target="_blank"] { color: var(--primary-light); }

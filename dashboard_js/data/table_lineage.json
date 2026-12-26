@@ -189,6 +189,10 @@
    "to": "page:pages/player-stats.html"
   },
   {
+   "from": "table:batter_war_forecast",
+   "to": "page:pages/team-stats.html"
+  },
+  {
    "from": "table:batter_war_season",
    "to": "page:pages/player-analytics.html"
   },
@@ -225,11 +229,27 @@
    "to": "page:pages/player-stats.html"
   },
   {
+   "from": "table:batter_wrc_forecast",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:depth_roster",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:depth_usage_season",
+   "to": "page:pages/team-stats.html"
+  },
+  {
    "from": "table:fa_contracts",
    "to": "page:pages/team-record.html"
   },
   {
    "from": "table:fa_contracts",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:foreign_war_forecast",
    "to": "page:pages/team-stats.html"
   },
   {
@@ -531,6 +551,10 @@
   {
    "from": "table:pitcher_war_forecast",
    "to": "page:pages/player-stats.html"
+  },
+  {
+   "from": "table:pitcher_war_forecast",
+   "to": "page:pages/team-stats.html"
   },
   {
    "from": "table:pitcher_war_season",
@@ -1468,6 +1492,7 @@
     "/games",
     "/standings",
     "/stats/batters",
+    "/stats/depth_chart",
     "/stats/pay_value",
     "/stats/pitchers",
     "/stats/salary_cap",
@@ -2042,7 +2067,9 @@
   {
    "file": "src/routes/depthchart.js",
    "live": false,
-   "pages": [],
+   "pages": [
+    "pages/team-stats.html"
+   ],
    "path": "/stats/depth_chart",
    "reads_all_tables": false,
    "tables": [
@@ -3335,7 +3362,8 @@
    "name": "batter_war_forecast",
    "pages": [
     "pages/player-analytics.html",
-    "pages/player-stats.html"
+    "pages/player-stats.html",
+    "pages/team-stats.html"
    ],
    "routes": [
     "/players/:id/war-forecast",
@@ -3396,7 +3424,8 @@
    "name": "batter_wrc_forecast",
    "pages": [
     "pages/player-analytics.html",
-    "pages/player-stats.html"
+    "pages/player-stats.html",
+    "pages/team-stats.html"
    ],
    "routes": [
     "/players/:id/forecast",
@@ -3416,7 +3445,9 @@
    "kind": "manual",
    "manual_note": "다음 시즌 외국인 계약과 미계약 FA 명단입니다. 기사를 사람이 확인해 migration/mysql/depth_roster.sql로 넣었습니다. 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
    "name": "depth_roster",
-   "pages": [],
+   "pages": [
+    "pages/team-stats.html"
+   ],
    "routes": [
     "/stats/depth_chart"
    ],
@@ -3444,7 +3475,9 @@
    "kind": "derived",
    "manual_note": null,
    "name": "depth_usage_season",
-   "pages": [],
+   "pages": [
+    "pages/team-stats.html"
+   ],
    "routes": [
     "/stats/depth_chart"
    ],
@@ -3494,7 +3527,9 @@
    "kind": "derived",
    "manual_note": null,
    "name": "foreign_war_forecast",
-   "pages": [],
+   "pages": [
+    "pages/team-stats.html"
+   ],
    "routes": [
     "/stats/depth_chart"
    ],
@@ -3942,7 +3977,8 @@
    "name": "pitcher_war_forecast",
    "pages": [
     "pages/player-analytics.html",
-    "pages/player-stats.html"
+    "pages/player-stats.html",
+    "pages/team-stats.html"
    ],
    "routes": [
     "/players/:id/war-forecast",

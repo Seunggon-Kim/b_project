@@ -49,7 +49,7 @@
 
     <main class="container">
         <h1 class="fade-in">팀 통계</h1>
-        <p class="text-secondary mb-3">KBO 팀별 기록입니다. 묶음 탭으로 지표 묶음을 바꿉니다. 샐러리캡 탭에서는 구단별 연봉 상위 40명 합계와 상한액을, 연봉 효율 탭에서는 보수와 WAR을 견줍니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
+        <p class="text-secondary mb-3">KBO 팀별 기록입니다. 묶음 탭으로 지표 묶음을 바꿉니다. 샐러리캡 탭에서는 구단별 연봉 상위 40명 합계와 상한액을, 연봉 효율 탭에서는 보수와 WAR을 견줍니다. 뎁스차트 탭에서는 구단마다 어느 자리를 누가 맡는지 봅니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
 
         <div class="fs-tabs" id="ts-tabs">
             <button type="button" class="fs-tab active" data-tab="bat">타격</button>
@@ -57,6 +57,7 @@
             <button type="button" class="fs-tab" data-tab="rec">팀 성적</button>
             <button type="button" class="fs-tab" data-tab="cap">샐러리캡</button>
             <button type="button" class="fs-tab" data-tab="pay">연봉 효율</button>
+            <button type="button" class="fs-tab" data-tab="depth">뎁스차트</button>
         </div>
 
         <div class="ts-groups" id="ts-groups">
@@ -69,6 +70,11 @@
         <div class="ts-groups" id="ts-pay-view" hidden>
             <button type="button" class="tabbtn active" data-view="last">지난 시즌 평가</button>
             <button type="button" class="tabbtn" data-view="next">계약의 앞날</button>
+        </div>
+
+        <div class="ts-groups" id="ts-depth-view" hidden>
+            <button type="button" class="tabbtn active" data-view="next">다음 시즌 예상</button>
+            <button type="button" class="tabbtn" data-view="last">지난 시즌 실제 기용</button>
         </div>
 
         <div class="card ctrl-card">
@@ -131,6 +137,7 @@
         <section>
             <div id="ts-cap" hidden></div>
             <div id="ts-pay" hidden></div>
+            <div id="ts-depth" hidden></div>
 
             <div class="card ts-card" id="ts-main-card">
                 <div class="card-header">
@@ -184,6 +191,9 @@
     <script src="../js/team-stats/record.js"></script>
     <script src="../js/team-stats/cap.js"></script>
     <script src="../js/team-stats/pay.js"></script>
+    <script src="../js/team-stats/parks.js"></script>
+    <script src="../js/team-stats/depth-field.js"></script>
+    <script src="../js/team-stats/depth.js"></script>
     <script src="../js/team-stats/page.js"></script>
 </body>
 
