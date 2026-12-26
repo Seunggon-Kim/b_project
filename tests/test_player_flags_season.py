@@ -42,6 +42,13 @@ def test_경력에_외국_학교만_적힌_외국인도_외국인입니다():
     assert pf.classify_player("51005", "Boise State(대)")[1] == 0
 
 
+def test_외국에서_학교를_다닌_한국_선수는_국내입니다():
+    # 여섯 명의 경력은 나라 이름으로 시작합니다. 번호로 바로잡지 않으면 외국인이 됩니다.
+    for pid in ("68092", "68260", "62022", "63295", "79720", "63077"):
+        assert pf.classify_player(pid, "일본 고교")[1] == 0
+    assert pf.classify_player("99998", "일본 고교")[1] == 1
+
+
 def test_부르는_곳이_시즌을_박지_않습니다():
     for name in ("player_info_scraper.py", "player_registry_sync.py"):
         src = (ROOT / "data_collection" / name).read_text(encoding="utf-8")
