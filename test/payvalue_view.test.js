@@ -71,7 +71,7 @@ test('계약의 앞날: 기간, 범위, 빈 까닭, 군 복무로 뺀 해', () =
   const h = V.html(DATA, st({ view: 'next', term: 'single' }));
   assert.deepEqual(names(h), [1, 3]);
   assert.match(h, /2026~2031/);
-  assert.match(h, /총액 90\.0억/);
+  assert.match(h, /총액 90억/);
   assert.match(h, /2028년 군 복무 제외/);
   assert.match(h, /-31\.8억 ~ \+90\.7억/);
   assert.match(h, /계약 평균을 알 수 없음/);

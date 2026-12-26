@@ -29,7 +29,7 @@ def test_옮기는_문장은_소속이_있는_국내_선수만_만원으로_옮�
     con.execute("CREATE TABLE player_salary_season (season, player_id, team_id, salary_manwon, PRIMARY KEY (season, player_id))")
     con.execute("CREATE TABLE players (player_id, team_id, salary)")
     con.executemany("INSERT INTO players VALUES (?, ?, ?)", [
-        (1, "LG", 30000000), (2, "KT", 1250000000), (3, "KT", 900000), (4, None, 50000000), (5, "LG", None)])
+        (1, "LG", 30000000), (2, "KT", 1250000000), (3, "KT", 900000), (6, "KT", 28000000), (4, None, 50000000), (5, "LG", None)])
     con.execute(insert)
     assert con.execute("SELECT * FROM player_salary_season ORDER BY player_id").fetchall() == [
         (2026, 1, "LG", 3000), (2026, 2, "KT", 125000)]

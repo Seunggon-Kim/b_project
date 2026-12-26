@@ -21,7 +21,7 @@
   const won = v => (v === null || v === undefined ? '-' : `${eok(v)} 원`);
 
   const HELP = [
-    '금액 차이 = WAR × 1승 값 − 최저 연봉을 넘는 보수입니다. 1승 값은 국내 선수 전체의 \'최저를 넘는 보수\' 합을 WAR 합으로 나눈 값입니다. 모두 더하면 0이라, 0은 리그 평균만큼 썼다는 뜻입니다.',
+    '금액 차이 = WAR × 1승 값 − 최저 연봉을 넘는 보수입니다. 1승 값은 국내 선수 전체의 \'최저를 넘는 보수\' 합을 WAR 합으로 나눈 값입니다. 모두 더하면 0이라, 0은 리그 평균만큼 썼다는 뜻입니다. 계약의 앞날에서는 다년 계약 선수만으로 센 1승 값을 씁니다.',
     'WAR에는 수비가 들어 있지 않습니다. 수비로 기여하는 선수는 실제보다 낮게 나옵니다.',
     '다년 계약 선수는 대부분 마이너스로 나옵니다. FA 시장에서는 1승을 더 비싸게 사기 때문입니다. 다년 계약끼리 견주려면 \'다년 계약\'을 고르세요.',
     '샐러리캡 탭과 보수가 다릅니다. 여기서는 다년 계약 선수의 보수를 계약 평균((계약금 + 연봉 총액) ÷ 보장 기간)으로 세고, 상위 40명이 아니라 국내 선수 전체를 셉니다.',
@@ -50,7 +50,7 @@
   }
   const small = t => `<small class="pv-sub">${esc(t)}</small>`;
   const nameCell = p => `<td class="ts-name"><a class="player-link" href="player-analytics?id=${encodeURIComponent(p.player_id)}">${esc(p.name)}</a>`
-    + `${p.multi ? '<span class="sc-tag">다년</span>' : ''}</td><td class="ts-pteam">${esc(p.team)}</td>`;
+    + `${p.multi ? '<span class="sc-tag">다년</span>' : ''}<small class="pv-sub pv-team">${esc(p.team)}${p.multi ? ' · 다년' : ''}</small></td><td class="ts-pteam">${esc(p.team)}</td>`;
   function diffCell(v, extra) {
     const cls = v === null || Math.abs(v) < 500 ? '' : v > 0 ? ' class="sc-pos"' : ' class="sc-neg"';
     return `<td${cls}>${v === null ? '' : eok(v, true)}${extra || ''}</td>`;
@@ -74,34 +74,38 @@
     return h;
   }
 
-  /** 축 눈금입니다. 값의 범위를 넉넉히 감싸는 끊기 좋은 간격입니다. */
+  /** 축 범위와 눈금입니다. 범위는 값보다 조금 넓게, 눈금은 끊기 좋은 간격으로 둡니다. */
   function scale(values, n) {
-    const lo = Math.min(...values), hi = Math.max(...values), raw = (hi - lo || Math.abs(hi) || 1) / n;
-    const p = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(k => k * p).find(k => k >= raw);
-    const a = Math.floor((lo - step * 0.3) / step) * step, b = Math.ceil((hi + step * 0.3) / step) * step, ticks = [];
-    for (let i = 0; a + i * step <= b + step / 1e6; i++) ticks.push(a + i * step);
+    const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || Math.abs(hi) || 1;
+    const p = Math.pow(10, Math.floor(Math.log10(span / n))), step = [1, 2, 5, 10].map(k => k * p).find(k => k >= span / n);
+    const a = lo - span * 0.1, b = hi + span * 0.1, ticks = [];
+    for (let i = Math.ceil(a / step); i * step <= b; i++) ticks.push(i * step);
     return { a, b, ticks };
   }
 
-  const SIZE = { wide: { w: 900, h: 420, left: 48, fs: 13, r: 7 }, narrow: { w: 360, h: 340, left: 34, fs: 11.5, r: 6 } };
+  const SIZE = { wide: { w: 900, h: 360, left: 40, fs: 13, r: 7 }, narrow: { w: 290, h: 340, left: 26, fs: 11, r: 5.5 } };
   /**
    * 구단 점 그림입니다. 가로는 최저를 넘는 구단 보수, 세로는 WAR, 점선은 리그 평균(보수 ÷ 1승 값)입니다.
-   * 이름표는 점의 오른쪽·왼쪽·위·아래 가운데 다른 점과 이름표에 가장 덜 겹치는 자리에 둡니다.
+   * 이름표는 점 둘레의 자리 가운데 다른 점·이름표·점선과 덜 겹치고 점에서 가까운 곳에 둡니다.
    */
   function dotSvg(d, team, size) {
-    const { w, h, left, fs, r } = SIZE[size], top = 14, right = 14, bottom = fs + 30;
+    const { w, h, left, fs, r } = SIZE[size], top = fs + 10, right = 22, bottom = fs * 2 + 16;
     const xs = scale(d.teams.map(t => t.over / 10000), size === 'wide' ? 6 : 4), ys = scale(d.teams.map(t => t.war), 4);
     const X = v => left + (v - xs.a) / (xs.b - xs.a) * (w - left - right), Y = v => h - bottom - (v - ys.a) / (ys.b - ys.a) * (h - bottom - top);
     const n1 = v => v.toFixed(1);
-    const text = (x, y, t, anchor, extra) => `<text x="${n1(x)}" y="${n1(y)}" font-size="${fs}" text-anchor="${anchor}" fill="var(--plot-label)"${extra || ''}>${t}</text>`;
+    const text = (x, y, t, anchor) => `<text x="${n1(x)}" y="${n1(y)}" font-size="${fs}" text-anchor="${anchor}" fill="var(--plot-label)">${t}</text>`;
     const s = [`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${d.season} 구단별 보수와 WAR" class="pv-dots pv-${size}">`];
-    ys.ticks.forEach(v => s.push(`<line x1="${left}" x2="${w - right}" y1="${n1(Y(v))}" y2="${n1(Y(v))}" stroke="var(--plot-grid)"/>`, text(left - 6, Y(v) + fs / 3, Number(v.toFixed(1)), 'end')));
-    xs.ticks.forEach((v, i) => s.push(text(X(v), h - bottom + fs + 5, `${Number(v.toFixed(1))}억`, i === xs.ticks.length - 1 ? 'end' : 'middle')));
-    s.push(text(w - right, h - 4, '최저 연봉을 넘는 보수', 'end'), text(4, top - 2, 'WAR', 'start'));
+    ys.ticks.forEach(v => s.push(`<line x1="${left}" x2="${w - right}" y1="${n1(Y(v))}" y2="${n1(Y(v))}" stroke="var(--plot-grid)"/>`, text(left - 6, Y(v) + fs / 3, Number(n1(v)), 'end')));
+    xs.ticks.forEach(v => s.push(text(X(v), h - bottom + fs + 3, `${Number(n1(v))}억`, 'middle')));
+    s.push(text(w - right, h - 4, '최저 연봉을 넘는 보수', 'end'), text(2, fs, 'WAR', 'start'));
+    const path = [];
     if (d.price) {
-      // 점선이 그림 밖으로 나가지 않게 가로 범위를 세로 눈금에 맞춰 자릅니다.
+      // 점선이 그림 밖으로 나가지 않게 가로 범위를 세로 범위에 맞춰 자릅니다.
       const per = d.price / 10000, a = Math.max(xs.a, ys.a * per), b = Math.min(xs.b, ys.b * per);
-      if (a < b) s.push(`<line x1="${n1(X(a))}" y1="${n1(Y(a / per))}" x2="${n1(X(b))}" y2="${n1(Y(b / per))}" stroke="var(--text-secondary)" stroke-width="1.4" stroke-dasharray="5 4"/>`);
+      if (a < b) {
+        for (let i = 0; i <= 200; i++) { const v = a + (b - a) * i / 200; path.push([X(v), Y(v / per)]); }
+        s.push(`<line x1="${n1(X(a))}" y1="${n1(Y(a / per))}" x2="${n1(X(b))}" y2="${n1(Y(b / per))}" stroke="var(--text-secondary)" stroke-width="1.4" stroke-dasharray="5 4"/>`);
+      }
     }
     const dots = d.teams.map(t => ({ t, x: X(t.over / 10000), y: Y(t.war) }));
     const taken = dots.map(p => [p.x - r, p.y - r, p.x + r, p.y + r]);
@@ -109,18 +113,17 @@
     dots.forEach(function (p) {
       const label = `${p.t.team} ${eok(p.t.diff, true)}`;
       const lw = [...label].reduce((a, c) => a + (c > '\u00ff' ? 1 : 0.62), 0) * fs, g = r + 4;
-      const spots = [];
-      for (const k of [0, 1, 2]) {
-        const dy = k * (fs + 3);
-        spots.push([p.x + g, p.y - dy], [p.x - g - lw, p.y - dy], [p.x + g, p.y + dy], [p.x - g - lw, p.y + dy], [p.x - lw / 2, p.y - g - fs / 2 - dy], [p.x - lw / 2, p.y + g + fs / 2 + dy]);
-      }
       let best = null;
-      spots.forEach(function (c, i) {
-        const box = [c[0], c[1] - fs / 2 - 1, c[0] + lw, c[1] + fs / 2 + 1];
-        const out = Math.max(0, left - box[0]) + Math.max(0, box[2] - w) + Math.max(0, -box[1]) + Math.max(0, box[3] - (h - bottom));
-        const cost = taken.reduce((a, q) => a + hit(box, q), 0) + out * fs * 4 + i * 0.01;
-        if (!best || cost < best.cost) best = { cost, box };
-      });
+      for (const k of [0, 1, 2]) {
+        const dy = k * (fs + 3), v = g + fs / 2 + dy;
+        for (const [x, y] of [[p.x + g, p.y - dy], [p.x - g - lw, p.y - dy], [p.x + g, p.y + dy], [p.x - g - lw, p.y + dy], [p.x - lw / 2, p.y - v], [p.x - lw / 2, p.y + v]]) {
+          const box = [x, y - fs / 2 - 1, x + lw, y + fs / 2 + 1];
+          const out = Math.max(0, left - x) + Math.max(0, x + lw - w) + Math.max(0, -box[1]) + Math.max(0, box[3] - (h - bottom));
+          const cross = path.some(q => q[0] > box[0] && q[0] < box[2] && q[1] > box[1] && q[1] < box[3]);
+          const cost = taken.reduce((a, q) => a + hit(box, q) * 4, 0) + out * fs * 4 + (cross ? 60 : 0) + k * 25;
+          if (!best || cost < best.cost) best = { cost, box };
+        }
+      }
       taken.push(best.box);
       const b = best.box, color = typeof root.teamColor === 'function' ? root.teamColor(p.t.team) : '#64748b';
       s.push(`<g class="pv-dot${p.t.team === team ? ' pv-on' : ''}" data-team="${esc(p.t.team)}" data-box="${b.map(n1).join()}">`
@@ -150,11 +153,11 @@
     const n = d.next;
     if (!n) return card('계약의 앞날', '<p class="text-muted">예측 자료를 불러오지 못했습니다.</p>');
     const end = n.seasons[n.seasons.length - 1];
-    const lead = `<p class="ts-lead">다년 계약의 남은 보수를 예측 WAR과 견줍니다. 1승 값은 다년 계약 선수의 평균 ${won(d.price_multi)}입니다. 예측이 있는 ${end}년까지만 보므로, 그 뒤까지 이어지는 계약은 앞의 해만 셉니다.</p>`;
+    const lead = `<p class="ts-lead">다년 계약의 남은 보수를 예측 WAR과 견줍니다. 1승 값은 다년 계약 선수의 평균 ${won(d.price_multi)}입니다. 예측이 있는 ${end}년까지만 보므로, 그 뒤까지 이어지는 계약은 앞의 해만 셉니다. 총액에는 옵션이 들어 있고, 한 해 보수에서는 옵션을 뺐습니다.</p>`;
     const heads = `<th class="sc-left">계약</th>${head(st, 'pay', '한 해 보수', 'pay')}<th>견주는 해</th>${head(st, 'war', '예측 WAR', 'nwar')}${head(st, 'diff', '금액 차이', 'ndiff')}`;
     const span = (a, b) => (a === null ? '-' : a === b ? `${a}` : `${a}~${b}`);
     return card(`다년 계약의 ${span(n.seasons[0], end)}년`, lead + table(pick(n.contracts, st), st, heads, c =>
-      `<td class="sc-left">${span(c.first, c.last)}${c.total === null ? '' : small(`총액 ${eok(c.total)}`)}</td><td>${eok(c.pay_year)}</td>`
+      `<td class="sc-left">${span(c.first, c.last)}${c.total === null ? '' : small(`총액 ${eok(c.total).replace('.0억', '억')}`)}</td><td>${eok(c.pay_year)}</td>`
       + `<td>${span(c.from, c.to)}${c.away.length && c.why !== '군 복무' ? small(`${c.away.join('·')}년 군 복무 제외`) : ''}</td>`
       + `<td>${c.war === null ? '-' : c.war.toFixed(1)}</td>`
       + diffCell(c.diff, c.diff === null ? small(c.why || '-') : small(`${eok(c.diff_lo, true)} ~ ${eok(c.diff_hi, true)}`))));

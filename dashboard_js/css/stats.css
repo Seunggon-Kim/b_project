@@ -211,9 +211,23 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 @media (max-width: 640px) { .pv-wide { display: none; } .pv-narrow { display: block; } }
 .pv-dot { cursor: pointer; }
 .pv-dot:hover rect, .pv-on rect { fill: var(--bg-tertiary); }
+/* 점선이 이름표를 지나도 읽히게 글자 둘레를 바탕색으로 두릅니다. */
+.pv-dot text { paint-order: stroke; stroke: var(--bg-secondary); stroke-width: 3px; stroke-linejoin: round; }
+#ts-pay .card-title { word-break: keep-all; }
 .pv-on circle { stroke: var(--primary); stroke-width: 3; }
 .pv-table td, .pv-table th { white-space: nowrap; }
 .pv-sub { display: block; font-size: 0.72rem; font-weight: 400; color: var(--text-muted); }
+.pv-table .pv-team { display: none; }
+/* 휴대폰: 구단을 이름 아래로 옮겨 금액 차이까지 한 화면에 보이게 합니다. */
+@media (max-width: 640px) {
+    .pv-table .ts-pteam, .pv-table .sc-tag { display: none; }
+    .pv-table th, .pv-table td { padding-left: var(--sp-1); padding-right: var(--sp-1); }
+    .pv-table th { white-space: normal; word-break: keep-all; letter-spacing: 0; }
+    .pv-table .pv-sub { white-space: normal; word-break: keep-all; }
+    .pv-table .pv-team { display: block; white-space: nowrap; }
+    .pv-table th.ts-rank, .pv-table td.ts-rank { width: 2rem; min-width: 2rem; max-width: 2rem; }
+    .pv-table th.ts-name, .pv-table td.ts-name { left: 2rem; }
+}
 .pv-more { margin-top: var(--sp-3); text-align: center; }
 .tip-box.tip-wide { max-width: min(420px, calc(100vw - 24px)); }
 .pv-help { margin: 0; padding-left: var(--sp-4); }

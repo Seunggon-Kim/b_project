@@ -10,11 +10,11 @@ CREATE TABLE `player_salary_season` (
   PRIMARY KEY (`season`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- 2026 시즌입니다. 외국인은 달러로 들어 있어 1,000만보다 작습니다(샐러리캡 탭과 같은 기준).
--- 2027 연봉은 선수 연봉을 새로 받은 뒤 시즌만 2027 로 바꿔 한 번 더 돌립니다.
+-- 2026 시즌입니다. 국내 선수는 최저 연봉(3,000만 원)보다 적게 받지 않습니다. 그보다 작은 값은 달러나 엔으로 적힌
+-- 외국인이라 옮기지 않습니다. 2027 연봉은 선수 연봉을 새로 받은 뒤 시즌을 2027, 기준을 33000000 으로 바꿔 돌립니다.
 INSERT INTO `player_salary_season` (`season`, `player_id`, `team_id`, `salary_manwon`)
 SELECT 2026, `player_id`, `team_id`, ROUND(`salary` / 10000) FROM `players`
-WHERE `salary` >= 10000000 AND `team_id` IS NOT NULL;
+WHERE `salary` >= 30000000 AND `team_id` IS NOT NULL;
 
 -- 되돌리기(화면·Worker 를 먼저 되돌린 뒤):
 -- DROP TABLE `player_salary_season`;

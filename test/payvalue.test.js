@@ -125,6 +125,13 @@ test('응답: 금액은 만 원으로, WAR 은 소수 둘째 자리로 맞춥니
   assert.equal(b.next.contracts.find((c) => c.player_id === 1).diff, Math.round(4 * (134000 / 7.5) - 2 * (100000 - 3300)));
 });
 
+test('병역은 군 복무로 뺀 해만 나갑니다', async () => {
+  const forecast = three(1, { out_from: 2027, out_to: 2028, status: '복무 중' });
+  const t = await (await get({ ...TABLES, forecast })).text();
+  assert.match(t, /"away":\[2027,2028\]/);
+  assert.doesNotMatch(t, /out_from|out_to|status|복무 중/);
+});
+
 test('예측 표를 못 읽으면 next 만 비우고, 연봉 표를 못 읽으면 오류입니다', async () => {
   const a = await get({ ...TABLES, forecast: new Error('no table') });
   assert.equal(a.status, 200);

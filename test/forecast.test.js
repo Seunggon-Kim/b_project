@@ -80,14 +80,14 @@ test('대상이 아니면 빈 목록, 없는 선수는 404, DB 오류는 503', a
   assert.equal((await forecastList(new Request('https://x.test/stats/forecast'), { MYSQL: db({ fail: true }) })).status, 503);
 });
 
-test('병역 표는 데이터 탐색에서 숨기고, 읽는 라우트는 예측 네 개뿐입니다', () => {
+test('병역 표는 데이터 탐색에서 숨기고, 읽는 라우트는 예측 네 개와 연봉 효율뿐입니다', () => {
   assert.ok(EXPLORER_HIDDEN_TABLES.has('player_military'));
   const index = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
   assert.match(index, /router\.add\('GET', '\/stats\/forecast', forecastList\)/);
   assert.match(index, /router\.add\('GET', '\/players\/:id\/forecast', playerForecast\)/);
   const lineage = JSON.parse(readFileSync(new URL('../dashboard_js/data/table_lineage.json', import.meta.url), 'utf8'));
   const t = lineage.tables.find ? lineage.tables.find((x) => x.name === 'player_military') : lineage.tables.player_military;
-  assert.deepEqual([...t.routes].sort(), ['/players/:id/forecast', '/players/:id/war-forecast', '/stats/forecast', '/stats/war-forecast']);
+  assert.deepEqual([...t.routes].sort(), ['/players/:id/forecast', '/players/:id/war-forecast', '/stats/forecast', '/stats/pay_value', '/stats/war-forecast']);
 });
 
 test('화면이 받는 함수: 실패하면 이유와 빈 목록을 돌려줍니다', async () => {
