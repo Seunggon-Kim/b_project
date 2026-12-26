@@ -2040,6 +2040,25 @@
    ]
   },
   {
+   "file": "src/routes/depthchart.js",
+   "live": false,
+   "pages": [],
+   "path": "/stats/depth_chart",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_war_forecast",
+    "batter_wrc_forecast",
+    "depth_roster",
+    "depth_usage_season",
+    "fa_contracts",
+    "foreign_war_forecast",
+    "pitcher_war_forecast",
+    "pitcher_war_season",
+    "player_military",
+    "players"
+   ]
+  },
+  {
    "file": "src/routes/forecast.js",
    "live": false,
    "pages": [
@@ -3320,6 +3339,7 @@
    ],
    "routes": [
     "/players/:id/war-forecast",
+    "/stats/depth_chart",
     "/stats/war-forecast"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
@@ -3380,6 +3400,7 @@
    ],
    "routes": [
     "/players/:id/forecast",
+    "/stats/depth_chart",
     "/stats/forecast"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
@@ -3396,7 +3417,9 @@
    "manual_note": "다음 시즌 외국인 계약과 미계약 FA 명단입니다. 기사를 사람이 확인해 migration/mysql/depth_roster.sql로 넣었습니다. 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
    "name": "depth_roster",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/stats/depth_chart"
+   ],
    "stop_reason": null,
    "stopped": false,
    "written_by": []
@@ -3422,7 +3445,9 @@
    "manual_note": null,
    "name": "depth_usage_season",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/stats/depth_chart"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
@@ -3441,6 +3466,7 @@
     "pages/team-stats.html"
    ],
    "routes": [
+    "/stats/depth_chart",
     "/stats/pay_value",
     "/stats/salary_cap"
    ],
@@ -3469,7 +3495,9 @@
    "manual_note": null,
    "name": "foreign_war_forecast",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/stats/depth_chart"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
@@ -3918,6 +3946,7 @@
    ],
    "routes": [
     "/players/:id/war-forecast",
+    "/stats/depth_chart",
     "/stats/war-forecast"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
@@ -3949,6 +3978,7 @@
    ],
    "routes": [
     "/players/:id/war-forecast",
+    "/stats/depth_chart",
     "/stats/pay_value",
     "/stats/war",
     "/stats/war-forecast"
@@ -4031,6 +4061,7 @@
    "routes": [
     "/players/:id/forecast",
     "/players/:id/war-forecast",
+    "/stats/depth_chart",
     "/stats/forecast",
     "/stats/pay_value",
     "/stats/war-forecast"
@@ -4124,6 +4155,7 @@
     "/players/:id/war-forecast",
     "/players/search",
     "/stats/batters",
+    "/stats/depth_chart",
     "/stats/forecast",
     "/stats/pay_value",
     "/stats/pitch_arsenal",
