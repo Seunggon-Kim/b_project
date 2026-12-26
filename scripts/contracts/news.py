@@ -47,6 +47,9 @@ UNKNOWN = "이름 모름"
 OFFICIAL = re.compile(r"오피셜|공식\s?발표")
 MONEY = re.compile(r"\d\s?억|\d\s?만\s?원")
 DEAL = re.compile(r"계약|잔류|영입|FA|다년")
+# 금액 없이 끝난 계약만 알리는 제목입니다('재계약 대상자 연봉 계약 완료'). 협상 중인 기사는 NOT_YET 으로 뺍니다.
+SIGNED = re.compile(r"재계약\s?대상자|(?:연봉|재계약|FA|다년)[^,→…]{0,15}(?:완료|체결|마쳤|(?:계약|협상)[을도]?\s?(?:모두\s?|최종\s?)?마무리)")
+NOT_YET = re.compile(r"아직|언제|난항|임박|앞두|미계약|불발|결렬|못\s?(?:하|해|했|마)")
 MOVE = re.compile(r"트레이드|방출|은퇴|보상선수|2차\s?드래프트|옵트아웃|옵션 실행")
 REOPEN = re.compile(r"옵트아웃|옵션 실행|계약\s?(?:파기|무효)")
 FOREIGN = re.compile(r"만\s?달러|외국인|외인|용병|아시아쿼터")
@@ -166,6 +169,7 @@ def find_names(title, names):
 def classify(title, found):
     """'candidate' · 'foreign' · None"""
     hit = (OFFICIAL.search(title) or (MONEY.search(title) and DEAL.search(title))
+           or (SIGNED.search(title) and not NOT_YET.search(title))
            or (MOVE.search(title) and found))
     if FOREIGN.search(title):
         return "foreign" if hit or DEAL.search(title) else None
