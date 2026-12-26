@@ -1044,7 +1044,7 @@
      "status_key": null
     }
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "workflow": "daily.yml"
   },
@@ -1232,7 +1232,7 @@
      "status_key": null
     }
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "workflow": "weekly.yml"
   }
@@ -2293,11 +2293,11 @@
  ],
  "scripts": [
   {
-   "desc": "1군 등록 명단(kbo_roster)에는 있는데 players 에 없는 새 선수를 KBO 선수 검색으로 찾아 MySQL players 에 넣습니다.",
+   "desc": "1군 등록 명단(kbo_roster)에는 있는데 players에 없는 새 선수를 KBO 선수 검색으로 찾아 MySQL players에 넣습니다.",
    "jobs": [
     "roster"
    ],
-   "note": "명단·이동 표에서 번호 없는 이름을 찾아 새 선수를 넣고, 그 표의 빈 player_id 를 채웁니다. 오늘·내일 선발은 우리 일정 API 로 봅니다.",
+   "note": "명단·이동 표에서 번호 없는 이름을 찾아 새 선수를 넣고, 그 표의 빈 player_id를 채웁니다. 오늘·내일 선발은 우리 일정 API로 봅니다.",
    "path": "data_collection/add_new_players.py",
    "reads": [],
    "sources": [
@@ -2315,11 +2315,11 @@
    ]
   },
   {
-   "desc": "올 시즌 정규시즌 PBP 로 공마다 구종 가치를 매겨(pitch_run_value.py 와 같은 계산) 타자 x 구종 x 상대 투수 손, 타자 x 공격 존으로 묶어 MySQL 에 넣습니다. 선수 분석 타자 구종별·존별 Run Value 가 씁니다. 2016~2026 은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
+   "desc": "올 시즌 정규시즌 PBP로 공마다 구종 가치를 매겨(pitch_run_value.py와 같은 계산) 타자 x 구종 x 상대 투수 손, 타자 x 공격 존으로 묶어 MySQL에 넣습니다. 선수 분석 타자 구종별·존별 Run Value가 씁니다. 2016~2026은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
    "jobs": [
     "daily"
    ],
-   "note": "MySQL 에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
    "path": "data_collection/batter_pitch_run_value.py",
    "reads": [
     "play_by_play"
@@ -2328,7 +2328,7 @@
    "status_keys": {
     "daily": "batter_values_pitch"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "batter_pitch_run_value",
@@ -2336,11 +2336,11 @@
    ]
   },
   {
-   "desc": "올 시즌 정규시즌 PBP 에서 타자마다 도루·도루 실패·본 공·실책 출루·병살 기회를 세어 MySQL 에 넣습니다. 선수 분석 타자 Standard·Advanced 표가 씁니다. 2008~2026 은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
+   "desc": "올 시즌 정규시즌 PBP에서 타자마다 도루·도루 실패·본 공·실책 출루·병살 기회를 세어 MySQL에 넣습니다. 선수 분석 타자 Standard·Advanced 표가 씁니다. 2008~2026은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
    "jobs": [
     "daily"
    ],
-   "note": "MySQL 에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
    "path": "data_collection/batter_season_extra.py",
    "reads": [
     "play_by_play"
@@ -2349,14 +2349,14 @@
    "status_keys": {
     "daily": "batter_extra"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "batter_season_extra"
    ]
   },
   {
-   "desc": "official_stats_http.py 가 받은 CSV 를 MySQL kbo_official_batter_stats·kbo_official_pitcher_stats 에 넣습니다(있으면 고치고, 없으면 더합니다).",
+   "desc": "official_stats_http.py가 받은 CSV를 MySQL kbo_official_batter_stats·kbo_official_pitcher_stats에 넣습니다(있으면 고치고, 없으면 더합니다).",
    "jobs": [],
    "note": "--table 인자로 타자·투수 표를 나눠 넣습니다.",
    "path": "data_collection/csv_to_d1.py",
@@ -2373,11 +2373,11 @@
    ]
   },
   {
-   "desc": "넣어 둔 PBP 에서 경기 정보(games)를 만들어 MySQL 에 넣습니다. 팀 별칭 해석과 포스트시즌 판정은 games_from_pbp.py 규칙을 그대로 씁니다.",
+   "desc": "넣어 둔 PBP에서 경기 정보(games)를 만들어 MySQL에 넣습니다. 팀 별칭 해석과 포스트시즌 판정은 games_from_pbp.py 규칙을 그대로 씁니다.",
    "jobs": [
     "daily"
    ],
-   "note": "그날 문자중계 CSV 에서 경기 결과를 만듭니다(teams 는 팀 이름 확인용).",
+   "note": "그날 문자중계 CSV에서 경기 결과를 만듭니다(teams는 팀 이름 확인용).",
    "path": "data_collection/daily_games_to_d1.py",
    "reads": [],
    "sources": [
@@ -2386,14 +2386,14 @@
    "status_keys": {
     "daily": "games"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "games"
    ]
   },
   {
-   "desc": "어제 경기의 PBP(투구·타석 단위) 데이터를 받아 MySQL play_by_play 에 넣습니다. 같은 날짜를 다시 넣어도 결과가 같습니다(날짜 단위로 지우고 넣습니다).",
+   "desc": "어제 경기의 PBP(투구·타석 단위) 데이터를 받아 MySQL play_by_play에 넣습니다. 같은 날짜를 다시 넣어도 결과가 같습니다(날짜 단위로 지우고 넣습니다).",
    "jobs": [
     "daily"
    ],
@@ -2406,14 +2406,14 @@
    "status_keys": {
     "daily": "pbp"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "play_by_play"
    ]
   },
   {
-   "desc": "퓨처스(2군) 시즌 기록을 KBO 기록실에서 받아 MySQL futures_season_stats 에 넣습니다. 팀을 골라야 규정 미달 선수까지 나옵니다. 올 시즌만 매일 다시 받습니다. 지난 시즌은 바뀌지 않아 2010~2025는 한 번 받아 둔 것으로 충분합니다. 전체 13,036행입니다.",
+   "desc": "퓨처스(2군) 시즌 기록을 KBO 기록실에서 받아 MySQL futures_season_stats에 넣습니다. 팀을 골라야 규정 미달 선수까지 나옵니다. 올 시즌만 매일 다시 받습니다. 지난 시즌은 바뀌지 않아 2010~2025는 한 번 받아 둔 것으로 충분합니다. 전체 13,036행입니다.",
    "jobs": [
     "roster"
    ],
@@ -2433,7 +2433,7 @@
    ]
   },
   {
-   "desc": "퓨처스리그(2군) 일정·결과를 KBO Schedule.asmx 에서 받아 MySQL futures_games 를 갱신합니다. 화면의 퓨처스 일정은 실시간 스코어보드를 그때그때 읽으므로 이 표를 기다리지 않습니다.",
+   "desc": "퓨처스리그(2군) 일정·결과를 KBO Schedule.asmx에서 받아 MySQL futures_games를 갱신합니다. 화면의 퓨처스 일정은 실시간 스코어보드를 그때그때 읽으므로 이 표를 기다리지 않습니다.",
    "jobs": [],
    "note": null,
    "path": "data_collection/futures_to_d1.py",
@@ -2465,7 +2465,7 @@
    ]
   },
   {
-   "desc": "공식 타자·투수 시즌 기록을 네이버 시즌 기록 API(타율·홈런·ERA 같은 기본 칸), 네이버 박스스코어(타석·희생타·고의4구·병살·선발·완투·투구 수·폭투·보크·결승타), PBP(득점권·대타 타율, 피안타율·땅볼/뜬공)로 만들어 MySQL 에 그 시즌 행을 지우고 넣습니다. KBO 이용약관(2026-10-14 시행)으로 KBO 기록실 대신 씁니다.",
+   "desc": "공식 타자·투수 시즌 기록을 네이버 시즌 기록 API(타율·홈런·ERA 같은 기본 칸), 네이버 박스스코어(타석·희생타·고의4구·병살·선발·완투·투구 수·폭투·보크·결승타), PBP(득점권·대타 타율, 피안타율·땅볼/뜬공)로 만들어 MySQL에 그 시즌 행을 지우고 넣습니다. KBO 이용약관(2026-10-14 시행)으로 KBO 기록실 대신 씁니다.",
    "jobs": [
     "daily"
    ],
@@ -2483,7 +2483,7 @@
    "status_keys": {
     "daily": "official_stats"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "kbo_official_batter_stats",
@@ -2491,12 +2491,12 @@
    ]
   },
   {
-   "desc": "올 시즌 PBP 에 처음 나온 선수를 네이버 선수 상세(생년월일·투타·키·몸무게·등번호·포지션·사진)로 MySQL players 에 넣고, 올 시즌 선수 목록의 소속으로 team_id 를 맞춥니다. KBO 선수 검색·등록 명단 대신 씁니다. 매주(weekly)는 은퇴가 아닌 선수의 네이버 상세를 다시 받아 1군 기록이 없는 선수의 소속(team_id)만 고칩니다.",
+   "desc": "올 시즌 PBP에 처음 나온 선수를 네이버 선수 상세(생년월일·투타·키·몸무게·등번호·포지션·사진)로 MySQL players에 넣고, 올 시즌 선수 목록의 소속으로 team_id를 맞춥니다. KBO 선수 검색·등록 명단 대신 씁니다. 매주(weekly)는 은퇴가 아닌 선수의 네이버 상세를 다시 받아 1군 기록이 없는 선수의 소속(team_id)만 고칩니다.",
    "jobs": [
     "daily",
     "weekly"
    ],
-   "note": "투타가 네이버에 없으면 PBP 의 투구 손·타석 방향으로 채웁니다. 드래프트·계약금·출신 경로는 비웁니다.",
+   "note": "투타가 네이버에 없으면 PBP의 투구 손·타석 방향으로 채웁니다. 드래프트·계약금·출신 경로는 비웁니다.",
    "path": "data_collection/naver_players.py",
    "reads": [
     "kbo_official_batter_stats",
@@ -2511,18 +2511,18 @@
     "daily": "add_new_players",
     "weekly": "players_team"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "players"
    ]
   },
   {
-   "desc": "네이버 스포츠 팀 순위에서 올 시즌 순위·경기 수·승패무·승률·게임차를 받아 MySQL team_season_rank 의 그 시즌 행을 지우고 넣습니다. KBO 이용약관(2026-10-14 시행)으로 KBO 기록실 대신 씁니다. 네이버는 2008년부터 줍니다.",
+   "desc": "네이버 스포츠 팀 순위에서 올 시즌 순위·경기 수·승패무·승률·게임차를 받아 MySQL team_season_rank의 그 시즌 행을 지우고 넣습니다. KBO 이용약관(2026-10-14 시행)으로 KBO 기록실 대신 씁니다. 네이버는 2008년부터 줍니다.",
    "jobs": [
     "daily"
    ],
-   "note": "team_seasons 는 그 시즌 팀 이름을 붙이는 데 쓰고, 새 시즌 줄이 없으면 그것만 넣습니다.",
+   "note": "team_seasons는 그 시즌 팀 이름을 붙이는 데 쓰고, 새 시즌 줄이 없으면 그것만 넣습니다.",
    "path": "data_collection/naver_team_ranks.py",
    "reads": [],
    "sources": [
@@ -2531,7 +2531,7 @@
    "status_keys": {
     "daily": "team_ranks"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "team_season_rank",
@@ -2539,9 +2539,9 @@
    ]
   },
   {
-   "desc": "KBO 공식 타자·투수 통계를 CSV 로 받습니다. 표에는 바로 뒤 단계의 csv_to_d1.py 가 넣습니다.",
+   "desc": "KBO 공식 타자·투수 통계를 CSV로 받습니다. 표에는 바로 뒤 단계의 csv_to_d1.py가 넣습니다.",
    "jobs": [],
-   "note": "공식 기록을 CSV 로 받습니다. 표에는 csv_to_d1.py 가 넣습니다.",
+   "note": "공식 기록을 CSV로 받습니다. 표에는 csv_to_d1.py가 넣습니다.",
    "path": "data_collection/official_stats_http.py",
    "reads": [],
    "sources": [
@@ -2553,11 +2553,11 @@
    "writes": []
   },
   {
-   "desc": "올 시즌 정규시즌 PBP 를 투수·구종마다 묶어 공 수·평균 구속·무브먼트·VAA·추적 시작점 위치(홈에서 50ft, 2026-07-16 경기부터 55ft)를 MySQL 에 넣습니다. 선수 통계 투구 탭 구종 묶음이 읽습니다. 2016~2026 은 처음 만들 때(2026-12-19) 한 번 채운 값입니다.",
+   "desc": "올 시즌 정규시즌 PBP를 투수·구종마다 묶어 공 수·평균 구속·무브먼트·VAA·추적 시작점 위치(홈에서 50ft, 2026-07-16 경기부터 55ft)를 MySQL에 넣습니다. 선수 통계 투구 탭 구종 묶음이 읽습니다. 2016~2026은 처음 만들 때(2026-12-19) 한 번 채운 값입니다.",
    "jobs": [
     "daily"
    ],
-   "note": "MySQL 에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
    "path": "data_collection/pitch_arsenal_season.py",
    "reads": [
     "play_by_play"
@@ -2566,18 +2566,18 @@
    "status_keys": {
     "daily": "pitch_arsenal"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "pitch_arsenal_season"
    ]
   },
   {
-   "desc": "올 시즌 정규시즌 PBP 로 기대 득점 표(주자·아웃·볼카운트 288가지)를 만들고, 공 하나마다 기대 득점이 얼마나 바뀌었는지로 투수·구종·타자 손별 구종 가치와 공격 존(Heart·Shadow·Chase·Waste)별 가치, 리그 선구(Plate Discipline) 시즌 합계, 타자별 시즌 가치(Batting Run Value)·선구 개수를 계산해 MySQL 에 넣습니다. 2016~2025는 처음 만들 때(구종 가치 2026-10-04, 타자 표 2026-10-11) 한 번 채운 값입니다.",
+   "desc": "올 시즌 정규시즌 PBP로 기대 득점 표(주자·아웃·볼카운트 288가지)를 만들고, 공 하나마다 기대 득점이 얼마나 바뀌었는지로 투수·구종·타자 손별 구종 가치와 공격 존(Heart·Shadow·Chase·Waste)별 가치, 리그 선구(Plate Discipline) 시즌 합계, 타자별 시즌 가치(Batting Run Value)·선구 개수를 계산해 MySQL에 넣습니다. 2016~2025는 처음 만들 때(구종 가치 2026-10-04, 타자 표 2026-10-11) 한 번 채운 값입니다.",
    "jobs": [
     "daily"
    ],
-   "note": "MySQL 에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
    "path": "data_collection/pitch_run_value.py",
    "reads": [
     "play_by_play"
@@ -2586,7 +2586,7 @@
    "status_keys": {
     "daily": "pitch_values"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "batter_run_value",
@@ -2597,11 +2597,11 @@
    ]
   },
   {
-   "desc": "선수 상세 프로필(소속·연봉·경력·사진)을 다시 받아 MySQL players 를 고칩니다. 예전에는 players 에 이미 있는 선수를 건너뛰어 한 번 넣은 값이 영영 낡았습니다(2026-08 실행은 1,749명 중 4명만 처리). 이제 --refresh 로 올 시즌 기록이 있는 선수를 전부 다시 봅니다.",
+   "desc": "선수 상세 프로필(소속·연봉·경력·사진)을 다시 받아 MySQL players를 고칩니다. 예전에는 players에 이미 있는 선수를 건너뛰어 한 번 넣은 값이 영영 낡았습니다(2026-08 실행은 1,749명 중 4명만 처리). 이제 --refresh로 올 시즌 기록이 있는 선수를 전부 다시 봅니다.",
    "jobs": [
     "monthly"
    ],
-   "note": "공식 기록은 받을 선수 번호 목록을 만드는 데만 씁니다. 로컬 SQLite 의 players 를 고치고 sqlite_to_d1.py --tables players 가 올립니다.",
+   "note": "공식 기록은 받을 선수 번호 목록을 만드는 데만 씁니다. 로컬 SQLite의 players를 고치고 sqlite_to_d1.py --tables players가 올립니다.",
    "path": "data_collection/player_info_scraper.py",
    "reads": [],
    "sources": [
@@ -2617,7 +2617,7 @@
    ]
   },
   {
-   "desc": "각 작업이 끝날 때 실행 결과(성공·실패, 시각, 메모)를 MySQL meta_job_runs 에 남깁니다. 화면의 작업 상태가 이 기록을 읽습니다.",
+   "desc": "각 작업이 끝날 때 실행 결과(성공·실패, 시각, 메모)를 MySQL meta_job_runs에 남깁니다. 화면의 작업 상태가 이 기록을 읽습니다.",
    "jobs": [
     "daily",
     "monthly",
@@ -2629,16 +2629,16 @@
    "reads": [],
    "sources": [],
    "status_keys": {},
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": []
   },
   {
-   "desc": "올 시즌 정규시즌 타석을 선수마다 순서대로 놓고 마지막 50·100·250타석과 시즌의 wOBA·타율·장타율을 MySQL 에 넣습니다. 선수 통계 '롤링' 묶음이 씁니다. 2016~2026 은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
+   "desc": "올 시즌 정규시즌 타석을 선수마다 순서대로 놓고 마지막 50·100·250타석과 시즌의 wOBA·타율·장타율을 MySQL에 넣습니다. 선수 통계 '롤링' 묶음이 씁니다. 2016~2026은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
    "jobs": [
     "daily"
    ],
-   "note": "MySQL 에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
    "path": "data_collection/rolling_leaderboard.py",
    "reads": [
     "kbo_woba_weights_by_season",
@@ -2648,18 +2648,18 @@
    "status_keys": {
     "daily": "rolling"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "rolling_leaderboard"
    ]
   },
   {
-   "desc": "1군 등록 현황과 퓨처스 등록 명단을 함께 받아 MySQL kbo_roster 에 넣고, 그날 등록·말소를 kbo_roster_moves 에 쌓습니다. KBO 는 오늘 것만 보여 줘서 우리가 매일 받아야 하고 소급이 안 됩니다. 소속 판정은 이 명단 하나로 합니다(1군 339명 + 퓨처스 289명). 하루 두 번 받습니다. 등말소는 경기 2~4시간 전에 갱신되므로 새벽 실행은 전날 것만 봅니다. 오후에 한 번 더 받아 그날 것을 채웁니다.",
+   "desc": "1군 등록 현황과 퓨처스 등록 명단을 함께 받아 MySQL kbo_roster에 넣고, 그날 등록·말소를 kbo_roster_moves에 쌓습니다. KBO는 오늘 것만 보여 줘서 우리가 매일 받아야 하고 소급이 안 됩니다. 소속 판정은 이 명단 하나로 합니다(1군 339명 + 퓨처스 289명). 하루 두 번 받습니다. 등말소는 경기 2~4시간 전에 갱신되므로 새벽 실행은 전날 것만 봅니다. 오후에 한 번 더 받아 그날 것을 채웁니다.",
    "jobs": [
     "roster"
    ],
-   "note": "공식 기록·players 는 선수 번호를 찾는 조회용입니다. 퓨처스 명단도 함께 받습니다.",
+   "note": "공식 기록·players는 선수 번호를 찾는 조회용입니다. 퓨처스 명단도 함께 받습니다.",
    "path": "data_collection/roster_to_d1.py",
    "reads": [],
    "sources": [
@@ -2677,11 +2677,11 @@
    ]
   },
   {
-   "desc": "올 시즌 정규시즌 PBP 로 공마다 구종 가치를 매겨(pitch_run_value.py 와 같은 계산) 역할 × 선수 × 구종 × 공격 존 × 스윙/테이크로 더해 MySQL 에 넣습니다. 선수 통계 'Swing/Take' 묶음이 씁니다. 2016~2026 은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
+   "desc": "올 시즌 정규시즌 PBP로 공마다 구종 가치를 매겨(pitch_run_value.py와 같은 계산) 역할 × 선수 × 구종 × 공격 존 × 스윙/테이크로 더해 MySQL에 넣습니다. 선수 통계 'Swing/Take' 묶음이 씁니다. 2016~2026은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
    "jobs": [
     "daily"
    ],
-   "note": "MySQL 에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
    "path": "data_collection/swing_take.py",
    "reads": [
     "play_by_play"
@@ -2690,18 +2690,18 @@
    "status_keys": {
     "daily": "swing_take"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "swing_take"
    ]
   },
   {
-   "desc": "등록 명단의 소속·등번호를 MySQL players 에 반영합니다. 바뀐 행만 고칩니다.",
+   "desc": "등록 명단의 소속·등번호를 MySQL players에 반영합니다. 바뀐 행만 고칩니다.",
    "jobs": [
     "roster"
    ],
-   "note": "명단의 소속·등번호를 players 에 반영합니다(teams 는 팀 코드 확인용, players 는 비교 대상).",
+   "note": "명단의 소속·등번호를 players에 반영합니다(teams는 팀 코드 확인용, players는 비교 대상).",
    "path": "data_collection/sync_players_from_roster.py",
    "reads": [
     "kbo_roster"
@@ -2715,9 +2715,9 @@
    ]
   },
   {
-   "desc": "KBO 기록실 팀 순위에서 올 시즌 순위·경기 수·승패무·승률·게임차를 받아 MySQL team_season_rank 에 덮어씁니다. 올 시즌은 올해 정규시즌 경기가 끝났으면 올해, 아니면 지난해입니다. 그해 순위가 아직 없으면 건너뜁니다. 받은 순위로 team_seasons 에 올 시즌 줄이 없으면 그것만 넣습니다(새 시즌의 팀 기록실이 비지 않게). 1982~2025는 2026-08-29에 한 번 받은 값 그대로입니다.",
+   "desc": "KBO 기록실 팀 순위에서 올 시즌 순위·경기 수·승패무·승률·게임차를 받아 MySQL team_season_rank에 덮어씁니다. 올 시즌은 올해 정규시즌 경기가 끝났으면 올해, 아니면 지난해입니다. 그해 순위가 아직 없으면 건너뜁니다. 받은 순위로 team_seasons에 올 시즌 줄이 없으면 그것만 넣습니다(새 시즌의 팀 기록실이 비지 않게). 1982~2025는 2026-08-29에 한 번 받은 값 그대로입니다.",
    "jobs": [],
-   "note": "team_seasons 는 옛 시즌 표기명을 프랜차이즈에 잇는 조회용이고, 올 시즌 줄이 없으면 그것만 채웁니다.",
+   "note": "team_seasons는 옛 시즌 표기명을 프랜차이즈에 잇는 조회용이고, 올 시즌 줄이 없으면 그것만 채웁니다.",
    "path": "data_collection/team_ranks.py",
    "reads": [],
    "sources": [
@@ -2756,7 +2756,7 @@
    "status_keys": {
     "weekly": "park_factors"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "batter_war_forecast",
@@ -2764,7 +2764,7 @@
    ]
   },
   {
-   "desc": "최근 5년 성적으로 타자의 1~3년 뒤 wRC+ 를 예측합니다(batter_wrc_forecast). 검사를 통과하지 못하면 표를 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다.",
+   "desc": "최근 5년 성적으로 타자의 1~3년 뒤 wRC+를 예측합니다(batter_wrc_forecast). 검사를 통과하지 못하면 표를 바꾸지 않습니다. 시즌 중에는 지난 시즌 기준 예측이 그대로입니다.",
    "jobs": [
     "weekly"
    ],
@@ -2781,7 +2781,7 @@
    "status_keys": {
     "weekly": "park_factors"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "batter_wrc_forecast"
@@ -2790,7 +2790,7 @@
   {
    "desc": "전체 내려받기용 CSV 파일을 만듭니다.",
    "jobs": [],
-   "note": "전체 내려받기 CSV 를 만듭니다.",
+   "note": "전체 내려받기 CSV를 만듭니다.",
    "path": "migration/export_csv.py",
    "reads": [],
    "sources": [],
@@ -2800,39 +2800,39 @@
    "writes": []
   },
   {
-   "desc": "깃허브 러너에서 Cloud SQL 프록시를 띄워 뒤 단계들이 MySQL 에 붙게 합니다. 표는 쓰지 않습니다.",
+   "desc": "깃허브 러너에서 Cloud SQL 프록시를 띄워 뒤 단계들이 MySQL에 붙게 합니다. 표는 쓰지 않습니다.",
    "jobs": [
     "daily",
     "monthly",
     "roster",
     "weekly"
    ],
-   "note": "러너에서 Cloud SQL 프록시를 띄워 뒤 단계가 MySQL 에 쓰게 합니다. 표는 쓰지 않습니다.",
+   "note": "러너에서 Cloud SQL 프록시를 띄워 뒤 단계가 MySQL에 쓰게 합니다. 표는 쓰지 않습니다.",
    "path": "migration/mysql/ci_proxy.sh",
    "reads": [],
    "sources": [],
    "status_keys": {},
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": []
   },
   {
-   "desc": "주간 계산과 월간 선수 프로필 수집에 쓸 표를 MySQL 에서 러너의 임시 SQLite 로 내려받습니다.",
+   "desc": "주간 계산과 월간 선수 프로필 수집에 쓸 표를 MySQL에서 러너의 임시 SQLite로 내려받습니다.",
    "jobs": [
     "monthly",
     "weekly"
    ],
-   "note": "주간 계산과 월간 선수 프로필 수집용으로 MySQL 을 로컬 SQLite 로 내려받습니다.",
+   "note": "주간 계산과 월간 선수 프로필 수집용으로 MySQL을 로컬 SQLite로 내려받습니다.",
    "path": "migration/mysql/mysql_to_sqlite.py",
    "reads": [],
    "sources": [],
    "status_keys": {},
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": []
   },
   {
-   "desc": "주간 빅쿼리 복사가 남긴 결과 파일을 읽어 표마다 빅쿼리 행 수·용량·마지막 성공 시각을 MySQL meta_bq_tables 에 씁니다. 공개 데이터 관리 화면이 이 값을 읽습니다. 실패해도 주간 작업 판정은 바꾸지 않습니다.",
+   "desc": "주간 빅쿼리 복사가 남긴 결과 파일을 읽어 표마다 빅쿼리 행 수·용량·마지막 성공 시각을 MySQL meta_bq_tables에 씁니다. 공개 데이터 관리 화면이 이 값을 읽습니다. 실패해도 주간 작업 판정은 바꾸지 않습니다.",
    "jobs": [
     "weekly"
    ],
@@ -2841,43 +2841,43 @@
    "reads": [],
    "sources": [],
    "status_keys": {},
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": []
   },
   {
-   "desc": "MySQL 의 모든 표를 빅쿼리 bstats 데이터셋(asia-northeast3)에 매주 통째로 복사합니다. 결과 표를 MySQL 에 올린 뒤에 돌고, 주간 작업이 받아 두고 바꾸지 않은 표(play_by_play 등)는 러너의 SQLite 에서, 나머지는 MySQL 에서 바로 읽습니다. 정본은 MySQL 이며 빅쿼리는 길게는 한 주 늦은 읽기용 사본입니다.",
+   "desc": "MySQL의 모든 표를 빅쿼리 bstats 데이터셋(asia-northeast3)에 매주 통째로 복사합니다. 결과 표를 MySQL에 올린 뒤에 돌고, 주간 작업이 받아 두고 바꾸지 않은 표(play_by_play 등)는 러너의 SQLite에서, 나머지는 MySQL에서 바로 읽습니다. 정본은 MySQL이며 빅쿼리는 길게는 한 주 늦은 읽기용 사본입니다.",
    "jobs": [
     "weekly"
    ],
-   "note": "빅쿼리 표는 MySQL 표가 아니라 writes 에 적지 않습니다. MySQL 의 모든 표를 읽으므로 reads 에도 하나씩 적지 않습니다. 주간 작업이 받아 두고 바꾸지 않은 표는 러너의 SQLite 에서, 다시 계산해 올린 결과 표와 로컬에서만 고치는 team_stadium_by_season, 받아 두지 않은 표는 MySQL 에서 읽습니다.",
+   "note": "빅쿼리 표는 MySQL 표가 아니라 writes에 적지 않습니다. MySQL의 모든 표를 읽으므로 reads에도 하나씩 적지 않습니다. 주간 작업이 받아 두고 바꾸지 않은 표는 러너의 SQLite에서, 다시 계산해 올린 결과 표와 로컬에서만 고치는 team_stadium_by_season, 받아 두지 않은 표는 MySQL에서 읽습니다.",
    "path": "migration/mysql/sqlite_to_bigquery.py",
    "reads": [],
    "sources": [],
    "status_keys": {
     "weekly": "bq_copy"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": []
   },
   {
-   "desc": "러너에서 계산한 결과 표를 MySQL 에 올립니다. 계산한 표만 올리고 원천 표는 건드리지 않습니다.",
+   "desc": "러너에서 계산한 결과 표를 MySQL에 올립니다. 계산한 표만 올리고 원천 표는 건드리지 않습니다.",
    "jobs": [
     "monthly",
     "weekly"
    ],
-   "note": "계산 결과 표(월간은 players)를 MySQL 에 통째로 바꿔 넣습니다. 올리는 표는 계산한 스크립트에 적었습니다.",
+   "note": "계산 결과 표(월간은 players)를 MySQL에 통째로 바꿔 넣습니다. 올리는 표는 계산한 스크립트에 적었습니다.",
    "path": "migration/sqlite_to_d1.py",
    "reads": [],
    "sources": [],
    "status_keys": {},
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": []
   },
   {
-   "desc": "누적 PBP 로 시즌별 RE24 표와 이벤트별 득점 가치(re24_matrix_by_season·kbo_run_values_by_season)를 다시 계산합니다. 주 1회 돌고, 결과 표는 MySQL 에 올립니다.",
+   "desc": "누적 PBP로 시즌별 RE24 표와 이벤트별 득점 가치(re24_matrix_by_season·kbo_run_values_by_season)를 다시 계산합니다. 주 1회 돌고, 결과 표는 MySQL에 올립니다.",
    "jobs": [
     "weekly"
    ],
@@ -2891,7 +2891,7 @@
    "status_keys": {
     "weekly": "park_factors"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "kbo_run_values_by_season",
@@ -2899,7 +2899,7 @@
    ]
   },
   {
-   "desc": "공식 기록과 누적 PBP 로 2008년부터의 수비 제외 WAR(batter_war_season·pitcher_war_season·war_constants)을 다시 계산합니다. 합계 검사를 통과하지 못하면 표를 바꾸지 않습니다. 주 1회 돌고, 결과 표는 MySQL 에 올립니다.",
+   "desc": "공식 기록과 누적 PBP로 2008년부터의 수비 제외 WAR(batter_war_season·pitcher_war_season·war_constants)을 다시 계산합니다. 합계 검사를 통과하지 못하면 표를 바꾸지 않습니다. 주 1회 돌고, 결과 표는 MySQL에 올립니다.",
    "jobs": [
     "weekly"
    ],
@@ -2919,7 +2919,7 @@
    "status_keys": {
     "weekly": "park_factors"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "batter_war_season",
@@ -2928,11 +2928,11 @@
    ]
   },
   {
-   "desc": "리그 합계와 이벤트별 득점 가치로 시즌별 wOBA 가중치(kbo_woba_weights_by_season)를 다시 계산합니다. 주 1회 파크팩터 계산과 함께 돌고, 결과 표는 MySQL 에 올립니다.",
+   "desc": "리그 합계와 이벤트별 득점 가치로 시즌별 wOBA 가중치(kbo_woba_weights_by_season)를 다시 계산합니다. 주 1회 파크팩터 계산과 함께 돌고, 결과 표는 MySQL에 올립니다.",
    "jobs": [
     "weekly"
    ],
-   "note": "리그 합계는 공식 타자 기록에서, 이벤트 가치는 build_re24_run_values 의 계산을 가져다 씁니다.",
+   "note": "리그 합계는 공식 타자 기록에서, 이벤트 가치는 build_re24_run_values의 계산을 가져다 씁니다.",
    "path": "park_factors/build_woba_weights.py",
    "reads": [
     "games",
@@ -2943,18 +2943,18 @@
    "status_keys": {
     "weekly": "park_factors"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "kbo_woba_weights_by_season"
    ]
   },
   {
-   "desc": "wOBA 가중치와 자체 파크팩터로 타자별 wRC+ 와 구장 보정값(wrc_plus_comparison·weighted_pf_by_batter_season)을 다시 계산합니다. 주 1회 돌고, 결과 표는 MySQL 에 올립니다.",
+   "desc": "wOBA 가중치와 자체 파크팩터로 타자별 wRC+와 구장 보정값(wrc_plus_comparison·weighted_pf_by_batter_season)을 다시 계산합니다. 주 1회 돌고, 결과 표는 MySQL에 올립니다.",
    "jobs": [
     "weekly"
    ],
-   "note": "team_stadium_by_season 의 올 시즌 행을 로컬에서 채우지만 sqlite_to_d1.py 가 올리지 않아 MySQL 에는 반영되지 않습니다.",
+   "note": "team_stadium_by_season의 올 시즌 행을 로컬에서 채우지만 sqlite_to_d1.py가 올리지 않아 MySQL에는 반영되지 않습니다.",
    "path": "park_factors/build_wrc_plus.py",
    "reads": [
     "games",
@@ -2969,7 +2969,7 @@
    "status_keys": {
     "weekly": "park_factors"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "weighted_pf_by_batter_season",
@@ -2977,7 +2977,7 @@
    ]
   },
   {
-   "desc": "누적 PBP 로 구장별 자체 파크팩터(self_park_factor)를 다시 계산합니다. play_by_play 전체를 훑어야 하는 계산이라 주 1회 돕니다. MySQL 에서 내려받아 계산하고, 결과 표는 sqlite_to_d1.py 가 MySQL 에 올립니다.",
+   "desc": "누적 PBP로 구장별 자체 파크팩터(self_park_factor)를 다시 계산합니다. play_by_play 전체를 훑어야 하는 계산이라 주 1회 돕니다. MySQL에서 내려받아 계산하고, 결과 표는 sqlite_to_d1.py가 MySQL에 올립니다.",
    "jobs": [
     "weekly"
    ],
@@ -2991,18 +2991,18 @@
    "status_keys": {
     "weekly": "park_factors"
    },
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
     "self_park_factor"
    ]
   },
   {
-   "desc": "원천 문자중계에서 중간에 끊긴 경기를 가려 truncated_games 를 만듭니다. 파크팩터·wRC+·RE24 계산에서 그 경기를 뺍니다. 계산용 임시 DB 안에서만 쓰고 MySQL 에는 올리지 않습니다. 실행 기록은 파크팩터 작업과 같이 남습니다.",
+   "desc": "원천 문자중계에서 중간에 끊긴 경기를 가려 truncated_games를 만듭니다. 파크팩터·wRC+·RE24 계산에서 그 경기를 뺍니다. 계산용 임시 DB 안에서만 쓰고 MySQL에는 올리지 않습니다. 실행 기록은 파크팩터 작업과 같이 남습니다.",
    "jobs": [
     "weekly"
    ],
-   "note": "중간에 끊긴 경기를 가려 계산에서 뺍니다(로컬 임시 표 truncated_games 만 만들고 올리지 않습니다).",
+   "note": "중간에 끊긴 경기를 가려 계산에서 뺍니다(로컬 임시 표 truncated_games만 만들고 올리지 않습니다).",
    "path": "park_factors/truncated.py",
    "reads": [
     "games",
@@ -3010,7 +3010,7 @@
    ],
    "sources": [],
    "status_keys": {},
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": []
   }
@@ -3064,7 +3064,7 @@
    "derived_from": [
     "play_by_play"
    ],
-   "desc": "타자·시즌·구종·상대 투수 손마다 구종 가치(Run Value) 합입니다(2016~). pitch_run_value 와 같은 공·같은 계산이고 부호는 타자 쪽(득점을 만들면 +)입니다. 선수 분석 타자 '구종별 Run Value' 가 읽습니다.",
+   "desc": "타자·시즌·구종·상대 투수 손마다 구종 가치(Run Value) 합입니다(2016~). pitch_run_value와 같은 공·같은 계산이고 부호는 타자 쪽(득점을 만들면 +)입니다. 선수 분석 타자 '구종별 Run Value'가 읽습니다.",
    "kind": "derived",
    "manual_note": null,
    "name": "batter_pitch_run_value",
@@ -3074,7 +3074,7 @@
    "routes": [
     "/players/:id/pitch_trend"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/batter_pitch_run_value.py"
@@ -3085,7 +3085,7 @@
    "derived_from": [
     "play_by_play"
    ],
-   "desc": "타자·시즌·공격 존(heart·shadow·chase·waste)마다 구종 가치 합입니다(2016~, 위치 없는 공 제외). 선수 분석 타자 'Batting Run Value (존별)' 가 읽습니다.",
+   "desc": "타자·시즌·공격 존(heart·shadow·chase·waste)마다 구종 가치 합입니다(2016~, 위치 없는 공 제외). 선수 분석 타자 'Batting Run Value (존별)'가 읽습니다.",
    "kind": "derived",
    "manual_note": null,
    "name": "batter_pitch_run_value_zone",
@@ -3095,7 +3095,7 @@
    "routes": [
     "/players/:id/pitch_trend"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/batter_pitch_run_value.py"
@@ -3117,7 +3117,7 @@
    "routes": [
     "/stats/batter_values"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/pitch_run_value.py"
@@ -3128,7 +3128,7 @@
    "derived_from": [
     "play_by_play"
    ],
-   "desc": "타자·시즌마다 공식 기록에 없는 도루·도루 실패·본 공·실책 출루·병살 기회를 정규시즌 PBP 에서 미리 센 표입니다(2008~). 선수 분석 타자 Standard·Advanced 표가 읽습니다.",
+   "desc": "타자·시즌마다 공식 기록에 없는 도루·도루 실패·본 공·실책 출루·병살 기회를 정규시즌 PBP에서 미리 센 표입니다(2008~). 선수 분석 타자 Standard·Advanced 표가 읽습니다.",
    "kind": "derived",
    "manual_note": null,
    "name": "batter_season_extra",
@@ -3138,7 +3138,7 @@
    "routes": [
     "/players/:id/bat_extra"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/batter_season_extra.py"
@@ -3172,7 +3172,7 @@
     "/players/:id/war-forecast",
     "/stats/war-forecast"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "forecast/build_war_forecast.py"
@@ -3190,7 +3190,7 @@
     "re24_matrix_by_season",
     "weighted_pf_by_batter_season"
    ],
-   "desc": "타자·시즌마다 수비 기여를 뺀 WAR 과 그 항목입니다(2008~). 선수 통계 WAR 칸과 '가치' 보기가 읽습니다.",
+   "desc": "타자·시즌마다 수비 기여를 뺀 WAR과 그 항목입니다(2008~). 선수 통계 WAR 칸과 '가치' 보기가 읽습니다.",
    "kind": "derived",
    "manual_note": null,
    "name": "batter_war_season",
@@ -3205,7 +3205,7 @@
     "/stats/war",
     "/stats/war-forecast"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "park_factors/build_war.py"
@@ -3232,7 +3232,7 @@
     "/players/:id/forecast",
     "/stats/forecast"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "forecast/build_wrc_forecast.py"
@@ -3262,7 +3262,7 @@
    "derived_from": [],
    "desc": "구단(프랜차이즈) 정체성 표로, 프랜차이즈 ID·현재 이름·첫 시즌·마지막 시즌을 담습니다.",
    "kind": "manual",
-   "manual_note": "구단 계보표입니다. migration/build_franchises.py 가 KBO 기록실 팀 드롭다운을 읽어 로컬 DB 에 한 번 만들었고, 정기 작업은 없습니다.",
+   "manual_note": "구단 계보표입니다. migration/build_franchises.py가 KBO 기록실 팀 드롭다운을 읽어 로컬 DB에 한 번 만들었고, 정기 작업은 없습니다.",
    "name": "franchises",
    "pages": [
     "pages/team-record.html"
@@ -3315,7 +3315,7 @@
    "derived_from": [],
    "desc": "퓨처스(2군) 팀 목록으로, 팀 코드·표기명·엠블럼 코드·디비전·팀 유형을 담습니다.",
    "kind": "manual",
-   "manual_note": "퓨처스 팀 목록입니다. data_collection/futures_schedule.py 의 시드값(INSERT OR REPLACE)으로 한 번 채웠고, 정기 작업은 없습니다.",
+   "manual_note": "퓨처스 팀 목록입니다. data_collection/futures_schedule.py의 시드값(INSERT OR REPLACE)으로 한 번 채웠고, 정기 작업은 없습니다.",
    "name": "futures_teams",
    "pages": [],
    "routes": [],
@@ -3349,7 +3349,7 @@
     "/wrc/seasons",
     "/wrc/top-changes"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/daily_games_to_d1.py"
@@ -3358,9 +3358,9 @@
   {
    "category": "세이버메트릭스 분석",
    "derived_from": [],
-   "desc": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). 선수 통계 '위치' 묶음이 GoodLOC% 와 위치 가치를 계산할 때 읽습니다.",
+   "desc": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). 선수 통계 '위치' 묶음이 GoodLOC%와 위치 가치를 계산할 때 읽습니다.",
    "kind": "manual",
-   "manual_note": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py 를 손으로 돌려 채우고, 예약 작업은 없습니다.",
+   "manual_note": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
    "name": "good_location_season",
    "pages": [
     "pages/player-stats.html"
@@ -3417,7 +3417,7 @@
     "/wrc/seasons",
     "/wrc/top-changes"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/csv_to_d1.py",
@@ -3459,7 +3459,7 @@
     "/stats/war-forecast",
     "/teams/:id"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/csv_to_d1.py",
@@ -3510,7 +3510,7 @@
    "name": "kbo_run_values_by_season",
    "pages": [],
    "routes": [],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "park_factors/build_re24_run_values.py"
@@ -3533,7 +3533,7 @@
     "pages/team-stats.html"
    ],
    "routes": [],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "park_factors/build_woba_weights.py"
@@ -3542,9 +3542,9 @@
   {
    "category": "선수·팀·구장 마스터",
    "derived_from": [],
-   "desc": "1982~2007 한국시리즈 우승 구단(시즌·팀 이름·비고)을 적은 표로, 2008년 이후는 games 에서 계산합니다.",
+   "desc": "1982~2007 한국시리즈 우승 구단(시즌·팀 이름·비고)을 적은 표로, 2008년 이후는 games에서 계산합니다.",
    "kind": "manual",
-   "manual_note": "한국시리즈 우승 기록입니다. data_collection/korean_series.py 에 적은 1982~2007 값을 한 번 넣었고, 정기 작업은 없습니다.",
+   "manual_note": "한국시리즈 우승 기록입니다. data_collection/korean_series.py에 적은 1982~2007 값을 한 번 넣었고, 정기 작업은 없습니다.",
    "name": "korean_series_champion",
    "pages": [
     "pages/team-record.html"
@@ -3624,7 +3624,7 @@
    "routes": [
     "/stats/pitch_arsenal"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/pitch_arsenal_season.py"
@@ -3646,7 +3646,7 @@
     "/players/:id/pitch_trend",
     "/players/:id/pitch_values"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/pitch_run_value.py"
@@ -3667,7 +3667,7 @@
    "routes": [
     "/players/:id/pitch_trend"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/pitch_run_value.py"
@@ -3701,7 +3701,7 @@
     "/players/:id/war-forecast",
     "/stats/war-forecast"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "forecast/build_war_forecast.py"
@@ -3719,7 +3719,7 @@
     "re24_matrix_by_season",
     "weighted_pf_by_batter_season"
    ],
-   "desc": "투수·시즌마다 FIP 로 잰 WAR 입니다(2008~). 선발과 구원을 따로 계산해 더합니다. 선수 통계 WAR 칸이 읽습니다.",
+   "desc": "투수·시즌마다 FIP로 잰 WAR입니다(2008~). 선발과 구원을 따로 계산해 더합니다. 선수 통계 WAR 칸이 읽습니다.",
    "kind": "derived",
    "manual_note": null,
    "name": "pitcher_war_season",
@@ -3734,7 +3734,7 @@
     "/stats/war",
     "/stats/war-forecast"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "park_factors/build_war.py"
@@ -3755,7 +3755,7 @@
    "routes": [
     "/stats/plate_discipline"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/pitch_run_value.py"
@@ -3791,7 +3791,7 @@
     "/wrc/seasons",
     "/wrc/top-changes"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/daily_pbp_to_d1.py"
@@ -3802,7 +3802,7 @@
    "derived_from": [],
    "desc": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 손으로 넣습니다. wRC+ 예측이 빈 시즌을 건너뛰는 데 쓰고, 데이터 탐색에서는 보이지 않습니다.",
    "kind": "manual",
-   "manual_note": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 scripts/military/entry.py 로 넣습니다. 입력 파일은 저장소에 올리지 않습니다.",
+   "manual_note": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 scripts/military/entry.py로 넣습니다. 입력 파일은 저장소에 올리지 않습니다.",
    "name": "player_military",
    "pages": [
     "pages/player-analytics.html",
@@ -3823,9 +3823,9 @@
   {
    "category": "선수·팀·구장 마스터",
    "derived_from": [],
-   "desc": "시즌이 끝난 뒤 팀을 옮긴 선수(FA·트레이드·보상선수·2차 드래프트·방출 뒤 계약·해외·은퇴)와 출처입니다. 기사·구단 발표를 사람이 확인해 옮겨 넣으며 자동 수집은 없습니다. 선수 검색·선수 분석이 개막 전 지금 소속을 새 팀으로 보이는 데 씁니다(players.team_id 는 그대로).",
+   "desc": "시즌이 끝난 뒤 팀을 옮긴 선수(FA·트레이드·보상선수·2차 드래프트·방출 뒤 계약·해외·은퇴)와 출처입니다. 기사·구단 발표를 사람이 확인해 옮겨 넣으며 자동 수집은 없습니다. 선수 검색·선수 분석이 개막 전 지금 소속을 새 팀으로 보이는 데 씁니다(players.team_id는 그대로).",
    "kind": "manual",
-   "manual_note": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 migration/mysql/player_moves.sql 로 넣었습니다. 새 이적이 발표되면 같은 방식으로 한 줄씩 더합니다.",
+   "manual_note": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 migration/mysql/player_moves.sql로 넣었습니다. 새 이적이 발표되면 같은 방식으로 한 줄씩 더합니다.",
    "name": "player_moves",
    "pages": [
     "index.html",
@@ -3844,9 +3844,9 @@
   {
    "category": "선수·팀·구장 마스터",
    "derived_from": [],
-   "desc": "선수 사진(선수 ID·형식·이미지 바이트·크기·sha256·받은 주소·받은 시각)을 담아 API 가 선수 ID 로 사진을 내줍니다. 네이버 스포츠 사진을 받아 둔 것이고, 빅쿼리에는 복사하지 않습니다.",
+   "desc": "선수 사진(선수 ID·형식·이미지 바이트·크기·sha256·받은 주소·받은 시각)을 담아 API가 선수 ID로 사진을 내줍니다. 네이버 스포츠 사진을 받아 둔 것이고, 빅쿼리에는 복사하지 않습니다.",
    "kind": "manual",
-   "manual_note": "선수 사진입니다. data_collection/naver_player_photos.py 를 손으로 돌려 네이버 스포츠 사진을 받아 둡니다(빠진 선수만, --refresh 면 바뀐 것만). 예약 작업은 없습니다(2026-12-18).",
+   "manual_note": "선수 사진입니다. data_collection/naver_player_photos.py를 손으로 돌려 네이버 스포츠 사진을 받아 둡니다(빠진 선수만, --refresh 면 바뀐 것만). 예약 작업은 없습니다(2026-12-18).",
    "name": "player_photos",
    "pages": [
     "pages/player-analytics.html"
@@ -3861,9 +3861,9 @@
   {
    "category": "공식 통계",
    "derived_from": [],
-   "desc": "국내 선수의 시즌 연봉(만원)입니다. players 의 연봉 칸에는 가장 최근 연봉만 있어 시즌마다 옮겨 둡니다. 팀 통계 '연봉 효율' 탭이 씁니다. 2026 시즌부터 있습니다.",
+   "desc": "국내 선수의 시즌 연봉(만원)입니다. players의 연봉 칸에는 가장 최근 연봉만 있어 시즌마다 옮겨 둡니다. 팀 통계 '연봉 효율' 탭이 씁니다. 2026 시즌부터 있습니다.",
    "kind": "manual",
-   "manual_note": "국내 선수의 시즌 연봉입니다. players 의 연봉을 시즌마다 한 번 migration/mysql/player_salary_season.sql 로 옮깁니다. 새 시즌 연봉을 받기 전에 지난 시즌이 들어 있는지 먼저 확인합니다.",
+   "manual_note": "국내 선수의 시즌 연봉입니다. players의 연봉을 시즌마다 한 번 migration/mysql/player_salary_season.sql로 옮깁니다. 새 시즌 연봉을 받기 전에 지난 시즌이 들어 있는지 먼저 확인합니다.",
    "name": "player_salary_season",
    "pages": [
     "pages/team-stats.html"
@@ -3915,7 +3915,7 @@
     "/stats/swing_take",
     "/stats/war-forecast"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/add_new_players.py",
@@ -3939,7 +3939,7 @@
     "pages/factor-stats.html"
    ],
    "routes": [],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "park_factors/build_re24_run_values.py"
@@ -3962,7 +3962,7 @@
    "routes": [
     "/stats/rolling"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/rolling_leaderboard.py"
@@ -3979,7 +3979,7 @@
    "name": "run_expectancy",
    "pages": [],
    "routes": [],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/pitch_run_value.py"
@@ -3990,7 +3990,7 @@
    "derived_from": [],
    "desc": "경쟁균형세(샐러리캡) 시즌별 상한액·하한액(만원)과 비고·출처입니다. KBO 보도자료의 숫자를 사람이 옮겨 넣으며 자동 수집은 없습니다. 2028년 하한은 발표 전이라 2027년의 105%로 계산한 값입니다(floor_estimated=1).",
    "kind": "manual",
-   "manual_note": "경쟁균형세 상한·하한입니다. KBO 보도자료(2023-12-20 bdSe=9920, 2024-12-18 bdSe=10338, 2025-12-18 bdSe=11791, 2026-12-15 bdSe=12273)의 숫자를 사람이 읽어 migration/mysql/salary_cap.sql 로 넣었고, 정기 작업은 없습니다.",
+   "manual_note": "경쟁균형세 상한·하한입니다. KBO 보도자료(2023-12-20 bdSe=9920, 2024-12-18 bdSe=10338, 2025-12-18 bdSe=11791, 2026-12-15 bdSe=12273)의 숫자를 사람이 읽어 migration/mysql/salary_cap.sql로 넣었고, 정기 작업은 없습니다.",
    "name": "salary_cap_season",
    "pages": [
     "pages/team-record.html",
@@ -4008,7 +4008,7 @@
    "derived_from": [],
    "desc": "KBO가 시즌마다 발표하는 구단별 연봉 상위 40명 합계(만원)입니다. 외국인·신인을 빼고 연봉, 옵션 실지급액, FA 계약금 연평균을 더한 값입니다. 보도자료의 숫자를 사람이 옮겨 넣습니다(2023~2026).",
    "kind": "manual",
-   "manual_note": "구단별 연봉 상위 40명 합계입니다. salary_cap_season 과 같은 KBO 보도자료 4건의 붙임 숫자를 사람이 옮겨 migration/mysql/salary_cap.sql 로 넣었습니다. 새 시즌 발표가 나오면 같은 방식으로 10줄을 더합니다.",
+   "manual_note": "구단별 연봉 상위 40명 합계입니다. salary_cap_season과 같은 KBO 보도자료 4건의 붙임 숫자를 사람이 옮겨 migration/mysql/salary_cap.sql로 넣었습니다. 새 시즌 발표가 나오면 같은 방식으로 10줄을 더합니다.",
    "name": "salary_cap_team",
    "pages": [
     "pages/team-record.html",
@@ -4038,7 +4038,7 @@
     "pages/team-stats.html"
    ],
    "routes": [],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "park_factors/compute_self_park_factors.py"
@@ -4049,7 +4049,7 @@
    "derived_from": [],
    "desc": "KBO 홈구장(경기장) 차원 테이블, 구장별 식별자·연고팀·운영 기간·임시구장 여부 메타데이터",
    "kind": "manual",
-   "manual_note": "구장 정보입니다. migration/restore_derived.py 가 한 번 복원해 채웠고, 정기 작업은 없습니다.",
+   "manual_note": "구장 정보입니다. migration/restore_derived.py가 한 번 복원해 채웠고, 정기 작업은 없습니다.",
    "name": "stadium_dim",
    "pages": [
     "pages/article.html"
@@ -4072,7 +4072,7 @@
    "derived_from": [],
    "desc": "Statiz 수집 KBO 구장별·시즌별 파크팩터(PF) 지표, 중립=1000 기준 득점 및 타구유형별 구장 영향도",
    "kind": "manual",
-   "manual_note": "STATIZ 파크팩터 참고값입니다. migration/restore_derived.py 가 다른 DB 에서 한 번 복원했고, 정기 작업은 없습니다.",
+   "manual_note": "STATIZ 파크팩터 참고값입니다. migration/restore_derived.py가 다른 DB에서 한 번 복원했고, 정기 작업은 없습니다.",
    "name": "statiz_park_factor",
    "pages": [],
    "routes": [],
@@ -4085,7 +4085,7 @@
    "derived_from": [],
    "desc": "Statiz(스탯티즈) 출처 KBO 시즌별 세이버메트릭스 상수(wOBA 가중치·wOBA 스케일·도루 득점가치·FIP 상수·득점/승리 환산계수) 룩업 테이블",
    "kind": "manual",
-   "manual_note": "STATIZ 연도별 상수 참고값입니다. migration/restore_derived.py 가 다른 DB 에서 한 번 복원했고, 정기 작업은 없습니다.",
+   "manual_note": "STATIZ 연도별 상수 참고값입니다. migration/restore_derived.py가 다른 DB에서 한 번 복원했고, 정기 작업은 없습니다.",
    "name": "statiz_yearly_constants",
    "pages": [],
    "routes": [],
@@ -4108,7 +4108,7 @@
    "routes": [
     "/stats/swing_take"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/swing_take.py"
@@ -4117,9 +4117,9 @@
   {
    "category": "선수·팀·구장 마스터",
    "derived_from": [],
-   "desc": "팀 로고 이미지(팀 코드·이름·리그·형식·출처·이미지 바이트)를 담아 API 가 팀 코드로 로고를 내줍니다.",
+   "desc": "팀 로고 이미지(팀 코드·이름·리그·형식·출처·이미지 바이트)를 담아 API가 팀 코드로 로고를 내줍니다.",
    "kind": "manual",
-   "manual_note": "팀 로고 이미지입니다. data_collection/team_logos.py 로 로컬 PNG 와 생성 배지를 한 번 넣었고, 정기 작업은 없습니다.",
+   "manual_note": "팀 로고 이미지입니다. data_collection/team_logos.py로 로컬 PNG와 생성 배지를 한 번 넣었고, 정기 작업은 없습니다.",
    "name": "team_logos",
    "pages": [],
    "routes": [
@@ -4147,7 +4147,7 @@
     "/standings",
     "/teams/:id"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/naver_team_ranks.py",
@@ -4157,9 +4157,9 @@
   {
    "category": "선수·팀·구장 마스터",
    "derived_from": [],
-   "desc": "시즌별 팀 표기명을 프랜차이즈 ID 에 잇는 표로, 옛 이름(OB·해태 등)으로 팀을 찾을 때 씁니다.",
+   "desc": "시즌별 팀 표기명을 프랜차이즈 ID에 잇는 표로, 옛 이름(OB·해태 등)으로 팀을 찾을 때 씁니다.",
    "kind": "collected",
-   "manual_note": "시즌별 팀 표기명입니다. 1982~2026 은 franchises 와 같이 migration/build_franchises.py 로 한 번 만들었습니다. 2027 부터는 daily 팀 순위(team_ranks.py --current)가 그 시즌 줄이 없을 때만 채웁니다.",
+   "manual_note": "시즌별 팀 표기명입니다. 1982~2026은 franchises와 같이 migration/build_franchises.py로 한 번 만들었습니다. 2027 부터는 daily 팀 순위(team_ranks.py --current)가 그 시즌 줄이 없을 때만 채웁니다.",
    "name": "team_seasons",
    "pages": [
     "pages/team-record.html"
@@ -4168,7 +4168,7 @@
     "/teams",
     "/teams/:id"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "data_collection/naver_team_ranks.py",
@@ -4180,7 +4180,7 @@
    "derived_from": [],
    "desc": "시즌별 팀-홈구장 매핑 기준표(파크팩터(PF) 산출용 팀·시즌·구장 대응표)",
    "kind": "manual",
-   "manual_note": "시즌별 홈구장입니다. 2026-06-05 백업 덤프에서 한 번 복원했습니다. park_factors/build_wrc_plus.py 가 올 시즌 행을 로컬에서 채우지만 MySQL 에는 올리지 않습니다.",
+   "manual_note": "시즌별 홈구장입니다. 2026-06-05 백업 덤프에서 한 번 복원했습니다. park_factors/build_wrc_plus.py가 올 시즌 행을 로컬에서 채우지만 MySQL에는 올리지 않습니다.",
    "name": "team_stadium_by_season",
    "pages": [
     "pages/player-analytics.html",
@@ -4200,7 +4200,7 @@
    "derived_from": [],
    "desc": "KBO 10개 구단 기본 정보(팀ID·명칭·연고지·홈구장) 마스터 테이블",
    "kind": "manual",
-   "manual_note": "현재 10팀 목록입니다. database/schema.sql 의 INSERT OR IGNORE 시드로 채웠고, 정기 작업은 없습니다.",
+   "manual_note": "현재 10팀 목록입니다. database/schema.sql의 INSERT OR IGNORE 시드로 채웠고, 정기 작업은 없습니다.",
    "name": "teams",
    "pages": [
     "pages/factor-stats.html",
@@ -4235,7 +4235,7 @@
    "name": "war_constants",
    "pages": [],
    "routes": [],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "park_factors/build_war.py"
@@ -4268,7 +4268,7 @@
     "/wrc/seasons",
     "/wrc/top-changes"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "park_factors/build_wrc_plus.py"
@@ -4312,7 +4312,7 @@
     "/wrc/seasons",
     "/wrc/top-changes"
    ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt 도 자동 수집을 허용하지 않아, 2026-12-13 에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
     "park_factors/build_wrc_plus.py"
