@@ -1714,7 +1714,7 @@ export async function depthChart(request, env) {
 
 - [ ] **Step 4: 계보 다시 만들기** `py scripts/build_lineage.py`
 
-- [ ] **Step 5: 통과 확인** `node --test test/depthchart.test.js test/forecast.test.js test/payvalue.test.js` 와 `py -m pytest -q tests/test_lineage.py`
+- [ ] **Step 5: 통과 확인** `node --test test/depthchart.test.js test/forecast.test.js test/payvalue.test.js` 와 `py -m pytest -q tests/test_lineage.py -k "not 등록된_GET_주소는"`(뺀 한 건은 새 주소를 부르는 화면이 있어야 통과합니다. Task 6 에서 모두 돌립니다)
 
 - [ ] **Step 6: 커밋** `feat: add depth chart API`
 
