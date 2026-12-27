@@ -233,3 +233,25 @@ def test_SQL_파일이_없으면_프록시를_열지_않습니다(tmp_path, offl
     with pytest.raises(FileNotFoundError):
         ap.main([str(tmp_path / "none.sql"), "--data", str(tmp_path)])
     assert offline == []
+
+
+def test_확인만_할_때_운영_표가_입력과_같은지_알립니다(tmp_path, capsys):
+    db = FakeDB()
+    sql = sql_for(db)
+    ap.apply(db, FILES, sql, False, tmp_path)
+    assert "운영 표가 입력과 다릅니다: roster_deals, roster_deal_items" in capsys.readouterr().out
+    ap.apply(db, FILES, sql, True, tmp_path)
+    capsys.readouterr()
+    ap.apply(db, FILES, sql, False, tmp_path)
+    assert "운영 표가 입력과 같습니다" in capsys.readouterr().out
+    db.con.execute("UPDATE roster_deal_items SET amount_manwon = 1 WHERE item_no = 2")
+    ap.apply(db, FILES, sql, False, tmp_path)
+    assert "운영 표가 입력과 다릅니다: roster_deal_items" in capsys.readouterr().out
+
+
+def test_결과를_모를_때는_같은지_알리는_줄을_보게_합니다(tmp_path, capsys):
+    db = Lost(commit=True)
+    with pytest.raises(ConnectionError):
+        ap.apply(db, FILES, sql_for(db), True, tmp_path)
+    out = capsys.readouterr().out
+    assert "운영 표가 입력과 같습니다" in out and "줄 수를" not in out

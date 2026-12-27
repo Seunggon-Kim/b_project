@@ -68,6 +68,9 @@ def apply(db, files, sql_text, write, backups=BSTATS / "backups"):
     before = read_tables(cur)
     print("\n".join("%s: %d줄 -> %d줄" % (t, len(before[t]), len(rows[t])) for t in entry.TABLES))
     if not write:
+        differ = [t for t, cols in entry.TABLES.items() if before[t] != [{c: r[c] for c in cols} for r in rows[t]]]
+        # COMMIT 의 답을 못 받았을 때 이 줄로 들어갔는지 가립니다.
+        print("운영 표가 입력과 다릅니다: %s" % ", ".join(differ) if differ else "운영 표가 입력과 같습니다(모든 칸)")
         print("\n확인만 했습니다. 넣으려면 --apply 를 붙입니다")
         return False
     backup = backups / ("draft_moves_before_%s.json" % dt.datetime.now().strftime("%Y%m%d_%H%M%S"))
@@ -95,7 +98,8 @@ def apply(db, files, sql_text, write, backups=BSTATS / "backups"):
         except BaseException:            # 되돌리기의 오류 대신 처음 오류를 냅니다
             undone = False
         print("되돌렸습니다. 바뀐 것이 없습니다" if undone else
-              "접속이 끊겨 결과를 알 수 없습니다. 같은 명령을 --apply 없이 다시 실행해 줄 수를 견줍니다")
+              "접속이 끊겨 결과를 알 수 없습니다. 같은 명령을 --apply 없이 다시 실행합니다. "
+              "'운영 표가 입력과 같습니다' 가 나오면 들어간 것입니다")
         raise
     print("넣었습니다")
     return True

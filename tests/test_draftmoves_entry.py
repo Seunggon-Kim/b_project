@@ -452,10 +452,10 @@ def test_확인하지_못한_지명과_순위가_겹치면_멈춥니다(picks, k
     ({"why": "까닭"}, "name"),
     ({"name": "미확인"}, "why"),
     (unsure(why="  "), "why"),
-    (unsure(school="가나고"), "모르는 칸"),
-    (unsure(team="SK"), "team"),
+    (unsure(school="가나고", overall=2), "모르는 칸"),
+    (unsure(team="SK", overall=2), "team"),
     (unsure(overall="2"), "overall"),
-    (unsure(player_id=999), "999"),
+    (unsure(player_id=999, overall=2), "999"),
 ])
 def test_확인하지_못한_지명의_잘못을_잡습니다(entry_, why):
     with pytest.raises(Bad, match="00.json.*%s" % why):
@@ -463,20 +463,24 @@ def test_확인하지_못한_지명의_잘못을_잡습니다(entry_, why):
 
 
 def test_확인하지_못한_지명의_번호는_이어짐_검사에서_빠집니다():
-    f = lambda **kw: draft(pick(1, "LG", "가"), unverified=[unsure(name="홍길동", team="KT", **kw)])  # noqa: E731
+    f = lambda **kw: draft(pick(1, "LG", "가"), unverified=[unsure(name="홍길동", team="KT", overall=2, **kw)])  # noqa: E731
     assert go(f(player_id=1))
     with pytest.raises(Bad, match="이어지지 않았습니다: 1 홍길동"):
         go(f())
 
 
+def second(overall, team, name, **kw):
+    return pick(overall, team, name, kind="2차", **kw)
+
+
 def test_확인표에_확인하지_못한_지명과_비운_순위를_적습니다():
     first = {"name": "미확인일차", "why": "기사가 없습니다", "team": "KT"}
-    f = draft(pick(1, "KT", "홍길동"), pick(4, "LG", "가"), skipped={"2": "구단이 넘김"},
+    f = draft(second(1, "KT", "홍길동"), second(4, "LG", "가"), year=2022, skipped={"2": "구단이 넘김"},
               unverified=[unsure(overall=3, team="NC"), first])
-    text = entry.render_table(go(f))
-    assert "2023 확인 못 한 지명: 3순위 NC 미확인 (기사가 하나뿐입니다)" in text
-    assert "2023 확인 못 한 지명: 1차 KT 미확인일차 (기사가 없습니다)" in text
-    assert "2023 비운 순위: 2순위 (구단이 넘김)" in text
+    text = entry.render_table(go(f, k=known(PEOPLE[1:5])))
+    assert "2022 확인 못 한 지명: 3순위 NC 미확인 (기사가 하나뿐입니다)" in text
+    assert "2022 확인 못 한 지명: 1차 KT 미확인일차 (기사가 없습니다)" in text
+    assert "2022 비운 순위: 2순위 (구단이 넘김)" in text
 
 
 def gaps(*deals):
@@ -500,7 +504,7 @@ def test_2차_드래프트에_양도금이_없으면_알립니다():
     w, = gaps(deal("2차드래프트", HONG))
     assert "2023-11-20 홍길동" in w and "양도금" in w
     assert gaps(deal("2차드래프트", HONG, {"money": "3억", "from": "LG", "to": "KT"})) == []
-    assert gaps(deal("2차드래프트", HONG, note="1라운드")) == []
+    assert gaps(deal("2차드래프트", HONG, note="1라운드, 양도금 없는 조건")) == []
 
 
 @pytest.mark.parametrize("key", ["school", "position"])
@@ -608,4 +612,133 @@ def test_내보낸_구단_알림에_이은_선수의_번호와_포지션과_지�
 ])
 def test_객체가_아닌_입력은_파일_이름을_알립니다(file):
     with pytest.raises(Bad, match="00.json"):
+        go(file)
+
+
+# ---- 입력 전 마지막 손질 ----
+
+STAR = {**HONG, "role": "FA", "money": "40억"}
+
+
+@pytest.mark.parametrize("note", ["1라운드", " 2라운드. ", "(3라운드)"])
+def test_2차_드래프트의_라운드만_적은_note_는_알림을_막지_않습니다(note):
+    w, = gaps(deal("2차드래프트", HONG, note=note))
+    assert "양도금" in w
+
+
+@pytest.mark.parametrize("note,warns", [
+    ("퓨처스 FA", ["보상금"]), (" 퓨처스 FA. ", ["보상금"]), ("퓨처스 FA, 보상금 없는 계약", []),
+    ("C등급이라 보상금만", []), (None, ["보상금", "보상선수"]),
+])
+def test_퓨처스_FA_는_보상선수를_찾지_않습니다(note, warns):
+    got = gaps(deal("FA", STAR, **({"note": note} if note else {})))
+    assert [x.split(": ")[1].split(" 줄")[0] for x in got] == warns
+
+
+TRADED = trade(HONG, {"pick": [2025, 2], "from": "LG", "to": "KT"})
+
+
+def later(**kw):
+    """2025 지명입니다. KT 1순위만 확인했고 2순위는 kw 로 적습니다."""
+    return draft(pick(1, "KT", "가"), year=2025, **kw)
+
+
+@pytest.mark.parametrize("kw", [
+    {"unverified": [unsure(overall=2, round=2, team="KT", **{"from": "LG"})]},
+    {"unverified": [unsure(overall=2, round=2, **{"from": "LG"})]},
+    {"skipped": {"2": {"why": "지명하지 않음", "round": 2, "team": "KT", "from": "LG"}}},
+    {"skipped": {"2": {"why": "지명하지 않음", "round": 2, "from": "LG"}}},
+])
+def test_거래한_지명권의_선수가_확인되지_않았거나_빈_순위면_비워_두고_알립니다(kw):
+    got = go(BASE, later(**kw), TRADED)
+    assert [i["pick_id"] for i in got["roster_deal_items"] if i["item"] == "지명권"] == [None]
+    assert [w for w in got["warnings"] if "2023-11-20" in w and "2025년 2라운드 LG 지명권" in w]
+
+
+@pytest.mark.parametrize("kw", [
+    {"unverified": [unsure(overall=2, round=3, team="KT", **{"from": "LG"})]},
+    {"unverified": [unsure(overall=2, team="KT", **{"from": "LG"})]},
+    {"skipped": {"2": "지명하지 않음"}},
+    {"skipped": {"2": {"why": "지명하지 않음", "round": 2, "team": "NC"}}},
+])
+def test_맞는_항목이_없으면_거래한_지명권은_멈춥니다(kw):
+    with pytest.raises(Bad, match="뽑은 선수가 없습니다"):
+        go(BASE, later(**kw), TRADED)
+
+
+@pytest.mark.parametrize("kw", [
+    {"unverified": [unsure(overall=2, round=2, team="NC", **{"from": "LG"})]},
+    {"skipped": {"2": {"why": "지명하지 않음", "round": 2, "team": "LG"}}},
+])
+def test_확인되지_않은_지명도_마지막_보유_구단이_써야_합니다(kw):
+    with pytest.raises(Bad, match="거래로는 KT 것인데"):
+        go(BASE, later(**kw), TRADED)
+
+
+@pytest.mark.parametrize("kw", [
+    {"unverified": [unsure(overall=2, round=1, team="KT")]},
+    {"skipped": {"2": {"why": "넘김", "round": 1, "team": "KT"}}},
+    {"skipped": {"2": {"why": "넘김", "round": 1, "team": "LG", "from": "KT"}}},
+])
+def test_확인되지_않은_지명도_라운드마다_한_장으로_셉니다(kw):
+    with pytest.raises(Bad, match="1라운드에 KT 의 지명권이 2장"):
+        go(later(**kw))
+
+
+@pytest.mark.parametrize("value,why", [
+    ({"round": 2}, "까닭"), ({"why": " "}, "까닭"), ({"why": "가", "overall": 2}, "모르는 칸"),
+    ({"why": "가", "round": "2"}, "round"), ({"why": "가", "team": "SK"}, "team"), ({"why": "가", "from": "SK"}, "from"),
+    ({"why": "가", "team": "KT", "from": "KT"}, "원래 구단"),
+])
+def test_객체로_적은_비운_순위의_잘못을_잡습니다(value, why):
+    with pytest.raises(Bad, match="00.json.*%s" % why):
+        go(later(skipped={"2": value}))
+
+
+@pytest.mark.parametrize("kw,why", [
+    ({"round": "2"}, "round"), ({"from": "SK"}, "from"), ({"team": "KT", "from": "KT"}, "원래 구단"),
+])
+def test_확인하지_못한_지명의_라운드와_원래_구단도_검사합니다(kw, why):
+    with pytest.raises(Bad, match="00.json.*%s" % why):
+        go(later(unverified=[unsure(overall=2, **kw)]))
+
+
+def test_확인하지_못한_지명의_번호는_이름과_맞아야_합니다():
+    f = lambda **kw: draft(pick(1, "LG", "가"), unverified=[unsure(overall=2, player_id=1, **kw)])  # noqa: E731
+    with pytest.raises(Bad, match="now_name"):
+        go(f())
+    assert go(f(name="홍옛이름", now_name="홍길동"))
+    with pytest.raises(Bad, match="빈칸"):
+        go(f(name="홍옛이름", now_name=" 홍길동"))
+
+
+def test_번호로_빼_주는_것은_같은_지명_연도뿐입니다():
+    other = draft(pick(1, "KT", "가"), year=2025, unverified=[unsure(name="홍길동", overall=2, player_id=1)])
+    with pytest.raises(Bad, match="이어지지 않았습니다: 1 홍길동"):
+        go(draft(pick(1, "LG", "나")), other)
+
+
+def test_확인하지_못한_번호가_입단한_지명에도_있으면_멈춥니다():
+    f = draft(pick(1, "KT", "홍길동"), unverified=[unsure(name="홍길동", overall=2, player_id=1)])
+    with pytest.raises(Bad, match="홍길동.*unverified"):
+        go(f)
+
+
+@pytest.mark.parametrize("year,extra", [(2023, {}), (2025, {"team": "KT"}), (2022, {"round": 2}), (2018, {"round": 1})])
+def test_확인하지_못한_지명에_순위가_꼭_필요한_때(year, extra):
+    one = draft(second(1, "KT", "가") if year < 2023 else pick(1, "KT", "가"), year=year, unverified=[unsure(**extra)])
+    with pytest.raises(Bad, match="00.json.*overall"):
+        go(one, k=known(PEOPLE[1:5]))
+
+
+@pytest.mark.parametrize("file,why", [
+    (dict(BASE, unverifed=[]), "unverifed"),
+    (dict(BASE, deals=[]), "deals"),
+    ({"deals": [deal("트레이드", HONG, KIM)], "unverified": []}, "unverified"),
+    ([BASE], "객체"),
+    ("지명", "객체"),
+    (None, "객체"),
+])
+def test_파일의_모르는_칸과_객체가_아닌_파일은_멈춥니다(file, why):
+    with pytest.raises(Bad, match="00.json.*%s" % why):
         go(file)

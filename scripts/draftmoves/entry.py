@@ -21,8 +21,17 @@ DB 에 붙지 않습니다. 입력은 scripts/draftmoves/data/*.json 전부이�
 
     기사 두 개로 확인하지 못한 지명은 picks 대신 unverified 에 적습니다. 표에 줄을 만들지 않고 확인표에만 나옵니다.
      "unverified": [{"name": "홍길동", "why": "기사가 하나뿐임", "overall": 57, "team": "KT", "player_id": 123}]
-    name 과 why 는 꼭 적습니다. 1차 지명은 overall 이 없습니다. overall 은 순위 검사에서 채운 것으로 보고,
-    picks, skipped, unverified 에 같은 순위가 겹치면 멈춥니다. player_id 를 적은 선수는 이어짐 검사에서 빠집니다.
+    name 과 why 는 꼭 적습니다. overall 은 2023년 지명부터 꼭 적습니다. 2018~2022 에서 overall 이 없으면 1차 지명이고,
+    round 를 적었으면 overall 도 적습니다. overall 은 순위 검사에서 채운 것으로 보고, picks, skipped, unverified 에
+    같은 순위가 겹치면 멈춥니다.
+    더 적을 수 있는 칸: round, from(거래한 지명권이면 원래 구단), now_name
+    player_id 는 picks 처럼 이름과 맞춰 봅니다. 그 선수는 같은 지명 연도의 이어짐 검사에서만 빠지며,
+    입단한 지명에도 있으면 멈춥니다.
+
+    skipped 의 값은 까닭 글이나 {"why": "까닭", "round": 2, "team": "KT", "from": "LG"} 입니다(why 만 필수).
+    round 와 구단(from, 없으면 team)을 적은 unverified, skipped 는 라운드마다 구단당 한 장인지 함께 셉니다.
+    거래한 지명권이 그런 항목과 맞으면 pick_id 를 비우고 알리며, team 을 적었으면 마지막 보유 구단과 견줍니다.
+    지명 파일과 이적 파일의 맨 바깥에 모르는 칸이 있으면 멈춥니다.
 
     2018~2022 지명에 1차 지명이 없는 구단이 있으면 알립니다. overall 없이 unverified 에 적었거나
      "no_first": {"KT": "까닭"} 에 적은 구단은 알리지 않습니다.
@@ -39,7 +48,9 @@ DB 에 붙지 않습니다. 입력은 scripts/draftmoves/data/*.json 전부이�
     FA 는 선수마다 role 을 "FA" 나 "보상선수" 로 적고, 계약 총액은 FA 선수 줄의 money 에(꼭 적습니다), 보상금은 role 이
     "보상금" 인 줄에 적습니다. 보상선수의 날짜와 출처가 다르면 그 줄에 announced 와 source 를 적습니다.
     FA 에 보상선수나 보상금 줄이 없거나 2차 드래프트에 양도금 줄이 없으면 알립니다. 그 거래의 note 에 까닭을
-    적으면 알리지 않습니다(예: "C등급이라 보상금만").
+    적으면 알리지 않습니다(예: "C등급이라 보상금만"). 다만 정해진 문구만 적은 것은 까닭으로 보지 않습니다.
+    퓨처스 FA 는 보상선수를 찾지 않고, 보상금은 퓨처스 FA 말고 다른 말이 있어야 알리지 않습니다.
+    2차 드래프트는 N라운드 말고 다른 말이 있어야 알리지 않습니다.
     note 에 쓰는 말은 정해져 있습니다. 퓨처스 FA 거래의 note 에는 퓨처스 FA 를, 2차 드래프트 거래의 note 에는
     N라운드(예: 1라운드)를 적습니다.
 """
@@ -75,7 +86,10 @@ PICK_KEYS = {"kind", "round", "overall", "team", "from", "name", "position", "sc
 DEAL_KEYS = {"kind", "season", "announced", "source", "note", "items"}
 ITEM_KEYS = {"player", "pick", "money", "from", "to", "owner", "role", "position", "player_id", "now_name", "no_player_id",
              "announced", "source"}
-UNSURE_KEYS = {"name", "why", "overall", "team", "player_id"}
+UNSURE_KEYS = {"name", "why", "overall", "round", "team", "from", "player_id", "now_name"}
+SKIP_KEYS = {"why", "round", "team", "from"}
+DRAFT_KEYS = {"draft", "held_on", "sources", "skipped", "picks", "unverified", "no_first"}
+DEAL_FILE_KEYS = {"deals"}
 LENGTHS = {"player_name": 32, "position": 16, "school": 64}   # 표의 VARCHAR 길이입니다
 
 
@@ -161,13 +175,40 @@ def unsure_row(f, e, players):
     for k in ("name", "why"):
         if not isinstance(e.get(k), str) or not e[k].strip():
             raise Bad("unverified 에는 %s 를 꼭 적습니다" % k)
-    trimmed(e, "name")
-    team = None if e.get("team") is None else need_in(e, "team", TEAMS)
+    trimmed(e, "name", "now_name")
     overall = None if e.get("overall") is None else need_int(e, "overall", 1, 130)
-    pid = e.get("player_id")
-    if pid is not None and pid not in players.by_id:
-        raise Bad("player_id 가 선수 표에 없는 번호입니다: %r" % (pid,))
-    return {"draft_year": f["draft"], "overall": overall, "team": team, "name": e["name"], "why": e["why"], "player_id": pid}
+    where = pick_place(e)
+    if overall is None and (f["draft"] >= OPEN_FROM or where["round"]):
+        raise Bad("overall 을 적습니다. overall 이 없는 것은 2022년까지의 1차 지명뿐입니다")
+    pid = None if e.get("player_id") is None else players.given(e, e["name"])
+    return dict(where, draft_year=f["draft"], overall=overall, name=e["name"], why=e["why"], player_id=pid)
+
+
+def pick_place(e):
+    """확인하지 못한 지명과 비운 순위에 적는 라운드, 뽑은 구단, 원래 구단입니다. 모두 없어도 됩니다."""
+    rnd = None if e.get("round") is None else need_int(e, "round", 1, 12)
+    team, frm = (None if e.get(k) is None else need_in(e, k, TEAMS) for k in ("team", "from"))
+    if frm and frm == team:
+        raise Bad("원래 구단이 뽑은 구단과 같습니다")
+    return {"round": rnd, "team": team, "from": frm}
+
+
+def skip_row(f, rank, value):
+    """비운 순위입니다. 값은 까닭 글이거나 객체입니다."""
+    if isinstance(value, dict):
+        only(value, SKIP_KEYS)
+        why, where = value.get("why"), pick_place(value)
+        if not isinstance(why, str) or not why.strip():
+            raise Bad("객체로 적을 때는 why 에 까닭을 적습니다")
+    else:
+        why, where = value, pick_place({})
+    return dict(where, draft_year=f["draft"], overall=int(rank), why=str(why or "").strip())
+
+
+def held_key(u):
+    """(연도, 라운드, 원래 구단)입니다. 라운드나 구단을 모르면 None 입니다."""
+    owner = u["from"] or u["team"]
+    return (u["draft_year"], u["round"], owner) if u["round"] and owner else None
 
 
 def no_first_clubs(f, rows, unsure):
@@ -180,35 +221,38 @@ def no_first_clubs(f, rows, unsure):
     return ["%d: 1차 지명이 없는 구단입니다. unverified 나 no_first 에 적습니다: %s" % (f["draft"], ", ".join(lost))] if lost else []
 
 
-def order_gaps(f, rows, unsure):
+def order_gaps(f, rows, unsure, skips):
     """한 해의 전체 순위와 라운드를 봅니다."""
     bad, year = [], f["draft"]
     first = collections.Counter(r["team_id"] for r in rows if r["kind"] == "1차")
     bad += ["%d 1차: %s 이 %d명입니다" % (year, t, n) for t, n in first.items() if n > 1]
     rest = sorted((r for r in rows if r["overall"]), key=lambda r: r["overall"])
-    skipped = {int(k): v for k, v in (f.get("skipped") or {}).items()}
-    bad += ["%d: %d순위를 비운 까닭이 없습니다" % (year, k) for k, v in skipped.items() if not str(v or "").strip()]
-    seen = collections.Counter([r["overall"] for r in rest] + list(skipped) + [u["overall"] for u in unsure if u["overall"]])
+    bad += ["%d: %d순위를 비운 까닭이 없습니다" % (year, s["overall"]) for s in skips if not s["why"]]
+    seen = collections.Counter([r["overall"] for r in rest + skips] + [u["overall"] for u in unsure if u["overall"]])
     bad += ["%d: %d순위가 %d번 나옵니다" % (year, k, n) for k, n in seen.items() if n > 1]
     missing = sorted(set(range(1, max(seen, default=0) + 1)) - set(seen))
     if missing:
         bad.append("%d: 빠진 순위가 있습니다: %s" % (year, missing))
     bad += ["%d: %d순위의 라운드가 앞 순위보다 작습니다" % (year, b["overall"])
             for a, b in zip(rest, rest[1:]) if b["round"] < a["round"]]
-    owners = collections.Counter((r["round"], r["from_team"] or r["team_id"]) for r in rest)
+    owners = collections.Counter([(r["round"], r["from_team"] or r["team_id"]) for r in rest]
+                                 + [held_key(u)[1:] for u in unsure + skips if held_key(u)])
     bad += ["%d: %d라운드에 %s 의 지명권이 %d장입니다. from 을 확인합니다" % (year, rnd, t, n)
             for (rnd, t), n in owners.items() if n > 1]
     return bad
 
 
-def all_linked(picks, players, unsure_ids):
+def all_linked(picks, players, unsure):
     """입력한 해의 지명 정보가 있는 선수는 모두 이어져야 하고, 한 선수는 한 번만 입단합니다."""
     years = {r["draft_year"] for r in picks}
     signed = collections.Counter(r["player_id"] for r in picks if r["player_id"] and r["signed"])
+    held = {(u["draft_year"], u["player_id"]) for u in unsure}
     lost = [p for i, p in players.by_id.items() if players.info[i] and players.info[i][0] in years and i not in signed
-            and i not in unsure_ids]
+            and (players.info[i][0], i) not in held]
     return (["선수 표에 지명 정보가 있는데 이어지지 않았습니다: %s %s %s" % (p["player_id"], p["name"], players.info[p["player_id"]])
              for p in lost]
+            + ["%s: unverified 에 적은 선수가 입단한 지명에도 있습니다" % players.by_id[i]["name"]
+               for i in sorted({i for _, i in held if i in signed})]
             + ["%s: 입단한 지명이 %d번입니다" % (players.by_id[i]["name"], n) for i, n in signed.items() if n > 1])
 
 
@@ -301,26 +345,37 @@ def shape(d, items):
         raise Bad("양도금과 보상은 선수를 데려간 구단이 보냅니다")
 
 
+def reason(note, fixed):
+    """note 에서 정해진 문구(fixed 정규식)를 뺀 뒤에도 남는 말이 있는지 봅니다. 빈칸과 문장 부호는 말이 아닙니다."""
+    return bool(re.sub(r"[\W_]+", "", re.sub(fixed, "", note or "")))
+
+
 def thin(deals):
-    """FA 의 보상 줄과 2차 드래프트의 양도금 줄이 빠졌으면 알립니다. note 가 있는 거래는 넘어갑니다."""
+    """FA 의 보상 줄과 2차 드래프트의 양도금 줄이 빠졌으면 알립니다. note 에 까닭이 있는 거래는 넘어갑니다."""
     out = []
     for d, items in deals:
-        if d["note"] or d["kind"] == "트레이드":
+        if d["kind"] == "트레이드":
             continue
         roles = {i["role"] for i in items}
         if d["kind"] == "FA":
-            lack = [w + " 줄" for w in ("보상금", "보상선수") if w not in roles]
+            if reason(d["note"], "퓨처스 FA"):
+                continue
+            want = ("보상금",) if "퓨처스 FA" in (d["note"] or "") else ("보상금", "보상선수")
+            lack = [w + " 줄" for w in want if w not in roles]
         else:
+            if reason(d["note"], r"\d+라운드"):
+                continue
             lack = [] if any(i["item"] == "돈" for i in items) else ["양도금 줄"]
         name = next(i["player_name"] for i in items if i["item"] == "선수" and i["role"] != "보상선수")
         out += ["%s %s: %s이 없습니다. 없는 것이 맞으면 note 에 까닭을 적습니다" % (d["announced"], name, x) for x in lack]
     return out
 
 
-def join_picks(deals, picks):
+def join_picks(deals, picks, held):
     """거래의 지명권과 그 지명권으로 뽑은 선수를 잇습니다. (걸린 글, 알릴 글)"""
     bad, warn, years = [], [], {r["draft_year"] for r in picks}
     by_owner = {(r["draft_year"], r["round"], r["from_team"] or r["team_id"]): r for r in picks if r["round"]}
+    gone = {held_key(u): u for u in held if held_key(u)}        # 확인하지 못했거나 비운 지명
     holder = {}
     for d, items in deals:
         for i in items:
@@ -332,13 +387,17 @@ def join_picks(deals, picks):
             holder[key] = i["to_team"]
             if key in by_owner:
                 i["pick_id"] = by_owner[key]["pick_id"]
+            elif key in gone:
+                warn.append("%s 거래: %d년 %d라운드 %s 지명권으로 뽑은 선수는 확인하지 못했거나 비운 순위라 잇지 않습니다"
+                            % ((d["announced"],) + key))
             elif key[0] in years:
                 bad.append("%s 거래: %d년 %d라운드 %s 지명권으로 뽑은 선수가 없습니다" % ((d["announced"],) + key))
     for key, team in holder.items():
-        if key in by_owner and by_owner[key]["team_id"] != team:
-            bad.append("%d년 %d라운드 %s 지명권: 거래로는 %s 것인데 %s 가 뽑았습니다" % (key + (team, by_owner[key]["team_id"])))
+        used = by_owner[key]["team_id"] if key in by_owner else gone.get(key, {}).get("team")
+        if used and used != team:
+            bad.append("%d년 %d라운드 %s 지명권: 거래로는 %s 것인데 %s 가 뽑았습니다" % (key + (team, used)))
     if any(d["kind"] == "트레이드" for d, _ in deals):
-        warn = ["%d년 %d라운드 %s 지명권을 %s 가 썼는데 거래가 없습니다" % (key + (r["team_id"],))
+        warn += ["%d년 %d라운드 %s 지명권을 %s 가 썼는데 거래가 없습니다" % (key + (r["team_id"],))
                 for key, r in sorted(by_owner.items()) if r["from_team"] and key not in holder]
     return bad, warn
 
@@ -415,9 +474,16 @@ def make_rows(files, known):
     """
     players, bad, warn, picks, deals = Players(known), [], [], [], []
     unsure, skips = [], []
-    years = collections.Counter(f["draft"] for f in files.values() if type(f.get("draft")) is int)
+    years = collections.Counter(f["draft"] for f in files.values() if isinstance(f, dict) and type(f.get("draft")) is int)
     bad += ["%s 지명 파일이 %d개입니다" % x for x in years.items() if x[1] > 1]
     for name, f in sorted(files.items()):
+        if not isinstance(f, dict):
+            bad.append("%s: 파일 전체가 객체({...})여야 합니다" % name)
+            continue
+        extra = set(f) - (DRAFT_KEYS if "draft" in f else DEAL_FILE_KEYS)
+        if extra:
+            bad.append("%s: 모르는 칸이 있습니다: %s" % (name, ", ".join(sorted(extra))))
+            continue
         if "draft" in f:
             skipped = f.get("skipped") or {}
             if type(f["draft"]) is not int:
@@ -451,9 +517,16 @@ def make_rows(files, known):
         if "draft" in f:
             picks += rows
             unsure += held
-            skips += [{"draft_year": f["draft"], "overall": int(k), "why": v} for k, v in (f.get("skipped") or {}).items()]
-            if len(rows) == len(one) and len(held) == len(other):  # 걸린 줄이 있으면 빠진 순위로 또 나오므로 건너뜁니다
-                bad += order_gaps(f, rows, held)
+            empty = []
+            for rank, value in skipped.items():
+                try:
+                    empty.append(skip_row(f, rank, value))
+                except (Bad, TypeError) as x:
+                    bad.append("%s: skipped %s: %s" % (name, rank, x))
+            skips += empty
+            # 걸린 줄이 있으면 빠진 순위로 또 나오므로 건너뜁니다
+            if len(rows) == len(one) and len(held) == len(other) and len(empty) == len(skipped):
+                bad += order_gaps(f, rows, held, empty)
                 warn += no_first_clubs(f, rows, held)
         else:
             deals += rows
@@ -466,8 +539,8 @@ def make_rows(files, known):
     said = collections.Counter((d["announced"], i["player_name"], i["from_team"], i["to_team"])
                                for d, items in deals for i in items if i["item"] == "선수")
     bad += ["같은 이적이 %d번 나옵니다: %s" % (n, " ".join(k)) for k, n in said.items() if n > 1]
-    pick_bad, pick_warn = join_picks(deals, picks)
-    bad += pick_bad + all_linked(picks, players, {u["player_id"] for u in unsure}) + same_as_moves(deals, known["moves"])
+    pick_bad, pick_warn = join_picks(deals, picks, unsure + skips)
+    bad += pick_bad + all_linked(picks, players, unsure) + same_as_moves(deals, known["moves"])
     if bad:
         raise Bad("\n".join(bad))
     for n, (d, items) in enumerate(deals, 1):
