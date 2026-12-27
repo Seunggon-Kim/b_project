@@ -1029,6 +1029,7 @@ CREATE TABLE `roster_deal_items` (
   `position` VARCHAR(16),
   `pick_year` SMALLINT,
   `pick_round` TINYINT,
+  `pick_owner` VARCHAR(8),
   `pick_id` INT,
   `amount_manwon` INT,
   `announced` DATE,

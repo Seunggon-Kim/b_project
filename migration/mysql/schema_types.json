@@ -3115,6 +3115,10 @@
     "int"
    ],
    [
+    "pick_owner",
+    "text"
+   ],
+   [
     "pick_id",
     "int"
    ],

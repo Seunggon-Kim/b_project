@@ -75,6 +75,7 @@ def apply(db, files, sql_text, write, backups=BSTATS / "backups"):
     print("\n백업", backup.name)
     db.rollback()  # 읽느라 열린 트랜잭션을 닫고 새로 시작합니다
     db.begin()
+    committing = False
     try:
         for sql, want in entry.statements(rows):
             n = cur.execute(sql)
@@ -85,10 +86,16 @@ def apply(db, files, sql_text, write, backups=BSTATS / "backups"):
             if after[t] != [{c: r[c] for c in cols} for r in rows[t]]:
                 raise RuntimeError("넣은 뒤 다시 읽은 %s 의 값이 입력과 다릅니다" % t)
         refresh_counts(cur)
+        committing = True
         db.commit()
     except BaseException:
-        db.rollback()
-        print("되돌렸습니다. 바뀐 것이 없습니다")
+        undone = not committing          # COMMIT 의 답을 못 받으면 들어갔는지 알 수 없습니다
+        try:
+            db.rollback()
+        except BaseException:            # 되돌리기의 오류 대신 처음 오류를 냅니다
+            undone = False
+        print("되돌렸습니다. 바뀐 것이 없습니다" if undone else
+              "접속이 끊겨 결과를 알 수 없습니다. 같은 명령을 --apply 없이 다시 실행해 줄 수를 견줍니다")
         raise
     print("넣었습니다")
     return True
@@ -103,6 +110,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.snapshot == bool(a.sql):
         ap.error("--snapshot 과 SQL 파일 가운데 하나만 적습니다")
+    if a.sql:                            # 입력이 잘못됐으면 접속하기 전에 멈춥니다
+        try:
+            files = entry.load(a.data)
+        except Bad as e:
+            raise SystemExit("멈춤. %s" % e)
+        sql_text = a.sql.read_text(encoding="utf-8")
     with proxy():
         db = connect()
         try:
@@ -111,7 +124,7 @@ def main(argv=None):
                 write_text(entry.HOME / "known.json", json.dumps(known, ensure_ascii=False))
                 print("선수 %d명, 팀별 WAR %d줄, 이적 %d줄" % tuple(len(known[k]) for k in ("players", "war", "moves")))
             else:
-                apply(db, entry.load(a.data), a.sql.read_text(encoding="utf-8"), a.apply)
+                apply(db, files, sql_text, a.apply)
         finally:
             db.close()
     return 0

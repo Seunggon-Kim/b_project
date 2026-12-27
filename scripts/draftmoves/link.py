@@ -30,6 +30,11 @@ def school(text):
     return text.replace("고등학교", "고").replace("대학교", "대")
 
 
+def entry_digits(year):
+    """입단 연도가 year 인 선수 번호의 앞 두 자리입니다. 2018, 2019 는 6, 2020 부터는 5 뒤에 연도 끝자리가 옵니다."""
+    return ("6" if year < 2020 else "5") + str(year % 10)
+
+
 class Players:
     def __init__(self, known):
         self.by_id = {p["player_id"]: p for p in known["players"]}
@@ -90,8 +95,8 @@ class Players:
                 continue
             if p["name"] == name:                                     # 육성선수, 자유선발처럼 지명이 아닌 글
                 hit = p.get("draft_year") and not self.info[i]
-            else:                                                     # 이름을 바꿨을 수 있음. 번호 둘째 자리는 입단 연도 끝자리
-                hit = not p.get("draft_year") and len(str(i)) == 5 and str(i)[1] == str(year % 10)
+            else:                                                     # 이름을 바꿨을 수 있음
+                hit = not p.get("draft_year") and len(str(i)) == 5 and str(i)[:2] == entry_digits(year)
             if hit:
                 found.append("%s %s %s" % (i, p["name"], p["school"]))
         if found:
