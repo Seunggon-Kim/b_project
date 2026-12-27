@@ -742,3 +742,53 @@ def test_확인하지_못한_지명에_순위가_꼭_필요한_때(year, extra):
 def test_파일의_모르는_칸과_객체가_아닌_파일은_멈춥니다(file, why):
     with pytest.raises(Bad, match="00.json.*%s" % why):
         go(file)
+
+
+@pytest.mark.parametrize("kw,rank", [
+    ({"unverified": [unsure(overall=2, round=1)], "picks": [pick(1, "KT", "가", round=2)]}, 2),
+    ({"skipped": {"2": {"why": "넘김", "round": 1}}, "picks": [pick(1, "KT", "가", round=2)]}, 2),
+    ({"unverified": [unsure(overall=2, round=3)], "picks": [pick(1, "KT", "가"), pick(3, "LG", "나", round=2)]}, 3),
+    ({"skipped": {"2": {"why": "넘김", "round": 3}}, "unverified": [unsure(overall=3, round=2)],
+      "picks": [pick(1, "KT", "가")]}, 3),
+    ({"skipped": {"2": "넘김"}, "picks": [pick(1, "KT", "가", round=2), pick(3, "LG", "나")]}, 3),
+])
+def test_확인하지_못한_지명과_비운_순위의_라운드_순서도_봅니다(kw, rank):
+    with pytest.raises(Bad, match="%d순위의 라운드가 앞 순위보다 작습니다" % rank):
+        go(dict(draft(year=2025), **kw))
+
+
+def moved_without_deal(*files):
+    return [w for w in go(BASE, *files, trade(HONG, KIM))["warnings"] if "지명권" in w]
+
+
+@pytest.mark.parametrize("kw,said", [
+    ({"unverified": [unsure(overall=2, round=2, team="KT", **{"from": "LG"})]},
+     "2025년 2라운드 LG 지명권을 KT 가 썼는데 거래가 없습니다"),
+    ({"skipped": {"2": {"why": "넘김", "round": 2, "team": "KT", "from": "LG"}}},
+     "2025년 2라운드 LG 지명권을 KT 가 썼는데 거래가 없습니다"),
+    ({"unverified": [unsure(overall=2, round=2, **{"from": "LG"})]},
+     "2025년 2라운드 LG 지명권이 넘어갔다고 적었는데 거래가 없습니다"),
+    ({"skipped": {"2": {"why": "넘김", "round": 2, "from": "LG"}}},
+     "2025년 2라운드 LG 지명권이 넘어갔다고 적었는데 거래가 없습니다"),
+    ({"unverified": [unsure(overall=2, team="KT", **{"from": "LG"})]},
+     "2025년 2순위: LG 지명권이라고 적었는데 round 가 없어 거래와 맞춰 보지 못합니다"),
+    ({"skipped": {"2": {"why": "넘김", "from": "LG"}}},
+     "2025년 2순위: LG 지명권이라고 적었는데 round 가 없어 거래와 맞춰 보지 못합니다"),
+])
+def test_거래가_없는_확인되지_않은_지명권을_알립니다(kw, said):
+    assert moved_without_deal(later(**kw)) == [said]
+    assert not [w for w in go(BASE, later(**kw))["warnings"] if "지명권" in w]      # 거래를 넣기 전에는 알리지 않습니다
+
+
+def test_거래가_없는_지명권_알림은_지명권_순서로_냅니다():
+    f = draft(pick(1, "KT", "가"), pick(3, "NC", "나", round=3, **{"from": "SSG"}), year=2025,
+              skipped={"4": {"why": "넘김", "round": 4, "from": "KT"}},
+              unverified=[unsure(overall=2, round=2, team="KT", **{"from": "LG"})])
+    assert [w.split()[1] for w in moved_without_deal(f)] == ["2라운드", "3라운드", "4라운드"]
+
+
+@pytest.mark.parametrize("year", [2018, 2022])
+def test_원래_구단을_적은_확인하지_못한_지명에는_순위가_필요합니다(year):
+    one = draft(second(1, "KT", "가"), year=year, unverified=[unsure(team="KT", **{"from": "LG"})])
+    with pytest.raises(Bad, match="00.json.*1차 지명에는 원래 구단이 없습니다.*overall"):
+        go(one, k=known(PEOPLE[1:5]))

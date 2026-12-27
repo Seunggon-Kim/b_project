@@ -22,15 +22,18 @@ DB 에 붙지 않습니다. 입력은 scripts/draftmoves/data/*.json 전부이�
     기사 두 개로 확인하지 못한 지명은 picks 대신 unverified 에 적습니다. 표에 줄을 만들지 않고 확인표에만 나옵니다.
      "unverified": [{"name": "홍길동", "why": "기사가 하나뿐임", "overall": 57, "team": "KT", "player_id": 123}]
     name 과 why 는 꼭 적습니다. overall 은 2023년 지명부터 꼭 적습니다. 2018~2022 에서 overall 이 없으면 1차 지명이고,
-    round 를 적었으면 overall 도 적습니다. overall 은 순위 검사에서 채운 것으로 보고, picks, skipped, unverified 에
-    같은 순위가 겹치면 멈춥니다.
+    round 를 적었으면 overall 도 적습니다. 1차 지명에는 원래 구단이 없으므로 from 을 적었으면 overall 도 적습니다.
+    overall 은 순위 검사에서 채운 것으로 보고, picks, skipped, unverified 에 같은 순위가 겹치면 멈춥니다.
     더 적을 수 있는 칸: round, from(거래한 지명권이면 원래 구단), now_name
     player_id 는 picks 처럼 이름과 맞춰 봅니다. 그 선수는 같은 지명 연도의 이어짐 검사에서만 빠지며,
     입단한 지명에도 있으면 멈춥니다.
 
     skipped 의 값은 까닭 글이나 {"why": "까닭", "round": 2, "team": "KT", "from": "LG"} 입니다(why 만 필수).
+    전체 순위가 커질 때 라운드가 작아지면 안 됩니다. picks, unverified, skipped 를 함께 보며 round 가 없는 항목은 빼고 견줍니다.
     round 와 구단(from, 없으면 team)을 적은 unverified, skipped 는 라운드마다 구단당 한 장인지 함께 셉니다.
     거래한 지명권이 그런 항목과 맞으면 pick_id 를 비우고 알리며, team 을 적었으면 마지막 보유 구단과 견줍니다.
+    트레이드를 적었는데 from 을 적은 지명(unverified, skipped 포함)의 지명권을 옮긴 거래가 없으면 알립니다.
+    unverified, skipped 에 from 은 있고 round 가 없으면 거래와 맞춰 보지 못한다고 알립니다.
     지명 파일과 이적 파일의 맨 바깥에 모르는 칸이 있으면 멈춥니다.
 
     2018~2022 지명에 1차 지명이 없는 구단이 있으면 알립니다. overall 없이 unverified 에 적었거나
@@ -180,6 +183,8 @@ def unsure_row(f, e, players):
     where = pick_place(e)
     if overall is None and (f["draft"] >= OPEN_FROM or where["round"]):
         raise Bad("overall 을 적습니다. overall 이 없는 것은 2022년까지의 1차 지명뿐입니다")
+    if overall is None and where["from"]:
+        raise Bad("1차 지명에는 원래 구단이 없습니다. 거래한 지명권이면 overall 을 적고, 1차 지명이면 from 을 지웁니다")
     pid = None if e.get("player_id") is None else players.given(e, e["name"])
     return dict(where, draft_year=f["draft"], overall=overall, name=e["name"], why=e["why"], player_id=pid)
 
@@ -233,8 +238,8 @@ def order_gaps(f, rows, unsure, skips):
     missing = sorted(set(range(1, max(seen, default=0) + 1)) - set(seen))
     if missing:
         bad.append("%d: 빠진 순위가 있습니다: %s" % (year, missing))
-    bad += ["%d: %d순위의 라운드가 앞 순위보다 작습니다" % (year, b["overall"])
-            for a, b in zip(rest, rest[1:]) if b["round"] < a["round"]]
+    ranked = sorted((r["overall"], r["round"]) for r in rest + unsure + skips if r["overall"] and r["round"])
+    bad += ["%d: %d순위의 라운드가 앞 순위보다 작습니다" % (year, b[0]) for a, b in zip(ranked, ranked[1:]) if b[1] < a[1]]
     owners = collections.Counter([(r["round"], r["from_team"] or r["team_id"]) for r in rest]
                                  + [held_key(u)[1:] for u in unsure + skips if held_key(u)])
     bad += ["%d: %d라운드에 %s 의 지명권이 %d장입니다. from 을 확인합니다" % (year, rnd, t, n)
@@ -397,8 +402,14 @@ def join_picks(deals, picks, held):
         if used and used != team:
             bad.append("%d년 %d라운드 %s 지명권: 거래로는 %s 것인데 %s 가 뽑았습니다" % (key + (team, used)))
     if any(d["kind"] == "트레이드" for d, _ in deals):
-        warn += ["%d년 %d라운드 %s 지명권을 %s 가 썼는데 거래가 없습니다" % (key + (r["team_id"],))
-                for key, r in sorted(by_owner.items()) if r["from_team"] and key not in holder]
+        moved = {key: r["team_id"] for key, r in by_owner.items() if r["from_team"]}
+        moved.update({key: u["team"] for key, u in gone.items() if u["from"]})
+        warn += [("%d년 %d라운드 %s 지명권을 %s 가 썼는데 거래가 없습니다" % (key + (team,))) if team
+                 else "%d년 %d라운드 %s 지명권이 넘어갔다고 적었는데 거래가 없습니다" % key
+                 for key, team in sorted(moved.items()) if key not in holder]
+        # 라운드가 없으면 어느 지명권인지 알 수 없습니다
+        warn += ["%d년 %d순위: %s 지명권이라고 적었는데 round 가 없어 거래와 맞춰 보지 못합니다" % x
+                 for x in sorted((u["draft_year"], u["overall"], u["from"]) for u in held if u["from"] and not u["round"])]
     return bad, warn
 
 
