@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""수비 제외 WAR 표 세 개를 만듭니다(batter_war_season, pitcher_war_season, war_constants).
+"""수비 제외 WAR 표를 만듭니다(batter_war_season, pitcher_war_season, war_constants, player_war_team_season).
 
 주간 작업에서 RE24 다음에 돕니다. 앞 단계가 만든 wOBA 가중치·타자 구장 보정·RE24 를
 읽고, 역할·수비 이닝·승리 확률은 play_by_play 에서 셉니다.
@@ -22,6 +22,7 @@ for _p in (HERE, HERE.parent / "data_collection"):
         sys.path.insert(0, str(_p))
 
 import fip_park_factor as fpf  # noqa: E402
+import team_war as tw  # noqa: E402
 import war_formula as wf  # noqa: E402
 import win_expectancy as we  # noqa: E402
 from kbo_season import last_season  # noqa: E402
@@ -60,6 +61,9 @@ DDL = (
         season INTEGER NOT NULL PRIMARY KEY, games INTEGER NOT NULL, rpw REAL NOT NULL,
         lg_ra9 REAL NOT NULL, fip_const REAL NOT NULL, run_cs REAL NOT NULL, run_gdp REAL NOT NULL,
         bat_wins REAL NOT NULL, pit_wins REAL NOT NULL, pit_corr REAL NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS player_war_team_season (
+        season INTEGER NOT NULL, player_id INTEGER NOT NULL, team_id TEXT NOT NULL, war REAL NOT NULL,
+        PRIMARY KEY (season, player_id, team_id))""",
 )
 
 
@@ -117,6 +121,7 @@ class Season:
         self.batting = collections.defaultdict(collections.Counter)      # 타자 → {pa, dh, ibb, gdp}
         self.roles = collections.defaultdict(dict)              # 투수 → {역할: [아웃, HR, BB+HBP, K, 경기]}
         self.faced = collections.defaultdict(collections.Counter)        # 투수 → {소속 팀 코드: 상대 타석}
+        self.batted = collections.defaultdict(collections.Counter)       # 타자 → {소속 팀 코드: 타석}
 
 
 def read_plates(con, season):
@@ -175,6 +180,7 @@ def tally(s):
                 b["ibb"] += p.result in INTENTIONAL
                 b["gdp"] += p.result == DOUBLE_PLAY
                 s.faced[p.pitcher][home if top else away] += 1
+                s.batted[p.batter][away if top else home] += 1
                 order[game, top].setdefault(p.batter, 0)
                 order[game, top][p.batter] += 1
     # 지명타자: 그 경기 첫 아홉 타자 가운데 수비에 한 번도 나오지 않은 타자입니다.
@@ -267,6 +273,9 @@ SELECT fg_wBB bb, fg_wHBP hbp, fg_w1B b1, fg_w2B d2, fg_w3B d3, fg_wHR hr, wOBA_
 # 리그 득점은 타석이 없는 대주자의 득점까지 셉니다. 투수 실점의 합과 같습니다.
 RUNS_SQL = "SELECT SUM(run) FROM kbo_official_batter_stats WHERE season = ?"
 
+# 문자중계에 타석이 없는 선수의 소속입니다.
+TEAM_SQL = "SELECT player_id, player_team FROM kbo_official_%s_stats WHERE season = ?"
+
 GAMES_SQL = """
 SELECT COUNT(*) FROM games
  WHERE season = ? AND game_type = '정규시즌' AND game_id NOT LIKE '6666%' AND home_score IS NOT NULL"""
@@ -324,6 +333,10 @@ def build_season(con, season, s, extra, parks):
         "runs": runs, "outs": outs, "games": games, "const": lg_fip["const"]})
     const = dict(c1, **c2)
     const.update(games=games, fip_const=lg_fip["const"], run_gdp=extra["run_gdp"])
+    for rows, kind, seen in ((bat, "batter", s.batted), (pit, "pitcher", s.faced)):
+        team = dict(con.execute(TEAM_SQL % kind, (season,)).fetchall())
+        for r in rows:
+            r["teams"] = tw.shares(seen.get(r["id"]), team.get(r["id"]))
     return bat, pit, const
 
 
@@ -341,7 +354,7 @@ def check(season, bat, pit, const, position_outs):
         bad.append("%d: 자리별 수비 아웃이 어긋납니다 %s" % (season, outs))
     if not abs(const["pit_corr"]) <= MAX_PIT_CORR:
         bad.append("%d: 투수 합계 보정이 이닝당 %.5f 입니다" % (season, const["pit_corr"]))
-    return bad
+    return bad + tw.check(season, tw.rows(season, bat, pit), bat, pit)
 
 
 def compute(con, seasons):
@@ -387,12 +400,13 @@ def table_rows(result):
     bat = [row(BAT_COLS, y, r) for y, (b, _, _) in sorted(result.items()) for r in b]
     pit = [row(PIT_COLS, y, r) for y, (_, p, _) in sorted(result.items()) for r in p]
     const = [row(CONST_COLS, y, c) for y, (_, _, c) in sorted(result.items())]
-    return bat, pit, const
+    team = [t for y, (b, p, _) in sorted(result.items()) for t in tw.rows(y, b, p)]
+    return bat, pit, const, team
 
 
 def write(con, result):
-    """세 표를 한 트랜잭션에서 바꿉니다."""
-    bat, pit, const = table_rows(result)
+    """네 표를 한 트랜잭션에서 바꿉니다."""
+    bat, pit, const, team = table_rows(result)
     ins = lambda cols: "(%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols)))  # noqa: E731
     con.commit()
     con.isolation_level = None
@@ -403,14 +417,16 @@ def write(con, result):
         con.execute("DELETE FROM batter_war_season")
         con.execute("DELETE FROM pitcher_war_season")
         con.execute("DELETE FROM war_constants")
+        con.execute("DELETE FROM player_war_team_season")
         con.executemany("INSERT INTO batter_war_season " + ins(BAT_COLS), bat)
         con.executemany("INSERT INTO pitcher_war_season " + ins(PIT_COLS), pit)
         con.executemany("INSERT INTO war_constants " + ins(CONST_COLS), const)
+        con.executemany("INSERT INTO player_war_team_season " + ins(tw.COLS), team)
         con.execute("COMMIT")
     except Exception:
         con.execute("ROLLBACK")
         raise
-    return len(bat), len(pit), len(const)
+    return len(bat), len(pit), len(const), len(team)
 
 
 def main(argv):
@@ -430,7 +446,7 @@ def main(argv):
         if "--write" not in argv:
             print("\n[DRY RUN] 반영하지 않았습니다. --write 를 주십시오.")
             return 0
-        print("\n반영 완료: 타자 %d줄, 투수 %d줄, 상수 %d줄" % write(con, result))
+        print("\n반영 완료: 타자 %d줄, 투수 %d줄, 상수 %d줄, 팀별 %d줄" % write(con, result))
         return 0
     finally:
         con.close()

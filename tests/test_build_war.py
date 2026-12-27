@@ -71,6 +71,7 @@ def test_두_번째_투수부터_구원입니다():
     assert s.roles[12]["rp"] == [2, 0, 1, 0, 1]
     assert s.batting[2]["ibb"] == 1 and s.batting[3]["gdp"] == 1
     assert s.faced[12] == {"LG": 2}                          # 투수의 소속 팀으로 셉니다
+    assert s.batted[2] == {"KT": 1}                          # 초에는 원정이 공격합니다
 
 
 def test_병살_값은_다른_아웃과의_차이입니다():
@@ -127,8 +128,10 @@ CONST = {"games": 720, "rpw": 10.0, "lg_ra9": 5.0, "fip_const": 4.0, "run_cs": -
 
 
 def result(bat_war=1.0, **const):
-    bat = [dict(id=1, pa=100, bat=1.23456, sb_runs=0.0, gdp_runs=0.0, pos=0.0, lg=0.0, rep=0.0, pf=1.0, war=bat_war)]
-    pit = [dict(id=2, ip_sp=10.0, ip_rp=0.0, fipr9=4.0, pf=1.0, gmli=None, war_sp=1.0, war_rp=0.0, war=1.0)]
+    bat = [dict(id=1, pa=100, bat=1.23456, sb_runs=0.0, gdp_runs=0.0, pos=0.0, lg=0.0, rep=0.0, pf=1.0, war=bat_war,
+                teams={"LG": 0.75, "KT": 0.25})]
+    pit = [dict(id=2, ip_sp=10.0, ip_rp=0.0, fipr9=4.0, pf=1.0, gmli=None, war_sp=1.0, war_rp=0.0, war=1.0,
+                teams={"LG": 1.0})]
     return bat, pit, dict(CONST, **const)
 
 
@@ -142,6 +145,8 @@ def test_검사는_어긋난_것을_모두_글로_돌려줍니다():
     assert "보정" in bw.check(2026, *result(pit_corr=0.004), EVEN)[0]
     assert "보정" in bw.check(2026, *result(pit_corr=float("nan")), EVEN)[0]
     assert "줄이 없습니다" in bw.check(2026, [], [], CONST, EVEN)[0]
+    bat, pit, const = result()
+    assert "팀별 WAR" in bw.check(2026, [dict(bat[0], teams={})], pit, const, EVEN)[0]
 
 
 @pytest.fixture
@@ -158,6 +163,7 @@ def seasons(path):
     con = sqlite3.connect(str(path))
     got = [[r[0] for r in con.execute("SELECT season FROM %s" % t)]
            for t in ("batter_war_season", "pitcher_war_season", "war_constants")]
+    got.append([r[0] for r in con.execute("SELECT DISTINCT season FROM player_war_team_season")])
     con.close()
     return got
 
@@ -165,23 +171,25 @@ def seasons(path):
 def test_검사에_걸리면_표를_바꾸지_않습니다(db, monkeypatch):
     monkeypatch.setattr(bw, "compute", lambda con, years: ({2026: result()}, ["2026: 어긋남"]))
     assert bw.main(["--write"]) == 1
-    assert seasons(db) == [[2025]] * 3
+    assert seasons(db) == [[2025]] * 4
 
 
 def test_만들어진_시즌이_없으면_표를_비우지_않습니다(db, monkeypatch):
     monkeypatch.setattr(bw, "compute", lambda con, years: ({}, []))
     assert bw.main(["--write"]) == 1
-    assert seasons(db) == [[2025]] * 3
+    assert seasons(db) == [[2025]] * 4
 
 
-def test_미리보기는_쓰지_않고_write_는_세_표를_함께_바꿉니다(db, monkeypatch):
+def test_미리보기는_쓰지_않고_write_는_네_표를_함께_바꿉니다(db, monkeypatch):
     monkeypatch.setattr(bw, "compute", lambda con, years: ({2026: result()}, []))
     assert bw.main([]) == 0
-    assert seasons(db) == [[2025]] * 3
+    assert seasons(db) == [[2025]] * 4
     assert bw.main(["--write"]) == 0
-    assert seasons(db) == [[2026]] * 3
+    assert seasons(db) == [[2026]] * 4
     con = sqlite3.connect(str(db))
     assert con.execute("SELECT bat, war FROM batter_war_season").fetchone() == (1.235, 1.0)
+    assert con.execute("SELECT * FROM player_war_team_season ORDER BY player_id, team_id").fetchall() == [
+        (2026, 1, "KT", 0.25), (2026, 1, "LG", 0.75), (2026, 2, "LG", 1.0)]
     con.close()
 
 
@@ -191,4 +199,4 @@ def test_쓰다가_실패하면_모두_되돌립니다(db):
     with pytest.raises(sqlite3.IntegrityError):
         bw.write(con, {2026: (bat + bat, pit, const)})       # 같은 선수가 두 번입니다
     con.close()
-    assert seasons(db) == [[2025]] * 3
+    assert seasons(db) == [[2025]] * 4
