@@ -13,21 +13,26 @@ DB 에 붙지 않습니다. 입력은 scripts/draftmoves/data/*.json 전부이�
      "skipped": {"57": "구단이 넘긴 까닭"},
      "picks": [{"kind": "전면", "round": 1, "overall": 1, "team": "한화", "name": "홍길동", "position": "투수",
                 "school": "가나고", "source": "a", "check": "b"}]}
+    source 와 check 는 주소가 서로 다른 기사여야 합니다. 이름 앞뒤에는 빈칸을 두지 않습니다.
     더 적을 수 있는 칸: from(넘겨받은 지명권의 원래 구단), signed(false 면 입단하지 않음), player_id, now_name,
     no_player_id, held_on, note
 
 이적 파일
+    season 은 announced 의 달로 정해집니다. 10~12월 발표는 다음 해, 1~9월 발표는 그해입니다.
     {"deals": [{"kind": "트레이드", "season": 2024, "announced": "2023-11-20", "source": {...}, "note": "...",
                 "items": [{"player": "홍길동", "from": "KT", "to": "LG"},
                           {"pick": [2025, 3], "from": "LG", "to": "KT"},
                           {"money": "1억", "from": "LG", "to": "KT"}]}]}
+    선수 표에 없는 선수는 no_player_id 를 true 로 적습니다. 이름이 같은 선수가 표에 있는데 다른 사람이면
+    no_player_id 에 true 대신 까닭을 글로 적습니다. 지명권의 연도는 season 다음 해부터 4년 뒤까지입니다.
     지명권을 거쳐서 넘겼으면 owner 에 원래 구단을 적습니다. 금액이 공개되지 않았으면 money 를 "비공개" 로 적습니다.
-    FA 는 선수마다 role 을 "FA" 나 "보상선수" 로 적고, 계약 총액은 FA 선수 줄의 money 에, 보상금은 role 이
+    FA 는 선수마다 role 을 "FA" 나 "보상선수" 로 적고, 계약 총액은 FA 선수 줄의 money 에(꼭 적습니다), 보상금은 role 이
     "보상금" 인 줄에 적습니다. 보상선수의 날짜와 출처가 다르면 그 줄에 announced 와 source 를 적습니다.
 """
 import argparse
 import collections
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -39,7 +44,7 @@ DATA = Path(__file__).resolve().parent / "data"
 HOME = Path.home() / ".bstats" / "draft"
 FIRST_YEAR, LAST_YEAR, OPEN_FROM = 2018, 2027, 2023          # OPEN_FROM 부터 전면 드래프트입니다
 KINDS = ("트레이드", "2차드래프트", "FA")
-WIKI = ("wikipedia.org", "namu.wiki", "namu.moe", "fandom.com")
+WIKI = ("wikipedia.org", "namu.wiki", "namu.moe", "fandom.com", "librewiki.net")
 HIDDEN = "비공개"
 CHUNK = 200
 TABLES = {
@@ -62,6 +67,12 @@ def only(e, keys):
     extra = set(e) - keys
     if extra:
         raise Bad("모르는 칸이 있습니다: %s" % ", ".join(sorted(extra)))
+
+
+def trimmed(e, *keys):
+    for k in keys:
+        if isinstance(e.get(k), str) and e[k] != e[k].strip():
+            raise Bad("%s 의 앞뒤에 빈칸이 있습니다: %r" % (k, e[k]))
 
 
 def source(e):
@@ -89,18 +100,19 @@ def pick_row(f, e, players):
         raise Bad("원래 구단이 뽑은 구단과 같습니다")
     if not (e.get("name") or "").strip():
         raise Bad("이름이 없습니다")
+    trimmed(e, "name", "now_name")
     if e.get("signed", True) not in (True, False):
         raise Bad("signed 는 true 나 false 입니다")
-    if e.get("source") == e.get("check"):
-        raise Bad("source 와 check 는 서로 다른 기사여야 합니다")
     src, check = (source({"source": f["sources"].get(e.get(k))}) for k in ("source", "check"))
+    if src["source_url"] == check["source_url"]:                  # 같은 열쇠를 두 번 적은 것도 여기서 걸립니다
+        raise Bad("source 와 check 는 서로 다른 기사여야 합니다")
     held = need_date(e if e.get("held_on") else f["held_on"], "held_on" if e.get("held_on") else kind)
     if int(held[:4]) != year - 1:
         raise Bad("%d 지명은 %d년에 열립니다: %s" % (year, year - 1, held))
     # 번호는 다시 만들어도 같습니다. 1차 지명은 900번대에 구단 순서로 둡니다.
     return dict({"pick_id": year * 1000 + (overall or 900 + TEAMS.index(team)), "draft_year": year, "held_on": held,
                  "kind": kind, "round": rnd, "overall": overall, "team_id": team, "from_team": e.get("from"),
-                 "player_id": players.pick(e, year, team, rnd, overall), "player_name": e["name"].strip(),
+                 "player_id": players.pick(e, year, team, rnd, overall), "player_name": e["name"],
                  "position": e.get("position"), "school": e.get("school"), "signed": int(e.get("signed", True)),
                  "note": need_note(e.get("note"))}, check_url=check["source_url"], **src)
 
@@ -140,6 +152,7 @@ def all_linked(picks, players):
 
 def item_row(d, e, no, players):
     only(e, ITEM_KEYS)
+    trimmed(e, "player", "now_name")
     frm, to = need_in(e, "from", TEAMS), need_in(e, "to", TEAMS)
     if frm == to:
         raise Bad("보낸 구단과 받은 구단이 같습니다")
@@ -151,14 +164,16 @@ def item_row(d, e, no, players):
         if "player" in e and e.get("role") != "FA":
             raise Bad("선수 줄의 money 는 FA 계약 총액에만 씁니다")
         row["amount_manwon"] = None if e["money"] == HIDDEN else parse_money(e["money"])
+    elif d["kind"] == "FA" and e.get("role") == "FA":
+        raise Bad('FA 줄에는 money 를 적습니다(금액 또는 "%s")' % HIDDEN)
     if "player" in e:
         pid = players.moved(e, frm, d["season"])
         row.update(item="선수", player_id=pid, player_name=e["player"],
                    position=e.get("position") or (players.by_id[pid].get("position") if pid else None))
     elif "pick" in e:
         year, rnd = e["pick"]
-        if type(year) is not int or type(rnd) is not int or not d["season"] <= year <= d["season"] + 4 or not 1 <= rnd <= 12:
-            raise Bad("지명권은 [지명 연도, 라운드] 입니다: %r" % (e["pick"],))
+        if type(year) is not int or type(rnd) is not int or not d["season"] < year <= d["season"] + 4 or not 1 <= rnd <= 12:
+            raise Bad("지명권은 [지명 연도, 라운드] 입니다. 연도는 season 다음 해부터 4년 뒤까지입니다: %r" % (e["pick"],))
         row.update(item="지명권", pick_year=year, pick_round=rnd, owner=need_in(e, "owner", TEAMS) if "owner" in e else frm)
     else:
         row["item"] = "돈"
@@ -174,8 +189,10 @@ def item_row(d, e, no, players):
 def deal_row(e, players):
     only(e, DEAL_KEYS)
     announced = need_date(e, "announced")
-    year = int(announced[:4])
-    d = dict({"kind": need_in(e, "kind", KINDS), "season": need_int(e, "season", year, year + 1), "announced": announced,
+    season = int(announced[:4]) + (int(announced[5:7]) >= 10)      # 10월부터는 다음 시즌의 이적입니다
+    if type(e.get("season")) is not int or e["season"] != season:
+        raise Bad("season 은 %d 이어야 합니다(발표일 %s): %r" % (season, announced, e.get("season")))
+    d = dict({"kind": need_in(e, "kind", KINDS), "season": season, "announced": announced,
               "note": need_note(e.get("note"))}, **source(e))
     if not FIRST_YEAR <= d["season"] <= LAST_YEAR:
         raise Bad("적용 시즌이 %d~%d 가 아닙니다" % (FIRST_YEAR, LAST_YEAR))
@@ -243,21 +260,31 @@ def join_picks(deals, picks):
 
 
 def where_from(deals, picks, players):
-    """내보낸 구단이 그때 그 선수의 구단이 맞는지, 한 시즌에 떠났다 돌아왔는지 봅니다. 알릴 글만 냅니다."""
+    """내보낸 구단이 그때 그 선수의 구단이 맞는지, 한 시즌에 떠났다 돌아왔는지 봅니다. 알릴 글만 냅니다.
+
+    선수는 번호로, 번호가 없으면 이름으로 따라갑니다. 같은 시즌에 앞선 거래가 있으면 그 거래의 받은 구단과만 견줍니다.
+    """
     out, now, left = [], {r["player_id"]: r["team_id"] for r in picks if r["player_id"] and r["signed"]}, set()
+    went = {}                                                      # (선수, 시즌) → 그 시즌 마지막으로 간 구단
     for d, items in deals:
         for i in items:
-            pid = i["player_id"]
-            if i["item"] != "선수" or pid is None:
+            if i["item"] != "선수":
                 continue
-            if i["from_team"] != now.get(pid) and i["from_team"] not in players.near(pid, d["season"]):
+            pid, frm, season = i["player_id"], i["from_team"], d["season"]
+            who = i["player_name"] if pid is None else pid
+            if (who, season) in went:
+                if frm != went[who, season]:
+                    out.append("%s %s: %s 가 내보냈다고 적었는데 같은 시즌의 앞선 거래로는 %s 소속입니다"
+                               % (d["announced"], i["player_name"], frm, went[who, season]))
+            # 번호가 없는 선수는 기록이 없으므로 앞선 거래가 있을 때만 견줍니다.
+            elif (who in now if pid is None else frm not in players.near(pid, season)) and frm != now.get(who):
                 out.append("%s %s: %s 가 내보냈다고 적었는데 그때 기록이나 앞선 거래에 없습니다"
-                           % (d["announced"], i["player_name"], i["from_team"]))
-            if (pid, d["season"], i["to_team"]) in left:
+                           % (d["announced"], i["player_name"], frm))
+            if (who, season, i["to_team"]) in left:
                 out.append("%s %s: 한 시즌 안에 %s 로 돌아왔습니다. WAR 을 어떻게 나눌지 정합니다"
                            % (d["announced"], i["player_name"], i["to_team"]))
-            left.add((pid, d["season"], i["from_team"]))
-            now[pid] = i["to_team"]
+            left.add((who, season, frm))
+            now[who] = went[who, season] = i["to_team"]
     return out
 
 
@@ -271,6 +298,8 @@ def same_as_moves(deals, moves):
     out = []
     for m in moves:
         kind = m["move_type"]
+        if m["from_team"] not in TEAMS or m["to_team"] not in TEAMS:
+            continue
         if {"보상선수": "FA"}.get(kind, kind) in kinds and m["season"] <= LAST_YEAR:
             key = (kind, m["player_name"], m["from_team"], m["to_team"], m["announced"])
             if key not in have:
@@ -283,9 +312,17 @@ def same_as_moves(deals, moves):
 def make_rows(files, known):
     """{표: 줄 목록, "warnings": 알릴 글}. 걸리는 것이 있으면 모두 담아 Bad 를 냅니다. files 는 {파일 이름: 내용} 입니다."""
     players, bad, warn, picks, deals = Players(known), [], [], [], []
-    years = collections.Counter(f.get("draft") for f in files.values() if "draft" in f)
+    years = collections.Counter(f["draft"] for f in files.values() if type(f.get("draft")) is int)
     bad += ["%s 지명 파일이 %d개입니다" % x for x in years.items() if x[1] > 1]
     for name, f in sorted(files.items()):
+        if "draft" in f:
+            skipped = f.get("skipped") or {}
+            if type(f["draft"]) is not int:
+                bad.append("%s: draft 는 정수 연도여야 합니다: %r" % (name, f["draft"]))
+                continue
+            if not isinstance(skipped, dict) or not all(re.fullmatch("[1-9][0-9]*", str(k)) for k in skipped):
+                bad.append("%s: skipped 는 {\"전체 순위(정수)\": \"까닭\"} 입니다: %r" % (name, skipped))
+                continue
         one = f.get("picks") if "draft" in f else f.get("deals")
         if not one or ("draft" in f and not FIRST_YEAR <= f["draft"] <= LAST_YEAR):
             bad.append("%s: 지명 파일도 이적 파일도 아니거나 비었습니다" % name)
@@ -306,7 +343,9 @@ def make_rows(files, known):
     if bad:
         raise Bad("\n".join(bad))
     picks.sort(key=lambda r: r["pick_id"])
-    deals.sort(key=lambda x: (x[0]["announced"], x[0]["kind"], x[1][0]["from_team"], x[1][0]["player_name"] or ""))
+    # 마지막에 거래 내용 전체를 견주어, 입력 순서가 달라도 번호가 같게 합니다.
+    deals.sort(key=lambda x: (x[0]["announced"], x[0]["kind"], x[1][0]["from_team"], x[1][0]["player_name"] or "",
+                              json.dumps(x, ensure_ascii=False, sort_keys=True)))
     said = collections.Counter((d["announced"], i["player_name"], i["from_team"], i["to_team"])
                                for d, items in deals for i in items if i["item"] == "선수")
     bad += ["같은 이적이 %d번 나옵니다: %s" % (n, " ".join(k)) for k, n in said.items() if n > 1]
@@ -319,7 +358,7 @@ def make_rows(files, known):
         for i in items:
             i["deal_id"] = n
     return {"draft_picks": picks, "roster_deals": [d for d, _ in deals], "roster_deal_items": [i for _, x in deals for i in x],
-            "warnings": warn + pick_warn + where_from(deals, picks, players)}
+            "warnings": warn + players.notes + pick_warn + where_from(deals, picks, players)}
 
 
 def statements(rows):
@@ -343,9 +382,11 @@ def render_table(rows):
     out, picks = [], rows["draft_picks"]
     for y in sorted({r["draft_year"] for r in picks}):
         one = [r for r in picks if r["draft_year"] == y]
-        out.append("%d 지명 %d명: 선수 표와 이은 선수 %d명, 입단하지 않은 선수 %d명, 넘겨받은 지명권 %d장" % (
-            y, len(one), sum(r["player_id"] is not None for r in one), sum(not r["signed"] for r in one),
-            sum(r["from_team"] is not None for r in one)))
+        out.append("%d 지명 %d명: 선수 표와 이은 선수 %d명, 입단하지 않은 선수 %d명, 넘겨받은 지명권 %d장, "
+                   "마지막 전체 순위 %d, 1차 지명 %d명" % (
+                       y, len(one), sum(r["player_id"] is not None for r in one), sum(not r["signed"] for r in one),
+                       sum(r["from_team"] is not None for r in one), max((r["overall"] or 0 for r in one), default=0),
+                       sum(r["kind"] == "1차" for r in one)))
     count = collections.Counter((r["season"], r["kind"]) for r in rows["roster_deals"])
     out += ["%d %s %d건" % (k + (n,)) for k, n in sorted(count.items())]
     return "\n".join(out + ["!! 확인할 것: " + w for w in rows["warnings"]])
