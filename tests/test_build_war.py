@@ -200,3 +200,30 @@ def test_쓰다가_실패하면_모두_되돌립니다(db):
         bw.write(con, {2026: (bat + bat, pit, const)})       # 같은 선수가 두 번입니다
     con.close()
     assert seasons(db) == [[2025]] * 4
+
+
+def test_시즌_계산이_타자는_타석으로_투수는_상대_타석으로_팀을_나눕니다():
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE games (game_id, season, game_type, home_score)")
+    con.execute("INSERT INTO games VALUES ('G1', 2026, '정규시즌', 1)")
+    official(con, [(2026, 1, 40, 36, 8, 2, 0, 1, 4, 0, 0, 0, 1, 5), (2026, 2, 20, 18, 3, 1, 0, 0, 2, 0, 0, 0, 0, 2)])
+    con.executemany("INSERT INTO batter_season_extra VALUES (2026, ?, 1, 0, 5)", [(1,), (2,)])
+    con.execute("ALTER TABLE kbo_official_batter_stats ADD COLUMN player_team")
+    con.execute("UPDATE kbo_official_batter_stats SET player_team = CASE player_id WHEN 1 THEN '키움' ELSE 'SK' END")
+    con.execute("CREATE TABLE kbo_official_pitcher_stats (season, player_id, innings_pitched, home_run,"
+                " base_on_balls, hit_by_pitch, strikeout, games_started, player_team)")
+    con.executemany("INSERT INTO kbo_official_pitcher_stats VALUES (2026, ?, ?, ?, ?, 0, ?, ?, ?)",
+                    [(11, "10", 1, 3, 8, 2, "KT"), (12, "5 1/3", 0, 2, 4, 0, "넥센")])
+    con.execute("CREATE TABLE kbo_woba_weights_by_season (season, fg_wBB, fg_wHBP, fg_w1B, fg_w2B, fg_w3B,"
+                " fg_wHR, wOBA_scale)")
+    con.execute("INSERT INTO kbo_woba_weights_by_season VALUES (2026, 0.7, 0.72, 0.9, 1.25, 1.6, 2.0, 1.2)")
+    s = bw.Season()
+    s.codes["G1"] = ("LG", "KT", "잠실")
+    s.batting[1].update(pa=4)
+    s.batted[1].update(HT=3, WO=1)          # 시즌 중에 옮긴 타자
+    s.faced[11].update(LG=1, KT=4)          # 시즌 중에 옮긴 투수(비율이 다릅니다)
+
+    bat, pit, _ = bw.build_season(con, 2026, s, {"run_gdp": -0.5, "gmli": {}}, {})
+
+    assert {r["id"]: r["teams"] for r in bat} == {1: {"KIA": 0.75, "키움": 0.25}, 2: {"SSG": 1.0}}
+    assert {r["id"]: r["teams"] for r in pit} == {11: {"LG": 0.2, "KT": 0.8}, 12: {"키움": 1.0}}
