@@ -47,6 +47,18 @@
 3. `player_moves` 와 맞추는 검사는 SQL 파일이 아니라 운영 DB 의 표와 합니다. 나중에 더한 이적까지 보기 위해서입니다.
 4. `pick_id` 는 지명 연도×1000+전체 순위이고, 1차 지명은 900번대입니다. 다시 만들어도 바뀌지 않습니다. `deal_id` 는 발표일 순서라 바뀔 수 있으므로 화면 주소에 쓰지 않습니다.
 
+## 구현하면서 바뀐 것(2026-12-27)
+
+Task 1~4 는 끝났습니다. 검토에서 계획의 코드가 설계보다 느슨한 곳이 나와 고쳤으므로, `scripts/draftmoves/` 와 그 테스트는 아래 블록이 아니라 저장소의 코드가 맞습니다.
+
+- **더 엄격해진 것:** 적용 시즌은 발표한 달로 정해집니다(10월부터 다음 시즌). 두 기사의 주소가 달라야 합니다. 이름이 같은 선수가 둘이면 고르지 않고 번호를 적게 합니다. 학교와 포지션은 꼭 적습니다. 같은 시즌에 앞뒤가 맞지 않는 거래, 보상이나 양도금이 빠진 거래, 1차 지명이 빠진 구단을 알립니다.
+- **새로 적을 수 있는 것:** 기사 두 개로 확인하지 못한 지명은 `unverified` 에 적습니다. 표에는 넣지 않고 확인표에 늘 보입니다. 넘겨받은 지명권이면 `round` 와 `from` 도 적습니다.
+- **표:** `roster_deal_items` 에 지명권의 원래 구단(`pick_owner`)을 더했습니다.
+- **비고 문구:** 퓨처스 FA 는 `퓨처스 FA`, 2차 드래프트는 `N라운드` 로 똑같이 적습니다. 띄어쓰기가 다르면 알림이 꺼집니다.
+- **공개 시점:** 데이터 탐색은 운영에 있는 표를 바로 보여 줍니다. 손 입력 표 세 개는 자료를 모두 모은 뒤 만들고 한 번에 넣습니다. Task 6 에서는 `player_war_team_season` 만 만듭니다.
+
+자료를 넣기 전에 고칠 작은 것 세 가지가 남아 있습니다. 확인하지 못했거나 건너뛴 지명의 라운드를 순위와 맞춰 보기, 그런 지명권에 거래가 없으면 알리기, `from` 만 적은 2018~2022년 줄을 1차 지명으로 보지 않기입니다.
+
 ## 미리 확인한 것
 
 이 계획의 코드는 2026-12-27 에 저장소 밖 사본(`C:/tmp/bstats21/repo`, `456c458` 위)에서 먼저 돌려 봤습니다.
@@ -80,7 +92,7 @@ py -X utf8 C:/tmp/bstats19/apply_plan.py docs/superpowers/plans/2026-12-27-draft
 - Consumes: `build_war.Season.faced`(투수의 팀별 상대 타자), `kbo_official_batter_stats.player_team`, `kbo_official_pitcher_stats.player_team`
 - Produces: `team_war.COLS = ("season", "player_id", "team_id", "war")`, `team_war.CODES: {문자중계 코드: 구단}`, `team_war.shares(seen, official) -> {구단: 몫}`, `team_war.rows(season, *groups) -> [(season, player_id, team_id, war)]`, `team_war.check(season, team_rows, *groups) -> [글]`. `build_war.table_rows` 와 `write` 는 네 번째 값으로 팀별 줄과 줄 수를 돌려줍니다.
 
-- [ ] **Step 1: 실패하는 테스트**
+- [x] **Step 1: 실패하는 테스트**
 
 ```python file=tests/test_team_war.py
 # -*- coding: utf-8 -*-
@@ -225,12 +237,12 @@ def test_미리보기는_쓰지_않고_write_는_네_표를_함께_바꿉니다(
 >>>>
 ```
 
-- [ ] **Step 2: 실패 확인**
+- [x] **Step 2: 실패 확인**
 
 Run: `py -X utf8 -m pytest -q tests/test_team_war.py tests/test_build_war.py`
 Expected: `ModuleNotFoundError: No module named 'team_war'`
 
-- [ ] **Step 3: 구현**
+- [x] **Step 3: 구현**
 
 ```python file=park_factors/team_war.py
 # -*- coding: utf-8 -*-
@@ -404,14 +416,14 @@ def write(con, result):
 >>>>
 ```
 
-- [ ] **Step 4: 통과 확인** 같은 명령을 돌립니다. Expected: 모두 통과
+- [x] **Step 4: 통과 확인** 같은 명령을 돌립니다. Expected: 모두 통과
 
-- [ ] **Step 5: 실제 자료로 확인(1분쯤, 읽기만)**
+- [x] **Step 5: 실제 자료로 확인(1분쯤, 읽기만)**
 
 `C:/tmp/bstats21/full_war.py` 의 첫 줄 경로를 worktree 로 바꿔 돌립니다. 이 도구는 시험용 DB `C:/tmp/pa_war/full.db` 를 읽기 전용으로 엽니다.
 Expected: 검사에 걸린 것 `[]`, 두 WAR 표의 '값이 다른 줄' 0, 팀별 줄 9663, 최대 차이 0.000001 미만
 
-- [ ] **Step 6: 커밋**
+- [x] **Step 6: 커밋**
 
 ```bash
 git add park_factors/team_war.py park_factors/build_war.py tests/test_team_war.py tests/test_build_war.py
@@ -428,7 +440,7 @@ git commit -m "feat(war): split season WAR by team"
 - Produces: `entry.TABLES: {표: 칸}`, `entry.make_rows({파일 이름: 내용}, known) -> {표: 줄, "warnings": 글}`(걸리면 `Bad`), `entry.statements(rows) -> [(문장, 줄 수 또는 None)]`, `entry.render_sql(rows)`, `entry.render_table(rows)`, `entry.load(folder)`, `entry.HOME`, `entry.DATA`
 - `known` 은 `{"players": [{player_id, name, team, position, school, draft_year, draft_order}], "war": [[season, player_id, team_id, war]], "moves": [{move_id, player_name, from_team, to_team, move_type, season, announced}]}` 입니다.
 
-- [ ] **Step 1: 실패하는 테스트**
+- [x] **Step 1: 실패하는 테스트**
 
 ```python file=tests/test_draftmoves_entry.py
 # -*- coding: utf-8 -*-
@@ -715,12 +727,12 @@ def test_걸리면_SQL_을_만들지_않습니다(tmp_path):
     assert not (tmp_path / "o.sql").exists()
 ```
 
-- [ ] **Step 2: 실패 확인**
+- [x] **Step 2: 실패 확인**
 
 Run: `py -X utf8 -m pytest -q tests/test_draftmoves_entry.py`
 Expected: `ImportError`(scripts.draftmoves 가 없음)
 
-- [ ] **Step 3: 구현** 먼저 `mkdir -p scripts/draftmoves && : > scripts/draftmoves/__init__.py` 로 빈 파일을 만듭니다.
+- [x] **Step 3: 구현** 먼저 `mkdir -p scripts/draftmoves && : > scripts/draftmoves/__init__.py` 로 빈 파일을 만듭니다.
 
 ```python file=scripts/draftmoves/link.py
 # -*- coding: utf-8 -*-
@@ -1207,9 +1219,9 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-- [ ] **Step 4: 통과 확인** 같은 명령을 돌립니다. Expected: 모두 통과
+- [x] **Step 4: 통과 확인** 같은 명령을 돌립니다. Expected: 모두 통과
 
-- [ ] **Step 5: 커밋**
+- [x] **Step 5: 커밋**
 
 ```bash
 git add scripts/draftmoves tests/test_draftmoves_entry.py
@@ -1226,7 +1238,7 @@ git commit -m "feat(draft): check draft and deal input files"
 - Consumes: `entry.TABLES`(Task 2), `team_war.COLS`, `team_war.CODES`(Task 1)
 - Produces: 운영에 만들 표 정의와 적재 목록의 `player_war_team_season`
 
-- [ ] **Step 1: 실패하는 테스트**
+- [x] **Step 1: 실패하는 테스트**
 
 ```python file=tests/test_draftmoves_pipeline.py
 # -*- coding: utf-8 -*-
@@ -1274,12 +1286,12 @@ def test_구단_이름은_어디서나_같습니다():
     assert set(tw.CODES.values()) == set(TEAMS)
 ```
 
-- [ ] **Step 2: 실패 확인**
+- [x] **Step 2: 실패 확인**
 
 Run: `py -X utf8 -m pytest -q tests/test_draftmoves_pipeline.py`
 Expected: `draft_moves.sql` 이 없어 5개 실패, 1개 통과
 
-- [ ] **Step 3: 구현**
+- [x] **Step 3: 구현**
 
 ```sql file=migration/mysql/draft_moves.sql
 -- 지명·트레이드 연표의 표 네 개입니다(2026-12-27). 팀 통계 '지명·이적' 탭이 읽습니다.
@@ -1812,12 +1824,12 @@ CREATE TABLE `player_war_team_season` (
 
 그다음 `py -X utf8 scripts/build_lineage.py` 로 계보를 다시 만듭니다.
 
-- [ ] **Step 4: 통과 확인**
+- [x] **Step 4: 통과 확인**
 
 Run: `py -X utf8 -m pytest -q tests/test_draftmoves_pipeline.py tests/test_lineage.py tests/test_war_pipeline.py tests/test_mysql_ddl.py`
 Expected: 모두 통과
 
-- [ ] **Step 5: 커밋**
+- [x] **Step 5: 커밋**
 
 ```bash
 git add migration database dashboard_js/data/table_lineage.json tests/test_draftmoves_pipeline.py
@@ -1833,7 +1845,7 @@ git commit -m "feat(draft): define draft, deal and team WAR tables"
 - Consumes: `entry.make_rows`, `entry.statements`, `entry.render_sql`, `entry.TABLES`(Task 2), `draft_moves.sql`(Task 3), `scripts.contracts.apply` 의 `BSTATS, connect, proxy, same_text`
 - Produces: `py -m scripts.draftmoves.apply --snapshot`, `py -m scripts.draftmoves.apply 파일.sql [--apply]`
 
-- [ ] **Step 1: 실패하는 테스트**
+- [x] **Step 1: 실패하는 테스트**
 
 ```python file=tests/test_draftmoves_apply.py
 # -*- coding: utf-8 -*-
@@ -1949,12 +1961,12 @@ def test_팀별_WAR_이_비었으면_멈춥니다():
         ap.load_known(db)
 ```
 
-- [ ] **Step 2: 실패 확인**
+- [x] **Step 2: 실패 확인**
 
 Run: `py -X utf8 -m pytest -q tests/test_draftmoves_apply.py`
 Expected: `ImportError: cannot import name 'apply'`
 
-- [ ] **Step 3: 구현**
+- [x] **Step 3: 구현**
 
 ```python file=scripts/draftmoves/apply.py
 # -*- coding: utf-8 -*-
@@ -2080,9 +2092,9 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-- [ ] **Step 4: 통과 확인** 같은 명령을 돌립니다. Expected: 모두 통과
+- [x] **Step 4: 통과 확인** 같은 명령을 돌립니다. Expected: 모두 통과
 
-- [ ] **Step 5: 커밋**
+- [x] **Step 5: 커밋**
 
 ```bash
 git add scripts/draftmoves/apply.py tests/test_draftmoves_apply.py
@@ -2091,7 +2103,7 @@ git commit -m "feat(draft): apply checked draft and deal data"
 
 ### Task 5: 전체 확인
 
-- [ ] **Step 1: 전체 테스트** JS 한 묶음과 Python 다섯 묶음을 동시에 돌립니다.
+- [x] **Step 1: 전체 테스트** JS 한 묶음과 Python 다섯 묶음을 동시에 돌립니다.
 
 ```bash
 list() { py -X utf8 -c "import glob,sys;print(' '.join(sorted(g.replace(chr(92),'/') for g in glob.glob('tests/test_*.py'))[int(sys.argv[1])::5]))" $1; }
@@ -2101,21 +2113,23 @@ grep -aE "(pass|fail) [0-9]" /c/tmp/bstats21/js.txt; tail -qn 1 /c/tmp/bstats21/
 
 Expected: 실패 0. JS 747개, Python 은 1,347개 통과, 2개 건너뜀
 
-- [ ] **Step 2: 검토** `git diff 456c458..HEAD` 를 새 눈으로 검토합니다(superpowers:requesting-code-review). 고칠 것이 있으면 고치고 Step 1 을 다시 돌립니다.
+- [x] **Step 2: 검토** `git diff 456c458..HEAD` 를 새 눈으로 검토합니다(superpowers:requesting-code-review). 고칠 것이 있으면 고치고 Step 1 을 다시 돌립니다.
 
 ### Task 6: 운영에 표 만들기와 팀별 WAR(단계마다 evan 허락)
 
 순서를 바꾸지 않습니다. 표를 만들지 않고 push 하면 다음 주간 작업이 결과를 올리다 멈춥니다. 도구는 저장소에 올리지 않고 `C:/tmp/bstats21/ops/` 에 둡니다.
 
-- [ ] **Step 1: 표 네 개(허락 1)**
+- [ ] **Step 1: 팀별 WAR 표(허락 1)**
 
 `C:/tmp/bstats21/ops/ddl.py`
 
 ```python
 """지명·이적 표 세 개와 팀별 WAR 표를 운영 MySQL 에 만듭니다. 허락 없이 --apply 를 붙이지 않습니다.
 
-    py ddl.py            # 돌릴 문장만 보여 줌(연결하지 않음)
-    py ddl.py --apply    # 만들기
+    py ddl.py 표 [표 ...]            # 돌릴 문장만 보여 줌(연결하지 않음)
+    py ddl.py 표 [표 ...] --apply    # 만들기
+
+중간에 실패하면 앞의 표는 이미 만들어져 있습니다(MySQL 은 표 만들기를 되돌리지 않습니다). 남은 표만 적어 다시 돌립니다.
 """
 import re
 import sys
@@ -2123,11 +2137,14 @@ from pathlib import Path
 
 REPO = Path("C:/tmp/b_project_weekly")
 sys.path.insert(0, str(REPO))
-TABLES = ["draft_picks", "roster_deals", "roster_deal_items", "player_war_team_season"]
 text = (REPO / "migration/mysql/draft_moves.sql").read_text(encoding="utf-8")
 stmts = [s.strip() for s in "\n".join(x for x in text.splitlines() if not x.startswith("--")).split(";") if s.strip()]
-assert [re.match(r"CREATE TABLE `(\w+)`", s).group(1) for s in stmts] == TABLES
-print("\n\n".join(stmts))
+ALL = {re.match(r"CREATE TABLE `(\w+)`", s).group(1): s for s in stmts}
+assert list(ALL) == ["draft_picks", "roster_deals", "roster_deal_items", "player_war_team_season"]
+want = [a for a in sys.argv[1:] if a != "--apply"]
+if not want or set(want) - set(ALL):
+    sys.exit("만들 표를 적습니다: %s" % " ".join(ALL))
+print("\n\n".join(ALL[t] for t in want))
 if "--apply" in sys.argv:
     from migration.mysql import conn
     from scripts.contracts.apply import BSTATS, proxy
@@ -2135,18 +2152,17 @@ if "--apply" in sys.argv:
         con = conn.connect(conn.load_settings(BSTATS / "mysql_proxy.json"))
         cur = con.cursor()
         cur.execute("SHOW TABLES")
-        have = {r[0] for r in cur.fetchall()} & set(TABLES)
+        have = {r[0] for r in cur.fetchall()} & set(want)
         if have:
             sys.exit("이미 있습니다(멈춤): %s" % sorted(have))
-        for s in stmts:
-            cur.execute(s)
-        cur.execute("SHOW TABLES")
-        print("\n만든 표:", sorted({r[0] for r in cur.fetchall()} & set(TABLES)))
+        for t in want:
+            cur.execute(ALL[t])
+            print("만들었습니다:", t)
         con.close()
 ```
 
-`py -X utf8 C:/tmp/bstats21/ops/ddl.py` 로 문장을 evan 에게 보이고, 허락을 받으면 `--apply` 를 붙입니다.
-Expected: '만든 표' 에 네 개가 나옵니다.
+`py -X utf8 C:/tmp/bstats21/ops/ddl.py player_war_team_season` 로 문장을 evan 에게 보이고, 허락을 받으면 `--apply` 를 붙입니다.
+Expected: '만들었습니다: player_war_team_season'
 
 - [ ] **Step 2: push(허락 2)**
 
@@ -2166,7 +2182,7 @@ gh workflow run weekly.yml -R Seunggon-Kim/b_project --ref main
 gh run list -R Seunggon-Kim/b_project --workflow weekly.yml --limit 1
 ```
 
-Expected: 'WAR 계산', '결과 표 적재', '빅쿼리 복사'가 모두 성공이고, 적재 로그에 `player_war_team_season` 줄 수가 나옵니다. 세 입력 표는 아직 비어 있습니다.
+Expected: 'WAR 계산', '결과 표 적재', '빅쿼리 복사'가 모두 성공이고, 적재 로그에 `player_war_team_season` 줄 수가 나옵니다. 세 입력 표는 아직 없습니다.
 
 - [ ] **Step 4: 운영 값 확인(읽기만)**
 
@@ -2248,15 +2264,6 @@ Run: `py -X utf8 -m scripts.draftmoves.entry --known ~/.bstats/draft/known.json 
 git add scripts/draftmoves/data && git commit -m "data(draft): add 2018-2027 draft results"
 ```
 
-- [ ] **Step 7: 넣기(허락 4)**
-
-```bash
-py -X utf8 -m scripts.draftmoves.apply --snapshot
-py -X utf8 -m scripts.draftmoves.entry --out ~/.bstats/draft/draft_moves.sql
-py -X utf8 -m scripts.draftmoves.apply ~/.bstats/draft/draft_moves.sql            # 확인만
-py -X utf8 -m scripts.draftmoves.apply ~/.bstats/draft/draft_moves.sql --apply    # 허락을 받은 뒤
-```
-
 ### Task 8: 이적 자료
 
 **Files:**
@@ -2272,6 +2279,14 @@ py -X utf8 -m scripts.draftmoves.apply ~/.bstats/draft/draft_moves.sql --apply  
 
 - [ ] **Step 4: 보고와 커밋** 해마다 건수, 확인하지 못한 거래, 경고를 evan 에게 보이고 커밋합니다.
 
-- [ ] **Step 5: 넣기(종류마다 허락)** Task 7 Step 7 의 명령을 돌립니다.
+- [ ] **Step 5: 한 번에 넣기(허락)** 지명과 이적 세 종류를 모두 모으고 검사한 뒤에 합니다. 표를 만들면 바로 데이터 탐색에 보이므로 표 만들기와 넣기를 이어서 합니다.
 
-- [ ] **Step 6: 마무리** 세 종류를 다 넣은 뒤 데이터를 push 하고(허락), 두 번째 계획(API 와 화면)을 씁니다. 빅쿼리 사본에는 다음 주간 작업이 새 표를 넣습니다.
+```bash
+py -X utf8 C:/tmp/bstats21/ops/ddl.py draft_picks roster_deals roster_deal_items --apply    # 허락을 받은 뒤
+py -X utf8 -m scripts.draftmoves.apply --snapshot
+py -X utf8 -m scripts.draftmoves.entry --out ~/.bstats/draft/draft_moves.sql
+py -X utf8 -m scripts.draftmoves.apply ~/.bstats/draft/draft_moves.sql            # 확인만
+py -X utf8 -m scripts.draftmoves.apply ~/.bstats/draft/draft_moves.sql --apply    # 허락을 받은 뒤
+```
+
+- [ ] **Step 6: 마무리** 데이터를 push 하고(허락), 두 번째 계획(API 와 화면)을 씁니다. 빅쿼리 사본에는 다음 주간 작업이 새 표를 넣습니다.

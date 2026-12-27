@@ -84,7 +84,7 @@ source_title, source_url, source_date, check_url, PRIMARY KEY (pick_id))`
 
 `roster_deals (deal_id, kind, season, announced, note, source_title, source_url, source_date, PRIMARY KEY (deal_id))`
 
-`roster_deal_items (deal_id, item_no, item, role, from_team, to_team, player_id, player_name, position, pick_year, pick_round, pick_id,
+`roster_deal_items (deal_id, item_no, item, role, from_team, to_team, player_id, player_name, position, pick_year, pick_round, pick_owner, pick_id,
 amount_manwon, announced, source_title, source_url, source_date, PRIMARY KEY (deal_id, item_no))`
 
 - `kind` 는 '트레이드', '2차드래프트', 'FA' 입니다. 2차 드래프트는 선수 한 명이 한 건입니다.
@@ -92,7 +92,7 @@ amount_manwon, announced, source_title, source_url, source_date, PRIMARY KEY (de
 - `item` 은 '선수', '지명권', '돈'입니다. 금액이 공개되지 않았으면 `amount_manwon` 을 비우고 화면에 '금액 비공개'로 적습니다.
 - `role` 은 FA 에서만 씁니다. 'FA', '보상선수', '보상금' 입니다. FA 계약 총액은 `role` 이 'FA' 인 줄의 `amount_manwon` 에 적습니다.
 - 2차 드래프트의 양도금은 '돈'입니다.
-- 지명권은 `pick_year` 와 `pick_round` 를 적고, 그 지명권으로 뽑은 선수의 `pick_id` 를 잇습니다. 아직 쓰지 않은 지명권은 `pick_id` 가 빕니다.
+- 지명권은 `pick_year`, `pick_round`, 원래 구단(`pick_owner`)을 적고, 그 지명권으로 뽑은 선수의 `pick_id` 를 잇습니다. 아직 쓰지 않은 지명권은 `pick_id` 가 빕니다.
 - 보상선수는 FA 발표보다 늦게 정해지므로 날짜와 출처를 줄마다 적을 수 있게 합니다. 비어 있으면 거래의 날짜와 출처를 씁니다.
 - FA 계약을 맺고 바로 옮긴 경우(사인 앤 트레이드)는 트레이드 한 건으로 넣습니다.
 
@@ -140,7 +140,7 @@ amount_manwon, announced, source_title, source_url, source_date, PRIMARY KEY (de
 
 ## 4. 자료 입력
 
-입력 순서는 신인지명, 트레이드, 2차 드래프트, FA 입니다. 한 종류를 넣을 때마다 검사 결과를 evan 에게 보이고, 운영 DB 에 쓰기 전에 허락을 받습니다.
+입력 순서는 신인지명, 트레이드, 2차 드래프트, FA 입니다. 한 종류를 모을 때마다 검사 결과를 evan 에게 보이고, 운영 DB 에는 모두 모은 뒤 허락을 받아 한 번에 씁니다.
 
 ### 4-1. 기사로 확인하는 방법
 
@@ -158,7 +158,7 @@ amount_manwon, announced, source_title, source_url, source_date, PRIMARY KEY (de
    | 2023 | 국제뉴스 기사에 110명 중 106명 | 두 번째 기사를 찾고, 이름이 다른 4명 확인 |
    | 2024 | 엑스포츠뉴스 기사에 110명 중 109명 | 두 번째 기사를 찾고, 이름이 다른 1명 확인 |
 
-5. 기사로 확인하지 못한 값은 비우거나 넣지 않고 목록으로 evan 에게 알립니다.
+5. 기사로 확인하지 못한 값은 비우거나 넣지 않고 목록으로 evan 에게 알립니다. 지명은 입력 파일의 `unverified` 에 적어 확인표에 늘 보이게 합니다.
 
 ### 4-2. 선수 잇기
 
@@ -269,9 +269,9 @@ amount_manwon, announced, source_title, source_url, source_date, PRIMARY KEY (de
 
 단계마다 evan 의 허락을 받고, 앞 단계가 성공한 것을 확인한 뒤 다음으로 갑니다.
 
-1. 운영 DB 에 새 표 네 개를 만듭니다.
+1. 운영 DB 에 `player_war_team_season` 을 만듭니다. 데이터 탐색은 운영에 있는 표를 바로 보여 주므로, 손 입력 표 세 개는 자료를 모두 모은 뒤 만듭니다.
 2. main 에 push 하고 주간 작업을 돌려 `player_war_team_season` 을 채웁니다.
-3. 지명, 트레이드, 2차 드래프트, FA 순서로 자료를 넣습니다.
+3. 지명, 트레이드, 2차 드래프트, FA 자료를 모두 모아 검사한 뒤, 표 세 개를 만들고 한 번에 넣습니다.
 4. Worker 를 배포하고 운영 API 의 값을 확인합니다.
 5. 미리보기를 evan 에게 보인 뒤 Pages 를 배포합니다. 탭은 이때 처음 공개됩니다.
 6. 주간 작업을 한 번 더 돌려 빅쿼리 사본에 새 표를 넣습니다.
