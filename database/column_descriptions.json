@@ -54,7 +54,8 @@
         "war_constants",
         "batter_wrc_forecast",
         "batter_war_forecast",
-        "foreign_war_forecast"
+        "foreign_war_forecast",
+        "player_war_team_season"
       ]
     },
     {
@@ -76,7 +77,10 @@
         "player_photos",
         "team_seasons",
         "player_moves",
-        "player_military"
+        "player_military",
+        "draft_picks",
+        "roster_deals",
+        "roster_deal_items"
       ]
     },
     {
@@ -1182,6 +1186,81 @@
         "source_title": "근거 기사 제목",
         "source_url": "근거 기사 주소",
         "source_date": "기사 날짜"
+      }
+    },
+    "draft_picks": {
+      "category": "선수·팀·구장 마스터",
+      "table_desc": "2018년 지명부터 신인 드래프트에서 뽑힌 선수입니다. 기사 두 개를 사람이 맞춰 보고 넣으며 자동 수집은 없습니다. 육성선수, 자유선발, 외국인은 없습니다.",
+      "update_freq": "수동(지명 뒤)",
+      "columns": {
+        "pick_id": "지명 번호(PK). 지명 연도×1000+전체 순위이고 1차 지명은 900번대",
+        "draft_year": "지명 연도. 입단하는 시즌이라 2017년 9월 지명은 2018",
+        "held_on": "지명한 날",
+        "kind": "'1차'(연고 지역)·'2차'(모든 구단이 차례로)·'전면'(2023년부터)",
+        "round": "라운드. 1차 지명은 NULL",
+        "overall": "전체 순위. 1차 지명은 NULL",
+        "team_id": "뽑은 구단(지금 이름)",
+        "from_team": "넘겨받은 지명권의 원래 구단. 아니면 NULL",
+        "player_id": "선수 ID. 선수 표에 없으면 NULL",
+        "player_name": "지명 당시 이름",
+        "position": "포지션(기사 표기)",
+        "school": "출신 학교나 소속(기사 표기)",
+        "signed": "입단했으면 1, 하지 않았으면 0",
+        "note": "비고",
+        "source_title": "출처 기사 제목",
+        "source_url": "출처 주소",
+        "source_date": "출처 날짜",
+        "check_url": "맞춰 본 두 번째 기사 주소"
+      }
+    },
+    "roster_deals": {
+      "category": "선수·팀·구장 마스터",
+      "table_desc": "2018년 시즌부터 구단이 선수를 옮긴 거래(트레이드, 2차 드래프트, 구단을 옮긴 FA)입니다. 기사를 사람이 확인해 넣으며 자동 수집은 없습니다. 방출 뒤 계약, 은퇴, 해외 진출은 없습니다.",
+      "update_freq": "수동(발표 때)",
+      "columns": {
+        "deal_id": "거래 번호(PK). 발표일 순서로 다시 매기므로 바뀔 수 있음",
+        "kind": "트레이드·2차드래프트·FA",
+        "season": "적용 시즌. 시즌이 끝난 뒤 거래는 다음 시즌",
+        "announced": "발표일",
+        "note": "비고",
+        "source_title": "출처 기사 제목",
+        "source_url": "출처 주소",
+        "source_date": "출처 날짜"
+      }
+    },
+    "roster_deal_items": {
+      "category": "선수·팀·구장 마스터",
+      "table_desc": "거래마다 오간 선수, 지명권, 돈을 한 줄씩 적은 표입니다. roster_deals 와 거래 번호로 잇습니다.",
+      "update_freq": "수동(발표 때)",
+      "columns": {
+        "deal_id": "거래 번호",
+        "item_no": "거래 안의 순서",
+        "item": "선수·지명권·돈",
+        "role": "FA 거래의 FA·보상선수·보상금. 다른 거래는 NULL",
+        "from_team": "보낸 구단(지금 이름)",
+        "to_team": "받은 구단(지금 이름)",
+        "player_id": "선수 ID. 선수 표에 없으면 NULL",
+        "player_name": "선수 이름(기사 표기)",
+        "position": "포지션",
+        "pick_year": "지명권의 지명 연도",
+        "pick_round": "지명권의 라운드",
+        "pick_id": "그 지명권으로 뽑은 선수(draft_picks). 아직 쓰지 않았으면 NULL",
+        "amount_manwon": "금액(만원). FA 선수 줄은 계약 총액, 공개되지 않았으면 NULL",
+        "announced": "거래 발표일과 다를 때만 적는 날짜(보상선수)",
+        "source_title": "거래와 출처가 다를 때만 적는 기사 제목",
+        "source_url": "거래와 출처가 다를 때만 적는 기사 주소",
+        "source_date": "거래와 출처가 다를 때만 적는 기사 날짜"
+      }
+    },
+    "player_war_team_season": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "선수의 시즌 WAR을 뛴 구단마다 나눈 값입니다(2008~). 타자는 구단별 타석, 투수는 구단별 상대 타자 수에 비례해 나눕니다. 한 선수의 값을 더하면 타자 WAR과 투수 WAR의 합과 같습니다.",
+      "update_freq": "매주 화 05:47 (weekly)",
+      "columns": {
+        "season": "시즌 연도",
+        "player_id": "선수 ID",
+        "team_id": "구단(지금 이름). 우리·히어로즈·넥센은 키움, SK는 SSG",
+        "war": "그 구단에서 낸 WAR(승)"
       }
     }
   }

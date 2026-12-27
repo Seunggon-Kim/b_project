@@ -338,7 +338,8 @@
       "writes": [
         "batter_war_season",
         "pitcher_war_season",
-        "war_constants"
+        "war_constants",
+        "player_war_team_season"
       ],
       "reads": [
         "play_by_play",
@@ -353,7 +354,7 @@
       "status_keys": {
         "weekly": "park_factors"
       },
-      "desc": "공식 기록과 누적 PBP로 2008년부터의 수비 제외 WAR(batter_war_season·pitcher_war_season·war_constants)을 다시 계산합니다. 합계 검사를 통과하지 못하면 표를 바꾸지 않습니다. 주 1회 돌고, 결과 표는 MySQL에 올립니다."
+      "desc": "공식 기록과 누적 PBP로 2008년부터의 수비 제외 WAR(batter_war_season·pitcher_war_season·war_constants)과 구단별로 나눈 WAR(player_war_team_season)을 다시 계산합니다. 합계 검사를 통과하지 못하면 표를 바꾸지 않습니다. 주 1회 돌고, 결과 표는 MySQL에 올립니다."
     },
     "forecast/build_wrc_forecast.py": {
       "sources": [],
@@ -587,7 +588,10 @@
     "player_moves": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 migration/mysql/player_moves.sql로 넣었습니다. 새 이적이 발표되면 같은 방식으로 한 줄씩 더합니다.",
     "depth_roster": "다음 시즌 외국인 계약과 미계약 FA 명단입니다. 기사를 사람이 확인해 migration/mysql/depth_roster.sql로 넣었습니다. 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
     "player_military": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 scripts/military/entry.py로 넣습니다. 입력 파일은 저장소에 올리지 않습니다.",
-    "good_location_season": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py를 손으로 돌려 채우고, 예약 작업은 없습니다."
+    "good_location_season": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
+    "draft_picks": "2018년 지명부터의 신인 드래프트 결과입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
+    "roster_deals": "2018년 시즌부터의 트레이드, 2차 드래프트, 구단을 옮긴 FA 입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
+    "roster_deal_items": "거래마다 오간 선수, 지명권, 돈입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다."
   },
   "no_status_ok": {},
   "job_keys_without_tables": {},

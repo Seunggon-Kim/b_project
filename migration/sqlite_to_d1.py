@@ -32,6 +32,7 @@ DERIVED_TABLES = [
     "batter_war_season",
     "pitcher_war_season",
     "war_constants",
+    "player_war_team_season",
     "batter_wrc_forecast",
     "batter_war_forecast",
     "pitcher_war_forecast",

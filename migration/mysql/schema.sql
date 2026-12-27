@@ -981,3 +981,67 @@ CREATE TABLE `depth_roster` (
   `source_date` DATE NOT NULL,
   PRIMARY KEY (`roster_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 지명·이적 표 세 개와 팀별 WAR(2026-12-27, migration/mysql/draft_moves.sql). 앞의 셋은 손으로, 팀별 WAR 은 주간 작업이 채웁니다.
+CREATE TABLE `draft_picks` (
+  `pick_id` INT NOT NULL,
+  `draft_year` SMALLINT NOT NULL,
+  `held_on` DATE NOT NULL,
+  `kind` VARCHAR(4) NOT NULL,
+  `round` TINYINT,
+  `overall` SMALLINT,
+  `team_id` VARCHAR(8) NOT NULL,
+  `from_team` VARCHAR(8),
+  `player_id` INT UNSIGNED,
+  `player_name` VARCHAR(32) NOT NULL,
+  `position` VARCHAR(16),
+  `school` VARCHAR(64),
+  `signed` TINYINT NOT NULL,
+  `note` VARCHAR(1024),
+  `source_title` VARCHAR(256) NOT NULL,
+  `source_url` VARCHAR(512) NOT NULL,
+  `source_date` DATE NOT NULL,
+  `check_url` VARCHAR(512) NOT NULL,
+  PRIMARY KEY (`pick_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `roster_deals` (
+  `deal_id` INT NOT NULL,
+  `kind` VARCHAR(16) NOT NULL,
+  `season` SMALLINT NOT NULL,
+  `announced` DATE NOT NULL,
+  `note` VARCHAR(1024),
+  `source_title` VARCHAR(256) NOT NULL,
+  `source_url` VARCHAR(512) NOT NULL,
+  `source_date` DATE NOT NULL,
+  PRIMARY KEY (`deal_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `roster_deal_items` (
+  `deal_id` INT NOT NULL,
+  `item_no` TINYINT NOT NULL,
+  `item` VARCHAR(8) NOT NULL,
+  `role` VARCHAR(8),
+  `from_team` VARCHAR(8) NOT NULL,
+  `to_team` VARCHAR(8) NOT NULL,
+  `player_id` INT UNSIGNED,
+  `player_name` VARCHAR(32),
+  `position` VARCHAR(16),
+  `pick_year` SMALLINT,
+  `pick_round` TINYINT,
+  `pick_id` INT,
+  `amount_manwon` INT,
+  `announced` DATE,
+  `source_title` VARCHAR(256),
+  `source_url` VARCHAR(512),
+  `source_date` DATE,
+  PRIMARY KEY (`deal_id`, `item_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `player_war_team_season` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `team_id` VARCHAR(8) NOT NULL,
+  `war` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `player_id`, `team_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

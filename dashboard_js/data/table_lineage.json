@@ -110,6 +110,10 @@
   },
   {
    "from": "job:weekly",
+   "to": "table:player_war_team_season"
+  },
+  {
+   "from": "job:weekly",
    "to": "table:players"
   },
   {
@@ -175,6 +179,10 @@
   {
    "from": "table:batter_season_extra",
    "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:batter_season_extra",
+   "to": "table:player_war_team_season"
   },
   {
    "from": "table:batter_season_extra",
@@ -338,6 +346,10 @@
   },
   {
    "from": "table:games",
+   "to": "table:player_war_team_season"
+  },
+  {
+   "from": "table:games",
    "to": "table:re24_matrix_by_season"
   },
   {
@@ -418,6 +430,10 @@
   },
   {
    "from": "table:kbo_official_batter_stats",
+   "to": "table:player_war_team_season"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
    "to": "table:players"
   },
   {
@@ -478,6 +494,10 @@
   },
   {
    "from": "table:kbo_official_pitcher_stats",
+   "to": "table:player_war_team_season"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
    "to": "table:players"
   },
   {
@@ -507,6 +527,10 @@
   {
    "from": "table:kbo_woba_weights_by_season",
    "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:kbo_woba_weights_by_season",
+   "to": "table:player_war_team_season"
   },
   {
    "from": "table:kbo_woba_weights_by_season",
@@ -678,6 +702,10 @@
   },
   {
    "from": "table:play_by_play",
+   "to": "table:player_war_team_season"
+  },
+  {
+   "from": "table:play_by_play",
    "to": "table:players"
   },
   {
@@ -831,6 +859,10 @@
   {
    "from": "table:re24_matrix_by_season",
    "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:re24_matrix_by_season",
+   "to": "table:player_war_team_season"
   },
   {
    "from": "table:re24_matrix_by_season",
@@ -1003,6 +1035,10 @@
   {
    "from": "table:weighted_pf_by_batter_season",
    "to": "table:pitcher_war_season"
+  },
+  {
+   "from": "table:weighted_pf_by_batter_season",
+   "to": "table:player_war_team_season"
   },
   {
    "from": "table:weighted_pf_by_batter_season",
@@ -1542,6 +1578,7 @@
     "batter_wrc_forecast",
     "depth_roster",
     "depth_usage_season",
+    "draft_picks",
     "fa_contracts",
     "foreign_war_forecast",
     "franchises",
@@ -1568,9 +1605,12 @@
     "player_moves",
     "player_photos",
     "player_salary_season",
+    "player_war_team_season",
     "players",
     "re24_matrix_by_season",
     "rolling_leaderboard",
+    "roster_deal_items",
+    "roster_deals",
     "run_expectancy",
     "salary_cap_season",
     "salary_cap_team",
@@ -1605,6 +1645,7 @@
     "batter_wrc_forecast",
     "depth_roster",
     "depth_usage_season",
+    "draft_picks",
     "fa_contracts",
     "foreign_war_forecast",
     "franchises",
@@ -1631,9 +1672,12 @@
     "player_moves",
     "player_photos",
     "player_salary_season",
+    "player_war_team_season",
     "players",
     "re24_matrix_by_season",
     "rolling_leaderboard",
+    "roster_deal_items",
+    "roster_deals",
     "run_expectancy",
     "salary_cap_season",
     "salary_cap_team",
@@ -1670,6 +1714,7 @@
     "batter_wrc_forecast",
     "depth_roster",
     "depth_usage_season",
+    "draft_picks",
     "fa_contracts",
     "foreign_war_forecast",
     "franchises",
@@ -1696,9 +1741,12 @@
     "player_moves",
     "player_photos",
     "player_salary_season",
+    "player_war_team_season",
     "players",
     "re24_matrix_by_season",
     "rolling_leaderboard",
+    "roster_deal_items",
+    "roster_deals",
     "run_expectancy",
     "salary_cap_season",
     "salary_cap_team",
@@ -3095,7 +3143,7 @@
    ]
   },
   {
-   "desc": "공식 기록과 누적 PBP로 2008년부터의 수비 제외 WAR(batter_war_season·pitcher_war_season·war_constants)을 다시 계산합니다. 합계 검사를 통과하지 못하면 표를 바꾸지 않습니다. 주 1회 돌고, 결과 표는 MySQL에 올립니다.",
+   "desc": "공식 기록과 누적 PBP로 2008년부터의 수비 제외 WAR(batter_war_season·pitcher_war_season·war_constants)과 구단별로 나눈 WAR(player_war_team_season)을 다시 계산합니다. 합계 검사를 통과하지 못하면 표를 바꾸지 않습니다. 주 1회 돌고, 결과 표는 MySQL에 올립니다.",
    "jobs": [
     "weekly"
    ],
@@ -3120,6 +3168,7 @@
    "writes": [
     "batter_war_season",
     "pitcher_war_season",
+    "player_war_team_season",
     "war_constants"
    ]
   },
@@ -3486,6 +3535,19 @@
    "written_by": [
     "forecast/build_depth.py"
    ]
+  },
+  {
+   "category": "선수·팀·구장 마스터",
+   "derived_from": [],
+   "desc": "2018년 지명부터 신인 드래프트에서 뽑힌 선수입니다. 기사 두 개를 사람이 맞춰 보고 넣으며 자동 수집은 없습니다. 육성선수, 자유선발, 외국인은 없습니다.",
+   "kind": "manual",
+   "manual_note": "2018년 지명부터의 신인 드래프트 결과입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
+   "name": "draft_picks",
+   "pages": [],
+   "routes": [],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
   },
   {
    "category": "공식 통계",
@@ -4162,6 +4224,30 @@
    "written_by": []
   },
   {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "batter_season_extra",
+    "games",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
+    "kbo_woba_weights_by_season",
+    "play_by_play",
+    "re24_matrix_by_season",
+    "weighted_pf_by_batter_season"
+   ],
+   "desc": "선수의 시즌 WAR을 뛴 구단마다 나눈 값입니다(2008~). 타자는 구단별 타석, 투수는 구단별 상대 타자 수에 비례해 나눕니다. 한 선수의 값을 더하면 타자 WAR과 투수 WAR의 합과 같습니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "player_war_team_season",
+   "pages": [],
+   "routes": [],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "park_factors/build_war.py"
+   ]
+  },
+  {
    "category": "선수·팀·구장 마스터",
    "derived_from": [
     "kbo_official_batter_stats",
@@ -4254,6 +4340,32 @@
    "written_by": [
     "data_collection/rolling_leaderboard.py"
    ]
+  },
+  {
+   "category": "선수·팀·구장 마스터",
+   "derived_from": [],
+   "desc": "거래마다 오간 선수, 지명권, 돈을 한 줄씩 적은 표입니다. roster_deals 와 거래 번호로 잇습니다.",
+   "kind": "manual",
+   "manual_note": "거래마다 오간 선수, 지명권, 돈입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
+   "name": "roster_deal_items",
+   "pages": [],
+   "routes": [],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
+  },
+  {
+   "category": "선수·팀·구장 마스터",
+   "derived_from": [],
+   "desc": "2018년 시즌부터 구단이 선수를 옮긴 거래(트레이드, 2차 드래프트, 구단을 옮긴 FA)입니다. 기사를 사람이 확인해 넣으며 자동 수집은 없습니다. 방출 뒤 계약, 은퇴, 해외 진출은 없습니다.",
+   "kind": "manual",
+   "manual_note": "2018년 시즌부터의 트레이드, 2차 드래프트, 구단을 옮긴 FA 입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
+   "name": "roster_deals",
+   "pages": [],
+   "routes": [],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
   },
   {
    "category": "세이버메트릭스 분석",
