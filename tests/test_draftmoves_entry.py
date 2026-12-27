@@ -1,0 +1,282 @@
+# -*- coding: utf-8 -*-
+"""지명·이적 입력 검사(scripts/draftmoves)입니다. 이름과 기록은 지어낸 것입니다."""
+import json
+
+import pytest
+
+from scripts.contracts.entry import Bad
+from scripts.draftmoves import entry
+
+SRC = {"title": "가나일보 지명 결과", "url": "https://news.example/1", "date": "2022-09-15"}
+TWO = {"title": "다라일보 지명 결과", "url": "https://news.example/2", "date": "2022-09-16"}
+
+
+def man(pid, name, team=None, school=None, draft=None, order=None, position="투수"):
+    return {"player_id": pid, "name": name, "team": team, "position": position, "school": school,
+            "draft_year": draft, "draft_order": order}
+
+
+PEOPLE = [man(1, "홍길동", "KT", "가나고", "23KT", "1라운드 1순위"), man(2, "김철수", "LG", "다라고"),
+          man(3, "이영희", "LG", "마바고"), man(4, "이영희", "KT", "사아고"), man(5, "박새이름", "NC", "자차고"),
+          man(6, "최일차", "SSG", "카타고", "22SK", "22 SK 1차")]
+
+
+def known(players=PEOPLE, war=(), moves=()):
+    return {"players": list(players), "war": [list(w) for w in war], "moves": list(moves)}
+
+
+def pick(overall, team, name, **kw):
+    return dict({"kind": "전면", "round": 1, "overall": overall, "team": team, "name": name, "position": "투수",
+                 "school": "가나고", "source": "a", "check": "b"}, **kw)
+
+
+def draft(*picks, year=2023, **kw):
+    held = {"전면": "%d-09-15" % (year - 1), "1차": "%d-08-23" % (year - 1), "2차": "%d-09-13" % (year - 1)}
+    return dict({"draft": year, "held_on": held, "sources": {"a": SRC, "b": TWO}, "picks": list(picks)}, **kw)
+
+
+def deal(kind, *items, season=2024, announced="2023-11-20", **kw):
+    return dict({"kind": kind, "season": season, "announced": announced, "source": SRC, "items": list(items)}, **kw)
+
+
+def go(*files, k=None):
+    named = {"%02d.json" % i: f for i, f in enumerate(files)}
+    return entry.make_rows(named, k or known())
+
+
+def trade(*items, **kw):
+    return {"deals": [deal("트레이드", *items, **kw)]}
+
+
+BASE = draft(pick(1, "KT", "홍길동"), pick(2, "LG", "없는선수"))
+KIM = {"player": "김철수", "from": "LG", "to": "KT"}
+HONG = {"player": "홍길동", "from": "KT", "to": "LG"}
+
+
+# ---- 지명 ----
+
+def test_지명_정보가_같은_선수를_잇고_번호를_매깁니다():
+    rows = go(BASE)["draft_picks"]
+    assert [(r["pick_id"], r["player_id"], r["signed"], r["check_url"]) for r in rows] == [
+        (2023001, 1, 1, TWO["url"]), (2023002, None, 1, TWO["url"])]
+
+
+def test_1차_지명은_순위가_없고_옛_구단_이름도_잇습니다():
+    first = {"kind": "1차", "team": "SSG", "name": "최일차", "source": "a", "check": "b"}
+    row = go(draft(first, year=2022))["draft_picks"][0]
+    assert (row["pick_id"], row["round"], row["overall"], row["player_id"], row["held_on"]) == (2022905, None, None, 6, "2021-08-23")
+    with pytest.raises(Bad, match="2명"):
+        go(draft(first, dict(first, name="다른이"), year=2022))
+    with pytest.raises(Bad, match="kind 는 전면"):
+        go(draft(first))
+
+
+@pytest.mark.parametrize("picks,kw,why", [
+    ([pick(1, "KT", "홍길동"), pick(3, "LG", "가")], {}, "빠진 순위"),
+    ([pick(1, "KT", "홍길동"), pick(1, "LG", "가")], {}, "1순위가 2번"),
+    ([pick(1, "KT", "홍길동"), pick(2, "KT", "가")], {}, "지명권이 2장"),
+    ([pick(1, "KT", "홍길동"), pick(2, "LG", "가", round=2), pick(3, "NC", "나")], {}, "3순위의 라운드가 앞 순위보다 작습니다"),
+    ([pick(1, "KT", "홍길동"), pick(2, "LG", "가")], {"skipped": {"2": "넘김"}}, "2순위가 2번"),
+    ([pick(1, "KT", "홍길동", held_on="2023-09-15")], {}, "2022년에 열립니다"),
+    ([pick(1, "KT", "홍길동"), pick(3, "LG", "가")], {"skipped": {"2": ""}}, "까닭"),
+    ([pick(1, "KT", "홍길동", check="a")], {}, "서로 다른 기사"),
+    ([pick(1, "KT", "홍길동", bonus="1억")], {}, "모르는 칸"),
+    ([pick(1, "SK", "홍길동")], {}, "team"),
+])
+def test_지명_파일의_잘못을_잡습니다(picks, kw, why):
+    with pytest.raises(Bad, match=why):
+        go(draft(*picks, **kw))
+
+
+def test_비운_순위는_까닭이_있으면_넘어갑니다():
+    f = draft(pick(1, "KT", "홍길동"), pick(3, "LG", "가"), skipped={"2": "구단이 지명권을 쓰지 않음"})
+    assert len(go(f)["draft_picks"]) == 2
+
+
+@pytest.mark.parametrize("url", ["https://namu.wiki/w/x", "https://ko.wikipedia.org/x", "https://www.koreabaseball.com/x", "http://a.example/x"])
+def test_위키와_KBO_주소는_출처로_받지_않습니다(url):
+    with pytest.raises(Bad):
+        go(draft(pick(1, "KT", "홍길동"), sources={"a": SRC, "b": dict(TWO, url=url)}))
+
+
+def test_선수_표와_순위가_다르면_멈춥니다():
+    f = lambda **kw: draft(pick(1, "LG", "가"), pick(2, "KT", "홍길동", **kw))  # noqa: E731
+    with pytest.raises(Bad, match="라운드나 순위가 다릅니다"):
+        go(f())
+    with pytest.raises(Bad, match="까닭을 note"):
+        go(f(player_id=1))
+    assert go(f(player_id=1, note="기사 두 개가 모두 2순위"))["draft_picks"][1]["player_id"] == 1
+
+
+def test_같은_해_파일이_둘이면_멈춥니다():
+    with pytest.raises(Bad, match="2023 지명 파일이 2개"):
+        go(BASE, BASE)
+
+
+def test_지명_정보가_있는데_빠진_선수를_알립니다():
+    with pytest.raises(Bad, match="이어지지 않았습니다: 1 홍길동"):
+        go(draft(pick(1, "KT", "다른이")))
+
+
+def test_지명_정보가_빈_선수는_이름과_학교가_같을_때만_잇습니다():
+    f = lambda **kw: draft(pick(1, "KT", "홍길동"), pick(2, "LG", "김철수", **kw))  # noqa: E731
+    assert go(f(school="다라고등학교"))["draft_picks"][1]["player_id"] == 2
+    with pytest.raises(Bad, match="player_id 나 no_player_id"):
+        go(f(school="다른고"))
+    assert go(f(school="다른고", no_player_id=True))["draft_picks"][1]["player_id"] is None
+    with pytest.raises(Bad, match="player_id 나 no_player_id"):          # 후보가 둘이면 고르지 않습니다
+        go(draft(pick(1, "KT", "홍길동"), pick(2, "LG", "이영희", school="마바고")))
+
+
+def test_이름을_바꾼_선수는_지금_이름을_함께_적습니다():
+    f = lambda **kw: draft(pick(1, "KT", "홍길동"), pick(2, "LG", "박옛이름", player_id=5, **kw))  # noqa: E731
+    with pytest.raises(Bad, match="now_name"):
+        go(f())
+    row = go(f(now_name="박새이름"))["draft_picks"][1]
+    assert (row["player_id"], row["player_name"]) == (5, "박옛이름")
+
+
+def test_입단하지_않은_지명은_자동으로_잇지_않습니다():
+    old = draft({"kind": "2차", "round": 1, "overall": 1, "team": "NC", "name": "홍길동", "signed": False, "source": "a", "check": "b"}, year=2020)
+    rows = go(old, BASE)["draft_picks"]
+    assert [(r["draft_year"], r["player_id"], r["signed"]) for r in rows][:2] == [(2020, None, 0), (2023, 1, 1)]
+    old["picks"][0]["player_id"] = 1                                      # 번호를 적어도 입단은 한 번입니다
+    assert [r["player_id"] for r in go(old, BASE)["draft_picks"]][:2] == [1, 1]
+    with pytest.raises(Bad, match="입단한 지명이 2번"):
+        go(draft({"kind": "2차", "round": 1, "overall": 1, "team": "NC", "name": "홍길동", "player_id": 1, "note": "확인",
+                  "source": "a", "check": "b"}, year=2020), BASE)
+
+
+# ---- 이적 ----
+
+def test_트레이드의_선수와_돈과_지명권을_적습니다():
+    got = go(BASE, trade(HONG, KIM, {"money": "비공개", "from": "LG", "to": "KT"}, {"pick": [2025, 3], "from": "LG", "to": "KT"}))
+    items = got["roster_deal_items"]
+    assert [(i["deal_id"], i["item_no"], i["item"], i["player_id"], i["pick_round"], i["amount_manwon"]) for i in items] == [
+        (1, 1, "선수", 1, None, None), (1, 2, "선수", 2, None, None), (1, 3, "돈", None, None, None), (1, 4, "지명권", None, 3, None)]
+
+
+def test_지명권은_그_지명권으로_뽑은_선수와_이어집니다():
+    after = draft(pick(1, "KT", "가"), pick(2, "KT", "나", **{"from": "LG"}), year=2025)
+    items = [HONG, {"pick": [2025, 1], "from": "LG", "to": "KT"}]
+    assert go(BASE, after, trade(*items))["roster_deal_items"][1]["pick_id"] == 2025002
+    with pytest.raises(Bad, match="KT 것인데 LG 가 뽑았습니다"):
+        go(BASE, draft(pick(1, "KT", "가"), pick(2, "LG", "나"), year=2025), trade(*items))
+    with pytest.raises(Bad, match="뽑은 선수가 없습니다"):
+        go(BASE, draft(pick(1, "KT", "가"), year=2025), trade(*items))
+    assert "거래가 없습니다" in go(BASE, after, trade(HONG, KIM))["warnings"][0]
+
+
+def test_두_번_거친_지명권은_원래_구단을_적습니다():
+    after = draft(pick(1, "NC", "나", **{"from": "LG"}), year=2025)
+    first = deal("트레이드", HONG, {"pick": [2025, 1], "from": "LG", "to": "KT"})
+    second = lambda **kw: deal("트레이드", dict({"pick": [2025, 1], "from": "KT", "to": "NC"}, **kw),  # noqa: E731
+                               {"player": "박새이름", "from": "NC", "to": "KT"}, announced="2023-12-01")
+    got = go(BASE, after, {"deals": [first, second(owner="LG")]})
+    assert [i["pick_id"] for i in got["roster_deal_items"] if i["item"] == "지명권"] == [2025001, 2025001]
+    with pytest.raises(Bad, match="KT 지명권으로 뽑은 선수가 없습니다"):
+        go(BASE, after, {"deals": [first, second()]})
+    with pytest.raises(Bad, match="그때 KT 것이 아닙니다"):              # 넘겨받기 전에 넘길 수 없습니다
+        go(BASE, after, {"deals": [dict(first, announced="2023-12-24"), second(owner="LG")]})
+
+
+def fa(*items):
+    return {"deals": [deal("FA", *items)]}
+
+
+def test_FA_와_보상은_한_건입니다():
+    got = go(BASE, fa({**HONG, "role": "FA", "money": "40억"},
+                      {**KIM, "role": "보상선수", "announced": "2023-12-01", "source": dict(TWO, date="2023-12-01")},
+                      {"money": "3억", "role": "보상금", "from": "LG", "to": "KT"}))
+    assert len(got["roster_deals"]) == 1
+    assert [(i["role"], i["amount_manwon"], i["announced"], i["source_url"]) for i in got["roster_deal_items"]] == [
+        ("FA", 400000, None, None), ("보상선수", None, "2023-12-01", TWO["url"]), ("보상금", 30000, None, None)]
+
+
+@pytest.mark.parametrize("file,why", [
+    (fa(HONG), "FA 줄이 하나"),
+    (fa({**HONG, "role": "FA"}, {"money": "3억", "role": "보상금", "from": "KT", "to": "LG"}), "데려간 구단이 보냅니다"),
+    (fa({**HONG, "role": "FA"}, KIM), "보상선수나 보상금"),
+    (fa({**HONG, "role": "FA"}, {**KIM, "role": "보상선수", "to": "NC"}), "구단이 둘"),
+    (fa({**HONG, "role": "FA"}, *[{"money": m, "role": "보상금", "from": "LG", "to": "KT"} for m in ("3억", "1억")]), "두 줄"),
+    (fa({**HONG, "role": "FA"}, {**KIM, "role": "보상선수", "announced": "2023-11-01"}), "빠릅니다"),
+    (trade(HONG, KIM, season=2017, announced="2017-05-01"), "2018~2027"),
+    (trade(HONG, {"pick": [2023, 1], "from": "LG", "to": "KT"}), "지명 연도, 라운드"),
+    (trade({**HONG, "no_player_id": True}, KIM), "선수 표에 있는 이름"),
+    (trade({**HONG, "player": "없는선수"}, KIM), "선수 표에 없는 이름"),
+    (trade(HONG), "한쪽만"),
+    (trade({**HONG, "role": "FA"}, KIM), "role 은 FA 에만"),
+    (trade({**HONG, "to": "KT"}, KIM), "같습니다"),
+    (trade({**HONG, "money": "1억"}, KIM), "계약 총액"),
+    (trade({"from": "KT", "to": "LG"}, KIM), "하나만"),
+    (trade(HONG, KIM, season=2026), "season"),
+    (trade(HONG, KIM, HONG), "같은 이적이 2번"),
+    ({"deals": [deal("2차드래프트", HONG, KIM)]}, "선수 한 명"),
+])
+def test_이적_파일의_잘못을_잡습니다(file, why):
+    with pytest.raises(Bad, match=why):
+        go(BASE, file)
+
+
+def test_2차_드래프트의_양도금은_돈입니다():
+    got = go(BASE, {"deals": [deal("2차드래프트", HONG, {"money": "3억", "from": "LG", "to": "KT"})]})
+    assert [i["item"] for i in got["roster_deal_items"]] == ["선수", "돈"]
+
+
+def test_이름이_같은_이적_선수는_그때_그_구단에서_뛴_선수입니다():
+    lee = {"player": "이영희", "from": "KT", "to": "LG"}
+    war = [(2023, 4, "KT", 0.1), (2023, 3, "LG", 0.1)]
+    assert go(BASE, trade(lee, KIM), k=known(war=war))["roster_deal_items"][0]["player_id"] == 4
+    with pytest.raises(Bad, match="여럿"):
+        go(BASE, trade(lee, KIM))
+
+
+def test_내보낸_구단이_맞지_않거나_한_시즌에_돌아오면_알립니다():
+    got = go(BASE, trade({**HONG, "from": "NC"}, {**KIM, "to": "NC"}), k=known(war=[(2023, 2, "LG", 1.0)]))
+    assert ["홍길동" in w for w in got["warnings"]] == [True]
+    war = [(2023, 2, "LG", 1.0)]                                         # 앞선 거래로 온 구단에서 다시 떠나면 맞습니다
+    on = deal("트레이드", {**HONG, "from": "LG", "to": "NC"}, {"player": "박새이름", "from": "NC", "to": "LG"}, season=2025, announced="2024-11-20")
+    assert not [w for w in go(BASE, {"deals": [deal("트레이드", HONG, KIM), on]}, k=known(war=war))["warnings"] if "홍길동" in w]
+    back = deal("트레이드", {**HONG, "from": "LG", "to": "KT"}, {**KIM, "from": "KT", "to": "LG"}, season=2024, announced="2024-05-01")
+    got = go(BASE, {"deals": [deal("트레이드", HONG, KIM), back]}, k=known(war=[(2023, 2, "LG", 1.0)]))
+    assert len([w for w in got["warnings"] if "돌아왔습니다" in w]) == 2
+
+
+def test_player_moves_와_같은_거래가_있어야_합니다():
+    move = {"move_id": 9, "player_name": "홍길동", "from_team": "KT", "to_team": "LG", "move_type": "트레이드", "season": 2024,
+            "announced": "2023-11-20"}
+    others = [dict(move, move_type="방출후계약"), dict(move, move_type="FA"), dict(move, season=2028, announced="2027-12-01")]
+    assert go(BASE, trade(HONG, KIM), k=known(moves=[move] + others))
+    with pytest.raises(Bad, match="player_moves 9번"):
+        go(BASE, trade(HONG, KIM), k=known(moves=[dict(move, announced="2023-11-21")]))
+
+
+def test_걸린_것을_한_번에_모두_알립니다():
+    with pytest.raises(Bad) as e:
+        go(draft(pick(1, "KT", "홍길동", source="z"), pick(2, "LG", "김철수", school="다른고")), trade(HONG))
+    assert len(str(e.value).split("\n")) == 3
+
+
+# ---- SQL ----
+
+def test_같은_입력은_순서가_달라도_같은_SQL_입니다(tmp_path):
+    a, b = deal("트레이드", HONG, KIM), deal("트레이드", {"player": "박새이름", "from": "NC", "to": "한화"},
+                                       {"money": "1억", "from": "한화", "to": "NC"}, announced="2023-12-24")
+    one = entry.render_sql(go(BASE, {"deals": [a, b]}))
+    assert one == entry.render_sql(go(BASE, {"deals": [b, a]}))
+    assert one.count("DELETE FROM") == 3 and one.count("INSERT INTO") == 3
+    for i, f in enumerate((BASE, {"deals": [a, b]})):
+        (tmp_path / ("%d.json" % i)).write_text(json.dumps(f, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "k").mkdir()
+    (tmp_path / "k/known.json").write_text(json.dumps(known(), ensure_ascii=False), encoding="utf-8")
+    assert entry.main(["--data", str(tmp_path), "--known", str(tmp_path / "k/known.json"), "--out", str(tmp_path / "o.sql")]) == 0
+    assert (tmp_path / "o.sql").read_text(encoding="utf-8") == one
+
+
+def test_걸리면_SQL_을_만들지_않습니다(tmp_path):
+    (tmp_path / "a.json").write_text(json.dumps(trade(HONG)), encoding="utf-8")
+    (tmp_path / "k").mkdir()
+    (tmp_path / "k/known.json").write_text(json.dumps(known()), encoding="utf-8")
+    with pytest.raises(SystemExit, match="멈춤"):
+        entry.main(["--data", str(tmp_path), "--known", str(tmp_path / "k/known.json"), "--out", str(tmp_path / "o.sql")])
+    assert not (tmp_path / "o.sql").exists()
