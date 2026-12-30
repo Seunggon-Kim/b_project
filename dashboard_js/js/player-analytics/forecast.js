@@ -31,7 +31,7 @@
   ];
   const whole = v => String(Math.round(v));
   const tenth = v => v.toFixed(1).replace(/^-0\.0$/, '0.0');
-  const volText = unit => f => `${Math.round(f.vol)}${unit}, 가능성 ${Math.round(f.chance * 100)}%`;
+  const volText = unit => f => [`${Math.round(f.vol)}${unit}`, `가능성 ${Math.round(f.chance * 100)}%`];
   /*
    * 카드가 보이는 값 세 가지입니다(타자 wrc·war, 투수 pit). step·lo·hi 는 세로축 눈금 간격과 늘 담는 범위, base 는 기준선입니다.
    * more 는 한 해 값 아래에 덧붙이는 말입니다(없으면 null). comps 는 비슷했던 선수의 제목, comp 는 그 선수의 값입니다.
@@ -109,15 +109,17 @@
     });
     const dot = (p, cls, tip) => `<circle class="${cls}" cx="${x(p.season).toFixed(1)}" cy="${y(val(p)).toFixed(1)}" r="4.5" data-tip="${esc(tip)}"/>`;
     past.forEach(p => { h += dot(p, 'pa-fc-pt', `${p.season}년 기록\n${u.name} ${u.fmt(val(p))}`); });
-    fut.forEach(f => { h += dot(f, 'pa-fc-pt pa-fc-pt--new', `${f.season}년 예측\n${u.name} ${u.fmt(val(f))}\n80% 구간 ${range(f, u)}${u.more ? '\n' + u.more(f) : ''}`); });
+    fut.forEach(f => { h += dot(f, 'pa-fc-pt pa-fc-pt--new', `${f.season}년 예측\n${u.name} ${u.fmt(val(f))}\n80% 구간 ${range(f, u)}${u.more ? '\n' + u.more(f).join(', ') : ''}`); });
     return h + '</svg>';
   }
 
   /** 카드 안쪽입니다. 그래프는 자리(#pa-fc-chart)만 두고 폭을 안 뒤 chartSvg 로 그립니다. */
   function bodyHtml(data, unit) {
     const u = unit || UNITS.wrc;
-    const nums = data.forecast.map(f => `<div class="pa-fc-num"><span class="pa-fc-year">${f.season}</span>`
-      + (f.note ? `<b class="pa-fc-away">${esc(f.note)}</b>` : `<b>${u.fmt(f[u.key])}</b><span class="pa-fc-range">${range(f, u)}${u.more ? `<br>${u.more(f)}` : ''}</span>`) + '</div>').join('');
+    // 해마다 한 칸입니다(evan 26-12-30). 왼쪽은 연도와 값, 오른쪽은 범위이고 휴대폰에서는 위아래로 쌓습니다.
+    const nums = data.forecast.map(f => `<div class="pa-fc-num"><div><span class="pa-fc-year">${f.season}년</span>`
+      + (f.note ? `<b class="pa-fc-away">${esc(f.note)}</b></div>` : `<b>${u.fmt(f[u.key])}</b></div>`
+        + `<div class="pa-fc-range">${['예상 범위', `<strong>${range(f, u)}</strong>`].concat(u.more ? u.more(f) : []).join('<br>')}</div>`) + '</div>').join('');
     const comps = (data.comps || []).map(c => `<li><a class="player-link" href="player-analytics?id=${encodeURIComponent(c.player_id)}">${esc(c.name)}</a> ${c.season}년`
       + (u.comp(c) === null || u.comp(c) === undefined ? '' : ` <span>${u.name} ${u.fmt(u.comp(c))}</span>`) + '</li>').join('');
     return `<div class="pa-fc-nums">${nums}</div><div id="pa-fc-chart"></div>`

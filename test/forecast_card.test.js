@@ -49,7 +49,7 @@ test('그래프: 기록이 한 해뿐이거나 폭이 좁아도 그립니다', (
 test('카드: 값과 범위, 군 복무, 비슷했던 타자', () => {
   const html = A.bodyHtml(card(BACK));
   assert.equal(count(html, '<b class="pa-fc-away">군 복무</b>'), 2);
-  assert.ok(html.includes('<b>101</b><span class="pa-fc-range">71~131</span>'));
+  assert.ok(html.includes('<span class="pa-fc-year">2029년</span><b>101</b></div><div class="pa-fc-range">예상 범위<br><strong>71~131</strong></div></div>'));
   assert.ok(html.includes('<a class="player-link" href="player-analytics?id=7">가&lt;타자</a> 2015년 <span>wRC+ 143</span></li>'));
   assert.ok(html.includes('>나타자</a> 2012년</li>'));
 });
@@ -75,7 +75,7 @@ const warCard = (forecast) => ({ base_season: 2026, note: null, forecast, comps:
 
 test('타석·WAR 카드: 값, 범위, 타석과 가능성', () => {
   const html = A.bodyHtml(warCard([warYear(2027, 4.12), away(2028), warYear(2029, -0.02)]), WAR);
-  assert.ok(html.includes('<b>4.1</b><span class="pa-fc-range">2.0~6.2<br>518타석, 가능성 97%</span>'));
+  assert.ok(html.includes('<b>4.1</b></div><div class="pa-fc-range">예상 범위<br><strong>2.0~6.2</strong><br>518타석<br>가능성 97%</div>'));
   assert.ok(html.includes('<b class="pa-fc-away">군 복무</b>') && html.includes('<b>0.0</b>'));
   assert.ok(html.includes('100타석 이상 들어섰을 때의 값이고, 가능성은 그럴 확률입니다.') && !html.includes('리그 평균'));
   assert.ok(!html.includes('비슷했던'));
@@ -117,7 +117,7 @@ test('투수 카드: 이닝과 가능성, 비슷했던 투수 5명의 링크와 
     comps: [{ player_id: 7, name: '가<투수', season: 2015, war: 3.52 }, { player_id: 8, name: '나투수', season: 2012, war: null }] };
   const u = A.UNITS.pit, html = A.bodyHtml(data, u), svg = A.chartSvg(data, 760, u);
   assert.equal(u.tab, '이닝·WAR 예측');
-  assert.ok(html.includes('<b>3.7</b><span class="pa-fc-range">2.2~5.3<br>161이닝, 가능성 95%</span>'));
+  assert.ok(html.includes('<b>3.7</b></div><div class="pa-fc-range">예상 범위<br><strong>2.2~5.3</strong><br>161이닝<br>가능성 95%</div>'));
   assert.ok(html.includes('<b>비슷했던 투수</b>'));
   assert.ok(html.includes('<a class="player-link" href="player-analytics?id=7">가&lt;투수</a> 2015년 <span>WAR 3.5</span></li>'));
   assert.ok(html.includes('<a class="player-link" href="player-analytics?id=8">나투수</a> 2012년</li>'));

@@ -212,11 +212,24 @@
 .pa-fc-seg.hidden { display: none; }
 .pa-fc-btn { padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
 .pa-fc-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-.pa-fc-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-8); margin-bottom: var(--sp-4); font-variant-numeric: tabular-nums; }
-.pa-fc-num { display: flex; align-items: baseline; gap: var(--sp-2); }
-.pa-fc-num b { font-size: 1.6rem; line-height: 1.2; }
-.pa-fc-num b.pa-fc-away { font-size: 1rem; color: var(--text-muted); }
-.pa-fc-year, .pa-fc-range { font-size: 0.85rem; color: var(--text-muted); }
+/* 예측값은 해마다 한 칸입니다(evan 26-12-30). '군 복무'는 글자를 줄이되 줄 높이를 숫자와 맞춰 연도 줄이 나란합니다. */
+.pa-fc-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-4); font-variant-numeric: tabular-nums; }
+.pa-fc-num { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: 8px; background: var(--bg-tertiary); }
+.pa-fc-year { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); }
+.pa-fc-num b { display: block; font-size: 2.3rem; line-height: 2.6rem; color: var(--text-primary); }
+.pa-fc-num b.pa-fc-away { font-size: 1.1rem; color: var(--text-secondary); white-space: nowrap; }
+.pa-fc-range { font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary); white-space: nowrap; }
+.pa-fc-range strong { font-size: 1.02rem; color: var(--text-primary); }
+/* 칸이 좁으면 값 아래에 범위를 쌓습니다. */
+@media (max-width: 800px) { .pa-fc-num { display: block; } }
+@media (max-width: 640px) {
+    .pa-fc-nums { gap: var(--sp-2); }
+    .pa-fc-num { padding: var(--sp-2); }
+    .pa-fc-num b { font-size: 1.9rem; line-height: 2.2rem; }
+    .pa-fc-num b.pa-fc-away { font-size: 1rem; }
+    .pa-fc-range { font-size: 0.8rem; }
+    .pa-fc-range strong { font-size: 0.9rem; }
+}
 #pa-fc-chart { min-height: 260px; }
 .pa-fc-svg { display: block; max-width: 100%; }
 .pa-fc-grid { stroke: var(--border-color); stroke-width: 1; }
