@@ -89,7 +89,7 @@
 
   function html(c, st) {
     const rows = [...(c.draft.ok ? draftRows(c.draft.data, st.team) : []), ...(c.deals.ok ? dealRows(c.deals.data, st.team) : [])];
-    return `<p class="ts-lead">일이 있었던 날짜로 가장 새로운 것부터 보입니다. 신인지명과 2차 드래프트를 누르면 명단이 열립니다.</p>${years(rows.filter(e => !st.mk || e.kind === st.mk), st.all)}`;
+    return `<p class="ts-lead">최근 날짜부터 차례로 보여 줍니다. 신인지명과 2차 드래프트를 누르면 명단이 열립니다.</p>${years(rows.filter(e => !st.mk || e.kind === st.mk), st.all)}`;
   }
   const moves = (d, team, all) => `<p class="ts-lead">받은 것의 WAR에서 보낸 것의 WAR을 뺀 값이 손익입니다.</p>${years(dealRows(d, team), all)}`;
 
