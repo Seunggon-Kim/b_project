@@ -311,7 +311,62 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 @media (max-width: 380px) {
     .dc-people thead th { white-space: normal; word-break: keep-all; }
 }
-/* 휴대폰에서 탭 여섯 개가 두 줄에 들어가게 합니다. */
+/* ===== 팀 통계 '지명·이적' 탭 ===== */
+.dm > .card + .card { margin-top: var(--sp-6); }
+.dm-table td, .dm-table th, .dm-grid td, .dm-grid th { white-space: nowrap; }
+.dm tr.dm-on td { background: var(--bg-tertiary); }
+.dm-team { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.dm-team:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.ts-table .dm-bar { width: 22%; min-width: 120px; text-align: left; }
+.dm-bar i { display: block; height: 9px; border-radius: 2px; background: #3b82f6; }
+.dm-sub { font-size: 0.95rem; font-weight: 700; margin: var(--sp-6) 0 var(--sp-2); }
+.ts-table.dm-grid th, .ts-table.dm-grid td { text-align: center; }
+.ts-table.dm-grid th.ts-team, .ts-table.dm-grid td.ts-team { left: 0; text-align: left; }
+.dm-net .ts-colgroups th { border-right: none; }
+.dm-deal { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--sp-3) var(--sp-4); align-items: center; border: 1px solid var(--border-color); border-radius: 10px; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3); }
+.dm-deal b { font-size: 0.95rem; }
+.dm-deal p { margin: var(--sp-1) 0 0; font-size: 0.85rem; color: var(--text-secondary); word-break: keep-all; }
+.dm-mid { text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+.dm-r { text-align: right; }
+.dm-3 { grid-column: 1 / -1; border-top: 1px solid var(--border-color); padding-top: var(--sp-3); }
+.dm-src { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+[data-theme="dark"] .dm-src, [data-theme="dark"] .dm-team:hover { color: var(--primary-light); }
+.dm-det { border-top: 1px solid var(--border-color); padding: var(--sp-3) 0; }
+.dm-det summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; }
+.dm-det summary span { color: var(--text-muted); font-weight: 400; margin-left: var(--sp-2); }
+.dm-det[open] summary { margin-bottom: var(--sp-2); }
+.dm-year { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--sp-4); border-top: 1px solid var(--border-color); padding: var(--sp-4) 0; }
+.dm-year h4 { margin: 0; font-size: 1.05rem; }
+.dm-ev { display: grid; grid-template-columns: 44px 88px minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-1) 0; font-size: 0.88rem; align-items: baseline; }
+.dm-ev > div { word-break: keep-all; }
+.dm-ev time { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dm-ev small { display: block; color: var(--text-muted); }
+.dm-type { font-size: 0.75rem; font-weight: 600; border: 1px solid currentColor; border-radius: 4px; text-align: center; white-space: nowrap; }
+.dm-d { color: #2563eb; } .dm-t { color: #b45309; } .dm-f { color: #047857; }
+[data-theme="dark"] .dm-d { color: #60a5fa; } [data-theme="dark"] .dm-t { color: #fbbf24; } [data-theme="dark"] .dm-f { color: #34d399; }
+.dm-day summary { cursor: pointer; }
+.dm-names { margin: var(--sp-2) 0; padding-left: var(--sp-4); font-size: 0.85rem; }
+.dm-names li + li { margin-top: var(--sp-1); }
+@media (max-width: 900px) { .ts-table .dm-bar { display: none; } }
+@media (max-width: 640px) {
+    .dm-table .dm-wide { display: none; }
+    .dm-deal { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+    .dm-mid { order: -1; }
+    .dm-mid, .dm-r { text-align: left; }
+    .dm-mid br { display: none; }
+    .dm-year { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+    .dm-ev { grid-template-columns: 44px 80px minmax(0, 1fr); gap: var(--sp-1) var(--sp-2); padding: var(--sp-2) 0; }
+    .dm-ev > div { grid-column: 1 / -1; }
+    .dm-table th, .dm-table td { padding-left: var(--sp-1); padding-right: var(--sp-1); }
+    .dm-table th, .dm-picks td:last-child { white-space: normal; word-break: keep-all; letter-spacing: 0; }
+    .dm-picks .sc-tag { display: block; width: fit-content; margin-left: 0; }
+}
+/* 가장 좁은 휴대폰: 지명 명단이 옆으로 넘치지 않게 글자와 순위 칸을 줄입니다. */
+@media (max-width: 380px) {
+    .ts-table.dm-picks th, .ts-table.dm-picks td { font-size: 0.75rem; }
+    .dm-picks td:first-child { white-space: normal; }
+}
+/* 휴대폰에서 탭 일곱 개가 두 줄에 들어가게 합니다. */
 @media (max-width: 640px) { #ts-tabs .fs-tab { padding-left: var(--sp-3); padding-right: var(--sp-3); } }
 /* 휴대폰에서는 카드의 양옆 여백을 줄여 그림의 글자가 읽히는 폭을 만듭니다. */
 @media (max-width: 640px) { .dc .card { margin-left: calc(-1 * var(--sp-6)); margin-right: calc(-1 * var(--sp-6)); padding-left: var(--sp-2); padding-right: var(--sp-2); } }
