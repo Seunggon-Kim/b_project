@@ -1,0 +1,2148 @@
+{
+ "deals": [
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[kt 2차 드래프트] 전체 1번 조현우 리턴픽…2번 금민철 3번 김용주",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178362",
+    "date": "2017-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "조현우",
+     "from": "롯데",
+     "to": "KT"
+    },
+    {
+     "money": "3억",
+     "from": "KT",
+     "to": "롯데",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[kt 2차 드래프트] 전체 1번 조현우 리턴픽…2번 금민철 3번 김용주",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178362",
+    "date": "2017-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "금민철",
+     "from": "키움",
+     "to": "KT"
+    },
+    {
+     "money": "2억",
+     "from": "KT",
+     "to": "키움",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[kt 2차 드래프트] 전체 1번 조현우 리턴픽…2번 금민철 3번 김용주",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178362",
+    "date": "2017-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "김용주",
+     "from": "한화",
+     "to": "KT"
+    },
+    {
+     "money": "1억",
+     "from": "KT",
+     "to": "한화",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[삼성 2차 드래프트] 좌타 거포 이성곤-전천후 손주인-좌완 140km 박세웅",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178377",
+    "date": "2017-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "이성곤",
+     "from": "두산",
+     "to": "삼성"
+    },
+    {
+     "money": "3억",
+     "from": "삼성",
+     "to": "두산",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "'친정팀 삼성 복귀' 손주인, \"LG 팬들 함성 잊지 않겠다\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178438",
+    "date": "2017-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "손주인",
+     "from": "LG",
+     "to": "삼성"
+    },
+    {
+     "money": "2억",
+     "from": "삼성",
+     "to": "LG",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "'이순철 아들' 이성곤, 두산 떠나 삼성 간다 - 뉴스웍스",
+    "url": "https://www.newsworks.co.kr/news/articleView.html?idxno=150527",
+    "date": "2017-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "박세웅",
+     "from": "SSG",
+     "to": "삼성",
+     "player_id": 65844
+    },
+    {
+     "money": "1억",
+     "from": "삼성",
+     "to": "SSG",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "박종훈 단장 \"백창수, 김원석 대체 선수…만족스러운 드래프트\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178382",
+    "date": "2017-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "문동욱",
+     "from": "롯데",
+     "to": "한화"
+    },
+    {
+     "money": "3억",
+     "from": "한화",
+     "to": "롯데",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "박종훈 단장 \"백창수, 김원석 대체 선수…만족스러운 드래프트\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178382",
+    "date": "2017-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "백창수",
+     "from": "LG",
+     "to": "한화",
+     "player_id": 60100,
+     "now_name": "백진우"
+    },
+    {
+     "money": "2억",
+     "from": "한화",
+     "to": "LG",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "박종훈 단장 \"백창수, 김원석 대체 선수…만족스러운 드래프트\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178382",
+    "date": "2017-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "김지수",
+     "from": "롯데",
+     "to": "한화",
+     "player_id": 65503
+    },
+    {
+     "money": "1억",
+     "from": "한화",
+     "to": "롯데",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[LG 2차 드래프트] '이병규 손주인 유출' 유망주 집중 지명, 베테랑 제외",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178294",
+    "date": "2017-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "이진석",
+     "from": "SSG",
+     "to": "LG"
+    },
+    {
+     "money": "3억",
+     "from": "LG",
+     "to": "SSG",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[LG 2차 드래프트] '이병규 손주인 유출' 유망주 집중 지명, 베테랑 제외",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178294",
+    "date": "2017-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "장시윤",
+     "from": "키움",
+     "to": "LG"
+    },
+    {
+     "money": "2억",
+     "from": "LG",
+     "to": "키움",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "육성 신화 LG 신민재 &quot;주시면 받고 아니면 다음에 더 열심히&quot; [2025 GG] - 일간스포츠",
+    "url": "https://isplus.com/article/view/isp202512090134",
+    "date": "2025-12-09"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "신민재",
+     "from": "두산",
+     "to": "LG"
+    },
+    {
+     "money": "1억",
+     "from": "LG",
+     "to": "두산",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[SK 2차 드래프트] 넥센 강지광-삼성 김주온-한화 허도환 영입",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178364",
+    "date": "2017-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "강지광",
+     "from": "키움",
+     "to": "SSG"
+    },
+    {
+     "money": "3억",
+     "from": "SSG",
+     "to": "키움",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[SK 2차 드래프트] 넥센 강지광-삼성 김주온-한화 허도환 영입",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178364",
+    "date": "2017-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "김주온",
+     "from": "삼성",
+     "to": "SSG"
+    },
+    {
+     "money": "2억",
+     "from": "SSG",
+     "to": "삼성",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[SK 2차 드래프트] 넥센 강지광-삼성 김주온-한화 허도환 영입",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178364",
+    "date": "2017-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "허도환",
+     "from": "한화",
+     "to": "SSG"
+    },
+    {
+     "money": "1억",
+     "from": "SSG",
+     "to": "한화",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "NC \"불펜 보강 목표…현장 의견 반영해 결정\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178388",
+    "date": "2017-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "유원상",
+     "from": "LG",
+     "to": "NC"
+    },
+    {
+     "money": "3억",
+     "from": "NC",
+     "to": "LG",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "NC \"불펜 보강 목표…현장 의견 반영해 결정\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178388",
+    "date": "2017-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "김건태",
+     "from": "키움",
+     "to": "NC"
+    },
+    {
+     "money": "2억",
+     "from": "NC",
+     "to": "키움",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "NC \"불펜 보강 목표…현장 의견 반영해 결정\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178388",
+    "date": "2017-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "박진우",
+     "from": "두산",
+     "to": "NC",
+     "player_id": 63991
+    },
+    {
+     "money": "1억",
+     "from": "NC",
+     "to": "두산",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[롯데 2차 드래프트] 투타 보강, KIA 고효준-LG 이병규-두산 오현택 지명",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178372",
+    "date": "2017-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "고효준",
+     "from": "KIA",
+     "to": "롯데"
+    },
+    {
+     "money": "3억",
+     "from": "롯데",
+     "to": "KIA",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[롯데 2차 드래프트] 투타 보강, KIA 고효준-LG 이병규-두산 오현택 지명",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178372",
+    "date": "2017-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "이병규",
+     "from": "LG",
+     "to": "롯데",
+     "player_id": 76100
+    },
+    {
+     "money": "2억",
+     "from": "롯데",
+     "to": "LG",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[롯데 2차 드래프트] 투타 보강, KIA 고효준-LG 이병규-두산 오현택 지명",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178372",
+    "date": "2017-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "오현택",
+     "from": "두산",
+     "to": "롯데"
+    },
+    {
+     "money": "1억",
+     "from": "롯데",
+     "to": "두산",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[두산 2차 드래프트] 두산, '미완의 파이어볼러' 최대성 지명 …외야수도 보강",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178373",
+    "date": "2017-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "최대성",
+     "from": "KT",
+     "to": "두산"
+    },
+    {
+     "money": "3억",
+     "from": "두산",
+     "to": "KT",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[두산 2차 드래프트] 두산, '미완의 파이어볼러' 최대성 지명 …외야수도 보강",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178373",
+    "date": "2017-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "김도현",
+     "from": "SSG",
+     "to": "두산",
+     "player_id": 61360
+    },
+    {
+     "money": "2억",
+     "from": "두산",
+     "to": "SSG",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[KIA 2차 드래프트] '최정용-황윤호-유민상' KIA, 내야 백업 보강 중점",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178369",
+    "date": "2017-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "최정용",
+     "from": "SSG",
+     "to": "KIA"
+    },
+    {
+     "money": "3억",
+     "from": "KIA",
+     "to": "SSG",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[KIA 2차 드래프트] '최정용-황윤호-유민상' KIA, 내야 백업 보강 중점",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178369",
+    "date": "2017-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "황윤호",
+     "from": "NC",
+     "to": "KIA"
+    },
+    {
+     "money": "2억",
+     "from": "KIA",
+     "to": "NC",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2018,
+   "announced": "2017-11-22",
+   "source": {
+    "title": "[KIA 2차 드래프트] '최정용-황윤호-유민상' KIA, 내야 백업 보강 중점",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178369",
+    "date": "2017-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "유민상",
+     "from": "KT",
+     "to": "KIA"
+    },
+    {
+     "money": "1억",
+     "from": "KIA",
+     "to": "KT",
+     "source": {
+      "title": "'이병규·고효준 롯데행' KBO, 2차 드래프트 총 26명 지명[종합]",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178360",
+      "date": "2017-11-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "성민규 롯데 단장 \"최민재, 고교 시절부터 지켜본 선수\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330102",
+    "date": "2019-11-20"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "최민재",
+     "from": "SSG",
+     "to": "롯데"
+    },
+    {
+     "money": "3억",
+     "from": "롯데",
+     "to": "SSG",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "한화 이글스 '이해창·정진호·이현호' 지명... 정근우는 LG행",
+    "url": "https://m.joongdo.co.kr/view.php?key=20191120010008644",
+    "date": "2019-11-20"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "이해창",
+     "from": "KT",
+     "to": "한화"
+    },
+    {
+     "money": "3억",
+     "from": "한화",
+     "to": "KT",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "한화 이글스 '이해창·정진호·이현호' 지명... 정근우는 LG행",
+    "url": "https://m.joongdo.co.kr/view.php?key=20191120010008644",
+    "date": "2019-11-20"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "정진호",
+     "from": "두산",
+     "to": "한화"
+    },
+    {
+     "money": "2억",
+     "from": "한화",
+     "to": "두산",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "한화 이글스 '이해창·정진호·이현호' 지명... 정근우는 LG행",
+    "url": "https://m.joongdo.co.kr/view.php?key=20191120010008644",
+    "date": "2019-11-20"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "이현호",
+     "from": "두산",
+     "to": "한화"
+    },
+    {
+     "money": "1억",
+     "from": "한화",
+     "to": "두산",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "[2차드래프트] '좌투수 2명 영입' 삼성 \"허삼영 감독 의견 반영, 지명 만족\"",
+    "url": "https://www.xportsnews.com/article/1200612",
+    "date": "2019-11-20"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "노성호",
+     "from": "NC",
+     "to": "삼성",
+     "player_id": 62920,
+     "now_name": "노건우"
+    },
+    {
+     "money": "3억",
+     "from": "삼성",
+     "to": "NC",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "[2차드래프트] '좌투수 2명 영입' 삼성 \"허삼영 감독 의견 반영, 지명 만족\"",
+    "url": "https://www.xportsnews.com/article/1200612",
+    "date": "2019-11-20"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "봉민호",
+     "from": "SSG",
+     "to": "삼성"
+    },
+    {
+     "money": "2억",
+     "from": "삼성",
+     "to": "SSG",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "'올해도 4명 유출' 두산…지명권은 안 썼다",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330080",
+    "date": "2019-11-20"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "변진수",
+     "from": "두산",
+     "to": "KIA",
+     "player_id": 62263,
+     "now_name": "변시원"
+    },
+    {
+     "money": "3억",
+     "from": "KIA",
+     "to": "두산",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "이숭용 단장, \"이보근 즉시전력감-김성훈 내야 뎁스 강화할 것\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330087",
+    "date": "2019-11-20"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "이보근",
+     "from": "키움",
+     "to": "KT"
+    },
+    {
+     "money": "3억",
+     "from": "KT",
+     "to": "키움",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "이숭용 단장, \"이보근 즉시전력감-김성훈 내야 뎁스 강화할 것\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330087",
+    "date": "2019-11-20"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "김성훈",
+     "from": "삼성",
+     "to": "KT",
+     "player_id": 66462
+    },
+    {
+     "money": "2억",
+     "from": "KT",
+     "to": "삼성",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "'올해도 4명 유출' 두산…지명권은 안 썼다",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330080",
+    "date": "2019-11-20"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "강동연",
+     "from": "두산",
+     "to": "NC"
+    },
+    {
+     "money": "3억",
+     "from": "NC",
+     "to": "두산",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "성민규 롯데 단장 \"최민재, 고교 시절부터 지켜본 선수\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330102",
+    "date": "2019-11-20"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "홍성민",
+     "from": "롯데",
+     "to": "NC"
+    },
+    {
+     "money": "2억",
+     "from": "NC",
+     "to": "롯데",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "[내야외야] 정근우 LG행…KBO 2차드래프트 지명 완료",
+    "url": "https://m.sportsworldi.com/view/20191120508373",
+    "date": "2019-11-20"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "김기환",
+     "from": "삼성",
+     "to": "NC"
+    },
+    {
+     "money": "1억",
+     "from": "NC",
+     "to": "삼성",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "차명석 단장 \"정근우 영입, 류중일 감독 요청\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330090",
+    "date": "2019-11-20"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "백청훈",
+     "from": "SSG",
+     "to": "LG"
+    },
+    {
+     "money": "3억",
+     "from": "LG",
+     "to": "SSG",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "차명석 단장 \"정근우 영입, 류중일 감독 요청\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330090",
+    "date": "2019-11-20"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "정근우",
+     "from": "한화",
+     "to": "LG"
+    },
+    {
+     "money": "2억",
+     "from": "LG",
+     "to": "한화",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "차명석 단장 \"정근우 영입, 류중일 감독 요청\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330090",
+    "date": "2019-11-20"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "김대유",
+     "from": "KT",
+     "to": "LG"
+    },
+    {
+     "money": "1억",
+     "from": "LG",
+     "to": "KT",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "“즉시 전력감 뽑자” SK 달라진 2차 드래프트 전략, 김세현-채태인-정수민 기대",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330085",
+    "date": "2019-11-20"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "김세현",
+     "from": "KIA",
+     "to": "SSG"
+    },
+    {
+     "money": "3억",
+     "from": "SSG",
+     "to": "KIA",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "“즉시 전력감 뽑자” SK 달라진 2차 드래프트 전략, 김세현-채태인-정수민 기대",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330085",
+    "date": "2019-11-20"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "채태인",
+     "from": "롯데",
+     "to": "SSG"
+    },
+    {
+     "money": "2억",
+     "from": "SSG",
+     "to": "롯데",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2020,
+   "announced": "2019-11-20",
+   "source": {
+    "title": "“즉시 전력감 뽑자” SK 달라진 2차 드래프트 전략, 김세현-채태인-정수민 기대",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330085",
+    "date": "2019-11-20"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "정수민",
+     "from": "NC",
+     "to": "SSG"
+    },
+    {
+     "money": "1억",
+     "from": "SSG",
+     "to": "NC",
+     "source": {
+      "title": "정근우 LG행-채태인 SK행… KBO 2차 드래프트 18명 이적(종합)",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330078",
+      "date": "2019-11-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "최주환",
+     "from": "SSG",
+     "to": "키움"
+    },
+    {
+     "money": "4억",
+     "from": "키움",
+     "to": "SSG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "오석주",
+     "from": "LG",
+     "to": "키움"
+    },
+    {
+     "money": "3억",
+     "from": "키움",
+     "to": "LG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "4라운드",
+   "items": [
+    {
+     "player": "조성훈",
+     "from": "SSG",
+     "to": "키움"
+    },
+    {
+     "money": "1억",
+     "from": "키움",
+     "to": "SSG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "이상규",
+     "from": "LG",
+     "to": "한화"
+    },
+    {
+     "money": "4억",
+     "from": "한화",
+     "to": "LG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "배민서",
+     "from": "NC",
+     "to": "한화"
+    },
+    {
+     "money": "2억",
+     "from": "한화",
+     "to": "NC"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "4라운드",
+   "items": [
+    {
+     "player": "김강민",
+     "from": "SSG",
+     "to": "한화"
+    },
+    {
+     "money": "1억",
+     "from": "한화",
+     "to": "SSG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "최성훈",
+     "from": "LG",
+     "to": "삼성"
+    },
+    {
+     "money": "4억",
+     "from": "삼성",
+     "to": "LG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "양현",
+     "from": "키움",
+     "to": "삼성"
+    },
+    {
+     "money": "3억",
+     "from": "삼성",
+     "to": "키움"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "전병우",
+     "from": "키움",
+     "to": "삼성"
+    },
+    {
+     "money": "2억",
+     "from": "삼성",
+     "to": "키움"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "오선진",
+     "from": "한화",
+     "to": "롯데"
+    },
+    {
+     "money": "3억",
+     "from": "롯데",
+     "to": "한화"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "최항",
+     "from": "SSG",
+     "to": "롯데"
+    },
+    {
+     "money": "2억",
+     "from": "롯데",
+     "to": "SSG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "이형범",
+     "from": "두산",
+     "to": "KIA"
+    },
+    {
+     "money": "3억",
+     "from": "KIA",
+     "to": "두산"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "고명성",
+     "from": "KT",
+     "to": "KIA"
+    },
+    {
+     "money": "2억",
+     "from": "KIA",
+     "to": "KT"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "김기연",
+     "from": "LG",
+     "to": "두산"
+    },
+    {
+     "money": "4억",
+     "from": "두산",
+     "to": "LG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "송승환",
+     "from": "두산",
+     "to": "NC"
+    },
+    {
+     "money": "3억",
+     "from": "NC",
+     "to": "두산"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "김재열",
+     "from": "KIA",
+     "to": "NC"
+    },
+    {
+     "money": "2억",
+     "from": "NC",
+     "to": "KIA"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "박대온",
+     "from": "NC",
+     "to": "SSG"
+    },
+    {
+     "money": "4억",
+     "from": "SSG",
+     "to": "NC"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "신범수",
+     "from": "KIA",
+     "to": "SSG"
+    },
+    {
+     "money": "2억",
+     "from": "SSG",
+     "to": "KIA"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "우규민",
+     "from": "삼성",
+     "to": "KT"
+    },
+    {
+     "money": "4억",
+     "from": "KT",
+     "to": "삼성"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "이태규",
+     "from": "KIA",
+     "to": "KT",
+     "no_player_id": true
+    },
+    {
+     "money": "3억",
+     "from": "KT",
+     "to": "KIA"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "김철호",
+     "from": "NC",
+     "to": "KT"
+    },
+    {
+     "money": "2억",
+     "from": "KT",
+     "to": "NC"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "‘짐승’ 김강민 인천 떠나 대전으로, ‘거포’ 최주환도 키움으로…역대급 2차 드래프트 희비 엇갈렸다(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=644945",
+    "date": "2023-11-22"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "이종준",
+     "from": "NC",
+     "to": "LG"
+    },
+    {
+     "money": "2억",
+     "from": "LG",
+     "to": "NC"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "안치홍",
+     "from": "한화",
+     "to": "키움"
+    },
+    {
+     "money": "4억",
+     "from": "키움",
+     "to": "한화"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "추재현",
+     "from": "두산",
+     "to": "키움"
+    },
+    {
+     "money": "3억",
+     "from": "키움",
+     "to": "두산"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "배동현",
+     "from": "한화",
+     "to": "키움"
+    },
+    {
+     "money": "2억",
+     "from": "키움",
+     "to": "한화"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "4라운드",
+   "items": [
+    {
+     "player": "박진형",
+     "from": "롯데",
+     "to": "키움"
+    },
+    {
+     "money": "1억",
+     "from": "키움",
+     "to": "롯데"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "이용찬",
+     "from": "NC",
+     "to": "두산"
+    },
+    {
+     "money": "3억",
+     "from": "두산",
+     "to": "NC"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "4라운드",
+   "items": [
+    {
+     "player": "이상혁",
+     "from": "한화",
+     "to": "두산"
+    },
+    {
+     "money": "1억",
+     "from": "두산",
+     "to": "한화"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "이태양",
+     "from": "한화",
+     "to": "KIA",
+     "player_id": 60768
+    },
+    {
+     "money": "4억",
+     "from": "KIA",
+     "to": "한화"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "이호연",
+     "from": "KT",
+     "to": "KIA"
+    },
+    {
+     "money": "2억",
+     "from": "KIA",
+     "to": "KT"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "김주완",
+     "from": "LG",
+     "to": "롯데"
+    },
+    {
+     "money": "4억",
+     "from": "롯데",
+     "to": "LG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "김영준",
+     "from": "LG",
+     "to": "롯데"
+    },
+    {
+     "money": "3억",
+     "from": "롯데",
+     "to": "LG"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "최충연",
+     "from": "삼성",
+     "to": "롯데"
+    },
+    {
+     "money": "2억",
+     "from": "롯데",
+     "to": "삼성"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "1라운드",
+   "items": [
+    {
+     "player": "안인산",
+     "from": "NC",
+     "to": "KT"
+    },
+    {
+     "money": "4억",
+     "from": "KT",
+     "to": "NC"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "이원재",
+     "from": "두산",
+     "to": "KT",
+     "player_id": 52295
+    },
+    {
+     "money": "2억",
+     "from": "KT",
+     "to": "두산"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "장승현",
+     "from": "두산",
+     "to": "삼성"
+    },
+    {
+     "money": "3억",
+     "from": "삼성",
+     "to": "두산"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "임기영",
+     "from": "KIA",
+     "to": "삼성"
+    },
+    {
+     "money": "2억",
+     "from": "삼성",
+     "to": "KIA"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "2라운드",
+   "items": [
+    {
+     "player": "최용준",
+     "from": "KT",
+     "to": "SSG"
+    },
+    {
+     "money": "3억",
+     "from": "SSG",
+     "to": "KT"
+    }
+   ]
+  },
+  {
+   "kind": "2차드래프트",
+   "season": 2026,
+   "announced": "2025-11-19",
+   "source": {
+    "title": "한화, 안치홍·이태양 다 풀었다!→키움 안치홍·KIA 이태양 확정!…이용찬 두산 복귀·최충연 롯데행",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=783148",
+    "date": "2025-11-19"
+   },
+   "note": "3라운드",
+   "items": [
+    {
+     "player": "문상준",
+     "from": "KT",
+     "to": "SSG"
+    },
+    {
+     "money": "2억",
+     "from": "SSG",
+     "to": "KT"
+    }
+   ]
+  }
+ ]
+}
