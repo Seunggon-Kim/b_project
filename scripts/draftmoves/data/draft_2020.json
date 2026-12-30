@@ -135,7 +135,7 @@
   {"kind": "2차", "round": 7, "overall": 66, "team": "KIA", "name": "백현종", "position": "포수", "school": "동강대", "source": "xports", "check": "kia"},
   {"kind": "2차", "round": 7, "overall": 67, "team": "키움", "name": "정재원", "position": "외야수", "school": "서울고", "source": "xports", "check": "kiwoom", "no_player_id": true},
   {"kind": "2차", "round": 7, "overall": 68, "team": "한화", "name": "최이경", "position": "투수", "school": "동국대", "source": "xports", "check": "hanwha", "no_player_id": true},
-  {"kind": "2차", "round": 7, "overall": 69, "team": "두산", "name": "김성민", "position": "투수", "school": null, "source": "xports", "check": "spotv", "note": "출신 학교가 기사마다 달라(광주진흥고, 광주일고) 비워 두었습니다.", "no_player_id": true},
+  {"kind": "2차", "round": 7, "overall": 69, "team": "두산", "name": "김성민", "position": "투수", "school": "광주진흥고", "source": "xports", "check": "spotv", "note": "지금 이름은 김무성입니다. 스포티비뉴스 종합 기사는 출신 학교를 광주일고로 적었습니다.", "no_player_id": true},
   {"kind": "2차", "round": 7, "overall": 70, "team": "SSG", "name": "길지석", "position": "내야수", "school": "야탑고", "source": "xports", "check": "sk", "note": "구단은 투수로 계약을 발표했습니다."},
   {"kind": "2차", "round": 8, "overall": 71, "team": "NC", "name": "한재환", "position": "내야수", "school": "개성고", "source": "xports", "check": "spotv"},
   {"kind": "2차", "round": 8, "overall": 72, "team": "KT", "name": "문상준", "position": "내야수", "school": "휘문고", "source": "xports", "check": "spotv"},
