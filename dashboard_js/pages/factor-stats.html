@@ -240,7 +240,7 @@
                 + (list.length && ST.season === LIVE_YEAR ? ' 진행 중인 시즌입니다. 경기가 쌓일수록 값이 덜 흔들립니다.' : '');
             $('trend-card').hidden = false;
             drawnWidth = trendWidth();
-            $('trend-title').textContent = `해마다 달라진 ${name} 파크 팩터`;
+            $('trend-title').textContent = `${name} 파크 팩터 추이`;
             $('trend-content').innerHTML = V.trend(PF_ROWS, list, ST.season, ST.metric, drawnWidth);
             $('trend-card').hidden = !$('trend-content').innerHTML;
         }
