@@ -26,6 +26,12 @@ PBP 로 세는 칸은 그 선수 시즌의 PBP 가 온전할 때만 씁니다. �
 PBP 로 센 타수·안타(타자), 상대 타자·안타·삼진(투수)이 네이버·박스와 같은지로
 봅니다.
 
+## 채워 둔 칸은 이어받습니다
+
+2026-12-30 에 투수의 빈 칸을 네이버 전환 전 값으로 채웠습니다(evan 허락). 시즌을 지우고
+다시 넣을 때 새 값이 비면 옛 값을 이어받습니다(keep_filled). 그 사이 등판한 투수는 옛 값이
+틀린 값이 되므로 이어받지 않습니다.
+
     py data_collection/naver_official_stats.py --season 2025 --dry-run
     py data_collection/naver_official_stats.py --current            # daily
 """
@@ -339,8 +345,44 @@ def regular_game_ids(query, season):
     return {r["game_id"] for r in rows}
 
 
+# 새 값이 비면 옛 값을 이어받는 투수 칸입니다(2026-12-30 에 채운 16칸).
+KEEP_PITCHER_COLUMNS = (
+    "complete_game", "shutout", "total_batters_faced", "number_of_pitchers", "batting_average",
+    "double", "triple", "sacrifice_bunts", "sacrifice_fly", "intentional_base_on_balls",
+    "wild_pitch", "balk", "games_started", "batting_average_on_balls_in_play",
+    "on_base_percentage", "slugging_percentage",
+)
+# 이 칸들이 모두 그대로면 그 뒤로 등판하지 않은 것으로 봅니다(이닝은 아웃 수로 견줌).
+SAME_PITCHING = ("games", "hits", "home_run", "base_on_balls", "hit_by_pitch", "strikeout",
+                 "run", "earned_run")
+
+
+def same_pitching(a, b):
+    return (all((a[c] or 0) == (b[c] or 0) for c in SAME_PITCHING)
+            and nss.ip_outs(a["innings_pitched"]) == nss.ip_outs(b["innings_pitched"]))
+
+
+def keep_filled(sink, season, pits):
+    """새 투수 행의 빈 칸에 DB 의 옛 값을 넣습니다. 지우기 전에 부릅니다. 이어받은 칸 수."""
+    cols = ("player_id", "innings_pitched") + SAME_PITCHING + KEEP_PITCHER_COLUMNS
+    old = {int(r["player_id"]): r for r in sink.query(
+        "SELECT %s FROM kbo_official_pitcher_stats WHERE season = %%s"
+        % ", ".join("`%s`" % c for c in cols), (season,))}
+    n = 0
+    for p in pits:
+        o = old.get(int(p["player_id"]))
+        if o is None or not same_pitching(o, p):
+            continue
+        for c in KEEP_PITCHER_COLUMNS:
+            if p.get(c) is None and o[c] is not None:
+                p[c] = o[c]
+                n += 1
+    return n
+
+
 def write(sink, season, bats, pits):
     """그 시즌 두 표를 지우고 넣습니다(한 트랜잭션, mysql_sink.mirror 안)."""
+    print("%d: 채워 둔 투수 칸 %d개를 이어받습니다." % (season, keep_filled(sink, season, pits)))
     sink.execute("DELETE FROM kbo_official_batter_stats WHERE season = %s", (season,))
     sink.execute("DELETE FROM kbo_official_pitcher_stats WHERE season = %s", (season,))
     sink.insert("kbo_official_batter_stats", BATTER_COLUMNS, bats)
