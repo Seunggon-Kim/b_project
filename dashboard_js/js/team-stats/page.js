@@ -161,7 +161,7 @@
     custom: { bat: null, pit: null }, panelOpen: false,
     // pbpMax: 기록이 있는 가장 최근 시즌(시즌 목록 맨 앞). '기록 있음' 판단에만 씁니다.
     // kst: 한국 시각 오늘. state: 시즌 → season.js loadSeasonState 결과(진행 중 판단·기간 기본값).
-    seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null, pay: null, depth: null, draft: null,
+    seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null, capContracts: null, pay: null, depth: null, draft: null,
     kst: null, state: {}, stateLoading: {},
   };
 
@@ -195,10 +195,13 @@
     else history.pushState(null, '', url);
   }
 
+  /** 샐러리캡 탭의 다음 시즌 계약 주소인지입니다. 그 시즌이 정말 있는지는 renderCap 이 봅니다. */
+  function aheadCap(st, latest) { return st.tab === 'cap' && st.season === latest + 1; }
+
   /** 상태를 받은 시즌 목록에 맞춥니다. */
   function normalize() {
     const st = S.st;
-    if (!st.season || !S.seasons.includes(st.season)) st.season = S.seasons[0];
+    if (!st.season || !(S.seasons.includes(st.season) || aheadCap(st, S.seasons[0]))) st.season = S.seasons[0];
     if (mode() === 'range') {
       const y = String(st.season);
       const ok = st.season >= PBP_MIN && st.start.slice(0, 4) === y && st.end.slice(0, 4) === y;
@@ -253,6 +256,7 @@
     const st = S.st, y = st.season, D = TS.data, base = root.KBO_API_BASE;
     if (st.tab === 'cap') {
       if (!S.cap || !S.cap.ok) S.cap = await TS.cap.load(base);
+      if (capNeedsContracts(st, S.cap) && !(S.capContracts && S.capContracts.ok)) S.capContracts = await TS.capContracts.load(base);
       return;
     }
     if (st.tab === 'pay') {
@@ -388,9 +392,15 @@
     $('col-count').textContent = `${on.size}개 / ${defs.length}개`;
   }
 
+  /** 고른 시즌이 다음 시즌이라 계약 자료를 따로 받아야 하는지입니다. */
+  function capNeedsContracts(st, cap) {
+    const next = cap && cap.ok ? TS.cap.nextSeason(cap.data) : null;
+    return next !== null && st.season === next;
+  }
+
   /** 지금 상태를 그리는 데 필요한 데이터가 다 왔는지 봅니다. */
   function dataReady(st, store) {
-    if (st.tab === 'cap') return !!store.cap;
+    if (st.tab === 'cap') return !!store.cap && (!capNeedsContracts(st, store.cap) || !!store.capContracts);
     if (st.tab === 'pay') return !!store.pay;
     if (st.tab === 'depth') return !!store.depth;
     if (st.tab === 'draft') return !!store.draft;
@@ -519,8 +529,16 @@
     if (!$('col-panel').classList.contains('hidden')) renderColPanel();
   }
 
+  /** 구단을 눌러 펼쳤으면 그 구단 카드 자리로 내려갑니다. */
+  function scrollCap() {
+    if (!S.capScroll) return;
+    S.capScroll = false;
+    const c = document.querySelector('#ts-cap .sc-open-card');
+    if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
   /**
-   * 샐러리캡 탭을 그립니다. 시즌 목록은 구단 합계가 있는 시즌(2023~)으로 바꿔 끼우고,
+   * 샐러리캡 탭을 그립니다. 시즌 목록은 구단 합계가 있는 시즌(2023~)과 맨 위의 다음 시즌 계약으로 바꿔 끼우고,
    * 다른 탭으로 돌아가면 fillSeasons 가 원래 목록으로 되돌립니다.
    */
   function renderCap() {
@@ -539,19 +557,25 @@
       renderAlerts(alerts);
       return;
     }
-    if (!years.includes(st.season)) st.season = years[0];
+    const next = K.nextSeason(c.data), ahead = next !== null && st.season === next, got = S.capContracts;
+    if (ahead && !got.ok) alerts.push({ kind: 'warn', text: `${next} 계약을 받지 못해 ${years[0]} 시즌을 보여 줍니다 (${got.error}).` });
+    if (!years.includes(st.season) && !(ahead && got.ok)) st.season = years[0];
     const sel = $('season-select');
-    sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+    sel.innerHTML = (next !== null ? `<option value="${next}">${next} 계약</option>` : '') + years.map(y => `<option value="${y}">${y}</option>`).join('');
     sel.value = String(st.season);
+    if (st.season === next) {
+      fillTeams(got.data.teams.map(t => t.team));
+      $('ts-cap').innerHTML = TS.capContracts.html(got.data, st.team);
+      scrollCap();
+      $('caveat-note').textContent = TS.capContracts.CAVEAT;
+      renderAlerts(alerts);
+      return;
+    }
     const m = K.model(c.data, st.season, st.ex);
     fillTeams(m.teams.map(t => t.team));
     // 고른 구단(주소 team=)은 따로 된 화면이 아니라 그래프 아래 펼친 카드입니다(evan 26-12-21).
     $('ts-cap').innerHTML = K.allHtml(m, st.team);
-    if (S.capScroll) {
-      S.capScroll = false;
-      const c = document.querySelector('#ts-cap .sc-open-card');
-      if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    }
+    scrollCap();
     if (m.est) {
       alerts.push({ kind: 'info', text: `bstats 추정은 선수 표 연봉 칸(${m.est.as_of || '날짜 모름'} 기준)에 공개된 FA·다년 계약금 연평균을 더해 계산합니다. 계약금이 공개되지 않은 계약과 옵션 실지급액은 빠져 있고, 예외 선수 50% 조정은 하지 않아 발표 합계와 다를 수 있습니다.` });
     }
@@ -890,7 +914,7 @@
     }
   }
 
-  const api = { parseState, toSearch, visibleKeys, defaultSort, pickSort, dataReady, rangeDefault };
+  const api = { parseState, toSearch, visibleKeys, defaultSort, pickSort, dataReady, rangeDefault, aheadCap };
   TS.page = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (typeof document !== 'undefined' && document.getElementById('ts-table')) {

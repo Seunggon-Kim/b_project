@@ -179,6 +179,9 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .sc-legend .ln { width: 16px; height: 0; border-top: 2px solid; border-radius: 0; }
 .sc-chart .sc-row { cursor: pointer; }
 .sc-chart .sc-row:hover rect:first-child, .sc-chart .sc-row-on rect:first-child { fill: var(--bg-tertiary); }
+.cc-narrow { display: none; max-width: 460px; }
+@media (max-width: 900px) { .cc-wide { display: none; } .cc-narrow { display: block; } }
+.cc-contracts td, .cc-contracts th { white-space: nowrap; }
 .sc-open-card { scroll-margin-top: 96px; }
 .sc-open-card .card-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .sc-open-card .sc-close { height: 30px; padding: var(--sp-1) var(--sp-3); font-size: 0.82rem; }

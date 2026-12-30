@@ -30,6 +30,12 @@
     return [...new Set((data.teams || []).map(t => t.season))].sort((a, b) => b - a);
   }
 
+  /** 합계가 발표된 가장 최근 시즌의 다음 해입니다. 그해 상한액이 없으면 null 입니다. */
+  function nextSeason(data) {
+    const last = seasonsWithTotals(data || {})[0];
+    return last && (data.seasons || []).some(s => s.season === last + 1) ? last + 1 : null;
+  }
+
   /**
    * 옵션을 모두 받았을 때의 추정 합계입니다(2026-12-23). 옵션 최대 연평균(player.option)을 더한 금액으로 상위 선수를 다시
    * 고릅니다. 고른 예외 선수(exId)는 옵션까지 50%만 셉니다. 옵션이 있는 계약이 없으면 null 입니다.
@@ -359,7 +365,7 @@
     }
   }
 
-  const api = { eok, eok1, seasonsWithTotals, model, optionMax, allHtml, openCard, chartSvg, TIPS, CAVEAT, load };
+  const api = { eok, eok1, seasonsWithTotals, nextSeason, model, optionMax, allHtml, openCard, chartSvg, TIPS, CAVEAT, load, card, kpi, noteList };
   TS.cap = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

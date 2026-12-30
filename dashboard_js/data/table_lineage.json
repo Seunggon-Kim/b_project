@@ -794,6 +794,10 @@
   },
   {
    "from": "table:player_moves",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:player_moves",
    "to": "table:batter_war_forecast"
   },
   {
@@ -1567,6 +1571,7 @@
     "/games",
     "/standings",
     "/stats/batters",
+    "/stats/cap_contracts",
     "/stats/depth_chart",
     "/stats/draft",
     "/stats/pay_value",
@@ -2167,6 +2172,23 @@
     "kbo_official_pitcher_stats",
     "players",
     "wrc_plus_comparison"
+   ]
+  },
+  {
+   "file": "src/routes/capcontracts.js",
+   "live": false,
+   "pages": [
+    "pages/team-stats.html"
+   ],
+   "path": "/stats/cap_contracts",
+   "reads_all_tables": false,
+   "tables": [
+    "depth_roster",
+    "fa_contracts",
+    "player_moves",
+    "players",
+    "salary_cap_season",
+    "salary_cap_team"
    ]
   },
   {
@@ -3607,6 +3629,7 @@
     "pages/team-stats.html"
    ],
    "routes": [
+    "/stats/cap_contracts",
     "/stats/depth_chart"
    ],
    "stop_reason": null,
@@ -3675,6 +3698,7 @@
     "pages/team-stats.html"
    ],
    "routes": [
+    "/stats/cap_contracts",
     "/stats/depth_chart",
     "/stats/pay_value",
     "/stats/salary_cap"
@@ -4292,13 +4316,15 @@
    "name": "player_moves",
    "pages": [
     "index.html",
-    "pages/player-analytics.html"
+    "pages/player-analytics.html",
+    "pages/team-stats.html"
    ],
    "routes": [
     "/players/:id",
     "/players/:id/arsenal",
     "/players/:id/usage",
-    "/players/search"
+    "/players/search",
+    "/stats/cap_contracts"
    ],
    "stop_reason": null,
    "stopped": false,
@@ -4397,6 +4423,7 @@
     "/players/:id/war-forecast",
     "/players/search",
     "/stats/batters",
+    "/stats/cap_contracts",
     "/stats/depth_chart",
     "/stats/draft",
     "/stats/forecast",
@@ -4528,6 +4555,7 @@
     "pages/team-stats.html"
    ],
    "routes": [
+    "/stats/cap_contracts",
     "/stats/salary_cap"
    ],
    "stop_reason": null,
@@ -4546,6 +4574,7 @@
     "pages/team-stats.html"
    ],
    "routes": [
+    "/stats/cap_contracts",
     "/stats/salary_cap"
    ],
    "stop_reason": null,
