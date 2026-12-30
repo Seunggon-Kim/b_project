@@ -108,8 +108,8 @@
 
   function matrixHtml(v, sel) {
     const T = v.types.filter(t => v.pairs.some(q => q.a === t.k || q.b === t.k)), few = v.types.filter(t => !T.includes(t));
-    const head = '<h4>결정 시점까지 구종 오답률</h4><p class="pa-tn-sub">50%면 구분 불가, 0%면 완벽히 구분'
-      + (few.length && T.length ? `. ${few.map(t => nameOf(t.k)).join('·')}는 공이 적어 뺐습니다` : '') + '</p>';
+    const head = '<h4>결정 시점까지 구종 오답률</h4><p class="pa-tn-sub">50%에 가까울수록 구분하기 어렵고, 0%에 가까울수록 쉽습니다'
+      + (few.length && T.length ? `. ${few.map(t => nameOf(t.k)).join('·')}는 투구 수가 적어 뺐습니다` : '') + '</p>';
     if (!T.length) return head + '<p class="pa-tn-sub">비교할 만큼 던진 구종이 두 개가 안 됩니다.</p>';
     const rows = T.slice(1).map((r, i) => `<tr><th scope="row">${nameOf(r.k)}</th>` + T.slice(0, -1).map(function (c, j) {
       const q = j > i ? null : pairOf(v, r.k, c.k);
@@ -119,7 +119,7 @@
     }).join('') + '</tr>').join('');
     const s = sel || v.pairs[0], a = nameOf(s.a), b = nameOf(s.b);
     return head + `<table class="pa-tn-mx"><tbody>${rows}<tr><th></th>${T.slice(0, -1).map(t => `<th scope="col">${nameOf(t.k)}</th>`).join('')}</tr></tbody></table>`
-      + `<div class="pa-tn-sel"><p>${sel ? '' : '가장 헷갈리는 비교는 '}<b>${a} vs ${b} ${Math.round(s.e)}%</b>입니다.</p>`
+      + `<div class="pa-tn-sel"><p>${sel ? '' : '가장 헷갈리는 비교는 '}<b>${a} vs ${b}(${Math.round(s.e)}%)</b>입니다.</p>`
       + `<p>투구 수는 ${a} <b>${s.na}구</b>, ${b} <b>${s.nb}구</b>입니다.</p>`
       + (s.lg === undefined ? '' : `<p>같은 비교의 리그 평균은 ${Math.round(s.lg)}%입니다.</p>`)
       + `<p>평균 위치 간격은 결정 시점 <b>${s.dec.toFixed(0)}cm</b>, 홈 <b>${s.home.toFixed(0)}cm</b>입니다.</p></div>`;

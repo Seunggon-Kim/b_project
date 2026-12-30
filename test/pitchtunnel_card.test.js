@@ -25,10 +25,10 @@ test('궤적 카드: 응답을 시즌·손으로 묶고 표와 문장을 만듭�
   assert.deepEqual(v.types.map((t) => t.k), ['FF', 'SL', 'CU']);
   assert.equal(v.types[0].lgChase, 25);
   const h = PA.bodyHtml(d[2026], v, null);
-  assert.match(h, /가장 헷갈리는 비교는 <b>포심 vs 슬라이더 48%<\/b>/);
+  assert.match(h, /가장 헷갈리는 비교는 <b>포심 vs 슬라이더\(48%\)<\/b>/);
   assert.match(h, /포심 <b>300구<\/b>, 슬라이더 <b>150구<\/b>/);
   assert.match(h, /리그 평균은 31%/);
-  assert.match(h, /커브는 공이 적어 뺐습니다/);
+  assert.match(h, /커브는 투구 수가 적어 뺐습니다/);
   assert.match(h, /구분하기 어려운 정도 <b>81<\/b> \(1,500구 이상 투수 평균 73\)/);
   assert.match(h, /<td>기준<\/td>[\s\S]*<td>0\.040초<\/td>/);
   assert.ok(!/NaN|undefined|null/.test(h));
