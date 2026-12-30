@@ -1,0 +1,1264 @@
+{
+ "deals": [
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-19",
+   "source": {
+    "title": "[공식발표] 키움, 원종현 '4년 총액 25억' 영입… FA 시장 1호 계약",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=564936",
+    "date": "2022-11-19"
+   },
+   "note": "C등급이라 보상선수가 없습니다.",
+   "items": [
+    {
+     "player": "원종현",
+     "from": "NC",
+     "to": "키움",
+     "role": "FA",
+     "money": "25억"
+    },
+    {
+     "money": "4억500만원",
+     "from": "키움",
+     "to": "NC",
+     "role": "보상금"
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-19",
+   "source": {
+    "title": "NC, ‘퓨처스 타격왕 출신’ 한석현 영입…역대 1호 퓨처스 FA 이적 [춘추 이슈]",
+    "url": "https://www.spochoo.com/news/articleView.html?idxno=103835",
+    "date": "2022-11-19"
+   },
+   "note": "퓨처스 FA",
+   "items": [
+    {
+     "player": "한석현",
+     "from": "LG",
+     "to": "NC",
+     "role": "FA",
+     "money": "3900만원"
+    },
+    {
+     "money": "3900만원",
+     "from": "NC",
+     "to": "LG",
+     "role": "보상금"
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-21",
+   "source": {
+    "title": "343억 '돈잔치'에 FA 포수 전원 이적… 리그 포수 지형 대변혁 [종합]",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=566260",
+    "date": "2022-11-24"
+   },
+   "items": [
+    {
+     "player": "박동원",
+     "from": "KIA",
+     "to": "LG",
+     "role": "FA",
+     "money": "65억"
+    },
+    {
+     "player": "김대유",
+     "from": "LG",
+     "to": "KIA",
+     "role": "보상선수",
+     "announced": "2022-11-27",
+     "source": {
+      "title": "KIA, FA 박동원 보상선수로 김대유 지명",
+      "url": "https://mobile.newsis.com/view.html?ar_id=NISX20221127_0002101669",
+      "date": "2022-11-27"
+     }
+    },
+    {
+     "money": "6억2000만원",
+     "from": "LG",
+     "to": "KIA",
+     "role": "보상금",
+     "announced": "2022-11-27",
+     "source": {
+      "title": "KIA, FA 박동원 보상선수 김대유 지명",
+      "url": "https://www.gjdream.com/news/articleView.html?idxno=620738",
+      "date": "2022-11-28"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-21",
+   "source": {
+    "title": "343억 '돈잔치'에 FA 포수 전원 이적… 리그 포수 지형 대변혁 [종합]",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=566260",
+    "date": "2022-11-24"
+   },
+   "items": [
+    {
+     "player": "유강남",
+     "from": "LG",
+     "to": "롯데",
+     "role": "FA",
+     "money": "80억"
+    },
+    {
+     "player": "김유영",
+     "from": "롯데",
+     "to": "LG",
+     "role": "보상선수",
+     "announced": "2022-11-27",
+     "source": {
+      "title": "유강남 떠나보낸 LG, 보상선수로 좌완 김유영 지명 [공식발표]",
+      "url": "https://www.xportsnews.com/article/1659232",
+      "date": "2022-11-27"
+     }
+    },
+    {
+     "money": "5억4000만원",
+     "from": "롯데",
+     "to": "LG",
+     "role": "보상금",
+     "announced": "2022-11-27",
+     "source": {
+      "title": "LG, FA 유강남 보상선수로 롯데 좌완 김유영 지명",
+      "url": "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01230006632529984",
+      "date": "2022-11-27"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-22",
+   "source": {
+    "title": "돌아온 양의지 두산 왕조 재건한다",
+    "url": "https://www.newsis.com/view/NISX20221122_0002095677",
+    "date": "2022-11-22"
+   },
+   "items": [
+    {
+     "player": "양의지",
+     "from": "NC",
+     "to": "두산",
+     "role": "FA",
+     "money": "152억"
+    },
+    {
+     "player": "전창민",
+     "from": "두산",
+     "to": "NC",
+     "role": "보상선수",
+     "announced": "2022-11-30",
+     "source": {
+      "title": "[공식발표] NC, FA 양의지 보상선수로 두산 '1라운더' 전창민 지명",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=567694",
+      "date": "2022-11-30"
+     },
+     "player_id": 69204,
+     "now_name": "전루건"
+    },
+    {
+     "money": "10억",
+     "from": "두산",
+     "to": "NC",
+     "role": "보상금",
+     "announced": "2022-11-30",
+     "source": {
+      "title": "NC, FA 양의지 보상선수로 두산 우완 전창민 지명",
+      "url": "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01354646632530968",
+      "date": "2022-11-30"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-22",
+   "source": {
+    "title": "\"베테랑 모델 기대\" 한화, 채은성과 6년 90억 원에 FA 계약 [오피셜]",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=565698",
+    "date": "2022-11-22"
+   },
+   "items": [
+    {
+     "player": "채은성",
+     "from": "LG",
+     "to": "한화",
+     "role": "FA",
+     "money": "90억"
+    },
+    {
+     "player": "윤호솔",
+     "from": "한화",
+     "to": "LG",
+     "role": "보상선수",
+     "announced": "2022-11-28",
+     "source": {
+      "title": "LG, FA 채은성 보상선수로 투수 윤호솔 지명 [공식발표]",
+      "url": "https://www.xportsnews.com/article/1659555",
+      "date": "2022-11-28"
+     }
+    },
+    {
+     "money": "5억6000만원",
+     "from": "한화",
+     "to": "LG",
+     "role": "보상금",
+     "announced": "2022-11-28",
+     "source": {
+      "title": "LG, FA 채은성 보상선수로 한화 우완 윤호솔 지명",
+      "url": "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01387446632530312",
+      "date": "2022-11-28"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-23",
+   "source": {
+    "title": "노진혁도 잡은 롯데…4년 총액 50억 FA 계약",
+    "url": "https://www.etoday.co.kr/news/view/2195606",
+    "date": "2022-11-23"
+   },
+   "note": "B등급입니다. 보상금 액수는 확인하지 못했습니다.",
+   "items": [
+    {
+     "player": "노진혁",
+     "from": "NC",
+     "to": "롯데",
+     "role": "FA",
+     "money": "50억"
+    },
+    {
+     "player": "안중열",
+     "from": "롯데",
+     "to": "NC",
+     "role": "보상선수",
+     "announced": "2022-12-01",
+     "source": {
+      "title": "[공식발표] NC, 노진혁 보상 선수로 안중열 지명… \"포수진 안정감 더할 것\"",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=567947",
+      "date": "2022-12-01"
+     }
+    },
+    {
+     "money": "비공개",
+     "from": "롯데",
+     "to": "NC",
+     "role": "보상금",
+     "announced": "2022-12-01",
+     "source": {
+      "title": "NC, 50인 명단 받아보니…\"두산은 야수, 롯데는 투수 보호 주력\"",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=567255",
+      "date": "2022-11-28"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-23",
+   "source": {
+    "title": "'친정 복귀' 이태양, 더 큰 금액 제안 받고도 한화 택했다",
+    "url": "https://www.xportsnews.com/article/1657616",
+    "date": "2022-11-23"
+   },
+   "note": "C등급이라 보상선수가 없습니다.",
+   "items": [
+    {
+     "player": "이태양",
+     "from": "SSG",
+     "to": "한화",
+     "role": "FA",
+     "money": "25억",
+     "player_id": 60768
+    },
+    {
+     "money": "1억8000만원",
+     "from": "한화",
+     "to": "SSG",
+     "role": "보상금",
+     "source": {
+      "title": "이태양·원종현…자원 귀한 투수 FA 시장, C등급에 눈길",
+      "url": "https://mobile.newsis.com/view.html?ar_id=NISX20221115_0002086846",
+      "date": "2022-11-15"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-24",
+   "source": {
+    "title": "343억 '돈잔치'에 FA 포수 전원 이적… 리그 포수 지형 대변혁 [종합]",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=566260",
+    "date": "2022-11-24"
+   },
+   "items": [
+    {
+     "player": "박세혁",
+     "from": "두산",
+     "to": "NC",
+     "role": "FA",
+     "money": "46억"
+    },
+    {
+     "player": "박준영",
+     "from": "NC",
+     "to": "두산",
+     "role": "보상선수",
+     "announced": "2022-12-02",
+     "source": {
+      "title": "[공식발표] '박준영이 풀렸다고?' 두산, NC 박세혁 보상선수로 지명",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=568221",
+      "date": "2022-12-02"
+     },
+     "player_id": 66928
+    },
+    {
+     "money": "6억",
+     "from": "NC",
+     "to": "두산",
+     "role": "보상금",
+     "announced": "2022-12-02",
+     "source": {
+      "title": "[공식발표] '박준영이 풀렸다고?' 두산, NC 박세혁 보상선수로 지명",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=568221",
+      "date": "2022-12-02"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-24",
+   "source": {
+    "title": "KT, '푸른 피' 김상수 품었다…4년 29억에 계약 체결 [공식발표]",
+    "url": "https://www.xportsnews.com/article/1657985",
+    "date": "2022-11-24"
+   },
+   "items": [
+    {
+     "player": "김상수",
+     "from": "삼성",
+     "to": "KT",
+     "role": "FA",
+     "money": "29억"
+    },
+    {
+     "player": "김태훈",
+     "from": "KT",
+     "to": "삼성",
+     "role": "보상선수",
+     "announced": "2022-12-01",
+     "source": {
+      "title": "[공식발표] 삼성, 김상수 보상 선수로 kt 김태훈 지명… “콘택 능력 뛰어나 활용 가치 높다”",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=568019",
+      "date": "2022-12-01"
+     },
+     "player_id": 65040
+    },
+    {
+     "money": "2억5000만원",
+     "from": "KT",
+     "to": "삼성",
+     "role": "보상금",
+     "announced": "2022-12-01",
+     "source": {
+      "title": "FA로 김상수 보낸 삼성, 보상선수로 kt 김태훈 지명",
+      "url": "https://www.yeongnam.com/web/view.php?key=20221201010000152",
+      "date": "2022-12-01"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-24",
+   "source": {
+    "title": "마지막 '퓨처스 FA' 이형종 20억 잭팟, 제도 폐지 앞두고서야 빛봤다",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=566292",
+    "date": "2022-11-24"
+   },
+   "note": "퓨처스 FA",
+   "items": [
+    {
+     "player": "이형종",
+     "from": "LG",
+     "to": "키움",
+     "role": "FA",
+     "money": "20억"
+    },
+    {
+     "money": "1억2000만원",
+     "from": "키움",
+     "to": "LG",
+     "role": "보상금"
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2022-11-29",
+   "source": {
+    "title": "FA 오선진, 친정팀 한화 복귀…1+1년 최대 4억원 계약",
+    "url": "https://www.newsis.com/view/?id=NISX20221129_0002104579",
+    "date": "2022-11-29"
+   },
+   "note": "C등급이라 보상선수가 없습니다.",
+   "items": [
+    {
+     "player": "오선진",
+     "from": "삼성",
+     "to": "한화",
+     "role": "FA",
+     "money": "4억"
+    },
+    {
+     "money": "1억500만원",
+     "from": "한화",
+     "to": "삼성",
+     "role": "보상금"
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2023,
+   "announced": "2023-01-17",
+   "source": {
+    "title": "한현희 품은 롯데, '보장액 18억+옵트아웃'으로 윈-윈 모색",
+    "url": "https://www.xportsnews.com/article/1677825",
+    "date": "2023-01-17"
+   },
+   "items": [
+    {
+     "player": "한현희",
+     "from": "키움",
+     "to": "롯데",
+     "role": "FA",
+     "money": "40억"
+    },
+    {
+     "player": "이강준",
+     "from": "롯데",
+     "to": "키움",
+     "role": "보상선수",
+     "announced": "2023-01-20",
+     "source": {
+      "title": "\"성장 가능성 높다\" 키움, FA 한현희 보상선수로 투수 이강준 지명 [공식발표]",
+      "url": "https://www.xportsnews.com/article/1679245",
+      "date": "2023-01-20"
+     }
+    },
+    {
+     "money": "5억",
+     "from": "롯데",
+     "to": "키움",
+     "role": "보상금",
+     "announced": "2023-01-20",
+     "source": {
+      "title": "한현희 품은 롯데, '보장액 18억+옵트아웃'으로 윈-윈 모색",
+      "url": "https://www.xportsnews.com/article/1677825",
+      "date": "2023-01-17"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2024,
+   "announced": "2023-11-20",
+   "source": {
+    "title": "'이제는 한화맨' 안치홍 \"가능성 큰 팀…새 시즌 기대\"(종합)",
+    "url": "https://www.newsis.com/view/NISX20231120_0002528061",
+    "date": "2023-11-20"
+   },
+   "note": "B등급입니다. 롯데가 보상선수 대신 보상금만 받았습니다.",
+   "items": [
+    {
+     "player": "안치홍",
+     "from": "롯데",
+     "to": "한화",
+     "role": "FA",
+     "money": "72억"
+    },
+    {
+     "money": "10억",
+     "from": "한화",
+     "to": "롯데",
+     "role": "보상금",
+     "announced": "2023-11-27",
+     "source": {
+      "title": "'FA 안치홍과 작별' 롯데, 보상선수 대신 '보상금 10억' 택했다 [공식발표]",
+      "url": "https://www.xportsnews.com/article/1798625",
+      "date": "2023-11-27"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2024,
+   "announced": "2023-11-22",
+   "source": {
+    "title": "FA 김재윤, kt 떠나 삼성과 4년 최대 58억 원에 계약",
+    "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1007433472",
+    "date": "2023-11-22"
+   },
+   "items": [
+    {
+     "player": "김재윤",
+     "from": "KT",
+     "to": "삼성",
+     "role": "FA",
+     "money": "58억"
+    },
+    {
+     "player": "문용익",
+     "from": "삼성",
+     "to": "KT",
+     "role": "보상선수",
+     "announced": "2023-11-29",
+     "source": {
+      "title": "[공식발표] kt, 김재윤 보상 선수로 우완 문용익 지명… “150㎞+슬라이더, 불펜 전력 기대”",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=646049",
+      "date": "2023-11-29"
+     }
+    },
+    {
+     "money": "3억6000만원",
+     "from": "삼성",
+     "to": "KT",
+     "role": "보상금",
+     "announced": "2023-11-29",
+     "source": {
+      "title": "[공식발표] kt, 김재윤 보상 선수로 우완 문용익 지명… “150㎞+슬라이더, 불펜 전력 기대”",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=646049",
+      "date": "2023-11-29"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2024,
+   "announced": "2024-01-05",
+   "source": {
+    "title": "\"리그 최고 불펜 구축\"…삼성, FA 임창민과 2년 8억원 계약 '광폭 행보'",
+    "url": "https://www.xportsnews.com/article/1810624",
+    "date": "2024-01-05"
+   },
+   "note": "C등급이라 보상선수가 없습니다.",
+   "items": [
+    {
+     "player": "임창민",
+     "from": "키움",
+     "to": "삼성",
+     "role": "FA",
+     "money": "8억"
+    },
+    {
+     "money": "1억5000만원",
+     "from": "삼성",
+     "to": "키움",
+     "role": "보상금"
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2025,
+   "announced": "2024-11-07",
+   "source": {
+    "title": "심우준 경쟁 치열했다? 승자는 한화… 4년 50억 계약, KBO FA 시장 대형 폭풍 서막인가(종합)",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=713750",
+    "date": "2024-11-07"
+   },
+   "items": [
+    {
+     "player": "심우준",
+     "from": "KT",
+     "to": "한화",
+     "role": "FA",
+     "money": "50억"
+    },
+    {
+     "player": "한승주",
+     "from": "한화",
+     "to": "KT",
+     "role": "보상선수",
+     "announced": "2024-11-13",
+     "source": {
+      "title": "'FA 심우준' 보낸 KT, 보상선수 '우완 한승주' 지명…\"투수진 강화 위한 영입\" [공식발표]",
+      "url": "https://www.xportsnews.com/article/1928668",
+      "date": "2024-11-13"
+     }
+    },
+    {
+     "money": "2억9000만원",
+     "from": "한화",
+     "to": "KT",
+     "role": "보상금",
+     "announced": "2024-11-13",
+     "source": {
+      "title": "[오피셜] '50억 유격수' 심우준 보낸 KT, 23세 '150㎞ 우완' 한승주 품었다... FA 보상선수 지명 완료",
+      "url": "https://www.starnewskorea.com/stview.php?no=2024111311223632659",
+      "date": "2024-11-13"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2025,
+   "announced": "2024-11-08",
+   "source": {
+    "title": "[공식발표] 한화 또 화끈하게 쐈다! FA 투수 엄상백 4년 최대 78억 대형 계약 성사, 외부 영입 꽉 채웠다",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=713905",
+    "date": "2024-11-08"
+   },
+   "items": [
+    {
+     "player": "엄상백",
+     "from": "KT",
+     "to": "한화",
+     "role": "FA",
+     "money": "78억"
+    },
+    {
+     "player": "장진혁",
+     "from": "한화",
+     "to": "KT",
+     "role": "보상선수",
+     "announced": "2024-11-18",
+     "source": {
+      "title": "'이럴 수가' 한화 새 유니폼 모델이었는데…장진혁이 빠져나갈 줄이야, 보상선수로 KT행 왜?",
+      "url": "https://www.osen.co.kr/article/G1112459538",
+      "date": "2024-11-18"
+     }
+    },
+    {
+     "money": "2억5000만원",
+     "from": "한화",
+     "to": "KT",
+     "role": "보상금",
+     "announced": "2024-11-18",
+     "source": {
+      "title": "'이럴 수가' 한화 새 유니폼 모델이었는데…장진혁이 빠져나갈 줄이야, 보상선수로 KT행 왜?",
+      "url": "https://www.osen.co.kr/article/G1112459538",
+      "date": "2024-11-18"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2025,
+   "announced": "2024-11-08",
+   "source": {
+    "title": "한화에 엄상백-심우준 빼앗긴 KT, 허경민 깜짝 영입…4년 40억원 \"두산 떠나는 것, 힘든 결정이었다\"",
+    "url": "https://www.osen.co.kr/article/G1112453232",
+    "date": "2024-11-08"
+   },
+   "items": [
+    {
+     "player": "허경민",
+     "from": "두산",
+     "to": "KT",
+     "role": "FA",
+     "money": "40억"
+    },
+    {
+     "player": "김영현",
+     "from": "KT",
+     "to": "두산",
+     "role": "보상선수",
+     "announced": "2024-11-16",
+     "source": {
+      "title": "두산, KT行 허경민 보상선수로 '최고 149km' 김영현 지명",
+      "url": "https://m.edaily.co.kr/News/Read?newsId=01213606639086376&mediaCodeNo=258",
+      "date": "2024-11-16"
+     }
+    },
+    {
+     "money": "6억",
+     "from": "KT",
+     "to": "두산",
+     "role": "보상금",
+     "announced": "2024-11-16",
+     "source": {
+      "title": "심우준·엄상백 놓치고 허경민 영입한 kt…보상금 or 보상 선수 눈치 싸움 '시작'",
+      "url": "https://www.ajunews.com/view/20241108141753928",
+      "date": "2024-11-08"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2025,
+   "announced": "2024-11-11",
+   "source": {
+    "title": "LG, FA 불펜 투수 장현식과 4년 총액 52억원 계약",
+    "url": "https://www.newsis.com/view/NISX20241111_0002954658",
+    "date": "2024-11-11"
+   },
+   "items": [
+    {
+     "player": "장현식",
+     "from": "KIA",
+     "to": "LG",
+     "role": "FA",
+     "money": "52억"
+    },
+    {
+     "player": "강효종",
+     "from": "LG",
+     "to": "KIA",
+     "role": "보상선수",
+     "announced": "2024-11-19",
+     "source": {
+      "title": "\"이견 없었다\"…KIA, 장현식 보상선수로 'LG 투수 강효종' 택했다 [공식발표]",
+      "url": "https://www.xportsnews.com/article/1931551",
+      "date": "2024-11-19"
+     }
+    },
+    {
+     "money": "1억6000만원",
+     "from": "LG",
+     "to": "KIA",
+     "role": "보상금",
+     "announced": "2024-11-19",
+     "source": {
+      "title": "[공식] KIA, '52억' 장현식 보상선수로 '1차지명' 강효종 지명…미래 마운드 보강",
+      "url": "https://www.ajunews.com/view/20241119145856732",
+      "date": "2024-11-19"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2025,
+   "announced": "2024-12-06",
+   "source": {
+    "title": "삼성 미쳤다! FA 최원태와 4년 최대 70억 계약…\"팀 우승 위해 최선 다할 것\" [공식발표]",
+    "url": "https://www.xportsnews.com/article/1937928",
+    "date": "2024-12-06"
+   },
+   "items": [
+    {
+     "player": "최원태",
+     "from": "LG",
+     "to": "삼성",
+     "role": "FA",
+     "money": "70억"
+    },
+    {
+     "player": "최채흥",
+     "from": "삼성",
+     "to": "LG",
+     "role": "보상선수",
+     "announced": "2024-12-13",
+     "source": {
+      "title": "LG, '70억 FA' 보상선수로 '1차지명' 최채흥 영입 \"국내선발 한 자리 맡을 것\"",
+      "url": "https://www.ize.co.kr/news/articleView.html?idxno=64848",
+      "date": "2024-12-13"
+     },
+     "player_id": 68419,
+     "now_name": "최지명"
+    },
+    {
+     "money": "8억",
+     "from": "삼성",
+     "to": "LG",
+     "role": "보상금",
+     "announced": "2024-12-13",
+     "source": {
+      "title": "‘다승왕’ 원태인 자극제였는데…FA 보상선수로 이적, LG 5선발로 다시 도약할까",
+      "url": "https://www.osen.co.kr/article/G1112473701",
+      "date": "2024-12-14"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2025,
+   "announced": "2024-12-13",
+   "source": {
+    "title": "[공식발표] LG 불펜 보강 계속된다! '두산 출신' FA 김강률과 3+1년 14억 원 계약",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=719176",
+    "date": "2024-12-13"
+   },
+   "note": "C등급이라 보상선수가 없습니다.",
+   "items": [
+    {
+     "player": "김강률",
+     "from": "두산",
+     "to": "LG",
+     "role": "FA",
+     "money": "14억"
+    },
+    {
+     "money": "2억2500만원",
+     "from": "LG",
+     "to": "두산",
+     "role": "보상금",
+     "source": {
+      "title": "'150km 파이어볼러-FA 유일 좌완' 가성비 불펜 영입, 'C등급' 틈새시장을 노려라",
+      "url": "https://www.sportalkorea.com/news/view.php?gisa_uniq=2024110615261159",
+      "date": "2024-11-06"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2026,
+   "announced": "2025-11-18",
+   "source": {
+    "title": "'최대어' 박찬호 80억 계약, 이영하-조상우도 급등?…구단들은 '오버 페이' 경계 움직임",
+    "url": "https://www.xportsnews.com/article/2080219",
+    "date": "2025-11-19"
+   },
+   "items": [
+    {
+     "player": "박찬호",
+     "from": "KIA",
+     "to": "두산",
+     "role": "FA",
+     "money": "80억",
+     "player_id": 64646
+    },
+    {
+     "player": "홍민규",
+     "from": "두산",
+     "to": "KIA",
+     "role": "보상선수",
+     "announced": "2025-11-26",
+     "source": {
+      "title": "[속보] KIA 파격 결단! '80억 박찬호' 보상선수, '19세 3R 신인 우완' 홍민규 지명→\"장기적으로 선발 자원 기대\" (오피셜)",
+      "url": "https://www.xportsnews.com/article/2082915",
+      "date": "2025-11-26"
+     }
+    },
+    {
+     "money": "9억",
+     "from": "두산",
+     "to": "KIA",
+     "role": "보상금",
+     "announced": "2025-11-26",
+     "source": {
+      "title": "KIA, FA 박찬호에 대한 보상선수로 영건 홍민규 지명...보상금 9억 원도 받는다",
+      "url": "https://www.thesportstimes.co.kr/news/articleView.html?idxno=368763",
+      "date": "2025-11-26"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2026,
+   "announced": "2025-11-20",
+   "source": {
+    "title": "[오피셜] 강백호, 한화와 '4년 100억' 초대형 계약 확정…\"노시환과 함께 위압감 있는 타선 구축\"",
+    "url": "https://www.xportsnews.com/article/2080844",
+    "date": "2025-11-20"
+   },
+   "items": [
+    {
+     "player": "강백호",
+     "from": "KT",
+     "to": "한화",
+     "role": "FA",
+     "money": "100억"
+    },
+    {
+     "player": "한승혁",
+     "from": "한화",
+     "to": "KT",
+     "role": "보상선수",
+     "announced": "2025-11-28",
+     "source": {
+      "title": "KT, FA 강백호 보상선수로 '한화 투수 한승혁' 지명…\"투수진 선수층 강화 목적\"",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=784702",
+      "date": "2025-11-28"
+     },
+     "player_id": 61666
+    },
+    {
+     "money": "14억",
+     "from": "한화",
+     "to": "KT",
+     "role": "보상금",
+     "announced": "2025-11-28",
+     "source": {
+      "title": "KT, FA 강백호 보상선수로 '한화 투수 한승혁' 지명…\"투수진 선수층 강화 목적\"",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=784702",
+      "date": "2025-11-28"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2026,
+   "announced": "2025-11-20",
+   "source": {
+    "title": "주전 포수 FA 미계약인데, KT 왜 백업부터 10억에 데려왔을까 “장성우 잔류 원해, 곧 만날 계획”",
+    "url": "https://www.osen.co.kr/article/G1112700266",
+    "date": "2025-11-21"
+   },
+   "note": "C등급이라 보상선수가 없습니다.",
+   "items": [
+    {
+     "player": "한승택",
+     "from": "KIA",
+     "to": "KT",
+     "role": "FA",
+     "money": "10억"
+    },
+    {
+     "money": "9750만원",
+     "from": "KT",
+     "to": "KIA",
+     "role": "보상금"
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2026,
+   "announced": "2025-11-25",
+   "source": {
+    "title": "‘박찬호→강백호→박해민’ 3연속 패배한 KT, 김현수·최원준·한승택에 108억 시원하게 쐈다",
+    "url": "https://www.osen.co.kr/article/G1112702530",
+    "date": "2025-11-26"
+   },
+   "note": "C등급이라 보상선수가 없습니다.",
+   "items": [
+    {
+     "player": "김현수",
+     "from": "LG",
+     "to": "KT",
+     "role": "FA",
+     "money": "50억",
+     "player_id": 76290
+    },
+    {
+     "money": "7억5000만원",
+     "from": "KT",
+     "to": "LG",
+     "role": "보상금",
+     "source": {
+      "title": "‘이럴 수가’ 김현수, 옵션 미충족→2년 25억 계약 무산→FA 된다…C등급으로 ‘전화위복’ 될까",
+      "url": "https://www.osen.co.kr/article/G1112670736",
+      "date": "2025-10-06"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2026,
+   "announced": "2025-11-25",
+   "source": {
+    "title": "‘박찬호→강백호→박해민’ 3연속 패배한 KT, 김현수·최원준·한승택에 108억 시원하게 쐈다",
+    "url": "https://www.osen.co.kr/article/G1112702530",
+    "date": "2025-11-26"
+   },
+   "items": [
+    {
+     "player": "최원준",
+     "from": "NC",
+     "to": "KT",
+     "role": "FA",
+     "money": "48억",
+     "player_id": 66606
+    },
+    {
+     "player": "윤준혁",
+     "from": "KT",
+     "to": "NC",
+     "role": "보상선수",
+     "announced": "2025-12-03",
+     "source": {
+      "title": "'48억 KT행' 최원준 보상선수, NC의 선택은 내야수 윤준혁...\"공수주 전반 활용도 높은 선수\" [오피셜]",
+      "url": "https://www.osen.co.kr/article/G1112706913",
+      "date": "2025-12-03"
+     }
+    },
+    {
+     "money": "8억",
+     "from": "KT",
+     "to": "NC",
+     "role": "보상금",
+     "announced": "2025-12-03",
+     "source": {
+      "title": "'48억 KT행' 최원준 보상선수, NC의 선택은 내야수 윤준혁...\"공수주 전반 활용도 높은 선수\" [오피셜]",
+      "url": "https://www.osen.co.kr/article/G1112706913",
+      "date": "2025-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2026,
+   "announced": "2025-12-03",
+   "source": {
+    "title": "FA 최형우, 9년 만에 삼성 복귀…2년 최대 26억원 계약",
+    "url": "https://www.newsis.com/view/NISX20251203_0003426839",
+    "date": "2025-12-03"
+   },
+   "note": "C등급이라 보상선수가 없습니다.",
+   "items": [
+    {
+     "player": "최형우",
+     "from": "KIA",
+     "to": "삼성",
+     "role": "FA",
+     "money": "26억"
+    },
+    {
+     "money": "15억",
+     "from": "삼성",
+     "to": "KIA",
+     "role": "보상금",
+     "source": {
+      "title": "최형우는 무엇 때문에 이적을 선택했을까… 팬 때문은 아니었다, 꾹꾹 눌러쓴 편지로 진심 증명",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=785661",
+      "date": "2025-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2026,
+   "announced": "2026-01-21",
+   "source": {
+    "title": "'불과 15억' 핵심 불펜 붙잡았다…'亞 쿼터 투수 無' KIA, 김범수-홍건희까지 싹쓸이 성공",
+    "url": "https://osen.co.kr/article/G1112731728",
+    "date": "2026-01-21"
+   },
+   "items": [
+    {
+     "player": "김범수",
+     "from": "한화",
+     "to": "KIA",
+     "role": "FA",
+     "money": "20억"
+    },
+    {
+     "player": "양수호",
+     "from": "KIA",
+     "to": "한화",
+     "role": "보상선수",
+     "announced": "2026-01-29",
+     "source": {
+      "title": "한화 파격 결단!…'20억 FA 계약' 김범수 보상선수로 '20세 투수' 양수호 지명 [공식발표]",
+      "url": "https://www.xportsnews.com/article/2106018",
+      "date": "2026-01-29"
+     },
+     "no_player_id": true
+    },
+    {
+     "money": "1억4300만원",
+     "from": "KIA",
+     "to": "한화",
+     "role": "보상금",
+     "announced": "2026-01-29",
+     "source": {
+      "title": "‘FA 미아’ 손아섭, 한화 극적 잔류 시나리오 생존! 김범수 보상선수=투수에 안도, 외야수 자리 아직 남았다",
+      "url": "https://www.osen.co.kr/article/G1112736410",
+      "date": "2026-01-30"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2027,
+   "announced": "2026-12-03",
+   "source": {
+    "title": "[오피셜] 구자욱 초대형 계약 터졌다! 8년 308억 원 SSG 랜더스 이적 \"청라돔 핵심 전력 영입\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1023239",
+    "date": "2026-12-03"
+   },
+   "items": [
+    {
+     "player": "구자욱",
+     "from": "삼성",
+     "to": "SSG",
+     "role": "FA",
+     "money": "308억"
+    },
+    {
+     "player": "박시후",
+     "from": "SSG",
+     "to": "삼성",
+     "role": "보상선수",
+     "announced": "2026-12-11",
+     "source": {
+      "title": "[공식발표] 308억 구자욱 보상선수 확정! 삼성, '전체 100순위 좌완' 박시후 전격 지명... 10억도 받는다",
+      "url": "https://www.mt.co.kr/sports/2026/12/11/2026121118182850900",
+      "date": "2026-12-11"
+     }
+    },
+    {
+     "money": "10억",
+     "from": "SSG",
+     "to": "삼성",
+     "role": "보상금",
+     "announced": "2026-12-11",
+     "source": {
+      "title": "[공식발표] 308억 구자욱 보상선수 확정! 삼성, '전체 100순위 좌완' 박시후 전격 지명... 10억도 받는다",
+      "url": "https://www.mt.co.kr/sports/2026/12/11/2026121118182850900",
+      "date": "2026-12-11"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2027,
+   "announced": "2026-12-10",
+   "source": {
+    "title": "[오피셜] KIA, FA 홍창기와 4년 총액 100억에 계약 \"쉽지 않은 결정, 좋은 조건 제시해준 구단에 감사\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1024564",
+    "date": "2026-12-10"
+   },
+   "items": [
+    {
+     "player": "홍창기",
+     "from": "LG",
+     "to": "KIA",
+     "role": "FA",
+     "money": "100억"
+    },
+    {
+     "player": "박민",
+     "from": "KIA",
+     "to": "LG",
+     "role": "보상선수",
+     "announced": "2026-12-18",
+     "source": {
+      "title": "'100억'에 떠나보낸 홍창기, LG의 보상선수 픽은 내야수 박민 [공식발표]",
+      "url": "https://isplus.com/article/view/isp202612180057",
+      "date": "2026-12-18"
+     }
+    },
+    {
+     "money": "10억4000만원",
+     "from": "KIA",
+     "to": "LG",
+     "role": "보상금",
+     "announced": "2026-12-18",
+     "source": {
+      "title": "'100억'에 떠나보낸 홍창기, LG의 보상선수 픽은 내야수 박민 [공식발표]",
+      "url": "https://isplus.com/article/view/isp202612180057",
+      "date": "2026-12-18"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2027,
+   "announced": "2026-12-20",
+   "source": {
+    "title": "[오피셜] 키움 지갑 열었다! FA 외야수 김호령 4년 최대 55억 원 계약 \"가치 인정해 준 키움에 감사\"",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1025919",
+    "date": "2026-12-20"
+   },
+   "note": "C등급이라 보상선수가 없습니다.",
+   "items": [
+    {
+     "player": "김호령",
+     "from": "KIA",
+     "to": "키움",
+     "role": "FA",
+     "money": "55억"
+    },
+    {
+     "money": "3억7500만원",
+     "from": "키움",
+     "to": "KIA",
+     "role": "보상금",
+     "source": {
+      "title": "KIA 아차 싶었겠는데…1172이닝 중견수 놓친 것도 아쉬운데, 보상선수 없이 겨우 3.75억 건졌다",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1025981",
+      "date": "2026-12-21"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2027,
+   "announced": "2026-12-21",
+   "source": {
+    "title": "[공식발표] FA 박동원 두산행 진짜였다! 4년 50억에 전격 영입→양의지-윤준호와 포수왕국 구축 \"두산의 진심 느껴서 이적 결정\"",
+    "url": "https://www.mt.co.kr/sports/2026/12/21/202612211423770661O",
+    "date": "2026-12-21"
+   },
+   "items": [
+    {
+     "player": "박동원",
+     "from": "LG",
+     "to": "두산",
+     "role": "FA",
+     "money": "50억"
+    },
+    {
+     "player": "박지훈",
+     "from": "두산",
+     "to": "LG",
+     "role": "보상선수",
+     "announced": "2026-12-27",
+     "source": {
+      "title": "[오피셜] 보상선수 대박 예감! 박동원 놓친 LG, 114경기 나온 '유틸리티' 박지훈 뽑았다",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1027094",
+      "date": "2026-12-27"
+     },
+     "player_id": 50204
+    },
+    {
+     "money": "5억",
+     "from": "두산",
+     "to": "LG",
+     "role": "보상금",
+     "announced": "2026-12-27",
+     "source": {
+      "title": "[오피셜] 보상선수 대박 예감! 박동원 놓친 LG, 114경기 나온 '유틸리티' 박지훈 뽑았다",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=1027094",
+      "date": "2026-12-27"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,633 @@
+{
+ "deals": [
+  {
+   "kind": "FA",
+   "season": 2018,
+   "announced": "2017-11-13",
+   "source": {
+    "title": "'FA 최대어' 황재균, kt와 4년 총액 88억 계약",
+    "url": "https://www.osen.co.kr/article/G1110774087",
+    "date": "2017-11-13"
+   },
+   "items": [
+    {
+     "player": "황재균",
+     "from": "롯데",
+     "to": "KT",
+     "role": "FA",
+     "money": "88억"
+    },
+    {
+     "player": "조무근",
+     "from": "KT",
+     "to": "롯데",
+     "role": "보상선수",
+     "announced": "2017-11-21",
+     "source": {
+      "title": "[오피셜] 롯데, kt로 떠난 황재균 보상 선수로 조무근 영입",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178175",
+      "date": "2017-11-21"
+     }
+    },
+    {
+     "money": "10억",
+     "from": "KT",
+     "to": "롯데",
+     "role": "보상금",
+     "announced": "2017-11-21",
+     "source": {
+      "title": "[오피셜] 롯데, kt로 떠난 황재균 보상 선수로 조무근 영입",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=178175",
+      "date": "2017-11-21"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2018,
+   "announced": "2017-11-21",
+   "source": {
+    "title": "강민호, 롯데 떠난다…4년간 80억 원에 전격 삼성 이적",
+    "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N1004495546",
+    "date": "2017-11-22"
+   },
+   "items": [
+    {
+     "player": "강민호",
+     "from": "롯데",
+     "to": "삼성",
+     "role": "FA",
+     "money": "80억"
+    },
+    {
+     "player": "나원탁",
+     "from": "삼성",
+     "to": "롯데",
+     "role": "보상선수",
+     "announced": "2017-11-27",
+     "source": {
+      "title": "롯데, FA 강민호 보상선수로 포수 나원탁 지명",
+      "url": "https://www.xportsnews.com/article/918012",
+      "date": "2017-11-27"
+     }
+    },
+    {
+     "money": "20억",
+     "from": "삼성",
+     "to": "롯데",
+     "role": "보상금",
+     "announced": "2017-11-27",
+     "source": {
+      "title": "짭짤한 FA 보상금…22.5억 박병호가 2위 [머니볼]",
+      "url": "https://www.dailian.co.kr/news/view/1069907",
+      "date": "2022-01-04"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2018,
+   "announced": "2017-11-28",
+   "source": {
+    "title": "민병헌, 롯데와 4년 총액 80억원 FA 계약",
+    "url": "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01207046616130312",
+    "date": "2017-11-28"
+   },
+   "items": [
+    {
+     "player": "민병헌",
+     "from": "두산",
+     "to": "롯데",
+     "role": "FA",
+     "money": "80억"
+    },
+    {
+     "player": "백민기",
+     "from": "롯데",
+     "to": "두산",
+     "role": "보상선수",
+     "announced": "2017-12-05",
+     "source": {
+      "title": "[오피셜] 두산, 민병헌 FA 이적 보상 선수로 백민기 선택",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=180946",
+      "date": "2017-12-05"
+     },
+     "position": "외야수",
+     "player_id": 63559,
+     "now_name": "백동훈"
+    },
+    {
+     "money": "11억",
+     "from": "롯데",
+     "to": "두산",
+     "role": "보상금",
+     "announced": "2017-12-05",
+     "source": {
+      "title": "[SC이슈포커스]손아섭 98억, 민병헌 80억+11억→전준우 34억...도대체 무슨일이?",
+      "url": "https://www.sportschosun.com/baseball/2020-01-08/202001090100058530003564",
+      "date": "2020-01-08"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2018,
+   "announced": "2017-12-19",
+   "source": {
+    "title": "2년 만에 돌아온 KBO…김현수, 115억에 '옆집' LG행",
+    "url": "https://news.sbs.co.kr/news/endPage.do?newsId=N1004537629",
+    "date": "2017-12-19"
+   },
+   "items": [
+    {
+     "player": "김현수",
+     "from": "두산",
+     "to": "LG",
+     "role": "FA",
+     "money": "115억",
+     "player_id": 76290
+    },
+    {
+     "player": "유재유",
+     "from": "LG",
+     "to": "두산",
+     "role": "보상선수",
+     "announced": "2017-12-27",
+     "source": {
+      "title": "'유재유 내준' LG, 1군급 자원 최대한 지켰다",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=184922",
+      "date": "2017-12-27"
+     }
+    },
+    {
+     "money": "15억",
+     "from": "LG",
+     "to": "두산",
+     "role": "보상금",
+     "announced": "2017-12-27",
+     "source": {
+      "title": "'유재유 내준' LG, 1군급 자원 최대한 지켰다",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=184922",
+      "date": "2017-12-27"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2019,
+   "announced": "2018-12-11",
+   "source": {
+    "title": "[오피셜] NC, '최대어' 양의지 영입... 4년 총액 125억 계약",
+    "url": "https://www.starnewskorea.com/sports/2018/12/11/2018121110132158911",
+    "date": "2018-12-11"
+   },
+   "items": [
+    {
+     "player": "양의지",
+     "from": "두산",
+     "to": "NC",
+     "role": "FA",
+     "money": "125억"
+    },
+    {
+     "player": "이형범",
+     "from": "NC",
+     "to": "두산",
+     "role": "보상선수",
+     "announced": "2018-12-18",
+     "source": {
+      "title": "두산, FA 양의지 보상 선수로 NC 우완투수 이형범 지명",
+      "url": "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01138166619440160",
+      "date": "2018-12-19"
+     }
+    },
+    {
+     "money": "12억",
+     "from": "NC",
+     "to": "두산",
+     "role": "보상금",
+     "announced": "2018-12-18",
+     "source": {
+      "title": "양의지 보낸 두산, 보상선수로 '역시' 유망주 투수 택했다",
+      "url": "https://star.ohmynews.com/NWS_Web/OhmyStar/at_pg.aspx?CNTN_CD=A0002496936",
+      "date": "2018-12-18"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2020,
+   "announced": "2020-01-06",
+   "source": {
+    "title": "롯데, FA 안치홍 전격 영입…2+2년 최대 56억원",
+    "url": "https://m.seoul.co.kr/news/2020/01/06/20200106800028",
+    "date": "2020-01-06"
+   },
+   "items": [
+    {
+     "player": "안치홍",
+     "from": "KIA",
+     "to": "롯데",
+     "role": "FA",
+     "money": "56억"
+    },
+    {
+     "player": "김현수",
+     "from": "롯데",
+     "to": "KIA",
+     "role": "보상선수",
+     "announced": "2020-01-14",
+     "source": {
+      "title": "KIA, 안치홍 보상선수로 김현수…조계현 단장 \"미래 선발로 기대\"",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=339599",
+      "date": "2020-01-14"
+     },
+     "player_id": 69516
+    },
+    {
+     "money": "10억",
+     "from": "롯데",
+     "to": "KIA",
+     "role": "보상금",
+     "announced": "2020-01-14",
+     "source": {
+      "title": "KIA , FA 안치홍 보상선수로 투수 김현수 지명",
+      "url": "https://www.yeongnam.com/web/view.php?key=20200114001525236",
+      "date": "2020-01-14"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2021,
+   "announced": "2020-12-11",
+   "source": {
+    "title": "최주환 \"SK, 2루수로서 가치 인정해 줬다\"",
+    "url": "https://www.xportsnews.com/article/1364133",
+    "date": "2020-12-11"
+   },
+   "items": [
+    {
+     "player": "최주환",
+     "from": "두산",
+     "to": "SSG",
+     "role": "FA",
+     "money": "42억"
+    },
+    {
+     "player": "강승호",
+     "from": "SSG",
+     "to": "두산",
+     "role": "보상선수",
+     "announced": "2020-12-18",
+     "source": {
+      "title": "[공식발표] 두산 '강승호' 지목…SK행 최주환 보상선수",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=395467",
+      "date": "2020-12-18"
+     }
+    },
+    {
+     "money": "5억 4000만원",
+     "from": "SSG",
+     "to": "두산",
+     "role": "보상금",
+     "announced": "2020-12-18",
+     "source": {
+      "title": "두산, FA 최주환 보상선수로 강승호 지명",
+      "url": "https://www.dailian.co.kr/news/view/947963",
+      "date": "2020-12-18"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2021,
+   "announced": "2020-12-14",
+   "source": {
+    "title": "[공식 발표] '삼재일 왔다!' 삼성, 오재일과 4년 최대 총액 50억원 계약",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=394739",
+    "date": "2020-12-14"
+   },
+   "items": [
+    {
+     "player": "오재일",
+     "from": "두산",
+     "to": "삼성",
+     "role": "FA",
+     "money": "50억"
+    },
+    {
+     "player": "박계범",
+     "from": "삼성",
+     "to": "두산",
+     "role": "보상선수",
+     "announced": "2020-12-22",
+     "source": {
+      "title": "[오피셜] 두산, 오재일 보상 선수 박계범 지명",
+      "url": "https://www.xportsnews.com/article/1368578",
+      "date": "2020-12-22"
+     }
+    },
+    {
+     "money": "9억 4000만원",
+     "from": "삼성",
+     "to": "두산",
+     "role": "보상금",
+     "announced": "2020-12-22",
+     "source": {
+      "title": "[오피셜] 두산, 오재일 보상 선수 박계범 지명",
+      "url": "https://www.xportsnews.com/article/1368578",
+      "date": "2020-12-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2021,
+   "announced": "2021-05-20",
+   "source": {
+    "title": "NC, FA 이용찬과 3+1년 최대 27억원 계약 [공식발표]",
+    "url": "https://www.xportsnews.com/article/1426264",
+    "date": "2021-05-20"
+   },
+   "items": [
+    {
+     "player": "이용찬",
+     "from": "두산",
+     "to": "NC",
+     "role": "FA",
+     "money": "27억"
+    },
+    {
+     "player": "박정수",
+     "from": "NC",
+     "to": "두산",
+     "role": "보상선수",
+     "announced": "2021-05-28",
+     "source": {
+      "title": "두산, FA 계약 이용찬 보상선수로 사이드암 박정수 지명",
+      "url": "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01259526629053512",
+      "date": "2021-05-28"
+     }
+    },
+    {
+     "money": "8억 4000만원",
+     "from": "NC",
+     "to": "두산",
+     "role": "보상금",
+     "announced": "2021-05-28",
+     "source": {
+      "title": "두산, FA 계약 이용찬 보상선수로 사이드암 박정수 지명",
+      "url": "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01259526629053512",
+      "date": "2021-05-28"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2022,
+   "announced": "2021-12-14",
+   "source": {
+    "title": "박건우, 두산 떠나 NC와 6년 100억에 FA 계약 \"두산 구단과 팬들에 감사\"",
+    "url": "https://www.segye.com/newsView/20211214515192",
+    "date": "2021-12-14"
+   },
+   "items": [
+    {
+     "player": "박건우",
+     "from": "두산",
+     "to": "NC",
+     "role": "FA",
+     "money": "100억",
+     "player_id": 79215
+    },
+    {
+     "player": "강진성",
+     "from": "NC",
+     "to": "두산",
+     "role": "보상선수",
+     "announced": "2021-12-22",
+     "source": {
+      "title": "군필 주전에 9.6억까지…숨죽이던 두산 허 찔렀다",
+      "url": "https://www.xportsnews.com/article/1515336",
+      "date": "2021-12-22"
+     }
+    },
+    {
+     "money": "9억 6000만원",
+     "from": "NC",
+     "to": "두산",
+     "role": "보상금",
+     "announced": "2021-12-22",
+     "source": {
+      "title": "군필 주전에 9.6억까지…숨죽이던 두산 허 찔렀다",
+      "url": "https://www.xportsnews.com/article/1515336",
+      "date": "2021-12-22"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2022,
+   "announced": "2021-12-14",
+   "source": {
+    "title": "국가대표 중견수 박해민, LG와 4년 총액 60억 원 FA 이적",
+    "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1006568317",
+    "date": "2021-12-14"
+   },
+   "items": [
+    {
+     "player": "박해민",
+     "from": "삼성",
+     "to": "LG",
+     "role": "FA",
+     "money": "60억"
+    },
+    {
+     "player": "김재성",
+     "from": "LG",
+     "to": "삼성",
+     "role": "보상선수",
+     "announced": "2021-12-22",
+     "source": {
+      "title": "[공식발표] 삼성, 박해민 보상 선수로 '1차지명' 포수 김재성",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=460671",
+      "date": "2021-12-22"
+     }
+    },
+    {
+     "money": "7억 6000만원",
+     "from": "LG",
+     "to": "삼성",
+     "role": "보상금",
+     "announced": "2021-12-22",
+     "source": {
+      "title": "5년 전엔 즉시 전력-투수는 많다…LG 명단 받은 삼성, 선택의 시간 온다",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=460198",
+      "date": "2021-12-20"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2022,
+   "announced": "2021-12-23",
+   "source": {
+    "title": "나성범, NC 떠나 KIA로…6년 150억원 초대형 계약",
+    "url": "https://www.newsis.com/view/?id=NISX20211223_0001698986",
+    "date": "2021-12-23"
+   },
+   "items": [
+    {
+     "player": "나성범",
+     "from": "NC",
+     "to": "KIA",
+     "role": "FA",
+     "money": "150억"
+    },
+    {
+     "player": "하준영",
+     "from": "KIA",
+     "to": "NC",
+     "role": "보상선수",
+     "announced": "2021-12-31",
+     "source": {
+      "title": "프로야구 NC, 나성범 보상 선수로 좌완 하준영 지명",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1006588850",
+      "date": "2021-12-31"
+     }
+    },
+    {
+     "money": "15억 6000만원",
+     "from": "KIA",
+     "to": "NC",
+     "role": "보상금",
+     "announced": "2021-12-31",
+     "source": {
+      "title": "프로야구 NC, 나성범 보상 선수로 좌완 하준영 지명",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1006588850",
+      "date": "2021-12-31"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2022,
+   "announced": "2021-12-24",
+   "source": {
+    "title": "손아섭 품은 NC…임선남 단장 \"접촉 3일만에 계약\"",
+    "url": "https://mobile.newsis.com/view.html?ar_id=NISX20211224_0001700836",
+    "date": "2021-12-24"
+   },
+   "items": [
+    {
+     "player": "손아섭",
+     "from": "롯데",
+     "to": "NC",
+     "role": "FA",
+     "money": "64억"
+    },
+    {
+     "player": "문경찬",
+     "from": "NC",
+     "to": "롯데",
+     "role": "보상선수",
+     "announced": "2021-12-31",
+     "source": {
+      "title": "[공식발표]손아섭 놓친 롯데의 선택은 문경찬…FA 보상선수 지명",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=462200",
+      "date": "2021-12-31"
+     }
+    },
+    {
+     "money": "5억",
+     "from": "NC",
+     "to": "롯데",
+     "role": "보상금",
+     "announced": "2021-12-31",
+     "source": {
+      "title": "롯데, FA 손아섭 보상선수로 투수 문경찬 지명 \"불펜 투수로 기대\"",
+      "url": "https://www.fnnews.com/news/202112311718275996",
+      "date": "2021-12-31"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2022,
+   "announced": "2021-12-29",
+   "source": {
+    "title": "다 주고 떠난 박병호…302홈런 WAR 46.6, 그리고 170억원",
+    "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=461907",
+    "date": "2021-12-30"
+   },
+   "note": "C등급이라 보상선수가 없습니다",
+   "items": [
+    {
+     "player": "박병호",
+     "from": "키움",
+     "to": "KT",
+     "role": "FA",
+     "money": "30억"
+    },
+    {
+     "money": "22억 5000만원",
+     "from": "KT",
+     "to": "키움",
+     "role": "보상금",
+     "announced": "2021-12-29",
+     "source": {
+      "title": "다 주고 떠난 박병호…302홈런 WAR 46.6, 그리고 170억원",
+      "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=461907",
+      "date": "2021-12-30"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "FA",
+   "season": 2022,
+   "announced": "2021-12-30",
+   "source": {
+    "title": "LG, 허도환과 2년 총액 4억원 계약 [공식발표]",
+    "url": "https://www.xportsnews.com/article/1518495",
+    "date": "2021-12-30"
+   },
+   "note": "C등급이라 보상선수가 없습니다",
+   "items": [
+    {
+     "player": "허도환",
+     "from": "KT",
+     "to": "LG",
+     "role": "FA",
+     "money": "4억"
+    },
+    {
+     "money": "1억 1250만원",
+     "from": "LG",
+     "to": "KT",
+     "role": "보상금",
+     "announced": "2021-12-30",
+     "source": {
+      "title": "0.5초 만에 “No” 했던 차명석 단장, 왜? 허도환 영입으로 바꿨을까",
+      "url": "https://www.mt.co.kr/sports/2021/12/30/202112301358776892O",
+      "date": "2021-12-30"
+     }
+    }
+   ]
+  }
+ ]
+}
