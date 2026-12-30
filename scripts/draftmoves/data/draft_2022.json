@@ -295,7 +295,7 @@
   {"kind": "2차", "round": 10, "overall": 96, "team": "키움", "name": "김민수", "position": "내야수", "school": "연세대", "source": "s15", "check": "s16", "no_player_id": true},
   {"kind": "2차", "round": 10, "overall": 97, "team": "LG", "name": "엄태경", "position": "내야수", "school": "휘문고", "source": "s17", "check": "s18"},
   {"kind": "2차", "round": 10, "overall": 98, "team": "KT", "name": "송현제", "position": "투수", "school": "고려대", "source": "s19", "check": "s20"},
-  {"kind": "2차", "round": 10, "overall": 99, "team": "두산", "name": "강산", "position": "포수", "school": null, "source": "s34", "check": "s33", "note": "라운드와 순위가 적힌 기사를 찾지 못해 직접 확인한 값을 적었습니다. 출신 학교는 확인하지 못했습니다."},
+  {"kind": "2차", "round": 10, "overall": 99, "team": "두산", "name": "강산", "position": "포수", "school": "서울컨벤션고", "source": "s34", "check": "s33", "note": "라운드와 순위가 적힌 기사를 찾지 못해 직접 확인한 값을 적었습니다."},
   {"kind": "2차", "round": 10, "overall": 100, "team": "NC", "name": "서준교", "position": "내야수", "school": "김해고", "source": "s23", "check": "s24"}
  ]
 }
