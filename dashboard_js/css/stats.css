@@ -118,6 +118,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 /* 묶음 구분 세로선(Swing/Take 존 Heart·Shadow·Chase·Waste·전체, 2026-12-21). 칠한 칸 위에서도 보이게 진한 선입니다. */
 .ts-table th.ts-sep, .ts-table td.ts-sep { border-left: 2px solid var(--text-secondary); }
 .ts-badge { display: inline-block; min-width: 4.2rem; padding: 0 var(--sp-2); border-radius: 4px; font-size: 0.78rem; font-weight: 600; text-align: center; }
+.ts-err { display: inline-block; min-width: 3.6rem; padding: 0 var(--sp-2); border-radius: 4px; font-weight: 600; text-align: center; }  /* 구종 구분 오답률(파랑 농도, 2026-12-30) */
 /* 선수 표 아래 쪽 넘기기 */
 .ts-pager { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-3); font-size: 0.85rem; }
 .ts-pager:empty { display: none; }
