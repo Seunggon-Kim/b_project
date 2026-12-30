@@ -54,7 +54,6 @@
 
         /* 글 목록: 썸네일, 설명, 태그 카드를 두 칸으로 놓습니다(evan 26-12-30). 그림은 assets/article/thumb_*.svg 입니다. */
         #view-list { max-width: 1040px; margin: 0 auto; }
-        .list-title { display: flex; align-items: center; gap: var(--sp-2); }
         .list-sub { color: var(--text-secondary); margin: var(--sp-1) 0 var(--sp-6); font-size: 0.95rem; word-break: keep-all; }
         .article-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
         .article-card { display: flex; flex-direction: column; overflow: hidden; text-decoration: none;
@@ -86,7 +85,7 @@
 
         /* 본문 */
         .article { line-height: 1.78; color: var(--text-primary); }
-        .article h1 { display: flex; align-items: center; gap: var(--sp-2); word-break: keep-all; }
+        .article h1 { word-break: keep-all; }
         @media (max-width: 640px) { .article h1 { font-size: 1.7rem; line-height: 1.35; } }
         .article h2 { font-size: 1.3rem; margin: var(--sp-8) 0 var(--sp-3); color: var(--text-primary);
                       border-bottom: 1px solid var(--border-color); padding-bottom: var(--sp-1); }
@@ -189,7 +188,7 @@
     <main class="container">
         <!-- ===== 글 목록 ===== -->
         <section id="view-list" class="fade-in">
-            <h1 class="list-title"><span class="material-symbols-outlined">article</span> 아티클</h1>
+            <h1>아티클</h1>
             <p class="list-sub">데이터와 방법론을 글로 풀어낸 분석 노트입니다. 카드를 누르면 글이 열립니다.</p>
             <div class="article-list">
                 <a class="article-card" href="#mitt-distance">
@@ -238,7 +237,7 @@
             <!-- 탭: 글 -->
             <div id="tab-text" class="atab-panel">
                 <article class="article fade-in">
-                    <h1><span class="material-symbols-outlined">article</span> wRC+ 직접 계산하기: 산출 과정과 안정성 검증</h1>
+                    <h1>wRC+ 직접 계산하기: 산출 과정과 안정성 검증</h1>
 
                     <h2>왜 직접 계산하는가</h2>
                     <p>wRC+(weighted Runs Created plus)는 타자의 모든 공격 행위를 득점 가치로 환산한 뒤, 구장 효과와 리그 평균으로 보정해 100을 리그 평균으로 맞춘 종합 타격 지표입니다. 타율이나 OPS와 달리 볼넷부터 홈런까지 사건마다 가치가 다르다는 점과 같은 타격도 구장에 따라 다르게 기록된다는 점을 모두 반영합니다.</p>
@@ -372,7 +371,7 @@
         <section id="view-good-location" class="hidden">
             <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
             <article class="article fade-in">
-                <h1><span class="material-symbols-outlined">article</span> 감으로 그린 스트라이크존, KBO에서도 통할까</h1>
+                <h1>감으로 그린 스트라이크존, KBO에서도 통할까</h1>
                 <p>2026년 전반기 고영표의 볼넷 비율은 3.1%였습니다. 제구가 좋다는 뜻입니다. 그런데 볼넷은 타석이 끝나야 남는 기록이라 공 하나하나를 좋은 자리에 던졌는지는 말해 주지 않습니다.</p>
                 <p>야구 유튜버 Foolish Baseball의 베일리는 이 문제를 단순하게 풀었습니다. "내가 투수라면 어디에 던질까"를 스스로 묻고, 답을 그림으로 그린 뒤 채점했습니다. 복잡한 모형은 없고 본인 말로는 근거가 '느낌'뿐입니다. 이 채점표를 2017년부터 2026년 전반기까지 KBO 투구 약 207만 개에 대 보았습니다.</p>
                 <h2>카운트마다 달라지는 정답</h2>
@@ -411,7 +410,7 @@
         <section id="view-mitt-distance" class="hidden">
             <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
             <article class="article fade-in">
-                <h1><span class="material-symbols-outlined">article</span> 포수 미트로 잰 제구 1편: 포수 미트에서 몇 cm나 빗나갔을까</h1>
+                <h1>포수 미트로 잰 제구 1편: 포수 미트에서 몇 cm나 빗나갔을까</h1>
 
                 <p>제구가 좋은 투수는 어떤 투수일까요. 흔히 볼넷이 적은 투수를 꼽습니다. 하지만 볼넷은 타석이 끝나야 남는 기록입니다. 바깥쪽 낮은 공을 요구했는데 한가운데로 몰린 스트라이크도 기록지에서는 똑같은 스트라이크입니다.</p>
 
@@ -487,7 +486,7 @@
         <section id="view-mitt-draft" class="hidden">
             <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
             <article class="article fade-in">
-                <h1><span class="material-symbols-outlined">article</span> 포수 미트로 잰 제구 2편: 볼넷이 못 보여 주는 제구</h1>
+                <h1>포수 미트로 잰 제구 2편: 볼넷이 못 보여 주는 제구</h1>
 
                 <p>제구가 나쁘면 볼넷이 많습니다. 누구나 아는 말입니다. 그렇다면 영상을 들여다보며 미트와 공의 거리를 잴 이유가 있을까요. 볼넷만 세면 되는데 말입니다.</p>
 

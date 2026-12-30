@@ -33,7 +33,7 @@ test('미트 글은 목록과 글 제목에 1편, 2편으로 나옵니다', () =
     const title = cards.find((c) => c[1] === id)[2].match(/class="ac-title">([^<]+)</)[1];
     assert.ok(title.startsWith(`포수 미트로 잰 제구 ${i + 1}편: `), `${id} 카드`);
     const view = html.slice(html.indexOf(`<section id="view-${id}"`)).split('</section>')[0];
-    assert.ok(view.includes(`</span> ${title}</h1>`), `${id} 글`);
+    assert.ok(view.includes(`<h1>${title}</h1>`), `${id} 글`);
   });
 });
 
