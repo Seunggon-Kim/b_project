@@ -122,7 +122,7 @@
    "items": [
     {"player": "신본기", "from": "롯데", "to": "KT"},
     {"player": "박시영", "from": "롯데", "to": "KT"},
-    {"player": "최건", "from": "KT", "to": "롯데", "no_player_id": true},
+    {"player": "최건", "from": "KT", "to": "롯데", "player_id": 68036, "now_name": "최이준"},
     {"pick": [2022, 3], "from": "KT", "to": "롯데"}]},
   {"kind": "트레이드", "season": 2021, "announced": "2021-01-13", "source": {"title": "[오피셜] SK, 키움 김상수 사인 앤드 트레이드 영입", "url": "https://www.xportsnews.com/article/1377554", "date": "2021-01-13"}, "note": "사인 앤 트레이드입니다.",
    "items": [
