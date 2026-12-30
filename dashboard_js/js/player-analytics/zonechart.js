@@ -29,6 +29,9 @@
   }
   const CELLS = cellsOf(20, 15), WIDE = cellsOf(10, 20);
   const ZONES = [11, 12, 13, 14, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  // 투수 시점(view 'pitcher')은 좌우를 뒤집어 그립니다. 존 번호는 그대로 두고 자리와 자리 이름만 맞은편 칸 것을 씁니다.
+  const MIRROR = { 1: 3, 3: 1, 4: 6, 6: 4, 7: 9, 9: 7, 11: 12, 12: 11, 13: 14, 14: 13 };
+  function placeOf(z, view) { return view === 'pitcher' ? MIRROR[z] || z : z; }
 
   function num(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
   function comma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -171,22 +174,22 @@
 
   function name(m) { return m.kind === 'rv' ? m.label : m.label.replace(/ \(.*\)$/, ''); }
   function unit(m, v) { return v === null ? '' : m.kind === 'pct' ? '%' : m.kind === 'rv' ? '점' : ''; }
-  function cellTip(m, z, s, all, season) {
+  function cellTip(m, z, s, all, season, view) {
     const p = m.part(s, all), v = value(m, s, all);
     let base;
     if (!(p[1] > 0)) base = '기록이 없습니다.';
     else if (!m.names[0]) base = m.names[1] + ' ' + comma(p[1]);
     else base = m.names[0] + ' ' + comma(p[0]) + ' / ' + m.names[1] + ' ' + comma(p[1]);
-    return (season ? season + '년 ' : '') + '존 ' + Number(z) + ' (' + CELLS[z][0] + ')\n' + name(m) + ' ' + text(m, v) + unit(m, v) + '\n' + base;
+    return (season ? season + '년 ' : '') + '존 ' + Number(z) + ' (' + CELLS[placeOf(z, view)][0] + ')\n' + name(m) + ' ' + text(m, v) + unit(m, v) + '\n' + base;
   }
 
-  /** 존 그림 하나입니다. view(존) → { label, t, tip }. wide 면 존 안을 넓힌 비교용 모양입니다. */
-  function svg(title, view, wide) {
+  /** 존 그림 하나입니다. cell(존) → { label, t, tip }. wide 면 존 안을 넓힌 비교용 모양입니다. */
+  function svg(title, cell, wide, view) {
     const cells = wide ? WIDE : CELLS, L = wide ? 10 : 20;
     let g = '';
     const said = {};
     ZONES.forEach(function (z) {
-      const c = cells[z], o = view(z), n = o.label.length;
+      const c = cells[placeOf(z, view)], o = cell(z), n = o.label.length;
       const fill = o.t === null || Math.abs(o.t) < 0.005 ? 'transparent' : 'rgba(' + (o.t > 0 ? RED : BLUE) + ',' + (0.62 * Math.abs(o.t)).toFixed(2) + ')';
       const size = wide ? ' pa-zc-num--w' + (n > 5 ? 6 : n > 4 ? 5 : 4) : n > 4 ? ' pa-zc-num--long' : '';
       said[z] = '존 ' + z + ' ' + o.label;
@@ -197,12 +200,12 @@
       + g + '<path class="pa-zc-zone" d="M' + L + ' 19H' + (100 - L) + 'V91H' + L + 'Z"/><path class="pa-zc-plate" d="M35 113H65V117L50 122L35 117Z"/></svg>';
   }
   /** 지표 하나의 존 그림입니다. data 는 sum() 의 결과입니다. season 을 주면 비교용(넓은 모양)입니다. */
-  function chartSvg(m, data, isPitcher, season) {
+  function chartSvg(m, data, isPitcher, season, view) {
     const max = ZONES.reduce(function (a, z) { return Math.max(a, Math.abs(value(m, data.cells[z], data.all) || 0)); }, 0);
     return svg((season ? season + '년 ' : '') + m.label, function (z) {
       const s = data.cells[z];
-      return { label: text(m, value(m, s, data.all)), t: heat(m, s, data.all, isPitcher, max, data.years > 1), tip: cellTip(m, z, s, data.all, season) };
-    }, !!season);
+      return { label: text(m, value(m, s, data.all)), t: heat(m, s, data.all, isPitcher, max, data.years > 1), tip: cellTip(m, z, s, data.all, season, view) };
+    }, !!season, view);
   }
 
   /**
@@ -224,13 +227,13 @@
     });
     return out;
   }
-  function diffSvg(m, a, b, isPitcher, ya, yb) {
+  function diffSvg(m, a, b, isPitcher, ya, yb, view) {
     const d = diff(m, a, b, isPitcher);
     return svg(m.label + ' 차이', function (z) {
       const v = d[z].v, va = value(m, a.cells[z], a.all), vb = value(m, b.cells[z], b.all);
-      return { label: text(m, v), t: d[z].t, tip: '존 ' + z + ' (' + CELLS[z][0] + ')\n' + name(m) + ' 차이 ' + (v !== null && Number(text(m, v).replace(/,/g, '')) > 0 ? '+' : '') + text(m, v)
+      return { label: text(m, v), t: d[z].t, tip: '존 ' + z + ' (' + CELLS[placeOf(z, view)][0] + ')\n' + name(m) + ' 차이 ' + (v !== null && Number(text(m, v).replace(/,/g, '')) > 0 ? '+' : '') + text(m, v)
         + (v !== null && m.kind === 'pct' ? '%p' : unit(m, v)) + '\n' + yb + '년 ' + text(m, vb) + unit(m, vb) + ' / ' + ya + '년 ' + text(m, va) + unit(m, va) };
-    }, true);
+    }, true, view);
   }
 
   function figHtml(m, inner, isPitcher) {
@@ -240,16 +243,16 @@
   /**
    * 카드 본문입니다. Run Value 네 개와 앞 12개만 보이고 나머지는 more 가 참일 때 이어 붙입니다.
    * wOBA 가중치를 못 받으면 wOBA 그림을, Run Value 가 매겨진 공이 없으면 Run Value 묶음을 뺍니다.
-   * cmp(비교 시즌)는 한 시즌을 골랐을 때만 씁니다.
+   * cmp(비교 시즌)는 한 시즌을 골랐을 때만 씁니다. view 가 'pitcher' 면 좌우를 뒤집은 투수 시점입니다.
    */
-  function bodyHtml(rows, season, side, isPitcher, weights, more, cmp) {
+  function bodyHtml(rows, season, side, isPitcher, weights, more, cmp, view) {
     const data = sum(rows, season, side, weights);
     const old = season && cmp && Number(cmp) !== Number(season) ? sum(rows, cmp, side, weights) : null;
     if (!data.all.n && !(old && old.all.n)) return '<p class="pa-zc-empty">고른 조건에 공이 없습니다.</p>';
     const draw = function (m) {
-      if (!old) return figHtml(m, chartSvg(m, data, isPitcher), isPitcher);
-      return figHtml(m, '<div class="pa-zc-trio"><div><span>' + cmp + '</span>' + chartSvg(m, old, isPitcher, cmp) + '</div><div><span>' + season + '</span>' + chartSvg(m, data, isPitcher, season)
-        + '</div><div><span>차이</span>' + diffSvg(m, old, data, isPitcher, cmp, season) + '</div></div>', isPitcher);
+      if (!old) return figHtml(m, chartSvg(m, data, isPitcher, undefined, view), isPitcher);
+      return figHtml(m, '<div class="pa-zc-trio"><div><span>' + cmp + '</span>' + chartSvg(m, old, isPitcher, cmp, view) + '</div><div><span>' + season + '</span>' + chartSvg(m, data, isPitcher, season, view)
+        + '</div><div><span>차이</span>' + diffSvg(m, old, data, isPitcher, cmp, season, view) + '</div></div>', isPitcher);
     };
     const group = function (title, cls, list) {
       return '<h4 class="pa-zc-head">' + title + '</h4><div class="pa-zc-grid' + cls + (old ? ' pa-zc-grid--cmp' : '') + '">' + list.map(draw).join('') + '</div>';
@@ -268,8 +271,8 @@
       + (rows.some(function (r) { return r.season === 2016 && (!season || years.includes(2016)); }) ? ' 2016년은 6월부터 위치 기록이 있습니다.' : '') + '</p>';
   }
 
-  function helpText(isPitcher) {
-    return '존별 성적 읽는 법\n포수가 보는 방향입니다. 우타자는 그림 왼쪽에, 좌타자는 오른쪽에 섭니다.\n'
+  function helpText(isPitcher, view) {
+    return '존별 성적 읽는 법\n' + (view === 'pitcher' ? '투수가 보는 방향입니다. 우타자는 그림 오른쪽에, 좌타자는 왼쪽에 섭니다.\n' : '포수가 보는 방향입니다. 우타자는 그림 왼쪽에, 좌타자는 오른쪽에 섭니다.\n')
       + '굵은 테두리 안 9칸이 스트라이크 존이고, 바깥 4칸은 존 밖입니다.\n'
       + '타율 같은 타석 결과는 ' + (isPitcher ? '이 투수가' : '이 타자에게') + ' 타석의 마지막에 ' + (isPitcher ? '던진' : '들어온') + ' 공의 칸에 셉니다.\n'
       + 'Run Value는 ' + (isPitcher ? '실점을 막으면' : '득점을 만들면') + ' +이고, 구종이 기록되지 않은 공은 빠집니다.\n'
@@ -279,12 +282,17 @@
     return isPitcher ? [['', '모든 타자'], ['R', '우타자 상대'], ['L', '좌타자 상대']] : [['', '모든 투수'], ['R', '우투수 상대'], ['L', '좌투수 상대']];
   }
 
+  /** 위치 기록이 있을 수 있는 선수인지 봅니다(그 역할로 2016년 이후 1군 기록이 있음). 값을 부르기 전에 카드를 보일지 정합니다. */
+  function mayHave(player, isPitcher) {
+    return ((player && (isPitcher ? player.pitcher_seasons : player.batter_seasons)) || []).some(function (s) { return Number(s.season) >= 2016; });
+  }
+
   /** 비교 시즌 고르기 목록입니다. 고른 시즌은 뺍니다. 모든 시즌을 골랐으면 비교하지 않습니다. */
   function compareOptions(years, season) {
     return [['', '비교 시즌']].concat(season ? years.filter(function (y) { return y !== Number(season); }).map(function (y) { return [String(y), '비교 ' + y]; }) : []);
   }
 
-  const api = { METRICS, ZONES, CELLS, MIN_COLOR, fromApi, seasons, sum, value, text, heat, cellTip, chartSvg, diff, bodyHtml, helpText, sideOptions, compareOptions };
+  const api = { METRICS, ZONES, CELLS, MIN_COLOR, fromApi, seasons, sum, value, text, heat, cellTip, chartSvg, diff, bodyHtml, helpText, sideOptions, compareOptions, mayHave };
   PA.zonechart = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

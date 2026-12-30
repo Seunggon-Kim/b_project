@@ -180,10 +180,10 @@
 .pa-usage-bar i { display: block; height: 100%; border-radius: 999px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .pa-mv-view { display: flex; justify-content: flex-end; padding: var(--sp-2) var(--sp-3) 0; }
-.pa-mv-view-btn { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
-.pa-mv-view-btn:first-child { border-radius: 6px 0 0 6px; }
-.pa-mv-view-btn:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
-.pa-mv-view-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pa-mv-view-btn, .pa-zc-view-btn { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+.pa-mv-view-btn:first-child, .pa-zc-view-btn:first-child { border-radius: 6px 0 0 6px; }
+.pa-mv-view-btn:last-child, .pa-zc-view-btn:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.pa-mv-view-btn.active, .pa-zc-view-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
 /* ---------- Standard 제목 줄과 KBO·퓨처스 단추(2026-12-24) ---------- */
 .pa-std-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
@@ -205,6 +205,17 @@
 .pa-futures > .pa-card--zc { display: none; }
 .pa-card--zc .pa-card-tabs { align-items: center; justify-content: space-between; flex-wrap: wrap; padding-right: var(--sp-2); }
 .pa-card--zc .pa-mv-ctrl { margin-left: auto; padding: var(--sp-1) 0 var(--sp-1) var(--sp-2); }
+/* 켜고 끄는 스위치입니다. 꺼지면 머리줄만 남깁니다(기본은 꺼짐, evan 26-12-30). */
+.pa-zc-off .pa-card-tabs { border-bottom: 0; }
+.pa-zc-off .pa-card-body, .pa-zc-off .pa-mv-ctrl, .pa-zc-off .pa-mv-view, .pa-card--zc .pa-mv-ctrl.hidden, .pa-card--zc .pa-mv-view.hidden { display: none; }
+.pa-zc-switch { display: inline-flex; align-items: center; gap: var(--sp-2); margin-left: var(--sp-2); padding: var(--sp-2); border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.pa-zc-off .pa-zc-switch { margin-left: auto; }
+.pa-zc-track { position: relative; width: 36px; height: 20px; border-radius: 10px; background: var(--text-muted); transition: background 0.15s; }
+.pa-zc-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.pa-zc-switch[aria-checked="true"] .pa-zc-track { background: var(--primary); }
+.pa-zc-switch[aria-checked="true"] .pa-zc-track::after { transform: translateX(16px); }
+.pa-zc-switch:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .pa-zc-track, .pa-zc-track::after { transition: none; } }
 .pa-zc-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-4); }
 .pa-zc-fig { margin: 0; min-width: 0; text-align: center; }
 .pa-zc-fig figcaption { margin-bottom: var(--sp-1); font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
@@ -239,7 +250,8 @@
     .pa-zc-grid, .pa-zc-grid--rv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
     .pa-zc-grid.pa-zc-grid--cmp { gap: var(--sp-4); }
     .pa-zc-trio { gap: var(--sp-1); }
-    .pa-card--zc .pa-mv-ctrl { width: 100%; }
+    .pa-card--zc .pa-mv-ctrl { order: 1; width: 100%; }
+    .pa-zc-switch { margin-left: auto; }
     .pa-card--zc .pa-mv-ctrl .pa-move-season { flex: 1 1 0; min-width: 0; font-size: 0.78rem; padding-right: var(--sp-6); }
     .pa-card--zc .pa-mv-ctrl #pa-zc-cmp { flex-grow: 1.7; }
     .pa-card--zc .pa-mv-ctrl #pa-zc-side { flex-grow: 1.5; }

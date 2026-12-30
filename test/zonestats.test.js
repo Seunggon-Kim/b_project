@@ -162,3 +162,30 @@ test('시즌 비교: 차이는 고른 시즌 - 비교 시즌이고 가장 큰 �
   assert.deepEqual(Z.compareOptions([2026, 2025, 2024], '2025').map((o) => o[0]), ['', '2026', '2024']);
   assert.equal(Z.compareOptions([2026, 2025], '').length, 1);
 });
+
+test('켜고 끄기: 처음에는 꺼져 있고, 켤 때만 값을 부릅니다', () => {
+  const p = { pitcher_seasons: [{ season: 2014 }, { season: 2016 }], batter_seasons: [{ season: 2014 }] };
+  assert.deepEqual([Z.mayHave(p, true), Z.mayHave(p, false), Z.mayHave({}, true), Z.mayHave(null, true)], [true, false, false, false]);
+  const page = readFileSync(new URL('../dashboard_js/pages/player-analytics.html', import.meta.url), 'utf8');
+  assert.match(page, /class="pa-card pa-card--zc pa-zc-off hidden" id="pa-zc-card"/);
+  assert.match(page, /id="pa-zc-switch" role="switch" aria-checked="false"/);
+  const setup = page.slice(page.indexOf('function setupZoneCard('), page.indexOf('async function loadZoneCard('));
+  assert.ok(setup.length > 0 && !setup.includes('getPlayerZones'));   // 선수를 열 때는 부르지 않음
+  assert.equal(page.split('API.getPlayerZones(').length, 2);
+});
+
+test('투수 시점: 좌우만 뒤집히고 값·존 번호·색은 그대로입니다', () => {
+  const cells = (html) => Object.fromEntries([...html.matchAll(/data-tip="존 (\d+) \(([^)]+)\)[^"]*"><path class="pa-zc-cell" d="[^"]*" fill="([^"]*)"\/><text class="[^"]*" x="([\d.]+)" y="([\d.]+)">([^<]*)</g)].slice(0, 13)
+    .map((a) => [a[1], { name: a[2], fill: a[3], x: Number(a[4]), y: a[5], v: a[6] }]));
+  const c = cells(Z.bodyHtml(ROWS, '2026', '', false, W, false, '')), p = cells(Z.bodyHtml(ROWS, '2026', '', false, W, false, '', 'pitcher'));
+  assert.equal(Object.keys(c).length, 13);
+  const swap = (s) => s.replace(/왼쪽|오른쪽/, (w) => (w === '왼쪽' ? '오른쪽' : '왼쪽'));
+  for (const z of Object.keys(c)) {
+    assert.ok(Math.abs(c[z].x + p[z].x - 100) < 0.011, z);
+    assert.deepEqual([p[z].y, p[z].v, p[z].fill, p[z].name], [c[z].y, c[z].v, c[z].fill, swap(c[z].name)]);
+  }
+  const cmp = Z.bodyHtml(ROWS, '2026', '', false, W, false, '2025', 'pitcher');
+  assert.ok(/존 1 \(오른쪽 위\)\n타율 차이/.test(cmp) && !/존 1 \(왼쪽 위\)/.test(cmp));
+  assert.match(Z.helpText(true), /포수가 보는 방향입니다\. 우타자는 그림 왼쪽에/);
+  assert.match(Z.helpText(true, 'pitcher'), /투수가 보는 방향입니다\. 우타자는 그림 오른쪽에/);
+});
