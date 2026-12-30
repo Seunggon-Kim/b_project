@@ -50,11 +50,13 @@
         "rolling_leaderboard",
         "swing_take",
         "zone_run_value",
+        "good_location_season",
         "batter_war_season",
         "pitcher_war_season",
         "war_constants",
         "batter_wrc_forecast",
         "batter_war_forecast",
+        "pitcher_war_forecast",
         "foreign_war_forecast",
         "player_war_team_season"
       ]

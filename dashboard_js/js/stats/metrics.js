@@ -395,8 +395,8 @@
     }
     for (const x of games || []) {
       if (x.game_type !== '정규시즌') continue;
-      // 순위결정전(game_id 가 '6666' 으로 시작)은 정규시즌 개인 기록에는
-      // 들어가지만 팀 순위(승패)에는 들어가지 않습니다. 팀 성적에서는 뺍니다.
+      // 순위결정전(game_id 가 '6666' 으로 시작)은 games 에 '정규시즌'으로 들어 있지만
+      // KBO 의 팀 순위(승패)와 개인 기록에는 들어가지 않습니다. 팀 성적에서 뺍니다.
       if (String(x.game_id || '').startsWith('6666')) continue;
       const day = num(x.game_date);
       if (start && day < start) continue;
