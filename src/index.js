@@ -40,6 +40,7 @@ import { rollingBoard } from './routes/rollingBoard.js';
 import { salaryCap } from './routes/salaryCap.js';
 import { payValue } from './routes/payvalue.js';
 import { depthChart } from './routes/depthchart.js';
+import { draft, rosterDeals } from './routes/draftmoves.js';
 import { swingTake } from './routes/swingTake.js';
 import { war } from './routes/war.js';
 import { forecastList, playerForecast } from './routes/forecast.js';
@@ -123,6 +124,9 @@ router.add('GET', '/stats/salary_cap', salaryCap);
 router.add('GET', '/stats/pay_value', payValue);
 // 뎁스차트. 자리별 기용과 예측 표를 읽어 요청 때 계산합니다.
 router.add('GET', '/stats/depth_chart', depthChart);
+// 신인지명과 이적. 손 입력 표와 구단별 WAR 표를 읽어 요청 때 계산합니다.
+router.add('GET', '/stats/draft', draft);
+router.add('GET', '/stats/roster_deals', rosterDeals);
 router.add('GET', '/stats/swing_take', swingTake);
 // 수비 제외 WAR. 주간 작업이 미리 계산해 둔 표를 시즌 하나씩 줍니다.
 router.add('GET', '/stats/war', war);

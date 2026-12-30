@@ -2173,6 +2173,20 @@
    ]
   },
   {
+   "file": "src/routes/draftmoves.js",
+   "live": false,
+   "pages": [],
+   "path": "/stats/draft",
+   "reads_all_tables": false,
+   "tables": [
+    "draft_picks",
+    "player_war_team_season",
+    "players",
+    "roster_deal_items",
+    "roster_deals"
+   ]
+  },
+  {
    "file": "src/routes/forecast.js",
    "live": false,
    "pages": [
@@ -2299,6 +2313,20 @@
    "reads_all_tables": false,
    "tables": [
     "rolling_leaderboard"
+   ]
+  },
+  {
+   "file": "src/routes/draftmoves.js",
+   "live": false,
+   "pages": [],
+   "path": "/stats/roster_deals",
+   "reads_all_tables": false,
+   "tables": [
+    "draft_picks",
+    "player_war_team_season",
+    "players",
+    "roster_deal_items",
+    "roster_deals"
    ]
   },
   {
@@ -3603,7 +3631,10 @@
    "manual_note": "2018년 지명부터의 신인 드래프트 결과입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
    "name": "draft_picks",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/stats/draft",
+    "/stats/roster_deals"
+   ],
    "stop_reason": null,
    "stopped": false,
    "written_by": []
@@ -4300,7 +4331,10 @@
    "manual_note": null,
    "name": "player_war_team_season",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/stats/draft",
+    "/stats/roster_deals"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
@@ -4338,11 +4372,13 @@
     "/players/search",
     "/stats/batters",
     "/stats/depth_chart",
+    "/stats/draft",
     "/stats/forecast",
     "/stats/pay_value",
     "/stats/pitch_arsenal",
     "/stats/pitchers",
     "/stats/regulation",
+    "/stats/roster_deals",
     "/stats/salary_cap",
     "/stats/seasons",
     "/stats/swing_take",
@@ -4409,7 +4445,10 @@
    "manual_note": "거래마다 오간 선수, 지명권, 돈입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
    "name": "roster_deal_items",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/stats/draft",
+    "/stats/roster_deals"
+   ],
    "stop_reason": null,
    "stopped": false,
    "written_by": []
@@ -4422,7 +4461,10 @@
    "manual_note": "2018년 시즌부터의 트레이드, 2차 드래프트, 구단을 옮긴 FA 입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
    "name": "roster_deals",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/stats/draft",
+    "/stats/roster_deals"
+   ],
    "stop_reason": null,
    "stopped": false,
    "written_by": []
