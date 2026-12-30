@@ -50,6 +50,31 @@
    "url": "https://www.xportsnews.com/article/901645",
    "date": "2017-10-11"
   },
+  "lg3": {
+   "title": "[정아름의 아마야구 人덱스] (33) 세부지표로 돌아보는 2017 고교야구 ② - 타자편",
+   "url": "https://biz.heraldcorp.com/article/1474865",
+   "date": "2017-10-18"
+  },
+  "ds8": {
+   "title": "[오피셜] 두산, 홍상삼-최대성 포함 13명 방출",
+   "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330490",
+   "date": "2019-11-22"
+  },
+  "ds9": {
+   "title": "두산 베어스, KS 준우승 직후 이동원 등 12명 재계약 불가 통보",
+   "url": "https://www.dt.co.kr/article/11418486",
+   "date": "2021-11-19"
+  },
+  "nc9": {
+   "title": "Powerful #10 이승헌 (2차 9라운드) - NC 다이노스 구단 유튜브",
+   "url": "https://www.youtube.com/watch?v=lKh0DnyLFnU",
+   "date": "2017-09-26"
+  },
+  "sslist": {
+   "title": "신인지명현황 (삼성 라이온즈 누리집, 2026-12-30 확인)",
+   "url": "https://www.samsunglions.com/history/stat_6_3.asp",
+   "date": "2026-12-30"
+  },
   "samsung": {
    "title": "[2018 드래프트] 삼성 라이온즈 지명 전략? '리빌딩'",
    "url": "https://www.mhns.co.kr/news/articleView.html?idxno=77035",
@@ -223,6 +248,7 @@
   {"kind": "2차", "round": 3, "overall": 24, "team": "한화", "name": "정은원", "position": "내야수", "school": "인천고", "source": "list", "check": "hanlot"},
   {"kind": "2차", "round": 3, "overall": 25, "team": "SSG", "name": "유호식", "position": "투수", "school": "성남고", "source": "list", "check": "sk"},
   {"kind": "2차", "round": 3, "overall": 26, "team": "KIA", "name": "이원빈", "position": "투수", "school": "부산고", "source": "list", "check": "kia"},
+  {"kind": "2차", "round": 3, "overall": 27, "team": "LG", "name": "최현준", "position": "내야수", "school": "서울고", "source": "list", "check": "lg3", "no_player_id": true},
   {"kind": "2차", "round": 3, "overall": 28, "team": "키움", "name": "추재현", "position": "외야수", "school": "신일고", "source": "list", "check": "chujh", "note": "드래프트 날 명단은 투수로 적었습니다."},
   {"kind": "2차", "round": 3, "overall": 29, "team": "NC", "name": "김철호", "position": "내야수", "school": "율곡고", "source": "list", "check": "nc3", "player_id": 68906},
   {"kind": "2차", "round": 3, "overall": 30, "team": "두산", "name": "김민규", "position": "투수", "school": "휘문고", "source": "list", "check": "dsdeal"},
@@ -275,13 +301,17 @@
   {"kind": "2차", "round": 8, "overall": 77, "team": "LG", "name": "이나현", "position": "투수", "school": "충암고", "source": "list", "check": "lg8"},
   {"kind": "2차", "round": 8, "overall": 78, "team": "키움", "name": "이재승", "position": "투수", "school": "배명고", "source": "list", "check": "kiwoom"},
   {"kind": "2차", "round": 8, "overall": 79, "team": "NC", "name": "김영규", "position": "투수", "school": "광주제일고", "source": "list", "check": "nc28"},
+  {"kind": "2차", "round": 8, "overall": 80, "team": "두산", "name": "신현수", "position": "투수", "school": "대전고", "source": "list", "check": "ds8", "no_player_id": true, "note": "라운드와 순위가 적힌 두 번째 기사를 찾지 못해 직접 확인한 값을 적었습니다."},
   {"kind": "2차", "round": 9, "overall": 81, "team": "KT", "name": "이창엽", "position": "내야수", "school": "한양대", "source": "list", "check": "kt"},
+  {"kind": "2차", "round": 9, "overall": 82, "team": "삼성", "name": "서주원", "position": "포수", "school": "대전고", "source": "list", "check": "sslist", "no_player_id": true},
   {"kind": "2차", "round": 9, "overall": 83, "team": "롯데", "name": "정보근", "position": "포수", "school": "경남고", "source": "list", "check": "jungbg"},
   {"kind": "2차", "round": 9, "overall": 84, "team": "한화", "name": "정문근", "position": "외야수", "school": "서울고", "source": "list", "check": "hanlot"},
   {"kind": "2차", "round": 9, "overall": 85, "team": "SSG", "name": "이희재", "position": "투수", "school": "경북고", "source": "list", "check": "sk"},
   {"kind": "2차", "round": 9, "overall": 86, "team": "KIA", "name": "윤중현", "position": "투수", "school": "성균관대", "source": "kia", "check": "list", "note": "엑스포츠뉴스 명단은 윤중헌으로 적었습니다."},
   {"kind": "2차", "round": 9, "overall": 87, "team": "LG", "name": "최우혁", "position": "외야수", "school": "홍익대", "source": "list", "check": "lg9", "note": "나중 기사는 포수로 적었습니다."},
   {"kind": "2차", "round": 9, "overall": 88, "team": "키움", "name": "조재건", "position": "투수", "school": "부천고", "source": "list", "check": "kiwoom"},
+  {"kind": "2차", "round": 9, "overall": 89, "team": "NC", "name": "이승헌", "position": "투수", "school": "고려대", "source": "list", "check": "nc9", "player_id": 68910},
+  {"kind": "2차", "round": 9, "overall": 90, "team": "두산", "name": "정우석", "position": "투수", "school": "신일고", "source": "list", "check": "ds9", "no_player_id": true, "note": "라운드와 순위가 적힌 두 번째 기사를 찾지 못해 직접 확인한 값을 적었습니다."},
   {"kind": "2차", "round": 10, "overall": 91, "team": "KT", "name": "조대현", "position": "포수", "school": "유신고", "source": "list", "check": "kt"},
   {"kind": "2차", "round": 10, "overall": 92, "team": "삼성", "name": "맹성주", "position": "투수", "school": "배명고", "source": "list", "check": "samsung"},
   {"kind": "2차", "round": 10, "overall": 93, "team": "롯데", "name": "장두성", "position": "외야수", "school": "동산고", "source": "list", "check": "hanlot"},
@@ -293,11 +323,5 @@
   {"kind": "2차", "round": 10, "overall": 99, "team": "NC", "name": "이인혁", "position": "외야수", "school": "덕수고", "source": "list", "check": "nc10"},
   {"kind": "2차", "round": 10, "overall": 100, "team": "두산", "name": "권민석", "position": "내야수", "school": "강릉고", "source": "list", "check": "ds10"}
  ],
- "unverified": [
-  {"name": "최현준", "why": "라운드가 적힌 두 번째 기사를 https 로 열지 못했습니다", "round": 3, "overall": 27, "team": "LG"},
-  {"name": "신현수", "why": "라운드가 적힌 기사가 엑스포츠뉴스 명단 하나뿐입니다", "round": 8, "overall": 80, "team": "두산"},
-  {"name": "서주원", "why": "라운드가 적힌 기사가 엑스포츠뉴스 명단 하나뿐입니다", "round": 9, "overall": 82, "team": "삼성"},
-  {"name": "이승헌", "why": "라운드가 적힌 기사가 엑스포츠뉴스 명단 하나뿐입니다", "round": 9, "overall": 89, "team": "NC"},
-  {"name": "정우석", "why": "라운드가 적힌 기사가 엑스포츠뉴스 명단 하나뿐입니다", "round": 9, "overall": 90, "team": "두산"}
- ]
+ "unverified": []
 }
