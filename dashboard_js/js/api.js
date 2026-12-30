@@ -188,6 +188,19 @@ class API {
         }
     }
 
+    /** 존 칸(Savant 13칸)별 개수(시즌 × 상대 손 × 존)입니다. role 이 'batter' 면 타자가 상대한 공. 없거나 실패하면 빈 rows. */
+    static async getPlayerZones(playerId, role) {
+        try {
+            const q = role === 'batter' ? '?role=batter' : '';
+            const response = await fetch(`${API_BASE_URL}/players/${encodeURIComponent(playerId)}/zones${q}`);
+            if (!response.ok) return { cols: [], rows: [] };
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching player zones:', error);
+            return { cols: [], rows: [] };
+        }
+    }
+
     /** 시즌별 구종 추이 합계(시즌 × 구종 × 타자 손 × 카운트). 없거나 실패하면 빈 rows. */
     static async getPitchTrend(playerId) {
         try {

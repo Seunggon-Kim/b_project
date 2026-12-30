@@ -745,6 +745,23 @@ CREATE TABLE `swing_take` (
   KEY `idx_role_player` (`role`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- 존 칸별 Run Value(2026-12-30, migration/mysql/zone_run_value.sql).
+CREATE TABLE `zone_run_value` (
+  `season` SMALLINT NOT NULL,
+  `role` CHAR(1) NOT NULL,
+  `player_id` INT NOT NULL,
+  `side` VARCHAR(1) NOT NULL,
+  `zone` TINYINT NOT NULL,
+  `n_sw` INT NOT NULL,
+  `rv_sw` DOUBLE NOT NULL,
+  `n_tk` INT NOT NULL,
+  `rv_tk` DOUBLE NOT NULL,
+  `n_ct` INT NOT NULL,
+  `rv_ct` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `role`, `player_id`, `side`, `zone`),
+  KEY `idx_role_player` (`role`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- 수비 제외 WAR(2026-12-24, migration/mysql/war_season.sql).
 CREATE TABLE `batter_war_season` (
   `season` SMALLINT NOT NULL,

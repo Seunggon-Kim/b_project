@@ -99,6 +99,24 @@ def zone_of(r):
     return "waste"
 
 
+def game_zone(r):
+    """공의 존 칸 번호(Savant 13칸, 포수 시점)입니다. px·pz 가 없으면 None.
+
+    1~9 는 존 안 3x3(1 = 왼쪽 위), 11~14 는 존 밖 네 귀퉁이입니다. 화면 arsenal.js gameZone,
+    src/routes/zoneStats.js 와 경계까지 같습니다(tests/test_zone_run_value.py 가 대조).
+    """
+    px, pz = r.get("px"), r.get("pz")
+    if px is None or pz is None:
+        return None
+    top, bot = _box(r)
+    if abs(px) <= HALF_W and bot <= pz <= top:
+        h = top - bot
+        col = 0 if px < -HALF_W / 3 else 1 if px <= HALF_W / 3 else 2
+        row = 0 if pz > top - h / 3 else 1 if pz >= bot + h / 3 else 2
+        return row * 3 + col + 1
+    return (11 if pz > (top + bot) / 2 else 13) + (0 if px < 0 else 1)
+
+
 def pitch_deltas(halves, re):
     """가치를 매기는 공마다 (행, 기대 득점 변화+득점)을 냅니다(타자 쪽 부호)."""
     for h in halves:

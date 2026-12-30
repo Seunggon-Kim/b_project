@@ -215,6 +215,21 @@ jobs:
           python data_collection/record_job_run.py --job swing_take \
             --status ${{ steps.swing_take.outcome == 'success' && 'ok' || (steps.swing_take.outcome == 'skipped' && 'skip' || 'fail') }}
 
+      # --- 2-9. 존 칸별 Run Value ---------------------------------------
+      # Swing/Take 와 같은 공·같은 값을 존 13칸 × 상대 손으로 나눠 더합니다(MySQL zone_run_value,
+      # 시즌 단위로 지우고 넣음). 선수 분석 '존별 성적' 카드가 읽습니다(2026-12-30).
+      - name: 존 칸별 Run Value 계산
+        id: zone_run_value
+        continue-on-error: true
+        run: python data_collection/zone_run_value.py --current
+
+      - name: 존 칸별 Run Value 결과 기록
+        if: always()
+        continue-on-error: true
+        run: |
+          python data_collection/record_job_run.py --job zone_run_value \
+            --status ${{ steps.zone_run_value.outcome == 'success' && 'ok' || (steps.zone_run_value.outcome == 'skipped' && 'skip' || 'fail') }}
+
       # --- KBO 사이트 수집: 멈춤, 네이버로 대신함 ---------------------
       # 2026-10-14 시행 KBO 이용약관 제14조 차항(크롤링 등 자동화 수집 금지)에
       # 따라 KBO 사이트(koreabaseball.com)를 읽는 단계를 뺐습니다: 퓨처스 일정,

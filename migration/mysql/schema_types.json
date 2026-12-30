@@ -2238,6 +2238,55 @@
   ],
   "renumber": null
  },
+ "zone_run_value": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "role",
+    "text"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "side",
+    "text"
+   ],
+   [
+    "zone",
+    "int"
+   ],
+   [
+    "n_sw",
+    "int"
+   ],
+   [
+    "rv_sw",
+    "double"
+   ],
+   [
+    "n_tk",
+    "int"
+   ],
+   [
+    "rv_tk",
+    "double"
+   ],
+   [
+    "n_ct",
+    "int"
+   ],
+   [
+    "rv_ct",
+    "double"
+   ]
+  ],
+  "renumber": null
+ },
  "batter_war_season": {
   "columns": [
    [

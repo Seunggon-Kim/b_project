@@ -49,6 +49,7 @@
         "batter_pitch_run_value_zone",
         "rolling_leaderboard",
         "swing_take",
+        "zone_run_value",
         "batter_war_season",
         "pitcher_war_season",
         "war_constants",
@@ -918,6 +919,24 @@
         "rv_sw": "스윙한 공의 가치 합(그 역할 쪽 부호)",
         "n_tk": "보낸(테이크) 공 수",
         "rv_tk": "보낸 공의 가치 합(그 역할 쪽 부호)"
+      }
+    },
+    "zone_run_value": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "시즌 × 역할(타자·투수) × 선수 × 상대 손 × 존 13칸마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 분석 '존별 성적' 카드가 읽습니다.",
+      "update_freq": "매일 03:33 (daily, 올 시즌)",
+      "columns": {
+        "season": "시즌 연도",
+        "role": "B 타자, P 투수",
+        "player_id": "선수 ID",
+        "side": "상대 손(L·R). 투수 줄은 타자 손, 타자 줄은 투수 손이고 모르면 빈 글자",
+        "zone": "존 칸(1~9 존 안, 11~14 존 밖, 포수가 보는 방향)",
+        "n_sw": "스윙한 공 수",
+        "rv_sw": "스윙한 공의 가치 합(그 역할 쪽 부호)",
+        "n_tk": "보낸(테이크) 공 수",
+        "rv_tk": "보낸 공의 가치 합(그 역할 쪽 부호)",
+        "n_ct": "스윙해 맞힌 공 수(타격·파울·번트파울)",
+        "rv_ct": "맞힌 공의 가치 합(그 역할 쪽 부호)"
       }
     },
     "batter_war_season": {

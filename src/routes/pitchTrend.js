@@ -102,6 +102,13 @@ const FIRST = 'pbp.balls = 0 AND pbp.strikes = 0';
 // Meatball(Gameday Zone 5): 존을 가로·세로 셋으로 나눈 한가운데 칸(arsenal gameZone 과 같음).
 const MEATBALL = `${LOC} AND ABS(pbp.px) <= 10e0 / 12e0 / 3e0 `
   + `AND pbp.pz >= ${BOT} + (${TOP} - ${BOT}) / 3e0 AND pbp.pz <= ${TOP} - (${TOP} - ${BOT}) / 3e0`;
+// 존별 성적(zoneStats.js)이 같은 분류·존 규칙을 쓰도록 내보냅니다(2026-12-30).
+export const ZONE_PARTS = {
+  B1, BB, SO, HBP, SF, HIT, PA, PD, SW, WH: res(WHIFF), LOC, IN_ZONE, TOP, BOT, HALF_W, BAT_SIDE, PIT_SIDE, count, inPa,
+  AB: `${PA} AND pbp.pa_result NOT IN (${list([...BB, ...HBP, ...SAC, ...CI])})`,
+  BBE: `${PA} AND pbp.pa_result NOT IN (${list([...SO, ...BB, ...HBP, ...CI])})`,
+};
+
 // VAA(수직 진입각)는 play_by_play.vaa(MySQL 생성 칸, migration/mysql/pbp_vaa.sql)입니다.
 // 해석 근거(야구공작소 2025-02-24, 포심·투심만 분석)가 있는 직구·투심만 셉니다(evan 2026-12-18).
 // 원천 이름 싱커도 화면에서 투심과 합치므로 함께 셉니다.
@@ -130,13 +137,13 @@ const groupedSql = (mode, role = 'pitcher') => `
          ${role === 'batter' ? CNT_BATTER : CNT} AS cnt,
          COUNT(*) AS n,
          ${count(PA)} AS pa,
-         ${count(`${PA} AND pbp.pa_result NOT IN (${list([...BB, ...HBP, ...SAC, ...CI])})`)} AS ab,
+         ${count(ZONE_PARTS.AB)} AS ab,
          ${count(inPa(HIT))} AS h,
          ${count(inPa(B1))} AS b1,
          ${count(inPa(['2루타']))} AS b2,
          ${count(inPa(['3루타']))} AS b3,
          ${count(inPa(['홈런']))} AS hr,
-         ${count(`${PA} AND pbp.pa_result NOT IN (${list([...SO, ...BB, ...HBP, ...CI])})`)} AS bbe,
+         ${count(ZONE_PARTS.BBE)} AS bbe,
          ${count(inPa(BB))} AS bb,
          ${count(inPa(SO))} AS so,
          ${sumIf('pbp.speed > 0', 'pbp.speed')} AS spd_sum,

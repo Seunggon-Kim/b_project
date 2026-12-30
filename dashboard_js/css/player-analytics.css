@@ -200,6 +200,50 @@
 .pa-futures > #pa-fut-section { display: block; }
 .pa-futures > .detailed-stats-container:not(#pa-fut-section) { display: none; }
 .pa-fut-total td, .pa-career td { font-weight: 700; border-top: 2px solid var(--border-color); }
+/* 존별 성적 카드(2026-12-30): 카드 줄 전체 폭입니다. 색은 칸에 옅게 얹어 밝은 화면·어두운 화면 모두 글자색을 그대로 씁니다. */
+.pa-card--zc { grid-column: 1 / -1; }
+.pa-futures > .pa-card--zc { display: none; }
+.pa-card--zc .pa-card-tabs { align-items: center; justify-content: space-between; flex-wrap: wrap; padding-right: var(--sp-2); }
+.pa-card--zc .pa-mv-ctrl { margin-left: auto; padding: var(--sp-1) 0 var(--sp-1) var(--sp-2); }
+.pa-zc-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-4); }
+.pa-zc-fig { margin: 0; min-width: 0; text-align: center; }
+.pa-zc-fig figcaption { margin-bottom: var(--sp-1); font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
+.pa-zc-svg { display: block; width: 100%; max-width: 220px; height: auto; margin: 0 auto; }
+.pa-zc-cell { stroke: var(--text-muted); stroke-width: 0.4; stroke-opacity: 0.55; }
+.pa-zc-svg g:hover .pa-zc-cell { stroke-width: 1.2; stroke-opacity: 1; }
+.pa-zc-zone { fill: none; stroke: var(--text-primary); stroke-width: 1; pointer-events: none; }
+.pa-zc-plate { fill: var(--bg-secondary); stroke: var(--text-muted); stroke-width: 0.6; }
+.pa-zc-num { font-size: 7px; text-anchor: middle; fill: var(--text-primary); font-variant-numeric: tabular-nums; pointer-events: none; }
+.pa-zc-num--long { font-size: 6px; }
+.pa-zc-num--w4 { font-size: 10px; }
+.pa-zc-num--w5 { font-size: 8.5px; }
+.pa-zc-num--w6 { font-size: 7px; }
+.pa-zc-head { margin: var(--sp-6) 0 var(--sp-3); font-size: 0.95rem; font-weight: 600; text-align: center; color: var(--text-secondary); }
+.pa-zc-head:first-child { margin-top: 0; }
+/* Run Value 네 개는 아래 그림과 같은 크기로 가운데 놓습니다(여섯 칸 가운데 네 칸). */
+.pa-zc-grid--rv { grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc((100% - 5 * var(--sp-4)) * 4 / 6 + 3 * var(--sp-4)); margin: 0 auto; }
+/* 비교: 지표 하나가 그림 세 개(비교 시즌·고른 시즌·차이)입니다. */
+.pa-zc-grid.pa-zc-grid--cmp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-8); width: auto; }
+.pa-zc-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.pa-zc-trio span { display: block; font-size: 0.75rem; color: var(--text-secondary); }
+.pa-zc-more { display: block; margin: var(--sp-4) auto 0; padding: var(--sp-1) var(--sp-4); border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.pa-zc-more:hover { border-color: var(--primary); }
+.pa-zc-note { margin: var(--sp-4) 0 0; font-size: 0.75rem; line-height: 1.5; color: var(--text-secondary); }
+.pa-zc-empty { margin: var(--sp-4) 0; text-align: center; color: var(--text-secondary); }
+@media (max-width: 1024px) {
+    .pa-zc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pa-zc-grid--rv { grid-template-columns: repeat(4, minmax(0, 1fr)); width: auto; }
+    .pa-zc-grid.pa-zc-grid--cmp { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    .pa-zc-grid, .pa-zc-grid--rv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+    .pa-zc-grid.pa-zc-grid--cmp { gap: var(--sp-4); }
+    .pa-zc-trio { gap: var(--sp-1); }
+    .pa-card--zc .pa-mv-ctrl { width: 100%; }
+    .pa-card--zc .pa-mv-ctrl .pa-move-season { flex: 1 1 0; min-width: 0; font-size: 0.78rem; padding-right: var(--sp-6); }
+    .pa-card--zc .pa-mv-ctrl #pa-zc-cmp { flex-grow: 1.7; }
+    .pa-card--zc .pa-mv-ctrl #pa-zc-side { flex-grow: 1.5; }
+}
 /* 3년 예측 카드(2026-12-25): 카드 줄 전체 폭입니다. 1군 성적의 예측이라 퓨처스 보기에서는 감춥니다. */
 .pa-card--fc { grid-column: 1 / -1; }
 .pa-futures > .pa-card--fc { display: none; }

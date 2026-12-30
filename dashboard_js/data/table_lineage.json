@@ -73,6 +73,10 @@
    "to": "table:team_seasons"
   },
   {
+   "from": "job:daily",
+   "to": "table:zone_run_value"
+  },
+  {
    "from": "job:weekly",
    "to": "table:batter_war_forecast"
   },
@@ -741,6 +745,10 @@
    "to": "table:wrc_plus_comparison"
   },
   {
+   "from": "table:play_by_play",
+   "to": "table:zone_run_value"
+  },
+  {
    "from": "table:player_military",
    "to": "page:pages/player-analytics.html"
   },
@@ -1083,6 +1091,10 @@
   {
    "from": "table:wrc_plus_comparison",
    "to": "table:pitcher_war_forecast"
+  },
+  {
+   "from": "table:zone_run_value",
+   "to": "page:pages/player-analytics.html"
   }
  ],
  "jobs": [
@@ -1174,6 +1186,16 @@
     },
     {
      "name": "Swing/Take 결과 기록",
+     "script": "data_collection/record_job_run.py",
+     "status_key": null
+    },
+    {
+     "name": "존 칸별 Run Value 계산",
+     "script": "data_collection/zone_run_value.py",
+     "status_key": "zone_run_value"
+    },
+    {
+     "name": "존 칸별 Run Value 결과 기록",
      "script": "data_collection/record_job_run.py",
      "status_key": null
     },
@@ -1475,6 +1497,7 @@
     "/players/:id/pitch_values",
     "/players/:id/usage",
     "/players/:id/war-forecast",
+    "/players/:id/zones",
     "/players/search",
     "/standings",
     "/stats/batter_values",
@@ -1626,7 +1649,8 @@
     "teams",
     "war_constants",
     "weighted_pf_by_batter_season",
-    "wrc_plus_comparison"
+    "wrc_plus_comparison",
+    "zone_run_value"
    ]
   },
   {
@@ -1693,7 +1717,8 @@
     "teams",
     "war_constants",
     "weighted_pf_by_batter_season",
-    "wrc_plus_comparison"
+    "wrc_plus_comparison",
+    "zone_run_value"
    ]
   },
   {
@@ -1762,7 +1787,8 @@
     "teams",
     "war_constants",
     "weighted_pf_by_batter_season",
-    "wrc_plus_comparison"
+    "wrc_plus_comparison",
+    "zone_run_value"
    ]
   },
   {
@@ -2016,6 +2042,19 @@
     "pitcher_war_season",
     "player_military",
     "players"
+   ]
+  },
+  {
+   "file": "src/routes/zoneStats.js",
+   "live": false,
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "path": "/players/:id/zones",
+   "reads_all_tables": false,
+   "tables": [
+    "play_by_play",
+    "zone_run_value"
    ]
   },
   {
@@ -2941,6 +2980,26 @@
    "writes": [
     "team_season_rank",
     "team_seasons"
+   ]
+  },
+  {
+   "desc": "올 시즌 정규시즌 PBP로 공마다 구종 가치를 매겨(swing_take.py와 같은 계산) 역할 × 선수 × 상대 손 × 존 13칸 × 스윙/테이크/컨택으로 더해 MySQL에 넣습니다. 선수 분석 '존별 성적' 카드가 씁니다. 2016~2026은 처음 만들 때(2026-12-30) 한 번 채웠습니다.",
+   "jobs": [
+    "daily"
+   ],
+   "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "path": "data_collection/zone_run_value.py",
+   "reads": [
+    "play_by_play"
+   ],
+   "sources": [],
+   "status_keys": {
+    "daily": "zone_run_value"
+   },
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "writes": [
+    "zone_run_value"
    ]
   },
   {
@@ -4127,6 +4186,7 @@
     "/players/:id/pa_log",
     "/players/:id/pitch_trend",
     "/players/:id/usage",
+    "/players/:id/zones",
     "/players/search",
     "/stats/movement_avg",
     "/stats/team_range",
@@ -4715,6 +4775,27 @@
    "stopped": true,
    "written_by": [
     "park_factors/build_wrc_plus.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "play_by_play"
+   ],
+   "desc": "시즌 × 역할(타자·투수) × 선수 × 상대 손 × 존 13칸마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 분석 '존별 성적' 카드가 읽습니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "zone_run_value",
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "routes": [
+    "/players/:id/zones"
+   ],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "data_collection/zone_run_value.py"
    ]
   }
  ],

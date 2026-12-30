@@ -15,6 +15,7 @@ import {
 import {
   statsSeasons, statsRegulation, statsBatters, statsPitchers,
 } from './routes/stats.js';
+import { zoneStats } from './routes/zoneStats.js';
 import { pitchArsenal } from './routes/pitcharsenal.js';
 import { paLog } from './routes/palog.js';
 import { batExtra } from './routes/batextra.js';
@@ -98,6 +99,8 @@ router.add('GET', '/players/:id/usage', playerUsage);
 router.add('GET', '/players/:id/pitch_values', pitchValues);
 // 시즌별 구종 추이(시즌·구종·타자 손·카운트 합계 + 구종 가치). 선수 분석 선 그래프 카드.
 router.add('GET', '/players/:id/pitch_trend', pitchTrend);
+// 존 칸(Savant 13칸)별 성적입니다(?role=batter 는 타자, 2026-12-30).
+router.add('GET', '/players/:id/zones', zoneStats);
 router.add('GET', '/players/:id/pa_log', paLog);
 router.add('GET', '/players/:id/bat_extra', batExtra);
 // 선수의 퓨처스(2군) 시즌 기록입니다. 저장된 표만 읽습니다.

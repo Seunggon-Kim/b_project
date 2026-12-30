@@ -58,6 +58,8 @@ ENTRYPOINTS = {
         "data_collection/rolling_leaderboard.py",
         # Swing/Take(선수 통계 Swing/Take 묶음, 2026-12-20).
         "data_collection/swing_take.py",
+        # 존 칸별 Run Value(선수 분석 존별 성적 카드, 2026-12-30).
+        "data_collection/zone_run_value.py",
         # 공식 기록은 브라우저 없이 HTTP 로 읽습니다.
         "data_collection/official_stats_http.py",
         "data_collection/csv_to_d1.py",
