@@ -75,7 +75,10 @@
         .fs-trend .hit { fill: transparent; } .fs-trend .hit:hover { fill: var(--plot-grid); }
 
         /* 득점 기대값 */
-        .fs-two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
+        .fs-two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--sp-6); }
+        /* 두 카드 높이를 맞추고, 짧은 쪽(플레이의 득점 가치)은 남는 높이를 줄마다 나눠 가집니다. */
+        #play-card, #play-content { display: flex; flex-direction: column; }
+        #play-content, #play-content .fs-stp, #play-content .fs-res { flex: 1 0 auto; }
         .fs-re { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; }
         .fs-re th { padding: var(--sp-1); font-size: 0.9rem; color: var(--text-secondary); }
         .fs-re .b { text-align: left; color: var(--text-primary); }
@@ -92,7 +95,7 @@
         .fs-stp div { display: flex; flex-direction: column; }
         .fs-stp span { color: var(--text-secondary); font-size: 0.88rem; }
         .fs-stp strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-        .fs-res { display: flex; justify-content: space-between; align-items: baseline; padding-top: var(--sp-4); font-weight: 700; }
+        .fs-res { display: flex; justify-content: space-between; align-items: center; padding-top: var(--sp-4); font-weight: 700; }
         .fs-res b { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
 
         @media (max-width: 1000px) {
