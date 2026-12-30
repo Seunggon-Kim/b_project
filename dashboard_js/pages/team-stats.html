@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>팀 통계 - Bstats</title>
-    <meta name="description" content="KBO 팀별 타격·투구·팀 성적 (시즌 누적·기간별, wOBA·wRC+·FIP·상대 전적)과 샐러리캡(경쟁균형세), 연봉 효율">
+    <meta name="description" content="KBO 팀별 타격·투구·팀 성적 (시즌 누적·기간별, wOBA·wRC+·FIP·상대 전적)과 샐러리캡(경쟁균형세), 연봉 효율, 신인지명과 이적">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +49,7 @@
 
     <main class="container">
         <h1 class="fade-in">팀 통계</h1>
-        <p class="text-secondary mb-3">KBO 팀별 기록입니다. 묶음 탭으로 지표 묶음을 바꿉니다. 샐러리캡 탭에서는 구단별 연봉 상위 40명 합계와 상한액을, 연봉 효율 탭에서는 보수와 WAR을 견줍니다. 뎁스차트 탭에서는 구단마다 어느 포지션을 누가 맡는지 봅니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
+        <p class="text-secondary mb-3">KBO 팀별 기록입니다. 묶음 탭으로 지표 묶음을 바꿉니다. 샐러리캡 탭에서는 구단별 연봉 상위 40명 합계와 상한액을, 연봉 효율 탭에서는 보수와 WAR을 견줍니다. 뎁스차트 탭에서는 구단마다 어느 포지션을 누가 맡는지 봅니다. 지명·이적 탭에서는 신인지명과 트레이드, 2차 드래프트, FA로 얻은 WAR을 구단끼리 견줍니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
 
         <div class="fs-tabs" id="ts-tabs">
             <button type="button" class="fs-tab active" data-tab="bat">타격</button>
@@ -58,6 +58,7 @@
             <button type="button" class="fs-tab" data-tab="cap">샐러리캡</button>
             <button type="button" class="fs-tab" data-tab="pay">연봉 효율</button>
             <button type="button" class="fs-tab" data-tab="depth">뎁스차트</button>
+            <button type="button" class="fs-tab" data-tab="draft">지명·이적</button>
         </div>
 
         <div class="ts-groups" id="ts-groups">
@@ -77,6 +78,12 @@
             <button type="button" class="tabbtn" data-view="last">지난 시즌 실제 기용</button>
         </div>
 
+        <div class="ts-groups" id="ts-draft-view" hidden>
+            <button type="button" class="tabbtn active" data-view="cmp">결과 비교</button>
+            <button type="button" class="tabbtn" data-view="team">구단별 이력</button>
+            <button type="button" class="tabbtn" data-view="line">연표</button>
+        </div>
+
         <div class="card ctrl-card">
             <div class="card-body ctrl-bar">
                 <div class="ctrl-group" id="ts-season-ctrl">
@@ -85,10 +92,24 @@
                         <option value="">불러오는 중…</option>
                     </select>
                 </div>
+                <div class="ctrl-group" id="ts-draft-year" hidden>
+                    <label for="draft-year"><strong>지명 연도</strong></label>
+                    <select id="draft-year" class="input" style="max-width:150px;"></select>
+                </div>
                 <div class="ctrl-group">
                     <label for="team-select"><strong>팀</strong></label>
                     <select id="team-select" class="input" style="max-width:120px;">
                         <option value="">전체</option>
+                    </select>
+                </div>
+                <div class="ctrl-group" id="ts-draft-kind" hidden>
+                    <label for="draft-kind"><strong>종류</strong></label>
+                    <select id="draft-kind" class="input" style="max-width:170px;">
+                        <option value="">전체</option>
+                        <option value="draft">신인지명</option>
+                        <option value="trade">트레이드</option>
+                        <option value="second">2차 드래프트</option>
+                        <option value="fa">FA·보상선수</option>
                     </select>
                 </div>
                 <div class="ctrl-group" id="ts-pay-kind" hidden>
@@ -138,6 +159,7 @@
             <div id="ts-cap" hidden></div>
             <div id="ts-pay" hidden></div>
             <div id="ts-depth" hidden></div>
+            <div id="ts-draft" class="dm" hidden></div>
 
             <div class="card ts-card" id="ts-main-card">
                 <div class="card-header">
@@ -194,6 +216,9 @@
     <script src="../js/team-stats/parks.js"></script>
     <script src="../js/team-stats/depth-field.js"></script>
     <script src="../js/team-stats/depth.js"></script>
+    <script src="../js/team-stats/draft.js"></script>
+    <script src="../js/team-stats/deals.js"></script>
+    <script src="../js/team-stats/timeline.js"></script>
     <script src="../js/team-stats/page.js"></script>
 </body>
 

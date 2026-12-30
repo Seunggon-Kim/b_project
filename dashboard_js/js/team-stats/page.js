@@ -3,20 +3,20 @@
  * 화면 그리기, 이벤트를 맡습니다.
  *
  * 계산은 metrics.js, 칸 정의는 columns.js, 데이터는 data.js, 표는
- * table.js, 상대 전적·월별은 record.js, 샐러리캡 탭은 cap.js, 연봉 효율 탭은 pay.js, 뎁스차트 탭은 depth.js 가
- * 합니다. 위쪽 순수 함수는 Node 로 검증하고, 아래 화면 부분은 브라우저에서만 돕니다.
+ * table.js, 상대 전적·월별은 record.js, 샐러리캡 탭은 cap.js, 연봉 효율 탭은 pay.js, 뎁스차트 탭은 depth.js,
+ * 지명·이적 탭은 draft.js(이적은 deals.js, 연표는 timeline.js)가 합니다. 위쪽 순수 함수는 Node 로 검증하고, 아래 화면 부분은 브라우저에서만 돕니다.
  */
 (function (root) {
   'use strict';
   const TS = root.TeamStats = root.TeamStats || {};
 
-  const TABS = ['bat', 'pit', 'rec', 'cap', 'pay', 'depth'];
+  const TABS = ['bat', 'pit', 'rec', 'cap', 'pay', 'depth', 'draft'];
   // 지표 묶음(대시보드·표준·고급·사용자 지정)이 없는 탭입니다.
-  const NO_GROUP = ['rec', 'cap', 'pay', 'depth'];
-  // 자료와 시즌을 따로 갖고 자기 자리(ts-cap·ts-pay·ts-depth)에 그리는 탭입니다. 기간은 고르지 않습니다.
-  const OWN = ['cap', 'pay', 'depth'];
+  const NO_GROUP = ['rec', 'cap', 'pay', 'depth', 'draft'];
+  // 자료와 시즌을 따로 갖고 자기 자리(ts-cap·ts-pay·ts-depth·ts-draft)에 그리는 탭입니다. 기간은 고르지 않습니다.
+  const OWN = ['cap', 'pay', 'depth', 'draft'];
   // 시즌을 고르지 않는 탭입니다.
-  const NO_SEASON = ['pay', 'depth'];
+  const NO_SEASON = ['pay', 'depth', 'draft'];
   const GROUP_KEYS = ['dash', 'std', 'adv', 'custom'];
   const PBP_MIN = 2008;
 
@@ -47,6 +47,10 @@
       all: g('all') === '1',
       // 뎁스차트 탭의 보기입니다. 기본은 다음 시즌 예상이고, 연봉 효율 탭과 같은 주소 칸(view)을 씁니다.
       look: g('view') === 'last' ? 'last' : 'next',
+      // 지명·이적 탭: 보기(cmp 는 결과 비교), 지명 연도, 이동 종류입니다. view 와 kind 는 다른 탭과 같은 주소 칸을 씁니다.
+      dview: oneOf(g('view'), ['team', 'line']) || 'cmp',
+      year: /^\d{4}$/.test(g('year')) ? Number(g('year')) : null,
+      mk: oneOf(g('kind'), ['draft', 'trade', 'second', 'fa']),
     };
   }
 
@@ -73,6 +77,12 @@
       if (s.term) p.set('term', s.term);
     }
     if (s.tab === 'depth' && s.look === 'last') p.set('view', 'last');
+    if (s.tab === 'draft') {
+      if (s.dview !== 'cmp') p.set('view', s.dview);
+      if (s.dview === 'cmp' && s.year) p.set('year', String(s.year));
+      if (s.dview !== 'team' && s.mk) p.set('kind', s.mk);
+      if (s.dview !== 'cmp' && s.all) p.set('all', '1');
+    }
     if (s.start && s.end && !OWN.includes(s.tab)) { p.set('start', s.start); p.set('end', s.end); }
     if (s.sort && s.tab !== 'cap' && s.tab !== 'depth') { p.set('sort', s.sort); p.set('dir', s.dir || 'desc'); }
     if (s.tab === 'pay' && s.all) p.set('all', '1');
@@ -151,7 +161,7 @@
     custom: { bat: null, pit: null }, panelOpen: false,
     // pbpMax: 기록이 있는 가장 최근 시즌(시즌 목록 맨 앞). '기록 있음' 판단에만 씁니다.
     // kst: 한국 시각 오늘. state: 시즌 → season.js loadSeasonState 결과(진행 중 판단·기간 기본값).
-    seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null, pay: null, depth: null,
+    seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null, pay: null, depth: null, draft: null,
     kst: null, state: {}, stateLoading: {},
   };
 
@@ -253,6 +263,10 @@
       if (!S.depth || !S.depth.ok) S.depth = await TS.depth.load(base);
       return;
     }
+    if (st.tab === 'draft') {
+      if (!S.draft || !S.draft.ok) S.draft = await TS.draft.load(base, S.draft);
+      return;
+    }
     const need = { season: false, games: false, range: false };
     if (mode() === 'range') {
       if (st.tab === 'rec') need.games = true; else need.range = true;
@@ -322,7 +336,7 @@
     const st = S.st;
     document.querySelectorAll('#ts-tabs [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === st.tab));
     document.querySelectorAll('#ts-groups [data-group]').forEach(b => b.classList.toggle('active', b.dataset.group === st.group));
-    const own = OWN.includes(st.tab), pay = st.tab === 'pay', depth = st.tab === 'depth';
+    const own = OWN.includes(st.tab), pay = st.tab === 'pay', depth = st.tab === 'depth', draft = st.tab === 'draft';
     $('ts-groups').hidden = NO_GROUP.includes(st.tab);
     $('ts-rec-extra').hidden = st.tab !== 'rec';
     $('ts-range-ctrl').hidden = own;
@@ -332,7 +346,14 @@
     $('ts-pay').hidden = $('ts-pay-view').hidden = $('ts-pay-kind').hidden = !pay;
     $('ts-pay-term').hidden = !pay || st.view === 'next';
     $('ts-depth').hidden = $('ts-depth-view').hidden = !depth;
+    $('ts-draft').hidden = $('ts-draft-view').hidden = !draft;
+    $('ts-draft-year').hidden = !draft || st.dview !== 'cmp';
+    $('ts-draft-kind').hidden = !draft || st.dview !== 'line';
     $('ts-season-ctrl').hidden = NO_SEASON.includes(st.tab);
+    if (draft) {
+      document.querySelectorAll('#ts-draft-view [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === st.dview));
+      $('draft-kind').value = st.mk;
+    }
     if (depth) document.querySelectorAll('#ts-depth-view [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === st.look));
     if (pay) {
       document.querySelectorAll('#ts-pay-view [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === st.view));
@@ -372,6 +393,7 @@
     if (st.tab === 'cap') return !!store.cap;
     if (st.tab === 'pay') return !!store.pay;
     if (st.tab === 'depth') return !!store.depth;
+    if (st.tab === 'draft') return !!store.draft;
     const y = st.season;
     if (st.start && st.end) {
       return st.tab === 'rec' ? !!store.games[y] : !!store.range[st.start + '|' + st.end];
@@ -387,6 +409,7 @@
     if (S.st.tab === 'cap') { renderCap(); return; }
     if (S.st.tab === 'pay') { renderPay(); return; }
     if (S.st.tab === 'depth') { renderDepth(); return; }
+    if (S.st.tab === 'draft') { renderDraft(); return; }
     const st = S.st, C = TS.columns, M = TS.metrics, T = TS.table, R = TS.record;
     const y = st.season, m = mode();
     const alerts = [];
@@ -578,6 +601,31 @@
     box.innerHTML = D.html(d, st);
   }
 
+  /** 지명·이적 탭을 그립니다. 구단별 이력에는 '전체'가 없고, 고르지 않았으면 목록의 첫 구단을 보입니다. */
+  function renderDraft() {
+    const st = S.st, c = S.draft, box = $('ts-draft'), D = TS.draft, years = c.draft.ok ? c.draft.data.years : [];
+    if (st.year && c.draft.ok && !years.includes(st.year)) st.year = null;
+    syncTabs();
+    $('caveat-note').textContent = D.CAVEAT;
+    renderAlerts([['draft', '신인지명'], ['deals', '이적']].filter(x => !c[x[0]].ok).map(x => ({ kind: 'warn', text: `${x[1]} 자료를 받지 못했습니다 (${c[x[0]].error}).` })));
+    if (c.ok && !years.length) { box.innerHTML = createEmptyState('지명·이적 자료가 없습니다.'); return; }
+    if (!c.draft.ok && !c.deals.ok) { box.innerHTML = createErrorMessage('지명·이적 자료를 불러오지 못했습니다.'); return; }
+    if (years.length) {
+      const sel = $('draft-year');
+      sel.innerHTML = `<option value="">${years[0]}~${years[years.length - 1]}</option>` + years.slice().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+      sel.value = st.year ? String(st.year) : '';
+    }
+    fillTeams(D.teams(c));
+    if (st.dview === 'team') {
+      $('team-select').options[0].remove();
+      $('team-select').value = D.teamOf(c, st);
+    }
+    const left = [...box.querySelectorAll('.ts-wrap')].map(x => x.scrollLeft);
+    box.innerHTML = D.html(c, st);
+    // 정렬할 때 표를 옆으로 민 자리를 그대로 둡니다(휴대폰).
+    box.querySelectorAll('.ts-wrap').forEach((x, i) => { x.scrollLeft = left[i] || 0; });
+  }
+
   /** 주소를 쓰고, 필요한 데이터를 받은 뒤 그립니다. 늦게 온 이전 응답은 버립니다. */
   async function refresh(opt) {
     opt = opt || {};
@@ -724,6 +772,24 @@
       S.st.look = b.dataset.view;
       writeUrl();
       render();
+    });
+    // 지명·이적 탭: 보기를 바꾸면 고른 구단만 남깁니다. 구단 이름을 누르면 구단별 이력으로 갑니다.
+    const draftView = (dview, more) => payChange(Object.assign({ dview, year: null, mk: '', sort: '', dir: '', all: false }, more));
+    $('ts-draft-view').addEventListener('click', function (e) {
+      const b = e.target.closest('[data-view]');
+      if (b && b.dataset.view !== S.st.dview) draftView(b.dataset.view);
+    });
+    $('draft-year').addEventListener('change', e => payChange({ year: Number(e.target.value) || null }));
+    $('draft-kind').addEventListener('change', e => payChange({ mk: e.target.value }));
+    $('ts-draft').addEventListener('click', function (e) {
+      const team = e.target.closest('[data-team]'), mk = e.target.closest('[data-mk]'), more = e.target.closest('[data-all]'), h = e.target.closest('th.sortable');
+      if (team) { draftView('team', { team: team.dataset.team }); window.scrollTo(0, 0); }
+      else if (mk) payChange({ mk: mk.dataset.mk });
+      else if (more) payChange({ all: more.dataset.all === '1' });
+      else if (h) {
+        const on = h.classList.contains('sorted'), asc = on && h.querySelector('.sort-ind').textContent === '▼';
+        payChange({ sort: h.dataset.key, dir: asc ? 'asc' : 'desc' });
+      }
     });
     // 샐러리캡 탭: 구단 이름(표·막대)을 누르면 그 구단 화면, '구단 전체'를 누르면 돌아갑니다.
     $('ts-cap').addEventListener('click', function (e) {
