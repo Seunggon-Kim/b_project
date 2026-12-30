@@ -2735,6 +2735,14 @@
     "int"
    ],
    [
+    "salary_years",
+    "int"
+   ],
+   [
+    "guaranteed_manwon",
+    "int"
+   ],
+   [
     "voided",
     "int"
    ],

@@ -906,6 +906,8 @@ CREATE TABLE `fa_contracts` (
   `salary_manwon` INT,
   `option_max_manwon` INT,
   `option_years` TINYINT,
+  `salary_years` TINYINT,
+  `guaranteed_manwon` INT,
   `voided` TINYINT NOT NULL DEFAULT 0,
   `note` VARCHAR(1024),
   `source_title` VARCHAR(256),

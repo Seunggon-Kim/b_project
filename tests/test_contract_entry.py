@@ -8,7 +8,8 @@ from scripts.contracts.entry import Bad
 SRC = {"title": "홍길동, KT 와 계약", "url": "https://news.example/1", "date": "2027-01-05"}
 OLD = {"contract_id": 7, "player_id": 1, "player_name": "홍길동", "contract_type": "FA", "signed_team": "LG",
        "announced": "2023-12-01", "first_season": 2024, "last_season": 2027, "years": 4, "total_manwon": 380000,
-       "bonus_manwon": None, "salary_manwon": None, "option_max_manwon": None, "option_years": None, "voided": 0,
+       "bonus_manwon": None, "salary_manwon": None, "option_max_manwon": None, "option_years": None,
+       "salary_years": None, "guaranteed_manwon": None, "voided": 0,
        "note": "옛 계약", "source_title": "t", "source_url": "https://news.example/0", "source_date": "2023-12-01"}
 
 
@@ -129,7 +130,7 @@ def test_끝_시즌은_보장_기간까지이고_옵션은_전체_기간(years, 
 
 
 def test_세_금액의_합이_총액이_아니면_옵션_기간을_비웁니다():
-    r = one(deal(plus_years=1, salary=..., evidence="18억, 계약금 3억, 옵션 3억"))
+    r = one(deal(plus_years=1, salary=..., salary_years=3, evidence="18억, 계약금 3억, 옵션 3억"))
     assert r["option_years"] is None
 
 

@@ -22,15 +22,17 @@ MOVE_FROM = TEAMS + ("울산",)
 MOVE_TO = TEAMS + ("울산", "은퇴", "해외")
 MOVE_TYPES = ("FA", "트레이드", "보상선수", "2차드래프트", "방출후계약", "은퇴", "해외진출", "기타")
 MIN_TOTAL, MAX_TOTAL = 10000, 5000000  # 1억 ~ 500억(만원)
-MONEY_KEYS = (("total", "총액"), ("bonus", "계약금"), ("salary", "연봉"), ("option", "옵션"))
+MONEY_KEYS = (("total", "총액"), ("bonus", "계약금"), ("salary", "연봉"), ("option", "옵션"), ("guaranteed", "보장액"))
 CONTRACT_COLS = ("contract_id", "player_id", "player_name", "contract_type", "signed_team", "announced",
                  "first_season", "last_season", "years", "total_manwon", "bonus_manwon", "salary_manwon",
-                 "option_max_manwon", "option_years", "voided", "note", "source_title", "source_url", "source_date")
+                 "option_max_manwon", "option_years", "salary_years", "guaranteed_manwon", "voided", "note",
+                 "source_title", "source_url", "source_date")
 MOVE_COLS = ("move_id", "player_id", "player_name", "position", "from_team", "to_team", "move_type", "season",
              "announced", "note", "source_title", "source_url", "source_date")
 KEYS = {
     "contract": {"kind", "name", "player_id", "no_player_id", "team", "type", "announced", "first_season", "years",
-                 "plus_years", "total", "bonus", "salary", "option", "computed", "evidence", "source", "note"},
+                 "plus_years", "total", "bonus", "salary", "option", "guaranteed", "salary_years", "computed",
+                 "evidence", "source", "note"},
     "move": {"kind", "name", "player_id", "no_player_id", "position", "from", "to", "type", "season", "announced",
              "source", "note"},
     "contract_update": {"kind", "contract_id", "name", "last_season", "voided", "note_add"},
@@ -134,6 +136,18 @@ def option_years(years, plus, total, bonus, salary, option):
     return None
 
 
+def salary_years(e, years, plus, v):
+    """연봉 총액이 걸친 기간입니다. +N년 총액이 세 금액의 합과 같으면 연봉도 전체 기간의 금액으로 봅니다(evan 2026-12-30)."""
+    if e.get("salary_years") is not None:
+        n = need_int(e, "salary_years", years, years + plus)
+        return n if n != years else None
+    if not plus or v["guaranteed"] is not None:
+        return None
+    if v["salary"] is None:
+        raise Bad("연봉 총액을 모르는 %d+%d년 계약입니다. 총액이 걸친 기간을 salary_years 에 적습니다" % (years, plus))
+    return years + plus if v["total"] == (v["bonus"] or 0) + v["salary"] + (v["option"] or 0) else None
+
+
 def contract_row(e, known, cid):
     pid, _ = resolve(e, known)
     announced = need_date(e, "announced")
@@ -162,6 +176,8 @@ def contract_row(e, known, cid):
     got = sum(x or 0 for x in parts)
     if (None not in parts and got != v["total"]) or got > v["total"]:
         raise Bad("계약금+연봉+옵션 %s 이 총액 %s 과 맞지 않습니다" % (eok(got), eok(v["total"])))
+    if v["guaranteed"] is not None and (v["salary"] is not None or v["guaranteed"] + (v["option"] or 0) > v["total"]):
+        raise Bad("보장액은 연봉 총액을 모를 때만 적고, 옵션을 더해 총액을 넘지 않아야 합니다")
     note = e.get("note") or ""
     if plus:
         note = ("%d+%d년. " % (years, plus)) + note
@@ -172,6 +188,7 @@ def contract_row(e, known, cid):
            "last_season": first + years - 1, "years": years, "total_manwon": v["total"], "bonus_manwon": v["bonus"],
            "salary_manwon": v["salary"], "option_max_manwon": v["option"],
            "option_years": option_years(years, plus, v["total"], v["bonus"], v["salary"], v["option"]),
+           "salary_years": salary_years(e, years, plus, v), "guaranteed_manwon": v["guaranteed"],
            "voided": 0, "note": need_note(note)}
     return dict(row, **need_source(e))
 
@@ -320,7 +337,9 @@ def render_table(plan):
                     r["first_season"], r["last_season"], r["years"]),
                 "  총액 %s = 계약금 %s + 연봉 %s + 옵션 %s%s" % (
                     eok(r["total_manwon"]), eok(r["bonus_manwon"]), eok(r["salary_manwon"]), eok(r["option_max_manwon"]),
-                    " (옵션 %d년으로 나눔)" % r["option_years"] if r["option_years"] else ""),
+                    (" (옵션 %d년으로 나눔)" % r["option_years"] if r["option_years"] else "")
+                    + (" (연봉 %d년으로 나눔)" % r["salary_years"] if r["salary_years"] else "")
+                    + (" (보장액 %s)" % eok(r["guaranteed_manwon"]) if r["guaranteed_manwon"] is not None else "")),
                 "  근거: %s" % (r["evidence"] or ""), "  비고: %s" % (r["note"] or ""),
                 "  출처: %s %s" % (r["source_date"], r["source_url"])]
     for r in plan["moves"]:

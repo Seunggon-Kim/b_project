@@ -9,7 +9,8 @@ from scripts.contracts import entry
 SRC = {"title": "홍길동, KT 와 계약", "url": "https://news.example/1", "date": "2027-01-05"}
 OLD = {"contract_id": 7, "player_id": 1, "player_name": "홍길동", "contract_type": "FA", "signed_team": "LG",
        "announced": "2023-12-01", "first_season": 2024, "last_season": 2027, "years": 4, "total_manwon": 380000,
-       "bonus_manwon": None, "salary_manwon": None, "option_max_manwon": None, "option_years": None, "voided": 0,
+       "bonus_manwon": None, "salary_manwon": None, "option_max_manwon": None, "option_years": None,
+       "salary_years": None, "guaranteed_manwon": None, "voided": 0,
        "note": "옛 계약", "source_title": "t", "source_url": "https://news.example/0", "source_date": "2023-12-01"}
 MOVE = {"move_id": 3, "player_id": 2, "player_name": "김철수", "position": "포수", "from_team": "KT", "to_team": "LG",
         "move_type": "FA", "season": 2027, "announced": "2026-12-01", "note": None, "source_title": "t",

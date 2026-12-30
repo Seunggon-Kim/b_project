@@ -30,7 +30,8 @@ INSTANCE = "bstats-kbo:asia-northeast3:bstats-mysql"
 ACCOUNT_FILE = BSTATS / "gcloud_account.txt"
 CAP_URL = "https://kbo-api.bstats-baseball.workers.dev/stats/salary_cap"
 INT_COLS = {"contract_id", "move_id", "player_id", "first_season", "last_season", "years", "total_manwon",
-            "bonus_manwon", "salary_manwon", "option_max_manwon", "option_years", "voided", "season"}
+            "bonus_manwon", "salary_manwon", "option_max_manwon", "option_years", "salary_years", "guaranteed_manwon",
+            "voided", "season"}
 
 
 # ---- 프록시 ----
