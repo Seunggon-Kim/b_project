@@ -421,7 +421,7 @@
       "status_keys": {
         "weekly": "park_factors"
       },
-      "desc": "마지막으로 끝난 정규시즌의 문자중계에서 구단·선수·자리마다 타석을 세고(depth_usage_season), 외국인 선수의 1년 뒤 타석·이닝과 WAR을 예측합니다(foreign_war_forecast). 팀 통계 뎁스차트 탭이 씁니다. 검사를 통과하지 못한 표는 바꾸지 않습니다."
+      "desc": "마지막으로 끝난 정규시즌의 문자중계에서 구단·선수·포지션마다 타석을 세고(depth_usage_season), 외국인 선수의 1년 뒤 타석·이닝과 WAR을 예측합니다(foreign_war_forecast). 팀 통계 뎁스차트 탭이 씁니다. 검사를 통과하지 못한 표는 바꾸지 않습니다."
     },
     "data_collection/pitch_run_value.py": {
       "sources": [],

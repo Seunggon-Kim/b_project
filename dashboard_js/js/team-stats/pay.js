@@ -29,7 +29,8 @@
   ];
   const TIPS = {
     help: { html: `<b>연봉 효율을 계산하는 방법</b><ul class="pv-help">${HELP.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` },
-    pay: { label: '보수', desc: '다년 계약 선수는 계약 평균, 그 밖의 선수는 시즌 연봉입니다. 옵션은 뺐습니다.' },
+    rank: { label: '순위', desc: '정렬한 지표가 높은 순서로 매긴 전체 순위입니다. 구단이나 조건을 골라 표를 좁혀도 바뀌지 않습니다.' },
+    pay: { label: '연봉+계약금', desc: '이 탭에서 말하는 보수입니다. 다년 계약 선수는 계약금과 연봉 총액을 더해 보장 기간으로 나눈 한 해 평균이고, 그 밖의 선수는 시즌 연봉입니다. 옵션은 뺐습니다.' },
     war: { label: 'WAR', desc: '수비를 뺀 WAR입니다. 타자와 투수 기록이 모두 있으면 더합니다.' },
     diff: { label: '금액 차이', desc: 'WAR에 1승 값을 곱한 금액에서 최저 연봉을 넘는 보수를 뺀 값입니다. 플러스면 받은 돈에 비해 WAR이 높습니다.' },
     nwar: { label: '예측 WAR', desc: '해마다 예측 WAR에 1군에서 뛸 가능성을 곱해 더한 값입니다.' },
@@ -56,18 +57,19 @@
     return `<td${cls ? ` class="${cls}"` : ''}>${v === null ? '' : eok(v, true)}${extra || ''}</td>`;
   }
 
-  /** 정렬하고 고른 줄만 남깁니다. rank 는 고르기 전 전체에서의 순위입니다. */
+  /** 정렬하고 고른 줄만 남깁니다. rank 는 고르기 전 전체에서 값이 높은 순서이고, 낮은 순으로 정렬해도 같습니다. */
   function pick(rows, st) {
-    const s = sortOf(st);
-    return TS.table.sortRows(rows, FIELD[st.view][s.key], s.dir).map((r, i) => ({ r, rank: i + 1 }))
+    const s = sortOf(st), f = FIELD[st.view][s.key];
+    const rank = new Map(TS.table.sortRows(rows, f, 'desc').map((r, i) => [r, i + 1]));
+    return TS.table.sortRows(rows, f, s.dir).map(r => ({ r, rank: rank.get(r) }))
       .filter(({ r }) => (!st.team || r.team === st.team) && (!st.kind || r.kind === st.kind)
         && (st.view === 'next' || !st.term || r.multi === (st.term === 'multi')));
   }
 
   function table(rows, st, heads, cells) {
     if (!rows.length) return '<p class="text-muted">조건에 맞는 선수가 없습니다.</p>';
-    const shown = st.all ? rows : rows.slice(0, FIRST);
-    let h = `<div class="table-container ts-wrap"><table class="table ts-table pv-table"><thead><tr><th class="ts-rank">#</th><th class="ts-name">선수</th><th class="ts-pteam">구단</th>${heads}</tr></thead><tbody>`;
+    const shown = st.all ? rows : rows.slice(0, FIRST), part = st.team || st.kind || (st.view !== 'next' && st.term);
+    let h = `<div class="table-container ts-wrap"><table class="table ts-table pv-table"><thead><tr><th class="ts-rank"><span class="ts-term" data-tip="rank">${part ? '전체<br>순위' : '순위'}</span></th><th class="ts-name">선수</th><th class="ts-pteam">구단</th>${heads}</tr></thead><tbody>`;
     shown.forEach(function (x) { h += `<tr><td class="ts-rank">${x.rank}</td>${nameCell(x.r)}${cells(x.r)}</tr>`; });
     h += '</tbody></table></div>';
     if (rows.length > FIRST) h += `<div class="pv-more"><button type="button" class="tabbtn" data-all="${st.all ? '' : '1'}">${st.all ? `${FIRST}명만 보기` : `${rows.length}명 모두 보기`}</button></div>`;
@@ -143,7 +145,7 @@
     const rows = pick(d.players, st);
     const lead = `<p class="ts-lead">1승 값은 ${won(d.price)}입니다. 다년 계약 선수끼리는 ${won(d.price_multi)}, 그 밖의 선수끼리는 ${won(d.price_single)}입니다. 표와 그림은 모두 ${won(d.price)}으로 계산합니다.</p>`;
     const dots = '<p class="ts-lead">점이 점선(리그 평균)보다 위에 있으면 쓴 돈에 비해 WAR이 높습니다. 구단을 누르면 아래 표가 그 구단으로 좁혀집니다.</p>';
-    const heads = head(st, 'pay', '보수', 'pay') + head(st, 'war', 'WAR', 'war') + head(st, 'diff', '금액 차이', 'diff');
+    const heads = head(st, 'pay', '연봉+<wbr>계약금', 'pay') + head(st, 'war', 'WAR', 'war') + head(st, 'diff', '금액 차이', 'diff');
     const t = table(rows, st, heads, p => `<td>${eok(p.pay)}${p.avg_unknown ? small('계약 평균을 알 수 없음') : ''}</td>`
       + `<td>${p.war.toFixed(1)}${p.played ? '' : small('1군 기록 없음')}</td>${diffCell(p.diff)}`);
     return card(`${d.season}년 연봉 효율`, lead + dots + dotSvg(d, st.team, 'wide') + dotSvg(d, st.team, 'narrow') + t);
@@ -157,7 +159,7 @@
     // 휴대폰에서는 옆으로 밀지 않아도 보이게 금액 차이를 이름 바로 다음에 둡니다. 두 칸 가운데 하나만 보입니다(stats.css).
     const diffHead = cls => head(st, 'diff', '금액 차이', 'ndiff', cls);
     const diff = (c, cls) => diffCell(c.diff, small(c.diff === null ? c.why || '-' : `${eok(c.diff_lo, true)} ~ ${eok(c.diff_hi, true)}`), cls);
-    const heads = `${diffHead('pv-phone')}<th class="sc-left">계약</th>${head(st, 'pay', '한 해 보수', 'pay')}<th>견주는 해</th>${head(st, 'war', '예측 WAR', 'nwar')}${diffHead('pv-wide-col')}`;
+    const heads = `${diffHead('pv-phone')}<th class="sc-left">계약</th>${head(st, 'pay', '한 해 연봉+<wbr>계약금', 'pay')}<th>견주는 해</th>${head(st, 'war', '예측 WAR', 'nwar')}${diffHead('pv-wide-col')}`;
     const span = (a, b) => (a === null ? '-' : a === b ? `${a}` : `${a}~${b}`);
     return card(`다년 계약의 ${span(n.seasons[0], end)}년`, lead + table(pick(n.contracts, st), st, heads, c =>
       `${diff(c, 'pv-phone')}<td class="sc-left">${span(c.first, c.last)}${c.total === null ? '' : small(`총액 ${eok(c.total).replace('.0억', '억')}`)}</td><td>${eok(c.pay_year)}</td>`

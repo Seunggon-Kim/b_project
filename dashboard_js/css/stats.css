@@ -131,6 +131,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .fc-range, .fc-away { color: var(--text-muted); font-size: 0.8rem; }
 .fc-vol { display: block; color: var(--text-muted); font-size: 0.78rem; }
 .ts-lead { margin: 0 0 var(--sp-3); font-size: 0.85rem; color: var(--text-muted); }
+.ts-lead:has(+ .ts-lead) { margin-bottom: var(--sp-2); }
 .fc-tag { margin-left: var(--sp-1); padding: 0 var(--sp-1); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.72rem; color: var(--text-muted); }
 /* 휴대폰: 이름 칸이 고정이라 남는 폭이 80px 남짓입니다. 머리글·범위·'미필'의 줄을 바꿔 한 해가 한 번에 보이게 합니다. */
 @media (max-width: 640px) {
@@ -269,7 +270,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .dc-sums tr.dc-on > * { background: var(--bg-tertiary); font-weight: 700; }
 .dc-sums tr.dc-on th { color: var(--dc-name); }
 .dc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-8); align-items: start; }
-.dc-first { grid-column-start: 1; }
+.dc-split { grid-column: 1 / -1; width: 100%; margin: 0; border: 0; border-top: 2px solid var(--text-muted); opacity: 0.5; }
 .dc-legend { margin: 0 0 var(--sp-4); font-size: 0.78rem; color: var(--text-muted); }
 .dc-dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-1); border: 1.5px solid var(--text-muted); border-radius: 50%; }
 .dc-dot.on { background: var(--dc-name); border-color: var(--dc-name); }

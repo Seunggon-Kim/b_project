@@ -154,14 +154,23 @@ test('설명: *, +, FA 줄은 그 구단에 해당하는 선수가 있을 때만
 test('설명: 구장 자료를 구장마다 다르게 밝힙니다', () => {
   const park = (t, look) => lines(html(data(), t, look))[0];
   assert.match(park('LG', 'last'), /^잠실야구장: .*© OpenStreetMap contributors 자료를 .*고친 것입니다/);
-  assert.equal(park('LG'), '잠실주경기장: 윤곽 자료가 없어 발표된 거리로 어림해 그렸습니다.');
+  // 윤곽 자료가 없는 구장은 구장 줄을 빼고 숫자 설명부터 시작합니다(evan 26-12-30).
+  assert.match(park('LG'), /^포지션 옆 숫자는/);
   assert.match(park('한화'), /© OpenStreetMap contributors 자료입니다\.$/);
   assert.equal(park('삼성'), '대구 삼성 라이온즈파크: 담장은 발표된 거리로 그렸고, 파울 지역은 어림한 모양입니다.');
   // OpenStreetMap 자료를 쓴 구장에만 저작권 안내로 가는 링크가 있습니다.
   const link = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
   for (const t of parks.TEAMS) assert.equal(html(data(), t).includes(link), park(t).includes('OpenStreetMap'), t);
   assert.equal(parks.TEAMS.filter((t) => park(t).includes('OpenStreetMap')).join(), 'KIA,SSG,한화,NC,KT');
-  for (const t of parks.TEAMS) assert.equal(park(t).includes('윤곽 자료가 없어'), !parks.park(t, 2027).outline, t);
+  for (const t of parks.TEAMS) assert.equal(park(t).startsWith('포지션 옆 숫자는'), !parks.park(t, 2027).outline, t);
+});
+
+test('선수 표: 타자와 투수 사이에 구분선이 하나 있습니다', () => {
+  for (const look of ['next', 'last']) {
+    const h = html(data(), 'KT', look);
+    assert.equal(h.split('<hr class="dc-split">').length, 2);
+    assert.match(h, /<hr class="dc-split"><div class="dc-card"><h5>선발투수</);
+  }
 });
 
 test('설명: 군 복무는 빠진 선수가 있는지와 관계없이 같은 문장 하나입니다', () => {
@@ -174,14 +183,14 @@ test('다음 시즌 자료가 없으면 지난 시즌을 보입니다', () => {
   assert.match(html(d, 'KT', 'next'), /KT 2026년 실제 기용/);
 });
 
-test('선수 표: 새 외국인은 링크가 없고, 값이 없으면 줄표, 주 위치는 채운 점입니다', () => {
+test('선수 표: 새 외국인은 링크가 없고, 값이 없으면 줄표, 주 포지션은 채운 점입니다', () => {
   const h = html(data((d) => {
     d.next.KT[8] = { war: 1, plus: true, players: [N('새얼굴', null, null, { foreign: true, player_id: null, wrc: null, share: null }),
       N('홍<길동', 120, 0.4, { player_id: 77, main: false, birth: '2002.03.05', fa: true })] };
   }), 'KT');
   const card = h.slice(h.indexOf('<h5>중견수</h5>'), h.indexOf('<h5>우익수</h5>'));
   assert.match(card, /class="dc-dot on"[^>]*><\/i>새얼굴\*<\/th><td>–<\/td><td>–<\/td><td>–<\/td><td>–<\/td>/);
-  assert.match(card, /class="dc-dot" role="img" aria-label="다른 위치가 주 위치"><\/i><a class="player-link" href="player-analytics\?id=77">홍&lt;길동<\/a>/);
+  assert.match(card, /class="dc-dot" role="img" aria-label="다른 포지션이 주 포지션"><\/i><a class="player-link" href="player-analytics\?id=77">홍&lt;길동<\/a>/);
   assert.match(card, /2002\.03\.05/);
   assert.match(card, />FA</);
   assert.match(card, /예측 타석.*예측 WAR.*예측 wRC\+.*2026년 비율/);
