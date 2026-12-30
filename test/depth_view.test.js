@@ -175,25 +175,42 @@ test('다음 시즌 자료가 없으면 지난 시즌을 보입니다', () => {
   assert.match(html(d, 'KT', 'next'), /KT 2026년 실제 기용/);
 });
 
+// 선수 표에서 한 포지션의 묶음(tbody)만 잘라 냅니다.
+const group = (h, pos) => h.split('<tbody>').find((x) => x.startsWith('<tr class="dc-group">') && x.includes(`>${pos}</th></tr>`)).split('</tbody>')[0];
+
+test('선수 표: 타자와 투수가 표 하나씩이고, 포지션 칸은 그 포지션의 선수 수만큼 이어집니다', () => {
+  for (const look of ['next', 'last']) {
+    const d = data(), h = html(d, 'KT', look), P = { 포수: '2', 지명타자: '10', 선발투수: 'SP', 구원투수: 'RP' };
+    assert.equal(h.split('dc-people').length, 3);
+    assert.ok(h.indexOf('<h5>타자</h5>') < h.indexOf('<h5>투수</h5>'));
+    for (const [pos, key] of Object.entries(P)) {
+      const list = look === 'next' ? d.next.KT[key].players : d.actual.KT[key], g = group(h, pos);
+      assert.match(g, new RegExp(`class="dc-pos" rowspan="${Math.max(1, list.length)}">${pos}<`));
+      assert.equal((g.match(/class="dc-who"/g) || []).length, list.length);
+    }
+    assert.equal(h.includes('지명타자의 수비 타석 칸에는'), look === 'last');
+  }
+});
+
 test('선수 표: 새 외국인은 링크가 없고, 값이 없으면 줄표, 주 포지션은 채운 점입니다', () => {
   const h = html(data((d) => {
     d.next.KT[8] = { war: 1, plus: true, players: [N('새얼굴', null, null, { foreign: true, player_id: null, wrc: null, share: null }),
       N('홍<길동', 120, 0.4, { player_id: 77, main: false, birth: '2002.03.05', fa: true })] };
   }), 'KT');
-  const card = h.slice(h.indexOf('<h5>중견수</h5>'), h.indexOf('<h5>우익수</h5>'));
+  const card = group(h, '중견수');
   assert.match(card, /class="dc-dot on"[^>]*><\/i>새얼굴\*<\/th><td>–<\/td><td>–<\/td><td>–<\/td><td>–<\/td>/);
   assert.match(card, /class="dc-dot" role="img" aria-label="다른 포지션이 주 포지션"><\/i><a class="player-link" href="player-analytics\?id=77">홍&lt;길동<\/a>/);
   assert.match(card, /2002\.03\.05/);
   assert.match(card, />FA</);
-  assert.match(card, /예측 타석.*예측 WAR.*예측 wRC\+.*2026년 비율/);
+  assert.match(h, /<h5>타자<\/h5>.*?예측 타석.*?예측 WAR.*?예측 wRC\+.*?2026년 비율/);
 });
 
-test('선수 표: 지난 시즌은 타석이나 이닝과 비율이고, 비어 있는 자리는 문장으로 알립니다', () => {
+test('선수 표: 지난 시즌은 타석이나 이닝과 비율이고, 비어 있는 포지션은 문장으로 알립니다', () => {
   const h = html(data((d) => { d.actual.KT[5] = []; }), 'KT', 'last');
-  assert.match(h, /<h5>지명타자<\/h5>.*?지명타자 타석/);
-  assert.match(h, /<h5>포수<\/h5>.*?수비 타석.*?<td>3,000<\/td><td>60%<\/td>/);
-  assert.match(h, /<h5>3루수<\/h5>.*?해당하는 선수가 없습니다/);
-  assert.match(h, /<h5>선발투수<\/h5>.*?이닝/);
+  assert.match(h, /<h5>타자<\/h5>.*?수비 타석.*?비율/);
+  assert.match(group(h, '포수'), /<td>3,000<\/td><td>60%<\/td>/);
+  assert.match(group(h, '3루수'), /rowspan="1">3루수<\/th><td class="dc-none" colspan="3">해당하는 선수가 없습니다/);
+  assert.match(h, /<h5>투수<\/h5>.*?이닝.*?비율/);
 });
 
 test('구원: 다음 시즌은 합계 하나만, 지난 시즌은 투수마다 이닝을 적습니다', () => {

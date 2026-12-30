@@ -274,8 +274,12 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .dc-sums i { display: inline-block; width: 0; overflow: visible; font-style: normal; }
 .dc-sums tr.dc-on > * { background: var(--bg-tertiary); font-weight: 700; }
 .dc-sums tr.dc-on th { color: var(--dc-name); }
-.dc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-8); align-items: start; }
-.dc-first { grid-column-start: 1; }
+.dc-cards { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--sp-6) var(--sp-8); align-items: start; }
+.dc-people .dc-pos { width: 84px; text-align: left; vertical-align: top; font-weight: 600; }
+.dc-people .dc-who { text-align: left; font-weight: 600; }
+.dc-people tbody .dc-pos, .dc-people tbody tr:last-child > * { border-bottom-color: color-mix(in srgb, var(--text-muted) 60%, transparent); }
+.dc-people .dc-group { display: none; }
+.dc-legend span { margin-left: var(--sp-3); }
 .dc-legend { margin: 0 0 var(--sp-4); font-size: 0.78rem; color: var(--text-muted); }
 .dc-dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-1); border: 1.5px solid var(--text-muted); border-radius: 50%; }
 .dc-dot.on { background: var(--dc-name); border-color: var(--dc-name); }
@@ -290,6 +294,11 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
     .dc-field { grid-column: 1 / 3; order: -1; }
     .dc-field svg { max-width: 600px; margin: 0 auto; }
     .dc-cards { grid-template-columns: minmax(0, 1fr); }
+    .dc-people .dc-pos { display: none; }
+    .dc-people .dc-group { display: table-row; }
+    .dc-people .dc-group th { background: var(--bg-tertiary); }
+    .dc-people tbody tr:last-child > * { border-bottom-color: var(--border-color); }
+    .dc-legend span { display: block; margin: var(--sp-1) 0 0; }
     .dc-table { font-size: 0.8rem; }
     .dc-table thead th { font-size: 0.75rem; }
     .dc-sums th, .dc-sums td { padding-left: 0; padding-right: 0; }
@@ -297,6 +306,10 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
     .dc-sums th:first-child { width: 38px; }
     .dc-few { width: 64%; }
     .dc h5 { margin-top: var(--sp-4); }
+}
+/* 가장 좁은 휴대폰: 머리글을 두 줄로 접어 선수 표가 옆으로 넘치지 않게 합니다. */
+@media (max-width: 380px) {
+    .dc-people thead th { white-space: normal; word-break: keep-all; }
 }
 /* 휴대폰에서 탭 여섯 개가 두 줄에 들어가게 합니다. */
 @media (max-width: 640px) { #ts-tabs .fs-tab { padding-left: var(--sp-3); padding-right: var(--sp-3); } }

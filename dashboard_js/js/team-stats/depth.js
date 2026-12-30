@@ -117,17 +117,22 @@
       const t = personOf(x), link = x.player_id ? `<a class="player-link" href="player-analytics?id=${encodeURIComponent(x.player_id)}">${t}</a>` : t;
       return `${bat ? `<i class="dc-dot${x.main ? ' on' : ''}" role="img" aria-label="${x.main ? '주 포지션' : '다른 포지션이 주 포지션'}"></i>` : ''}${link}${small(x.birth)}${small(x.fa ? 'FA' : '')}`;
     };
-    const card = function (p) {
-      const bat = !PIT.includes(p);
-      const heads = next ? (bat ? ['예측 타석', '예측 WAR', '예측 wRC+', `${d.season}년 비율`] : ['예측 이닝', '예측 WAR'])
-        : [bat ? (p === '10' ? '지명타자 타석' : '수비 타석') : '이닝', '비율'];
+    // 타자와 투수를 표 하나씩으로 두고 포지션마다 묶습니다(evan 26-12-30). 포지션마다 표를 나누면 선수 수가 달라 줄이 어긋납니다.
+    // 포지션 이름은 넓은 화면에서 왼쪽 칸(dc-pos), 좁은 화면에서 묶음 위의 줄(dc-group)에 적습니다. 둘 중 하나만 보입니다(stats.css).
+    const table = function (title, list, bat) {
+      const heads = next ? (bat ? ['예측 타석', '예측 WAR', '예측 wRC+', `${d.season}년 비율`] : ['예측 이닝', '예측 WAR']) : [bat ? '수비 타석' : '이닝', '비율'];
       const cells = x => (next ? [or(x.vol), or(x.war, war)].concat(bat ? [or(x.wrc), or(x.share, v => `${v}%`)] : []) : [x.n.toLocaleString('ko-KR'), `${x.share}%`]);
-      const rows = listOf(spots, p).map(x => `<tr><th scope="row">${name(x, bat)}</th>${cells(x).map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
-      return `<div class="dc-card${p === 'SP' ? ' dc-first' : ''}"><h5>${FULL[p]}</h5><table class="dc-table"><thead><tr><th scope="col">선수</th>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>`
-        + `<tbody>${rows || `<tr><td class="dc-none" colspan="${heads.length + 1}">해당하는 선수가 없습니다.</td></tr>`}</tbody></table></div>`;
+      const group = function (p) {
+        const rows = listOf(spots, p).map(x => `<th scope="row" class="dc-who">${name(x, bat)}</th>${cells(x).map(c => `<td>${c}</td>`).join('')}`);
+        if (!rows.length) rows.push(`<td class="dc-none" colspan="${heads.length + 1}">해당하는 선수가 없습니다.</td>`);
+        return `<tbody><tr class="dc-group"><th scope="rowgroup" colspan="${heads.length + 1}">${FULL[p]}</th></tr>`
+          + rows.map((r, i) => `<tr>${i ? '' : `<th scope="rowgroup" class="dc-pos" rowspan="${rows.length}">${FULL[p]}</th>`}${r}</tr>`).join('') + '</tbody>';
+      };
+      return `<div><h5>${title}</h5><table class="dc-table dc-people"><thead><tr><th scope="col" class="dc-pos">포지션</th><th scope="col" class="dc-who">선수</th>`
+        + `${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>${list.map(group).join('')}</table></div>`;
     };
-    return '<p class="dc-legend"><i class="dc-dot on"></i>주 포지션 <i class="dc-dot"></i>다른 포지션이 주 포지션</p>'
-      + `<div class="dc-cards">${BAT.concat(PIT).map(card).join('')}</div>`;
+    return `<p class="dc-legend"><i class="dc-dot on"></i>주 포지션 <i class="dc-dot"></i>다른 포지션이 주 포지션${next ? '' : '<span>지명타자의 수비 타석 칸에는 지명타자 타석을 적습니다.</span>'}</p>`
+      + `<div class="dc-cards">${table('타자', BAT, true)}${table('투수', PIT, false)}</div>`;
   }
 
   const section = (title, body, help) => `<div class="card ts-card mt-3"><div class="card-header"><div class="ts-head"><h3 class="card-title">${title}</h3>`
