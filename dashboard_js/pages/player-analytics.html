@@ -285,6 +285,7 @@
     <script src="../js/player-analytics/rolling.js"></script>
     <script src="../js/player-analytics/battables.js"></script>
     <script src="../js/player-analytics/futtables.js"></script>
+    <script src="../js/player-analytics/pitcareer.js"></script>
     <script src="../js/player-analytics/forecast.js"></script>
     <script src="../js/player-analytics/movement.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js"></script>
@@ -963,8 +964,10 @@
             const draw = () => {
                 const rows = T.build(player, extra, calc);
                 if (!rows.length) { hideBatTables(); return; }
-                document.getElementById('pa-bstd-content').innerHTML = T.tableHtml('std', rows, pools);
-                document.getElementById('pa-badv-content').innerHTML = T.tableHtml('adv', rows, pools)
+                const total = T.career(rows);
+                document.getElementById('pa-bstd-content').innerHTML = T.tableHtml('std', rows, pools, total)
+                    + window.PlayerAnalytics.pitcareer.noteHtml(rows, false);
+                document.getElementById('pa-badv-content').innerHTML = T.tableHtml('adv', rows, pools, total)
                     + `<p class="pa-pct-note">색: 그해 ${T.MIN_PA}타석 이상 타자 중 상위 10%는 빨강, 하위 10%는 파랑입니다. 5% 안쪽은 더 진합니다. 칸에 마우스를 올리면 백분위가 나옵니다.</p>`;
                 document.getElementById('pa-bstd-section').classList.remove('hidden');
                 document.getElementById('pa-badv-section').classList.remove('hidden');
@@ -1356,7 +1359,13 @@
                         });
                     });
 
-                    detailedContent.innerHTML = createTable(detailedHeaders, detailedTableRows);
+                    // 맨 아래 통산 줄(2026-12-30, Savant 선수 페이지 모양). 계산은 pitcareer.js 입니다.
+                    const PC = window.PlayerAnalytics.pitcareer;
+                    const addCareer = (box, heads) => box.querySelector('tbody')
+                        .insertAdjacentHTML('beforeend', PC.rowHtml(heads, player.pitcher_seasons));
+                    detailedContent.innerHTML = createTable(detailedHeaders, detailedTableRows)
+                        + PC.noteHtml(player.pitcher_seasons, PC.hasGap(detailedHeaders, player.pitcher_seasons));
+                    addCareer(detailedContent, detailedHeaders);
 
                     // --- Advanced Stats Section (Pitching) ---
                     console.log("Loading Advanced stats for pitcher:", playerId);
@@ -1423,6 +1432,7 @@
 
                     advancedSection.classList.remove('hidden');
                     advancedContent.innerHTML = createTable(advancedHeaders, advancedTableRows);
+                    addCareer(advancedContent, advancedHeaders);
                     paintPercentileColors(player, pctToken).catch(err => console.warn('percentile paint failed:', err));
 
                     // --- Pitch Arsenal Section (Pitching): 시즌은 따로 고릅니다 ---

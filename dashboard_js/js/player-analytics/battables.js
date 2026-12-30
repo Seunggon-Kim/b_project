@@ -71,7 +71,7 @@
       ppa: x ? div(num(x.np), num(x.pa)) : null,
       kpa: div(so, pa), hrpa: div(hr, pa), bbk: div(bb, so),
       iso: avg !== null && slg !== null ? slg - avg : div(tb === null || h === null ? null : tb - h, ab),
-      roe: x ? num(x.roe) : null,
+      roe: x ? num(x.roe) : null, xpa: x ? num(x.pa) : null,
       paMin: paForMin(s),
     };
   }
@@ -137,8 +137,70 @@
       });
   }
 
+  const XKEYS = ['sb', 'cs', 'gidpo', 'np', 'roe', 'xpa'];
+  const SUMS = ['g', 'pa', 'ab', 'r', 'h', 'b2', 'b3', 'hr', 'rbi', 'bb', 'so', 'hbp', 'tb', 'sac', 'sf', 'xbh', 'gidp'].concat(XKEYS);
+
+  /**
+   * 통산 줄의 값입니다. rows = build 결과, 줄이 없으면 null.
+   * 비율은 합계에서 다시 셉니다. 한 시즌이라도 빈 칸은 null 이고 gaps[키] 에 그 시즌을 적습니다.
+   * 보탬 기록은 타석·도루가 하나도 없는 시즌이면 줄 자체가 없으므로, 0타석 시즌은 0 으로 셉니다(박해민 2013).
+   * wOBA 는 시즌 값을 분모로 되돌려 더합니다. wRC+ 는 시즌마다 리그·구장 보정이 달라 비웁니다(한눈에 보기와 같음).
+   */
+  function career(rows) {
+    if (!rows || !rows.length) return null;
+    const t = { season: null, team: '' }, gaps = {};
+    const hasX = rows.some(function (r) { return r.np !== null; });
+    SUMS.forEach(function (k) {
+      gaps[k] = [];
+      let s = 0;
+      rows.forEach(function (r) {
+        if (r[k] !== null) s += r[k];
+        else if (!(hasX && r.pa === 0 && XKEYS.indexOf(k) >= 0)) gaps[k].push(r.season);
+      });
+      t[k] = gaps[k].length ? null : s;
+    });
+    const plus = function () {
+      return [].slice.call(arguments).reduce(function (a, b) { return a === null || b === null ? null : a + b; }, 0);
+    };
+    const minus = function (a, b) { return a === null || b === null ? null : a - b; };
+    const den = plus(t.ab, t.bb, t.hbp, t.sf);
+    t.avg = div(t.h, t.ab);
+    t.obp = div(plus(t.h, t.bb, t.hbp), den);
+    t.slg = div(t.tb, t.ab);
+    t.ops = t.obp === null || t.slg === null ? null : t.obp + t.slg;
+    t.iso = minus(t.slg, t.avg);
+    t.babip = div(minus(t.h, t.hr), minus(plus(t.ab, t.sf), plus(t.so, t.hr)));
+    t.ppa = div(t.np, t.xpa);
+    t.kpa = div(t.so, t.pa);
+    t.hrpa = div(t.hr, t.pa);
+    t.bbk = div(t.bb, t.so);
+    let top = 0;
+    gaps.woba = [];
+    rows.forEach(function (r) {
+      const d = plus(r.ab, r.bb, r.hbp, r.sf);
+      if (d === 0) return;
+      if (d === null || r.woba === null) gaps.woba.push(r.season); else top += r.woba * d;
+    });
+    t.woba = gaps.woba.length ? null : div(top, den);
+    t.wrcp = null;
+    t.gaps = gaps;
+    return t;
+  }
+
+  /** 통산 줄 <tr> 입니다. */
+  function careerRow(cols, t) {
+    return '<tr class="pa-career">' + cols.map(function (c) {
+      if (c[0] === 'season') return '<td>통산</td>';
+      if (c[0] === 'team') return '<td></td>';
+      const gap = t.gaps[c[0]] || [];
+      const tip = c[0] === 'wrcp' ? '통산 wRC+\n시즌마다 리그와 구장 보정이 달라 통산은 내지 않습니다.'
+        : gap.length ? '통산 ' + c[1] + '\n이 칸의 값이 없는 시즌: ' + gap.join(', ') : '';
+      return '<td' + (tip ? ' data-tip="' + esc(tip) + '"' : '') + '>' + esc(c[3](t[c[0]])) + '</td>';
+    }).join('') + '</tr>';
+  }
+
   /** 표 HTML 입니다(components.js createTable 과 같은 table-container·table 모양, 칸 제목에 툴팁). */
-  function tableHtml(kind, rows, pools) {
+  function tableHtml(kind, rows, pools, total) {
     const cols = kind === 'adv' ? ADV : STD;
     const P = root.PlayerAnalytics && root.PlayerAnalytics.percentile;
     const head = cols.map(function (c) { return '<th data-tip="' + esc(c[1] + '\n' + c[2]) + '">' + esc(c[1]) + '</th>'; }).join('');
@@ -160,10 +222,10 @@
       }).join('') + '</tr>';
     }).join('');
     return '<div class="table-container"><table class="table pa-bat-table"><thead><tr>' + head
-      + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+      + '</tr></thead><tbody>' + body + (total ? careerRow(cols, total) : '') + '</tbody></table></div>';
   }
 
-  const api = { STD, ADV, MIN_PA, PCT, played, values, build, pool, tableHtml, rate };
+  const api = { STD, ADV, MIN_PA, PCT, played, values, build, career, pool, tableHtml, rate };
   PA.battables = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

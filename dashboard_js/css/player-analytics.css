@@ -199,7 +199,7 @@
 #pa-fut-section { display: none; }
 .pa-futures > #pa-fut-section { display: block; }
 .pa-futures > .detailed-stats-container:not(#pa-fut-section) { display: none; }
-.pa-fut-total td { font-weight: 700; border-top: 2px solid var(--border-color); }
+.pa-fut-total td, .pa-career td { font-weight: 700; border-top: 2px solid var(--border-color); }
 /* 3년 예측 카드(2026-12-25): 카드 줄 전체 폭입니다. 1군 성적의 예측이라 퓨처스 보기에서는 감춥니다. */
 .pa-card--fc { grid-column: 1 / -1; }
 .pa-futures > .pa-card--fc { display: none; }
@@ -231,7 +231,8 @@
 .pa-fc-comps li span { color: var(--text-primary); }
 .pa-fc-note { margin: var(--sp-4) 0 0; font-size: 0.8rem; color: var(--text-muted); }
 /* 시즌이 많아도 통산 줄까지 보이게 공용 표의 높이 제한(800px)을 풉니다. */
-#pa-fut-content .table-container { max-height: none; }
+#pa-fut-content .table-container, #detailed-stats-content .table-container, #advanced-stats-content .table-container,
+#pa-bstd-content .table-container, #pa-badv-content .table-container { max-height: none; }
 
 .pa-mv-lg { stroke-width: 2.5; opacity: 1; }
 .pa-mv-hatch-bg { fill: var(--bg-card); opacity: 0.85; }
@@ -267,7 +268,7 @@
 .pa-pct--top2 { background: rgba(220, 38, 38, 0.32); }
 .pa-pct--bot1 { background: rgba(37, 99, 235, 0.16); }
 .pa-pct--bot2 { background: rgba(37, 99, 235, 0.32); }
-.pa-pct-note { margin: var(--sp-2) 0 0; font-size: 0.75rem; color: var(--text-secondary); }
+.pa-pct-note, .pa-career-note { margin: var(--sp-2) 0 0; font-size: 0.75rem; color: var(--text-secondary); }
 
 /* 휴대폰에서는 가치 칸 때문에 막대가 점처럼 줄어듭니다. 막대를 숨기고 숫자만 둡니다(좌타 % | 가치 | 구종 | 가치 | 우타 %). */
 @media (max-width: 640px) {
