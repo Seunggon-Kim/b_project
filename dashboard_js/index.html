@@ -281,7 +281,7 @@
                 // 등록되지 않은 선수는 소속을 쓰지 않습니다. 계약이
                 // 끝났는데 옛 팀이 보이면 아직 그 팀인 것처럼 읽힙니다.
                 const team = (p.is_active && p.team_id) ? p.team_id : '';
-                // 개막 전 이적(p.move)은 새 팀 옆에 '2027 이적'을 붙이고, 등번호는 옛 팀 번호라 뺍니다.
+                // 개막 전 이적(p.move)이면 등번호는 옛 팀 번호라 뺍니다. 해외 진출과 은퇴는 글자를 붙입니다.
                 const num = (p.is_active && p.back_number != null && !p.move)
                     ? 'No.' + p.back_number : '';
                 const move = window.moveText ? window.moveText(p.move) : '';

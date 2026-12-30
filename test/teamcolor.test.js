@@ -69,3 +69,11 @@ test('teamColor 는 모르는 팀에 기본 남색을 줍니다', () => {
   assert.equal(teamColor('없는팀'), '#1e293b');
   assert.equal(teamColor(''), '#1e293b');
 });
+
+test('검색 결과 글자: 다른 구단으로 옮긴 선수에게는 이적이라고 적지 않습니다(evan 2026-12-30)', () => {
+  const moveText = new Function(`${grab('moveText')}; return moveText;`)();
+  assert.equal(moveText({ season: 2027, to_team: 'LG' }), '');
+  assert.equal(moveText({ season: 2027, to_team: '해외' }), '2027 해외 진출');
+  assert.equal(moveText({ season: 2027, to_team: '은퇴' }), '은퇴');
+  assert.equal(moveText(null), '');
+});

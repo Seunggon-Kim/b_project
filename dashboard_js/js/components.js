@@ -375,13 +375,13 @@ const FRANCHISE_BY_TEAM = {
 };
 
 /**
- * 검색 결과에 붙이는 이적 글자입니다(API 의 player.move, 2026-12-22). 이적이 없으면 빈 글자입니다.
- * '2027 이적', '2027 해외 진출', '은퇴' 가운데 하나입니다. 선수 분석 머리에는 쓰지 않습니다(evan 2026-12-23).
+ * 검색 결과에 붙이는 글자입니다(API 의 player.move, 2026-12-22). 없으면 빈 글자입니다.
+ * '2027 해외 진출'이나 '은퇴'입니다. 다른 구단으로 옮긴 선수는 새 팀만 보이고 이적은 적지 않습니다(evan 2026-12-30). 선수 분석 머리에는 쓰지 않습니다(evan 2026-12-23).
  */
 function moveText(move) {
     if (!move || !move.to_team) return '';
     if (move.to_team === '은퇴') return '은퇴';
-    return `${move.season} ${move.to_team === '해외' ? '해외 진출' : '이적'}`;
+    return move.to_team === '해외' ? `${move.season} 해외 진출` : '';
 }
 
 /** 팀 기록실 주소입니다. 모르는 팀이면 null 입니다. */
