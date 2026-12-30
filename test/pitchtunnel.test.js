@@ -21,7 +21,6 @@ function sqlite() {
   pair(1, 'R', 'FF', 'SL', 300, 150, 47.6);
   for (let i = 2; i <= 16; i += 1) pair(i, i % 2 ? 'R' : 'L', 'FF', 'SL', 200, i === 3 ? 80 : 120, 30);
   pair(2, 'R', 'FF', 'CU', 200, 200, 12);
-  add('pitch_tunnel_score', { season: 2026, pitcher_ID: 1, n: 2000, score: 81.4 }); add('pitch_tunnel_score', { season: 2026, pitcher_ID: 2, n: 2000, score: 65 });
   add('pitch_arsenal_season', { season: 2026, pitcher_ID: 1, pitch_code: 'FF', o_n: 200, o_sw: 50, sw: 100, wh: 15 });
   return db;
 }
@@ -41,10 +40,9 @@ test('선수 응답: 그 투수의 값과 같은 시즌 리그 평균(15줄 이�
   assert.deepEqual(r.pairs.cols, PAIR_COLS);
   assert.equal(r.types.rows.length, 4);
   assert.equal(r.pairs.rows.length, 1);
-  assert.deepEqual(r.scores, [[2026, 2000, 81.4]]);
   assert.deepEqual(r.league.pairs, [[2026, 'FF', 'SL', 31.1]]);   // FF·CU 는 1줄이라 없음
   assert.deepEqual(r.league.types, [[2026, 'FF', 200, 50, 100, 15]]);
-  assert.deepEqual(r.league.scores, [[2026, 73.2]]);
+  assert.deepEqual(Object.keys(r), ['player_id', 'types', 'pairs', 'league']);
 });
 
 test('순위 응답: 시즌은 네 자리만 받고, 그 시즌 모든 비교를 줍니다', async () => {

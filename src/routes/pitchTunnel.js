@@ -1,9 +1,9 @@
 // 궤적과 '비교 구종 오답률'입니다(2026-12-30).
 //
-// 미리 계산한 표 셋(data_collection/pitch_tunnel.py)을 읽기만 합니다.
+// 미리 계산한 표 둘(data_collection/pitch_tunnel.py)을 읽기만 합니다.
 //
 //     GET /players/65320/tunnel             선수 분석 '궤적' 카드. 그 투수의 모든 시즌과 같은 시즌 리그 평균
-//     → { player_id, types: {cols, rows}, pairs: {cols, rows}, scores, league: { pairs, types, scores } }
+//     → { player_id, types: {cols, rows}, pairs: {cols, rows}, league: { pairs, types } }
 //     GET /stats/pitch_tunnel?season=2026   선수 통계 '구종 구분' 보기. 그 시즌의 모든 비교
 //     → { season, cols, rows }
 //
@@ -21,12 +21,10 @@ const MINE = 'SELECT DISTINCT season FROM pitch_tunnel_type WHERE pitcher_ID = ?
 export const SQL = {
   types: `SELECT ${TYPE_COLS.join(', ')} FROM pitch_tunnel_type WHERE pitcher_ID = ? ORDER BY season DESC, side, n DESC`,
   pairs: `SELECT ${PAIR_COLS.join(', ')} FROM pitch_tunnel_pair WHERE pitcher_ID = ? ORDER BY season DESC, side, err DESC`,
-  scores: 'SELECT season, n, score FROM pitch_tunnel_score WHERE pitcher_ID = ? ORDER BY season DESC',
   leaguePairs: `SELECT season, code_a, code_b, ROUND(AVG(err), 1) AS err FROM pitch_tunnel_pair WHERE season IN (${MINE}) `
     + `GROUP BY season, code_a, code_b HAVING COUNT(*) >= ${LEAGUE_MIN}`,
   leagueTypes: 'SELECT season, pitch_code, SUM(o_n) AS o_n, SUM(o_sw) AS o_sw, SUM(sw) AS sw, SUM(wh) AS wh '
     + `FROM pitch_arsenal_season WHERE season IN (${MINE}) GROUP BY season, pitch_code`,
-  leagueScores: `SELECT season, ROUND(AVG(score), 1) AS score FROM pitch_tunnel_score WHERE season IN (${MINE}) GROUP BY season`,
   stats: `SELECT ${STATS_COLS.join(', ')} FROM pitch_tunnel_pair WHERE season = ? ORDER BY pitcher_ID, side, code_a, code_b`,
 };
 
@@ -43,13 +41,11 @@ export async function playerTunnel(request, env, ctx, params) {
     const read = async (key, cols) => numeric(await db.prepare(SQL[key]).bind(id).raw(), cols);
     const types = await read('types', TYPE_COLS);
     const out = { player_id: params.id, types: { cols: TYPE_COLS, rows: types }, pairs: { cols: PAIR_COLS, rows: [] },
-      scores: [], league: { pairs: [], types: [], scores: [] } };
+      league: { pairs: [], types: [] } };
     if (types.length) {
       out.pairs.rows = await read('pairs', PAIR_COLS);
-      out.scores = await read('scores', ['season', 'n', 'score']);
       out.league.pairs = await read('leaguePairs', ['season', 'code_a', 'code_b', 'err']);
       out.league.types = await read('leagueTypes', ['season', 'pitch_code', 'o_n', 'o_sw', 'sw', 'wh']);
-      out.league.scores = await read('leagueScores', ['season', 'score']);
     }
     return json(out);
   } catch (err) {

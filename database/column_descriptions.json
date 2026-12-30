@@ -54,7 +54,6 @@
         "zone_run_value",
         "pitch_tunnel_type",
         "pitch_tunnel_pair",
-        "pitch_tunnel_score",
         "good_location_season",
         "batter_war_season",
         "pitcher_war_season",
@@ -986,17 +985,6 @@
         "gap_dec_cm": "결정 시점 평균 위치 간격(cm)",
         "gap_home_cm": "홈 앞면 평균 위치 간격(cm)",
         "late_ms": "뒤 구종이 앞 구종보다 늦게 닿는 시간(ms)"
-      }
-    },
-    "pitch_tunnel_score": {
-      "category": "세이버메트릭스 분석",
-      "table_desc": "시즌 × 투수(1,500구 이상)의 전체 구종을 구분하기 어려운 정도입니다(2017~). 성적이 아니라 투구 스타일을 보는 참고값입니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
-      "columns": {
-        "season": "시즌 연도",
-        "pitcher_ID": "투수 ID",
-        "n": "계산에 쓴 공 수",
-        "score": "구종 비율만 알 때의 불확실성 가운데 결정 시점까지 궤적을 보고도 남은 비율(%)"
       }
     },
     "batter_war_season": {

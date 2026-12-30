@@ -106,7 +106,7 @@ router.add('GET', '/players/:id/pitch_values', pitchValues);
 router.add('GET', '/players/:id/pitch_trend', pitchTrend);
 // 존 칸(Savant 13칸)별 성적입니다(?role=batter 는 타자, 2026-12-30).
 router.add('GET', '/players/:id/zones', zoneStats);
-// 궤적·비교 구종 오답률(2026-12-30). 표 pitch_tunnel_type·pair·score 를 읽습니다.
+// 궤적·비교 구종 오답률(2026-12-30). 표 pitch_tunnel_type·pair 를 읽습니다.
 router.add('GET', '/players/:id/tunnel', playerTunnel);
 router.add('GET', '/players/:id/pa_log', paLog);
 // 상대 전적(타자 대 투수, 2026-12-31). 많이 상대한 선수는 무거운 질의라 엣지에 일주일 둡니다.

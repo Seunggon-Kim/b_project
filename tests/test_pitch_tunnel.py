@@ -74,12 +74,11 @@ def test_다시_돌리거나_줄_순서가_바뀌어도_값이_같습니다():
     assert a == b
 
 
-def test_60구_미만_구종과_1500구_미만_투수의_점수는_내지_않습니다():
-    types, pairs, scores, _ = m.build(2026, season_rows(n=59))
-    assert (types, pairs, scores) == ([], [], [])
-    types, pairs, scores, _ = m.build(2026, season_rows(n=760))
+def test_60구_미만_구종은_내지_않습니다():
+    types, pairs, _ = m.build(2026, season_rows(n=59))
+    assert (types, pairs) == ([], [])
+    types, pairs, _ = m.build(2026, season_rows(n=60))
     assert len(types) == 2 and len(pairs) == 1
-    assert scores[0]["n"] == 1520 and 90 < scores[0]["score"] < 106     # 같은 궤적이면 100 근처
 
 
 def test_구종_줄의_유인구와_궤적():

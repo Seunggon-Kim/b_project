@@ -9,8 +9,6 @@ DB 를 모르는 순수 계산입니다. 표에 넣는 일은 pitch_tunnel.py �
   눈 위치(홈에서 옆 2.95ft, 앞 1.4ft, 높이 5.25ft)와 사람 눈의 오차 0.3도는 가정입니다.
 - 오답률: 등판일을 번갈아 두 묶음으로 나눠 한쪽으로 구종마다 정규분포를 만들고, 다른 쪽 공을 두 구종이
   반반이라고 보고 가를 때 틀릴 확률(%)입니다. 50 이면 구분 불가, 0 이면 완벽히 구분입니다.
-- 전체 점수: 등판일 다섯 묶음으로 나눠 그 투수의 모든 구종을 맞히게 한 뒤, 구종 비율만 알 때의
-  불확실성 가운데 남은 비율(%)입니다. 공이 적으면 부풀려져 1,500구 이상만 냅니다.
 """
 import numpy as np
 
@@ -20,11 +18,10 @@ START_FT = 55.0
 DECIDE_S = 0.167
 EYE_X, EYE_Y, EYE_Z = 2.95, 1.4, 5.25
 NOISE_DEG = 0.3
-MIN_BASE = 40             # 결정 시점·전체 점수에 쓰는 구종의 최소 공 수
+MIN_BASE = 40             # 결정 시점에 쓰는 구종의 최소 공 수
 MIN_TYPE = 60             # 표에 남기는 구종의 최소 공 수
 MIN_FOLD = 25             # 두 묶음 각각의 최소 공 수
-MIN_SCORE = 1500
-PAIR_DRAWS, SCORE_DRAWS = 5, 3
+PAIR_DRAWS = 5
 STEPS = 21
 TRACK = ("y0", "x0", "z0", "vx0", "vy0", "vz0", "ax", "ay", "az")
 # 두 구종의 순서입니다. 화면(js/stats/arsenal.js CODES)과 같습니다.
@@ -94,38 +91,13 @@ def pair_error(A, B, fa, fb, rng):
     return float(np.mean(out) * 100)
 
 
-def side_loss(F, code, day, rng):
-    """한 타자 손에서 (남은 불확실성 합, 구종 비율만 알 때의 불확실성 합)입니다. 못 재면 None."""
-    cs = [c for c in np.unique(code) if (code == c).sum() >= MIN_BASE]
-    k = np.isin(code, cs)
-    F, code, fold = F[k], code[k], day[k] % 5
-    if len(cs) < 2 or any(((fold != h) & (code == c)).sum() < 20 for h in range(5) for c in cs):
-        return None
-    left = base = 0.0
-    for h in range(5):
-        tr, te = fold != h, fold == h
-        if not te.any():
-            continue
-        ms = [_fit(F[tr & (code == c)]) for c in cs]
-        pr = np.log([(tr & (code == c)).sum() / tr.sum() for c in cs])
-        ti = np.searchsorted(cs, code[te])
-        for _ in range(SCORE_DRAWS):
-            Z = F[te] + rng.normal(size=F[te].shape) * NOISE_DEG
-            ll = np.stack([_loglik(Z, m) for m in ms], 1) + pr
-            ll -= ll.max(1, keepdims=True)
-            p = np.exp(ll[np.arange(len(ti)), ti]) / np.exp(ll).sum(1)
-            left += -np.log(np.maximum(p, 1e-6)).sum() / SCORE_DRAWS
-        base += -pr[ti].sum()
-    return left, base
-
-
 def _gap(P, a, b):
     d = P[a].mean(0) - P[b].mean(0)
     return round(float(np.hypot(d[0], d[2]) * FT2CM), 1)
 
 
 def pitcher_side(season, pid, side, g):
-    """투수 × 타자 손 하나의 (구종 줄, 비교 줄, 점수 재료)입니다.
+    """투수 × 타자 손 하나의 (구종 줄, 비교 줄)입니다.
 
     g: T(n×9)·code·date·speed·top·bot·o_n·o_sw·sw·wh 배열의 dict(식을 풀 수 있는 공만).
     난수 씨앗을 시즌·투수·손·구종으로 정해 다시 돌려도 값이 같습니다.
@@ -134,7 +106,7 @@ def pitcher_side(season, pid, side, g):
     s, e = flight(T, START_FT), flight(T, FRONT_FT)
     tc = decision_time(code, e - s)
     if tc is None:
-        return [], [], None
+        return [], []
     F = angles(T, tc, side == "L")
     day = np.unique(g["date"], return_inverse=True)[1]
     C, H = at(T, s + tc), at(T, e)
@@ -161,11 +133,4 @@ def pitcher_side(season, pid, side, g):
                 pairs.append(dict(season=season, pitcher_ID=pid, side=side, code_a=a, code_b=b, n_a=len(ja), n_b=len(jb),
                                   err=round(v, 1), gap_dec_cm=_gap(C, ja, jb), gap_home_cm=_gap(H, ja, jb),
                                   late_ms=round(float(((e - s)[jb].mean() - (e - s)[ja].mean()) * 1000), 1)))
-    return types, pairs, side_loss(F, code, day, np.random.default_rng([season, pid, side == "L", 99]))
-
-
-def score_of(parts):
-    """두 타자 손의 재료를 더한 전체 점수입니다. 잴 수 없으면 None."""
-    parts = [p for p in parts if p]
-    base = sum(p[1] for p in parts)
-    return round(100 * sum(p[0] for p in parts) / base, 1) if base > 0 else None
+    return types, pairs

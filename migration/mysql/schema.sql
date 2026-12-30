@@ -800,15 +800,6 @@ CREATE TABLE `pitch_tunnel_pair` (
   KEY `idx_pitcher` (`pitcher_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `pitch_tunnel_score` (
-  `season` SMALLINT NOT NULL,
-  `pitcher_ID` INT NOT NULL,
-  `n` INT NOT NULL,
-  `score` DOUBLE NOT NULL,
-  PRIMARY KEY (`season`, `pitcher_ID`),
-  KEY `idx_pitcher` (`pitcher_ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
 -- 수비 제외 WAR(2026-12-24, migration/mysql/war_season.sql).
 CREATE TABLE `batter_war_season` (
   `season` SMALLINT NOT NULL,

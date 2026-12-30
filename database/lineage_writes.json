@@ -586,8 +586,7 @@
       "sources": [],
       "writes": [
         "pitch_tunnel_type",
-        "pitch_tunnel_pair",
-        "pitch_tunnel_score"
+        "pitch_tunnel_pair"
       ],
       "reads": [
         "play_by_play"

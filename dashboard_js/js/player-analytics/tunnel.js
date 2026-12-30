@@ -19,14 +19,14 @@
   const pct = (a, b) => (b > 0 ? 100 * a / b : null);
   const p0 = v => (v === null || v === undefined ? '-' : v.toFixed(0) + '%');
 
-  /** 응답을 시즌 → { R|L: { n, tc, zone, types, pairs }, score, lgScore } 로 바꿉니다. */
+  /** 응답을 시즌 → { R|L: { n, tc, zone, types, pairs } } 로 바꿉니다. */
   function parse(res) {
     const out = {}, lgT = {}, lgP = {};
     const L = (res && res.league) || {};
     (L.types || []).forEach(r => { lgT[r[0] + r[1]] = { chase: pct(r[3], r[2]), whiff: pct(r[5], r[4]) }; });
     (L.pairs || []).forEach(r => { lgP[r[0] + r[1] + r[2]] = r[3]; });
     objects(res && res.types).forEach(function (r) {
-      const y = out[r.season] || (out[r.season] = { score: null, lgScore: null });
+      const y = out[r.season] || (out[r.season] = {});
       const v = y[r.side] || (y[r.side] = { n: r.n_side, tc: r.tc_ms, zone: [r.zone_bot_cm, r.zone_top_cm], types: [], pairs: [] });
       const lg = lgT[r.season + r.pitch_code] || {};
       v.types.push({ k: r.pitch_code, n: r.n, pct: pct(r.n, r.n_side), v: r.speed, fl: r.fly_ms, c: JSON.parse(r.dec_pos), path: JSON.parse(r.path),
@@ -36,8 +36,6 @@
       const v = out[r.season] && out[r.season][r.side];
       if (v) v.pairs.push({ a: r.code_a, b: r.code_b, na: r.n_a, nb: r.n_b, e: r.err, dec: r.gap_dec_cm, home: r.gap_home_cm, lg: lgP[r.season + r.code_a + r.code_b] });
     });
-    ((res && res.scores) || []).forEach(r => { if (out[r[0]]) out[r[0]].score = r[2]; });
-    (L.scores || []).forEach(r => { if (out[r[0]]) out[r[0]].lgScore = r[1]; });
     Object.values(out).forEach(y => ['R', 'L'].forEach(h => { if (y[h]) { y[h].types.sort((a, b) => b.n - a.n); y[h].pairs.sort((a, b) => b.e - a.e); } }));
     return out;
   }
@@ -139,7 +137,7 @@
 
   const onOf = sel => k => (!sel || k === sel.a || k === sel.b ? 1 : .13);
 
-  function bodyHtml(y, v, sel) {
+  function bodyHtml(v, sel) {
     const on = onOf(sel);
     return `<div class="pa-tn-leg">${v.types.map(t => `<span><i style="background:${colorOf(t.k)}"></i>${nameOf(t.k)}</span>`).join('')}</div>`
       + `<div class="pa-tn-play"><button type="button" id="pa-tn-play">재생</button><input type="range" id="pa-tn-time" min="0" max="${Math.ceil(Math.max(...v.types.map(t => t.fl)))}" value="0" step="1" aria-label="공이 날아간 시간"><output id="pa-tn-now">${HINT}</output></div>`
@@ -147,8 +145,7 @@
       + `<div><h4>옆에서 본 궤적</h4><p class="pa-tn-sub">구종별 평균 높이와 홈까지 거리</p><div id="pa-tn-side">${sideSvg(v, on, null)}</div></div>`
       + `<div class="pa-tn-mxbox">${matrixHtml(v, sel)}</div></div>${resultHtml(v)}`
       + '<p class="pa-tn-sub">결정 시점은 포심이 홈에 닿기 0.167초 전입니다. 시간은 홈에서 16.8m(55피트) 떨어진 곳부터 잽니다. 60구 이상 던진 구종만 보여 줍니다.</p>'
-      + (y.score === null ? '' : `<p class="pa-tn-sub">전체 구종을 구분하기 어려운 정도 <b>${Math.round(y.score)}</b>`
-        + (y.lgScore === null ? '' : ` (1,500구 이상 투수 평균 ${Math.round(y.lgScore)})`) + '. 성적이 아니라 투구 스타일을 보는 참고값입니다.</p>');
+      + '<p class="pa-tn-sub">오답률은 투구 스타일을 보는 값이라 높다고 성적이 좋은 것은 아닙니다.</p>';
   }
 
   /** 재생 중 한 화면의 안내 글입니다. */
@@ -203,7 +200,7 @@
         b.classList.toggle('active', b.dataset.side === side);
         b.setAttribute('aria-pressed', String(b.dataset.side === side));
       });
-      el.body.innerHTML = bodyHtml(y, view(), sel);
+      el.body.innerHTML = bodyHtml(view(), sel);
     }
     el.season.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
     el.season.onchange = () => { year = Number(el.season.value); sel = null; draw(); };

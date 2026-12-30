@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""결정 시점까지의 궤적·비교 구종 오답률 표 세 개를 만듭니다(2026-12-30).
+"""결정 시점까지의 궤적·비교 구종 오답률 표 두 개를 만듭니다(2026-12-30).
 
 선수 분석 '궤적' 카드(GET /players/:id/tunnel)와 선수 통계 '구종 구분' 보기(GET /stats/pitch_tunnel)가
 읽습니다. 계산은 pitch_tunnel_calc.py 입니다. 한 시즌 정규시즌 PBP 를 읽어 그 시즌 행을 한 트랜잭션에서 바꿉니다.
@@ -33,8 +33,7 @@ TYPE_COLS = ("season", "pitcher_ID", "side", "pitch_code", "n", "n_side", "speed
              "zone_bot_cm", "zone_top_cm", "o_n", "o_sw", "sw", "wh", "dec_pos", "path")
 PAIR_COLS = ("season", "pitcher_ID", "side", "code_a", "code_b", "n_a", "n_b", "err",
              "gap_dec_cm", "gap_home_cm", "late_ms")
-SCORE_COLS = ("season", "pitcher_ID", "n", "score")
-TABLES = (("pitch_tunnel_type", TYPE_COLS), ("pitch_tunnel_pair", PAIR_COLS), ("pitch_tunnel_score", SCORE_COLS))
+TABLES = (("pitch_tunnel_type", TYPE_COLS), ("pitch_tunnel_pair", PAIR_COLS))
 
 
 def fetch_sql():
@@ -52,10 +51,10 @@ def usable(r):
 
 
 def build(season, rows):
-    """PBP 행 목록 → (구종 줄, 비교 줄, 점수 줄, 점검값)입니다."""
+    """PBP 행 목록 → (구종 줄, 비교 줄, 점검값)입니다."""
     rows = [r for r in rows if usable(r)]
     if not rows:
-        return [], [], [], {"n": 0}
+        return [], [], {"n": 0}
     T = np.array([[float(r[k]) for k in tc.TRACK] for r in rows])
     ok = tc.valid(T)
     rows, T = [r for r, k in zip(rows, ok) if k], T[ok]
@@ -70,19 +69,13 @@ def build(season, rows):
     groups = {}
     for i, r in enumerate(rows):
         groups.setdefault(int(r["pitcher_ID"]), {}).setdefault(pv.bat_side(r["stands"], r["throws"]), []).append(i)
-    types, pairs, scores = [], [], []
+    types, pairs = [], []
     for pid, sides in sorted(groups.items()):
-        parts = []
         for side, ix in sorted(sides.items()):
-            a, b, part = tc.pitcher_side(season, pid, side, {k: v[ix] for k, v in col.items()})
+            a, b = tc.pitcher_side(season, pid, side, {k: v[ix] for k, v in col.items()})
             types += a
             pairs += b
-            parts.append(part)
-        n = sum(len(ix) for ix in sides.values())
-        s = tc.score_of(parts) if n >= tc.MIN_SCORE else None
-        if s is not None:
-            scores.append(dict(season=season, pitcher_ID=pid, n=n, score=s))
-    return types, pairs, scores, {"n": len(rows), "miss_med": float(np.median(miss)), "miss_p99": float(np.quantile(miss, .99))}
+    return types, pairs, {"n": len(rows), "miss_med": float(np.median(miss)), "miss_p99": float(np.quantile(miss, .99))}
 
 
 def fetch(con, season):
@@ -131,7 +124,7 @@ def main(argv=None):
             if not info["n"]:
                 print("%d: 쓸 공이 없어 건너뜁니다" % season, flush=True)
                 continue
-            print("%d: PBP %d행 가운데 쓴 공 %d개(%.0f%%), 구종 줄 %d, 비교 줄 %d, 점수 %d명, 홈 위치 차이 중앙값 %.2fcm·상위 1%% %.2fcm, %.1f초"
+            print("%d: PBP %d행 가운데 쓴 공 %d개(%.0f%%), 구종 줄 %d, 비교 줄 %d, 홈 위치 차이 중앙값 %.2fcm·상위 1%% %.2fcm, %.1f초"
                   % (season, len(rows), info["n"], 100 * info["n"] / len(rows), *map(len, parts), info["miss_med"], info["miss_p99"], time.time() - t), flush=True)
             if not args.dry_run:
                 write_season(con, season, parts)

@@ -2409,27 +2409,6 @@
   ],
   "renumber": null
  },
- "pitch_tunnel_score": {
-  "columns": [
-   [
-    "season",
-    "int"
-   ],
-   [
-    "pitcher_ID",
-    "int"
-   ],
-   [
-    "n",
-    "int"
-   ],
-   [
-    "score",
-    "double"
-   ]
-  ],
-  "renumber": null
- },
  "batter_war_season": {
   "columns": [
    [
