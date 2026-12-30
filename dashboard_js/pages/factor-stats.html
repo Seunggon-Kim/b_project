@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>요인 통계 - Bstats</title>
-    <meta name="description" content="KBO 파크 팩터 및 RE24 매트릭스">
+    <meta name="description" content="KBO 구장별 파크 팩터와 주자·아웃 상황별 득점 기대값(RE24)">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,72 +18,111 @@
     <link rel="apple-touch-icon" href="../assets/favicon/diamond-180.png">
 
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/stats.css">
     <script src="../js/config.js"></script>
     <script src="../js/theme-toggle.js"></script>
     <script src="../js/nav.js"></script>
     <script src="../js/stats/data.js"></script>
     <script src="../js/stats/season.js"></script>
+    <script src="../js/chart-tip.js"></script>
+    <script src="../js/factor-stats/view.js"></script>
     <style>
-        .info-box { background: #eff6ff; border-left: 4px solid #2563eb; padding: var(--sp-3) var(--sp-4);
-                    border-radius: 4px; margin-bottom: var(--sp-6); font-size: 0.88rem; color: #1e40af; }
-        .info-box strong { color: #1e3a8a; }
-        .info-box code { background: rgba(37,99,235,0.1); padding: 0 var(--sp-1); border-radius: 3px; }
+        [hidden] { display: none !important; }
+        /* 100 보다 크면(타자에게 유리) 주황, 작으면(투수에게 유리) 파랑입니다. -t 는 칸 배경에 옅게 까는 값입니다. */
+        :root { --fs-hit: #c2410c; --fs-pit: #1d5fd0; --fs-hit-t: 234,88,12; --fs-pit-t: 37,99,235; --fs-heat: 251,146,60; --fs-heat-x: .75; }
+        [data-theme="dark"] { --fs-hit: #fb8a4c; --fs-pit: #6ea8fb; --fs-hit-t: 251,138,76; --fs-pit-t: 96,150,250; --fs-heat-x: .5; }
 
-        /* 탭 — 가운데 정렬 */
-        .fs-tabs { display: flex; justify-content: center; gap: var(--sp-2); border-bottom: 2px solid var(--border-color);
-                   margin-bottom: var(--sp-6); }
-        .fs-tab { background: none; border: none; padding: var(--sp-3) var(--sp-6); font-size: 1rem; font-weight: 600;
-                  font-family: inherit; color: var(--text-secondary); cursor: pointer; border-bottom: 3px solid transparent;
-                  margin-bottom: -2px; display: inline-flex; align-items: center; gap: var(--sp-2); }
-        .fs-tab:hover { color: var(--primary); }
-        .fs-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-        .fs-panel { display: none; }
-        .fs-panel.active { display: block; }
-
-        /* 연도 선택 — 가운데 */
-        .fs-controls { display: flex; justify-content: center; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-6); }
-        .fs-controls label { font-weight: 600; color: var(--text-secondary); }
-        .fs-controls select { padding: var(--sp-2) var(--sp-4); border: 1px solid var(--border-color); border-radius: 8px;
-                              font-size: 1rem; font-family: inherit; background: var(--bg-secondary);
-                              color: var(--text-primary); cursor: pointer; }
-
-        /* 결과 — 가운데 정렬 */
-        .season-block { text-align: center; }
-        .season-head { display: flex; justify-content: center; align-items: baseline; gap: var(--sp-2);
-                       margin: 0 0 var(--sp-3); flex-wrap: wrap; }
-        .season-head h2 { margin: 0; font-size: 1.35rem; color: var(--text-primary); }
-        .season-note { font-size: 0.82rem; color: var(--text-muted); }
-        .badge-live { display: inline-block; padding: 0 var(--sp-2); background: #fde68a; color: #92400e;
-                      border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-
-        .fs-table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px;
-                         display: inline-block; max-width: 100%; vertical-align: top; }
-        table.fs-table { border-collapse: collapse; font-size: 0.9rem; }
-        table.fs-table th, table.fs-table td { padding: var(--sp-2) var(--sp-4); text-align: center; white-space: nowrap;
-                                               border-bottom: 1px solid var(--border-color); }
-        table.fs-table thead th { background: var(--bg-tertiary); color: var(--text-primary); font-weight: 700;
-                                  position: sticky; top: 0; }
-        table.fs-table tbody tr:hover { background: rgba(59,130,246,0.06); }
-        .pf-strong-h { color: #b91c1c; font-weight: 700; }   /* 타자 친화 (>100) */
-        .pf-mild-h   { color: #dc2626; }
-        .pf-neutral  { color: var(--text-secondary); }
-        .pf-mild-p   { color: #2563eb; }
-        .pf-strong-p { color: #1d4ed8; font-weight: 700; }   /* 투수 친화 (<100) */
-
-        /* RE24 매트릭스 */
-        table.re-matrix { border-collapse: collapse; font-size: 0.92rem; margin: 0 auto; }
-        .re-matrix th, .re-matrix td { border: 1px solid var(--border-color); padding: var(--sp-2) var(--sp-4); text-align: center; }
-        .re-matrix thead th { background: var(--bg-tertiary); font-weight: 700; }
-        .re-matrix td.base { font-weight: 600; background: var(--bg-tertiary); white-space: nowrap; }
-        .re-cell { font-variant-numeric: tabular-nums; font-weight: 600; color: #1f2937; }
-        .re-n { font-size: 0.7rem; color: #9ca3af; display: block; font-weight: 400; }
-
-        .legend { display: flex; justify-content: center; gap: var(--sp-4); align-items: center; font-size: 0.8rem;
-                  color: var(--text-muted); margin-top: var(--sp-3); flex-wrap: wrap; }
-        .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle;
-                      margin-right: var(--sp-1); border: 1px solid rgba(0,0,0,0.1); }
+        .fs-card { padding: var(--sp-6); margin-bottom: var(--sp-6); }
+        .fs-card:hover { transform: none; box-shadow: var(--shadow-md); border-color: var(--border-color); }
+        .fs-card h2 { font-size: 1.3rem; margin: 0 0 var(--sp-1); word-break: keep-all; }
+        .fs-sub { color: var(--text-secondary); font-size: 0.92rem; margin: 0 0 var(--sp-4); word-break: keep-all; }
+        .fs-note { color: var(--text-muted); font-size: 0.85rem; margin: var(--sp-4) 0 0; word-break: keep-all; }
+        .badge-live { display: inline-block; padding: 0 var(--sp-2); background: #fde68a; color: #92400e; border-radius: 999px;
+                      font-size: 0.75rem; font-weight: 700; vertical-align: middle; }
         .err { color: #dc2626; padding: var(--sp-4); background: #fef2f2; border-radius: 6px; text-align: center; }
-        .muted { color: var(--text-muted); text-align: center; }
+
+        /* 파크 팩터 표 */
+        .fs-pf { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        .fs-pf th, .fs-pf td { padding: var(--sp-2); border-bottom: 1px solid var(--border-color); font-size: 0.95rem; text-align: center; height: 48px; }
+        .fs-pf tbody tr:last-child > * { border-bottom: 0; }
+        .fs-pf thead th { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); height: auto; }
+        .fs-pf .nm { text-align: left; white-space: nowrap; width: 1%; padding-right: var(--sp-6); }
+        .fs-pf .nm div { display: flex; align-items: center; gap: var(--sp-2); font-weight: 700; }
+        .fs-pf .lg { display: inline-flex; flex: none; gap: var(--sp-1); width: 58px; }
+        .fs-pf .lg img { width: 26px; height: 26px; object-fit: contain; }
+        .fs-pf .big { display: none; }
+        .fs-pf .bar { width: 38%; padding: 0 var(--sp-4) 0 0; }
+        .fs-pf .ax { display: flex; justify-content: space-between; white-space: nowrap; }
+        .fs-trk { position: relative; height: 47px; background: linear-gradient(90deg, var(--border-color) 1px, transparent 1px) 0 0 / 25% 100%; }
+        .fs-trk::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text-muted); }
+        .fs-trk i { position: absolute; top: 15px; height: 17px; }
+        .fs-trk .h { left: 50%; background: var(--fs-hit); border-radius: 0 4px 4px 0; }
+        .fs-trk .p { right: 50%; background: var(--fs-pit); border-radius: 4px 0 0 4px; }
+        .fs-pf td.v span { display: block; min-width: 58px; padding: var(--sp-1) 0; border-radius: 6px; }
+        .fs-pf .on { font-weight: 800; color: var(--text-primary); }
+        .fs-pf td.g { color: var(--text-muted); }
+
+        /* 연도별 작은 그래프 */
+        .fs-trend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-8); }
+        .fs-trend h3 { display: flex; justify-content: space-between; gap: var(--sp-2); margin: 0; font-size: 0.92rem; line-height: 1.3; word-break: keep-all; }
+        .fs-trend h3 b { font-variant-numeric: tabular-nums; }
+        .fs-trend svg { display: block; width: 100%; }
+        .fs-trend .mid { stroke: var(--text-muted); stroke-dasharray: 3 4; }
+        .fs-trend .ln { fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+        .fs-trend circle { stroke: var(--bg-secondary); stroke-width: 2; }
+        .fs-trend .h { fill: var(--fs-hit); } .fs-trend .p { fill: var(--fs-pit); }
+        .fs-trend text { font-size: 12px; fill: var(--text-muted); }
+        .fs-trend .hit { fill: transparent; } .fs-trend .hit:hover { fill: var(--plot-grid); }
+
+        /* 득점 기대값 */
+        .fs-two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
+        .fs-re { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; }
+        .fs-re th { padding: var(--sp-1); font-size: 0.9rem; color: var(--text-secondary); }
+        .fs-re .b { text-align: left; color: var(--text-primary); }
+        .fs-re .b div { display: flex; align-items: center; gap: var(--sp-3); font-weight: 700; white-space: nowrap; }
+        .fs-re td { text-align: center; padding: var(--sp-2) 0; border-radius: 6px; font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
+        .fs-re td small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--text-secondary); }
+        .fs-re td.sel { outline: 3px solid var(--text-primary); outline-offset: -3px; }
+        .fs-dia { flex: none; }
+        .fs-dia .o { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+        .fs-dia .f { fill: var(--primary-dark); stroke: var(--primary-dark); stroke-width: 1.5; }
+        [data-theme="dark"] .fs-dia .f { fill: var(--primary-light); stroke: var(--primary-light); }
+        .fs-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-6); }
+        .fs-stp { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--border-color); }
+        .fs-stp div { display: flex; flex-direction: column; }
+        .fs-stp span { color: var(--text-secondary); font-size: 0.88rem; }
+        .fs-stp strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+        .fs-res { display: flex; justify-content: space-between; align-items: baseline; padding-top: var(--sp-4); font-weight: 700; }
+        .fs-res b { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+
+        @media (max-width: 1000px) {
+            .fs-two { grid-template-columns: minmax(0, 1fr); gap: 0; }
+            .fs-pf .nm { padding-right: var(--sp-2); }
+        }
+        /* 표의 여덟 칸이 들어가지 않는 너비부터는 고른 지표의 막대만 보입니다. 나머지는 지표 버튼으로 봅니다. */
+        @media (max-width: 900px) {
+            .fs-pf thead, .fs-pf .v, .fs-pf .g { display: none; }
+            .fs-pf, .fs-pf tbody, .fs-pf tr, .fs-pf tbody th, .fs-pf td.bar { display: block; width: 100%; height: auto; border: 0; padding: 0; }
+            .fs-pf tr { padding: var(--sp-2) 0; border-bottom: 1px solid var(--border-color); }
+            .fs-pf tr:last-child { border-bottom: 0; }
+            .fs-pf tbody .nm { width: 100%; padding-right: 0; }
+            .fs-pf .lg { width: auto; min-width: 26px; }
+            .fs-pf .big { display: inline; margin-left: auto; font-size: 1.05rem; }
+            .fs-trk { height: 22px; margin-top: var(--sp-1); }
+            .fs-trk i { top: 4px; height: 14px; }
+        }
+        @media (max-width: 640px) {
+            .fs-card { padding: var(--sp-4); }
+            .fs-tab { padding: var(--sp-3) var(--sp-4); }
+            #metric-group { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+            #metric-group strong { display: none; }
+            .fs-trend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+            .fs-trend h3 { font-size: 0.82rem; min-height: 2.6em; }
+            .fs-re th.b { width: 31%; padding: 0; }
+            .fs-re .b div { gap: var(--sp-1); font-size: 0.85rem; }
+            .fs-re .fs-dia { width: 30px; }
+            .fs-re td { font-size: 0.98rem; }
+        }
     </style>
 </head>
 
@@ -108,52 +147,68 @@
     </header>
 
     <main class="container">
-        <h1 class="fade-in"><span class="material-symbols-outlined">tune</span> 요인 통계</h1>
-        <p class="text-secondary mb-3">구장 보정 요인(파크 팩터)과 베이스·아웃 상황별 득점기대값(RE24)입니다. 둘 다 Play-by-Play 기록으로 직접 계산했습니다.</p>
+        <h1 class="fade-in">요인 통계</h1>
+        <p class="text-secondary mb-3">구장과 주자 상황이 득점에 얼마나 영향을 주는지 KBO 타석별 기록으로 계산했습니다.</p>
 
         <div class="fs-tabs" id="fs-tabs">
-            <button class="fs-tab active" data-panel="pf"><span class="material-symbols-outlined">stadium</span> 파크 팩터</button>
-            <button class="fs-tab" data-panel="re24"><span class="material-symbols-outlined">grid_on</span> RE24 매트릭스</button>
+            <button type="button" class="fs-tab active" aria-pressed="true" data-panel="pf">파크 팩터</button>
+            <button type="button" class="fs-tab" aria-pressed="false" data-panel="re24">득점 기대값(RE24)</button>
         </div>
 
-        <div class="fs-controls">
-            <label for="season-select">시즌</label>
-            <select id="season-select"></select>
+        <div class="card ctrl-card">
+            <div class="card-body ctrl-bar">
+                <div class="ctrl-group">
+                    <label for="season-select"><strong>시즌</strong></label>
+                    <select id="season-select" class="input" style="max-width:120px;"></select>
+                </div>
+                <div class="ctrl-group" id="metric-group"></div>
+            </div>
         </div>
+
+        <div id="fs-msg" class="card fs-card"><p class="text-secondary">불러오는 중…</p></div>
 
         <!-- 파크 팩터 -->
-        <section class="fs-panel active" id="panel-pf">
-            <div class="info-box">
-                <strong>파크 팩터</strong>: <code>100 = 리그 평균</code>입니다. 100보다 크면 타자 친화, 작으면 투수 친화 구장입니다.
-                최근 3년을 묶어 계산하고(개장한 지 얼마 안 된 구장은 1~2년), 득점과 안타 종류별로 나눠 보여 줍니다.
-                <span id="pf-live-note" hidden><strong id="pf-live-year"></strong>은 진행 중인 시즌이라 경기가 쌓일수록 값이 덜 흔들립니다.</span>
+        <section id="panel-pf" hidden>
+            <div class="card fs-card">
+                <h2 id="pf-title"></h2>
+                <p class="fs-sub">100이 리그 평균입니다. 막대가 오른쪽으로 길면 타자에게, 왼쪽으로 길면 투수에게 유리한 구장입니다.</p>
+                <div id="pf-content"></div>
+                <p class="fs-note" id="pf-note"></p>
             </div>
-            <div id="pf-content"><p class="muted">불러오는 중…</p></div>
-            <div class="legend">
-                <span><span class="sw" style="background:#b91c1c"></span>타자 친화 (&gt;100)</span>
-                <span><span class="sw" style="background:#1d4ed8"></span>투수 친화 (&lt;100)</span>
-                <span class="muted">값이 클수록 해당 구장에서 그 유형이 잘 나옴</span>
+            <div class="card fs-card" id="trend-card">
+                <h2 id="trend-title"></h2>
+                <p class="fs-sub">가로 점선이 리그 평균 100입니다. 구장끼리 견줄 수 있게 눈금을 맞췄습니다.</p>
+                <div class="fs-trend" id="trend-content"></div>
+                <p class="fs-note">점 하나는 그해까지 3년을 묶은 값입니다. 2015년은 1년 치, 2016년은 2년 치이고, 새 구장은 문을 연 해부터 셉니다.</p>
             </div>
         </section>
 
-        <!-- RE24 -->
-        <section class="fs-panel" id="panel-re24">
-            <div class="info-box">
-                <strong>RE24 (득점기대값 매트릭스)</strong>: 각 <strong>베이스·아웃 상황</strong>에서 그 이닝이 끝날 때까지
-                평균 몇 점을 더 내는지 나타낸 값입니다. 주자가 없는 0아웃에서 시작해 주자가 늘고 아웃이 적을수록 커집니다.
-                run value(선형 가중치)를 구할 때 바탕이 되는 표입니다. 칸 아래 작은 숫자는 표본 수(n)입니다.
+        <!-- 득점 기대값(RE24) -->
+        <section id="panel-re24" hidden>
+            <div class="fs-two">
+                <div class="card fs-card">
+                    <h2 id="re-title"></h2>
+                    <p class="fs-sub">그 상황부터 이닝이 끝날 때까지 평균 몇 점을 더 내는지 나타냅니다. 색이 짙을수록 점수가 많이 납니다.</p>
+                    <div id="re24-content"></div>
+                    <p class="fs-note">작은 숫자는 그 상황이 나온 횟수입니다. 횟수가 적은 칸은 값이 흔들릴 수 있습니다.</p>
+                </div>
+                <div class="card fs-card" id="play-card">
+                    <h2>플레이의 득점 가치</h2>
+                    <p class="fs-sub">플레이 전과 후의 득점 기대값을 견줍니다. 견준 두 칸은 표에 테두리로 표시합니다.</p>
+                    <div class="fs-chips" id="play-chips"></div>
+                    <div id="play-content"></div>
+                </div>
             </div>
-            <div id="re24-content"><p class="muted">불러오는 중…</p></div>
         </section>
     </main>
 
     <script>
         // 주소는 js/config.js 가 정합니다.
         const API = window.KBO_API_BASE;
-        // 표 이어 받기는 js/stats/data.js, 진행 중 판단은 js/stats/season.js 가 합니다.
-        const D = window.TeamStats.data, SEASON = window.TeamStats.season;
+        // 표 이어 받기는 js/stats/data.js, 진행 중 판단은 js/stats/season.js, 표와 그림은 js/factor-stats/view.js 가 합니다.
+        const D = window.TeamStats.data, SEASON = window.TeamStats.season, V = window.FactorStats;
+        const $ = id => document.getElementById(id);
 
-        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
         // /db/table 은 한 번에 500행까지라 끝까지 이어 받습니다. 중간에 실패하면 표 전체를 실패로 봅니다.
         async function dbTable(name) {
             const r = await D.getTable(API, name);
@@ -162,100 +217,75 @@
         }
 
         // LIVE_YEAR: 진행 중인 시즌(없으면 null). init 에서 채웁니다.
-        let PF_ROWS = [], RE_ROWS = [], RE_MIN = 0, RE_MAX = 1, LIVE_YEAR = null;
+        let PF_ROWS = [], RE_ROWS = [], RE_RANGE = [0, 1], LIVE_YEAR = null;
+        const ST = { panel: 'pf', season: null, metric: 'run_pf', play: 0 };
+        // 작은 그래프 한 칸의 너비입니다. 숨은 탭에서는 잴 수 없어 null 이고, 탭을 열 때 다시 그립니다.
+        const trendWidth = () => ($('panel-pf').hidden ? null : parseFloat(getComputedStyle($('trend-content')).gridTemplateColumns) || null);
+        let drawnWidth = null;
 
-        // ===== 탭 전환 (선택된 시즌 유지) =====
-        document.getElementById('fs-tabs').addEventListener('click', (e) => {
-            const btn = e.target.closest('.fs-tab');
-            if (!btn) return;
-            const p = btn.dataset.panel;
-            document.querySelectorAll('.fs-tab').forEach(b => b.classList.toggle('active', b === btn));
-            document.querySelectorAll('.fs-panel').forEach(pan => pan.classList.toggle('active', pan.id === `panel-${p}`));
+        function title(id, text) {
+            $(id).textContent = text;
+            if (ST.season !== LIVE_YEAR) return;
+            const b = document.createElement('span');
+            b.className = 'badge-live';
+            b.textContent = '진행 중';
+            $(id).append(' ', b);
+        }
+
+        function renderPF() {
+            const list = V.pfRows(PF_ROWS, ST.season, ST.metric), name = V.label(ST.metric);
+            title('pf-title', `${ST.season} 시즌 구장별 ${name} 파크 팩터`);
+            $('pf-content').innerHTML = list.length ? V.pfTable(list, ST.metric) : '<p class="fs-note">이 시즌은 파크 팩터 자료가 없습니다.</p>';
+            $('pf-note').textContent = V.pfNote(list, ST.season)
+                + (list.length && ST.season === LIVE_YEAR ? ' 진행 중인 시즌입니다. 경기가 쌓일수록 값이 덜 흔들립니다.' : '');
+            $('trend-card').hidden = false;
+            drawnWidth = trendWidth();
+            $('trend-title').textContent = `해마다 달라진 ${name} 파크 팩터`;
+            $('trend-content').innerHTML = V.trend(PF_ROWS, list, ST.season, ST.metric, drawnWidth);
+            $('trend-card').hidden = !$('trend-content').innerHTML;
+        }
+
+        function renderRE24() {
+            const cur = RE_ROWS.filter(r => r.season === ST.season);
+            title('re-title', `${ST.season} 시즌 상황별 득점 기대값`);
+            $('re24-content').innerHTML = cur.length ? V.reTable(cur, RE_RANGE, ST.play) : '<p class="fs-note">이 시즌은 득점 기대값 자료가 없습니다.</p>';
+            $('play-chips').innerHTML = V.playChips(ST.play);
+            $('play-content').innerHTML = V.playCard(cur, ST.play);
+        }
+
+        function renderAll() {
+            $('metric-group').innerHTML = '<strong>지표</strong>' + V.metricChips(ST.metric);
+            $('metric-group').hidden = ST.panel !== 'pf';
+            $('panel-pf').hidden = ST.panel !== 'pf';
+            $('panel-re24').hidden = ST.panel !== 're24';
+            document.querySelectorAll('.fs-tab').forEach(function (b) {
+                const on = b.dataset.panel === ST.panel;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', on);
+            });
+            renderPF();
+            renderRE24();
+        }
+
+        /** 버튼을 누르면 다시 그리므로, 키보드로 고를 때 초점을 새 버튼으로 옮깁니다. */
+        function onPick(id, attr, set) {
+            $(id).addEventListener('click', function (e) {
+                const b = e.target.closest(`[data-${attr}]`);
+                if (!b || ST.season === null) return;
+                set(b.dataset[attr]);
+                renderAll();
+                const now = $(id).querySelector(`[data-${attr}="${b.dataset[attr]}"]`);
+                if (now) now.focus({ preventScroll: true });
+            });
+        }
+        onPick('fs-tabs', 'panel', v => { ST.panel = v; });
+        onPick('metric-group', 'metric', v => { ST.metric = v; });
+        onPick('play-chips', 'play', v => { ST.play = Number(v); });
+        $('season-select').addEventListener('change', function () { ST.season = Number(this.value); renderAll(); });
+        window.addEventListener('resize', function () {
+            const w = trendWidth();
+            if (ST.season !== null && w !== null && w !== drawnWidth) renderPF();
         });
-
-        // ===== 연도 선택 =====
-        document.getElementById('season-select').addEventListener('change', renderAll);
-        function curSeason() { return parseInt(document.getElementById('season-select').value, 10); }
-        function renderAll() { renderPF(curSeason()); renderRE24(curSeason()); }
-
-        // ===== 파크 팩터 =====
-        const PF_COLS = [
-            { k: 'run_pf', label: '득점' }, { k: 'single_pf', label: '1루타' }, { k: 'double_pf', label: '2루타' },
-            { k: 'triple_pf', label: '3루타' }, { k: 'hr_pf', label: '홈런' }, { k: 'slg_pf', label: '장타' },
-        ];
-        function pfClass(v100) {
-            if (v100 >= 104) return 'pf-strong-h';
-            if (v100 >= 100.5) return 'pf-mild-h';
-            if (v100 <= 96) return 'pf-strong-p';
-            if (v100 <= 99.5) return 'pf-mild-p';
-            return 'pf-neutral';
-        }
-        function pfCell(raw) {
-            if (raw == null) return '<td class="muted">—</td>';
-            const v = raw / 10;               // 1000-scale → 100-scale
-            return `<td class="${pfClass(v)}">${v.toFixed(1)}</td>`;
-        }
-        function renderPF(season) {
-            const el = document.getElementById('pf-content');
-            const list = PF_ROWS.filter(r => r.season === season).sort((a, b) => b.run_pf - a.run_pf);
-            if (!list.length) { el.innerHTML = '<p class="muted">해당 시즌 데이터가 없습니다.</p>'; return; }
-            const win = list[0].window || '', cap = list[0].captured_at || '';
-            const head = `
-                <div class="season-head">
-                    <h2>${season} 시즌</h2>
-                    ${season === LIVE_YEAR ? '<span class="badge-live">진행 중</span>' : ''}
-                    <span class="season-note">${list.length}개 구장 · 산출 구간 ${esc(win)}${cap ? ' · 갱신 ' + esc(cap.slice(0, 10)) : ''}</span>
-                </div>`;
-            const body = list.map(r => `
-                <tr>
-                    <td>${esc(r.stadium)}</td>
-                    <td>${esc(r.games)}</td>
-                    ${PF_COLS.map(c => pfCell(r[c.k])).join('')}
-                </tr>`).join('');
-            el.innerHTML = `<div class="season-block">${head}
-                <div class="fs-table-wrap"><table class="fs-table">
-                    <thead><tr><th>구장</th><th>경기</th>${PF_COLS.map(c => `<th>${c.label}</th>`).join('')}</tr></thead>
-                    <tbody>${body}</tbody>
-                </table></div></div>`;
-        }
-
-        // ===== RE24 =====
-        const BASE_ORDER = [
-            { code: 0, label: '무주자' }, { code: 100, label: '1루' }, { code: 10, label: '2루' }, { code: 1, label: '3루' },
-            { code: 110, label: '1·2루' }, { code: 101, label: '1·3루' }, { code: 11, label: '2·3루' }, { code: 111, label: '만루' },
-        ];
-        function heat(v, min, max) {
-            if (v == null) return 'transparent';
-            const t = Math.max(0, Math.min(1, (v - min) / (max - min || 1)));
-            const r = 255, g = Math.round(255 - t * 110), b = Math.round(255 - t * 200);
-            return `rgb(${r},${g},${b})`;
-        }
-        function renderRE24(season) {
-            const el = document.getElementById('re24-content');
-            const cur = RE_ROWS.filter(r => r.season === season);
-            if (!cur.length) { el.innerHTML = '<p class="muted">해당 시즌 데이터가 없습니다.</p>'; return; }
-            const get = (base, outs) => cur.find(r => r.base_state === base && r.outs_before === outs);
-            const head = `
-                <div class="season-head">
-                    <h2>${season} 시즌</h2>
-                    ${season === LIVE_YEAR ? '<span class="badge-live">진행 중</span>' : ''}
-                    <span class="season-note">베이스-아웃 상황별 잔여 이닝 득점기대값</span>
-                </div>`;
-            const bodyRows = BASE_ORDER.map(b => {
-                const cells = [0, 1, 2].map(o => {
-                    const c = get(b.code, o);
-                    if (!c) return '<td class="muted">—</td>';
-                    return `<td class="re-cell" style="background:${heat(c.re_value, RE_MIN, RE_MAX)}">
-                                ${c.re_value.toFixed(3)}<span class="re-n">n=${c.n_obs.toLocaleString()}</span></td>`;
-                }).join('');
-                return `<tr><td class="base">${b.label}</td>${cells}</tr>`;
-            }).join('');
-            el.innerHTML = `<div class="season-block">${head}
-                <div class="fs-table-wrap"><table class="re-matrix">
-                    <thead><tr><th>주자 상황</th><th>0아웃</th><th>1아웃</th><th>2아웃</th></tr></thead>
-                    <tbody>${bodyRows}</tbody>
-                </table></div></div>`;
-        }
 
         (async function init() {
             try {
@@ -266,23 +296,22 @@
                 ]);
                 if (live.failed) console.warn(SEASON.FAIL_TEXT, live.error);
                 LIVE_YEAR = live.live ? live.season : null;
-                // 그해 파크팩터 행이 아직 없으면(개막 직후, 비시즌 판단 실패) 문장을 숨깁니다.
-                const showNote = LIVE_YEAR !== null && pf.some(r => r.season === LIVE_YEAR);
-                document.getElementById('pf-live-year').textContent = showNote ? `${LIVE_YEAR} 시즌` : '';
-                document.getElementById('pf-live-note').hidden = !showNote;
                 PF_ROWS = pf;
                 RE_ROWS = re24.filter(r => r.season !== 0);     // 통합(0) 제외
-                RE_MIN = Math.min(...RE_ROWS.map(r => r.re_value));
-                RE_MAX = Math.max(...RE_ROWS.map(r => r.re_value));
+                const v = RE_ROWS.map(r => r.re_value);
+                RE_RANGE = [Math.min(...v), Math.max(...v)];
                 // 시즌 목록(내림차순): 두 데이터 합집합, 가장 최근 시즌이 맨 위(기본 선택)
                 const seasons = [...new Set([...PF_ROWS, ...RE_ROWS].map(r => r.season))].sort((a, b) => b - a);
-                const sel = document.getElementById('season-select');
-                sel.innerHTML = seasons.map((s, i) => `<option value="${s}"${i === 0 ? ' selected' : ''}>${s} 시즌</option>`).join('');
+                $('season-select').innerHTML = seasons.map(s => `<option value="${s}">${s}</option>`).join('');
+                ST.season = seasons[0];
+                $('fs-msg').hidden = true;
                 renderAll();
             } catch (err) {
                 console.error(err);
-                document.getElementById('pf-content').innerHTML = `<div class="err">데이터 로드 실패: ${esc(err.message)}</div>`;
-                document.getElementById('re24-content').innerHTML = `<div class="err">데이터 로드 실패: ${esc(err.message)}</div>`;
+                const p = document.createElement('p');
+                p.className = 'err';
+                p.textContent = `자료를 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요. (${err.message})`;
+                $('fs-msg').replaceChildren(p);
             }
         })();
     </script>
