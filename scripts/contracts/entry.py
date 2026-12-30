@@ -137,7 +137,12 @@ def option_years(years, plus, total, bonus, salary, option):
 def contract_row(e, known, cid):
     pid, _ = resolve(e, known)
     announced = need_date(e, "announced")
-    first = need_int(e, "first_season", int(announced[:4]), int(announced[:4]) + 1)
+    year = int(announced[:4])
+    # 계약이 끝나기 전에 맺은 연장 계약은 지금 계약이 끝난 바로 다음 해부터 시작합니다. 그 밖의 먼 해는 잘못 적은 것으로 봅니다.
+    ends = [c["last_season"] for c in known["contracts"]
+            if not c["voided"] and same_player(c, {"player_id": pid, "player_name": e["name"]})]
+    after = max(ends, default=year) + 1
+    first = after if e.get("first_season") == after > year else need_int(e, "first_season", year, year + 1)
     years = need_int(e, "years", 1, 15)
     plus = need_int(e, "plus_years", 0, 10) if "plus_years" in e else 0
     computed, shown = set(e.get("computed") or []), money_in(e.get("evidence"))
@@ -230,7 +235,7 @@ def make_plan(entries, known):
                 plan["updates"].append((dict(old), new))
                 old.update(new)
             elif kind == "contract":
-                row = contract_row(e, known, max((c["contract_id"] for c in contracts), default=0) + 1)
+                row = contract_row(e, dict(known, contracts=contracts), max((c["contract_id"] for c in contracts), default=0) + 1)
                 for c in contracts:
                     if (not c["voided"] and same_player(c, row) and c["first_season"] <= row["last_season"]
                             and row["first_season"] <= c["last_season"]):

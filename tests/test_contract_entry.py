@@ -113,6 +113,15 @@ def test_겹치는_계약은_옛_계약을_끝내야_넣습니다():
     assert entry.make_plan([deal()], known([dict(OLD, voided=1)]))["contracts"]
 
 
+def test_연장_계약은_지금_계약이_끝난_다음_해부터_시작할_수_있습니다():
+    old = dict(OLD, last_season=2028, years=5)
+    r = one(deal(first_season=2029), known([old]))
+    assert (r["contract_id"], r["first_season"], r["last_season"]) == (8, 2029, 2030)
+    for first, contracts in ((2030, [old]), (2029, [dict(old, voided=1)]), (2029, [dict(old, player_id=2)]), (2029, [])):
+        with pytest.raises(Bad, match="first_season"):
+            one(deal(first_season=first), known(contracts))
+
+
 @pytest.mark.parametrize("years,plus,last,opt", [(2, None, 2028, None), (2, 1, 2028, 3), (6, 1, 2032, 7)])
 def test_끝_시즌은_보장_기간까지이고_옵션은_전체_기간(years, plus, last, opt):
     r = one(deal(years=years, plus_years=plus if plus else ...))
