@@ -1,0 +1,203 @@
+{
+ "deals": [
+  {"kind": "트레이드", "season": 2018, "announced": "2017-11-29", "source": {"title": "삼성 이영욱↔KIA 한기주 1-1 트레이드", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=179660", "date": "2017-11-29"},
+   "items": [
+    {"player": "이영욱", "from": "삼성", "to": "KIA", "player_id": 78467},
+    {"player": "한기주", "from": "KIA", "to": "삼성"}]},
+  {"kind": "트레이드", "season": 2018, "announced": "2018-01-12", "source": {"title": "FA 채태인, 넥센과 계약 후 트레이드로 롯데행", "url": "https://www.xportsnews.com/article/932412", "date": "2018-01-12"}, "note": "사인 앤 트레이드입니다. 현금은 뒤에 신고된 금액입니다.",
+   "items": [
+    {"player": "채태인", "from": "키움", "to": "롯데"},
+    {"player": "박성민", "from": "롯데", "to": "키움"},
+    {"money": "2억", "from": "롯데", "to": "키움", "announced": "2018-05-30", "source": {"title": "히어로즈, 트레이드 이면 계약으로 번 돈만 131억5천만 원", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=217251", "date": "2018-05-30"}}]},
+  {"kind": "트레이드", "season": 2018, "announced": "2018-02-11", "source": {"title": "롯데, 최준석과 계약 후 NC로 조건 없는 트레이드", "url": "https://www.xportsnews.com/article/941746", "date": "2018-02-11"}, "note": "사인 앤 트레이드입니다. 대가 없이 보낸 트레이드입니다.",
+   "items": [
+    {"player": "최준석", "from": "롯데", "to": "NC"}]},
+  {"kind": "트레이드", "season": 2018, "announced": "2018-03-20", "source": {"title": "한화-NC, 정범모↔윤호솔 1대1 트레이드 단행", "url": "https://www.xportsnews.com/article/954411", "date": "2018-03-20"},
+   "items": [
+    {"player": "정범모", "from": "한화", "to": "NC"},
+    {"player": "윤호솔", "from": "NC", "to": "한화"}]},
+  {"kind": "트레이드", "season": 2018, "announced": "2018-06-07", "source": {"title": "KT-KIA, 이창진-오준혁 1대1 트레이드 단행", "url": "https://www.xportsnews.com/article/983450", "date": "2018-06-07"},
+   "items": [
+    {"player": "이창진", "from": "KT", "to": "KIA"},
+    {"player": "오준혁", "from": "KIA", "to": "KT"}]},
+  {"kind": "트레이드", "season": 2018, "announced": "2018-07-30", "source": {"title": "[오피셜] NC-두산 트레이드, 이우성-윤수호 맞교환", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=228377", "date": "2018-07-30"},
+   "items": [
+    {"player": "이우성", "from": "두산", "to": "NC"},
+    {"player": "윤수호", "from": "NC", "to": "두산"}]},
+  {"kind": "트레이드", "season": 2018, "announced": "2018-07-31", "source": {"title": "[오피셜] LG-SK, 내야수 강승호-투수 문광은 트레이드 실시", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=228594", "date": "2018-07-31"},
+   "items": [
+    {"player": "강승호", "from": "LG", "to": "SSG"},
+    {"player": "문광은", "from": "SSG", "to": "LG"}]},
+  {"kind": "트레이드", "season": 2019, "announced": "2018-11-14", "source": {"title": "KT-NC, 홍성무-강민국 1대1 트레이드 합의", "url": "https://www.xportsnews.com/article/1042792", "date": "2018-11-14"},
+   "items": [
+    {"player": "강민국", "from": "NC", "to": "KT"},
+    {"player": "홍성무", "from": "KT", "to": "NC"}]},
+  {"kind": "트레이드", "season": 2019, "announced": "2018-11-23", "source": {"title": "[오피셜] KT, SK 외야수 조용호 영입", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=250222", "date": "2018-11-23"}, "note": "대가 없이 보낸 트레이드입니다.",
+   "items": [
+    {"player": "조용호", "from": "SSG", "to": "KT"}]},
+  {"kind": "트레이드", "season": 2019, "announced": "2018-12-04", "source": {"title": "[오피셜] KT-SK, 전유수-남태혁 맞트레이드", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=252002", "date": "2018-12-04"},
+   "items": [
+    {"player": "전유수", "from": "SSG", "to": "KT"},
+    {"player": "남태혁", "from": "KT", "to": "SSG"}]},
+  {"kind": "트레이드", "season": 2019, "announced": "2018-12-07", "source": {"title": "이지영→넥센, 김동엽→삼성, 고종욱→SK, 삼각 트레이드 단행", "url": "https://www.xportsnews.com/article/1051800", "date": "2018-12-07"}, "note": "세 구단이 함께한 삼각 트레이드입니다.",
+   "items": [
+    {"player": "이지영", "from": "삼성", "to": "키움"},
+    {"player": "김동엽", "from": "SSG", "to": "삼성"},
+    {"player": "고종욱", "from": "키움", "to": "SSG"}]},
+  {"kind": "트레이드", "season": 2019, "announced": "2019-01-17", "source": {"title": "[오피셜] KIA 정용운-LG 문선재 맞트레이드 단행", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=259457", "date": "2019-01-17"},
+   "items": [
+    {"player": "정용운", "from": "KIA", "to": "LG"},
+    {"player": "문선재", "from": "LG", "to": "KIA"}]},
+  {"kind": "트레이드", "season": 2019, "announced": "2019-03-05", "source": {"title": "'현금 5억원 조건' LG, FA 김민성 사인 앤 트레이드 영입", "url": "https://www.xportsnews.com/article/1083721", "date": "2019-03-05"}, "note": "사인 앤 트레이드입니다.",
+   "items": [
+    {"player": "김민성", "from": "키움", "to": "LG"},
+    {"money": "5억", "from": "LG", "to": "키움"}]},
+  {"kind": "트레이드", "season": 2019, "announced": "2019-05-20", "source": {"title": "[오피셜] ‘박승욱·조한욱↔정현·오준혁’ SK-kt 2대2 트레이드 단행", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=289747", "date": "2019-05-20"},
+   "items": [
+    {"player": "박승욱", "from": "SSG", "to": "KT"},
+    {"player": "조한욱", "from": "SSG", "to": "KT"},
+    {"player": "정현", "from": "KT", "to": "SSG"},
+    {"player": "오준혁", "from": "KT", "to": "SSG"}]},
+  {"kind": "트레이드", "season": 2019, "announced": "2019-07-06", "source": {"title": "'이명기 영입' NC \"외야수 보강 위해 트레이드 제안\"", "url": "https://www.xportsnews.com/article/1137163", "date": "2019-07-06"},
+   "items": [
+    {"player": "이명기", "from": "KIA", "to": "NC", "player_id": 76849},
+    {"player": "이우성", "from": "NC", "to": "KIA"}]},
+  {"kind": "트레이드", "season": 2019, "announced": "2019-07-28", "source": {"title": "[공식입장] 한화-LG, 송은범-신정락 1:1 트레이드 단행", "url": "https://www.xportsnews.com/article/1147372", "date": "2019-07-28"},
+   "items": [
+    {"player": "송은범", "from": "한화", "to": "LG"},
+    {"player": "신정락", "from": "LG", "to": "한화"}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2019-11-21", "source": {"title": "한화-롯데, 지성준-장시환 포함 2대2 트레이드 단행", "url": "https://www.xportsnews.com/article/1200990", "date": "2019-11-21"},
+   "items": [
+    {"player": "지성준", "from": "한화", "to": "롯데", "player_id": 64717, "now_name": "지시완"},
+    {"player": "김주현", "from": "한화", "to": "롯데", "player_id": 66749},
+    {"player": "장시환", "from": "롯데", "to": "한화"},
+    {"player": "김현우", "from": "롯데", "to": "한화"}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2019-11-21", "source": {"title": "[오피셜] 허도환+2억↔윤석민 트레이드… SK-kt 트레이드 공식 발표", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=330228", "date": "2019-11-21"},
+   "items": [
+    {"player": "윤석민", "from": "KT", "to": "SSG", "player_id": 74215},
+    {"player": "허도환", "from": "SSG", "to": "KT"},
+    {"money": "2억", "from": "SSG", "to": "KT"}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2019-11-25", "source": {"title": "KIA, 조건 없는 트레이드로 내야수 나주환 영입", "url": "https://www.xportsnews.com/article/1202491", "date": "2019-11-25"}, "note": "대가 없이 보낸 트레이드입니다.",
+   "items": [
+    {"player": "나주환", "from": "SSG", "to": "KIA"}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2020-01-28", "source": {"title": "[오피셜] KIA 박준태+2억원↔키움 장영석, 새해 첫 트레이드 성사", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=341695", "date": "2020-01-28"},
+   "items": [
+    {"player": "장영석", "from": "키움", "to": "KIA"},
+    {"player": "박준태", "from": "KIA", "to": "키움"},
+    {"money": "2억", "from": "KIA", "to": "키움"}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2020-04-06", "source": {"title": "[공식발표] '차재용+전병우↔추재현' 키움, 롯데와 2대1 트레이드", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=352074", "date": "2020-04-06"},
+   "items": [
+    {"player": "차재용", "from": "롯데", "to": "키움"},
+    {"player": "전병우", "from": "롯데", "to": "키움"},
+    {"player": "추재현", "from": "키움", "to": "롯데"}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2020-05-29", "source": {"title": "[오피셜] 두산-SK, 이흥련 김경호-이승진 권기영 트레이드", "url": "https://www.xportsnews.com/article/1277798", "date": "2020-05-29"},
+   "items": [
+    {"player": "이흥련", "from": "두산", "to": "SSG"},
+    {"player": "김경호", "from": "두산", "to": "SSG"},
+    {"player": "이승진", "from": "SSG", "to": "두산"},
+    {"player": "권기영", "from": "SSG", "to": "두산", "no_player_id": true}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2020-06-07", "source": {"title": "[오피셜] 두산 류지혁-KIA 홍건희, 1대 1 트레이드 단행", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=360932", "date": "2020-06-07"},
+   "items": [
+    {"player": "류지혁", "from": "두산", "to": "KIA"},
+    {"player": "홍건희", "from": "KIA", "to": "두산"}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2020-06-18", "source": {"title": "[오피셜] 한화-SK, 이태양-노수광 트레이드 합의", "url": "https://www.xportsnews.com/article/1287264", "date": "2020-06-18"},
+   "items": [
+    {"player": "이태양", "from": "한화", "to": "SSG", "player_id": 60768},
+    {"player": "노수광", "from": "SSG", "to": "한화"}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2020-08-12", "source": {"title": "KIA-NC, 문경찬·박정수↔장현식·김태진 트레이드 단행", "url": "https://www.xportsnews.com/article/1312226", "date": "2020-08-12"},
+   "items": [
+    {"player": "문경찬", "from": "KIA", "to": "NC"},
+    {"player": "박정수", "from": "KIA", "to": "NC"},
+    {"player": "장현식", "from": "NC", "to": "KIA"},
+    {"player": "김태진", "from": "NC", "to": "KIA"}]},
+  {"kind": "트레이드", "season": 2020, "announced": "2020-08-13", "source": {"title": "KT-SK, 오태곤-이홍구 1대1 트레이드 단행 [오피셜]", "url": "https://www.xportsnews.com/article/1312499", "date": "2020-08-13"},
+   "items": [
+    {"player": "오태곤", "from": "KT", "to": "SSG"},
+    {"player": "이홍구", "from": "SSG", "to": "KT"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2020-11-27", "source": {"title": "LG-NC, 윤형준-이상호 1대1 트레이드 실시", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=392450", "date": "2020-11-27"},
+   "items": [
+    {"player": "윤형준", "from": "LG", "to": "NC"},
+    {"player": "이상호", "from": "NC", "to": "LG"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2020-12-04", "source": {"title": "현재 주고 미래 받은 롯데…지명권 트레이드 부활 후 첫 사례", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=393385", "date": "2020-12-04"},
+   "items": [
+    {"player": "신본기", "from": "롯데", "to": "KT"},
+    {"player": "박시영", "from": "롯데", "to": "KT"},
+    {"player": "최건", "from": "KT", "to": "롯데", "no_player_id": true},
+    {"pick": [2022, 3], "from": "KT", "to": "롯데"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2021-01-13", "source": {"title": "[오피셜] SK, 키움 김상수 사인 앤드 트레이드 영입", "url": "https://www.xportsnews.com/article/1377554", "date": "2021-01-13"}, "note": "사인 앤 트레이드입니다.",
+   "items": [
+    {"player": "김상수", "from": "키움", "to": "SSG", "player_id": 76430, "now_name": "김태혁"},
+    {"money": "3억", "from": "SSG", "to": "키움"},
+    {"pick": [2022, 4], "from": "SSG", "to": "키움"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2021-03-25", "source": {"title": "[스포츠타임] ‘올해도 대권 승부?’ LG-두산 트레이드… 전격 결단 배경은?", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=411274", "date": "2021-03-25"},
+   "items": [
+    {"player": "양석환", "from": "LG", "to": "두산"},
+    {"player": "남호", "from": "LG", "to": "두산"},
+    {"player": "함덕주", "from": "두산", "to": "LG"},
+    {"player": "채지선", "from": "두산", "to": "LG", "player_id": 65241, "now_name": "채원후"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2021-05-21", "source": {"title": "'김찬형↔정진기·정현' NC-SSG, 1대2 트레이드 합의", "url": "https://www.xportsnews.com/article/1426738", "date": "2021-05-21"},
+   "items": [
+    {"player": "김찬형", "from": "NC", "to": "SSG"},
+    {"player": "정진기", "from": "SSG", "to": "NC"},
+    {"player": "정현", "from": "SSG", "to": "NC"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2021-06-25", "source": {"title": "한화-삼성, 오선진-이성곤 1대1 트레이드 단행 [공식발표]", "url": "https://www.xportsnews.com/article/1441112", "date": "2021-06-25"},
+   "items": [
+    {"player": "오선진", "from": "한화", "to": "삼성"},
+    {"player": "이성곤", "from": "삼성", "to": "한화"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2021-07-03", "source": {"title": "한화-KIA, 강경학-백용환 1대1 트레이드 단행 [공식발표]", "url": "https://www.xportsnews.com/article/1444449", "date": "2021-07-03"},
+   "items": [
+    {"player": "강경학", "from": "한화", "to": "KIA"},
+    {"player": "백용환", "from": "KIA", "to": "한화"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2021-07-22", "source": {"title": "[공식발표] 강윤구↔2차 4R 신인 지명권… 롯데-NC 트레이드 단행", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=432851", "date": "2021-07-22"},
+   "items": [
+    {"player": "강윤구", "from": "NC", "to": "롯데", "now_name": "강리호"},
+    {"pick": [2022, 4], "from": "롯데", "to": "NC"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2021-07-27", "source": {"title": "[공식발표] '예비FA' 서건창 LG로…정찬헌과 1:1 트레이드", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=433726", "date": "2021-07-27"},
+   "items": [
+    {"player": "서건창", "from": "키움", "to": "LG"},
+    {"player": "정찬헌", "from": "LG", "to": "키움"}]},
+  {"kind": "트레이드", "season": 2021, "announced": "2021-07-31", "source": {"title": "[공식발표] 롯데 김준태 오윤석↔KT 이강준 트레이드", "url": "https://www.xportsnews.com/article/1455575", "date": "2021-07-31"},
+   "items": [
+    {"player": "김준태", "from": "롯데", "to": "KT"},
+    {"player": "오윤석", "from": "롯데", "to": "KT"},
+    {"player": "이강준", "from": "KT", "to": "롯데"}]},
+  {"kind": "트레이드", "season": 2022, "announced": "2021-12-13", "source": {"title": "NC 김태군↔삼성 심창민+김응민, 1대2 트레이드 단행[공식발표]", "url": "https://www.xportsnews.com/article/1511571", "date": "2021-12-13"},
+   "items": [
+    {"player": "김태군", "from": "NC", "to": "삼성"},
+    {"player": "심창민", "from": "삼성", "to": "NC"},
+    {"player": "김응민", "from": "삼성", "to": "NC"}]},
+  {"kind": "트레이드", "season": 2022, "announced": "2022-01-24", "source": {"title": "삼성 이학주↔롯데 최하늘·신인 지명권 트레이드 [공식발표]", "url": "https://www.xportsnews.com/article/1529189", "date": "2022-01-24"},
+   "items": [
+    {"player": "이학주", "from": "삼성", "to": "롯데"},
+    {"player": "최하늘", "from": "롯데", "to": "삼성"},
+    {"pick": [2023, 3], "from": "롯데", "to": "삼성"}]},
+  {"kind": "트레이드", "season": 2022, "announced": "2022-04-23", "source": {"title": "한화 김도현↔KIA 이민우·이진영, 1대2 트레이드", "url": "https://www.newsis.com/view/NISX20220423_0001845181", "date": "2022-04-23"},
+   "items": [
+    {"player": "김도현", "from": "한화", "to": "KIA", "player_id": 69745},
+    {"player": "이민우", "from": "KIA", "to": "한화"},
+    {"player": "이진영", "from": "KIA", "to": "한화", "player_id": 66657}]},
+  {"kind": "트레이드", "season": 2022, "announced": "2022-04-24", "source": {"title": "KIA, 김태진+10억+지명권 내주고 포수 박동원 영입 [공식발표]", "url": "https://www.xportsnews.com/article/1567010", "date": "2022-04-24"},
+   "items": [
+    {"player": "박동원", "from": "키움", "to": "KIA"},
+    {"player": "김태진", "from": "KIA", "to": "키움"},
+    {"money": "10억", "from": "KIA", "to": "키움"},
+    {"pick": [2023, 2], "from": "KIA", "to": "키움"}]},
+  {"kind": "트레이드", "season": 2022, "announced": "2022-05-09", "source": {"title": "KIA, 김민식 내주고 SSG 김정빈-임석진 영입…1대2 트레이드 [공식발표]", "url": "https://www.xportsnews.com/article/1573933", "date": "2022-05-09"},
+   "items": [
+    {"player": "김민식", "from": "KIA", "to": "SSG"},
+    {"player": "김정빈", "from": "SSG", "to": "KIA", "player_id": 63894, "now_name": "김사윤"},
+    {"player": "임석진", "from": "SSG", "to": "KIA"}]},
+  {"kind": "트레이드", "season": 2022, "announced": "2022-05-21", "source": {"title": "[공식발표] LG-kt 트레이드 합의… 장준원 kt행- LG 2023년 5라운드 지명권 획득", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=525353", "date": "2022-05-21"},
+   "items": [
+    {"player": "장준원", "from": "LG", "to": "KT"},
+    {"pick": [2023, 5], "from": "KT", "to": "LG"}]},
+  {"kind": "트레이드", "season": 2022, "announced": "2022-05-22", "source": {"title": "[공식발표] kt 정성곤↔SSG 이채호 1-1 트레이드 합의", "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=525458", "date": "2022-05-22"},
+   "items": [
+    {"player": "정성곤", "from": "KT", "to": "SSG"},
+    {"player": "이채호", "from": "SSG", "to": "KT"}]},
+  {"kind": "트레이드", "season": 2022, "announced": "2022-06-21", "source": {"title": "KT-한화, 류희운-이시원 1대1 트레이드 단행 [공식발표]", "url": "https://www.xportsnews.com/article/1593125", "date": "2022-06-21"},
+   "items": [
+    {"player": "류희운", "from": "KT", "to": "한화"},
+    {"player": "이시원", "from": "한화", "to": "KT"}]}
+ ]
+}
