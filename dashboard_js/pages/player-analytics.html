@@ -132,8 +132,8 @@
                 <!-- 3년 예측 카드입니다(2026-12-25). 예측 대상 선수만 켭니다(setupForecastCard). 단추는 타자의 두 예측이 다 있을 때만 나옵니다. -->
                 <div class="pa-card pa-card--fc hidden" id="pa-fc-card">
                     <div class="pa-card-tabs"><span class="pa-card-tabs-left"><span class="pa-card-tab" id="pa-fc-title">wRC+ 예측</span>
-                        <button type="button" class="fc-help" id="pa-fc-help" aria-label="예측 설명" aria-describedby="pa-fc-help-text">?</button><span id="pa-fc-help-text" class="sr-only"></span>
-                        <span class="pa-fc-seg hidden" id="pa-fc-seg"><button type="button" class="pa-fc-btn" data-fc="wrc">wRC+</button><button type="button" class="pa-fc-btn" data-fc="war">타석·WAR</button></span></span><span class="pa-fc-tag hidden" id="pa-fc-tag"></span></div>
+                        <button type="button" class="fc-help" id="pa-fc-help" aria-label="예측 설명" aria-describedby="pa-fc-help-text">?</button><span id="pa-fc-help-text" class="sr-only"></span><span class="pa-fc-tag hidden" id="pa-fc-tag"></span></span>
+                        <span class="pa-fc-seg hidden" id="pa-fc-seg"><button type="button" class="pa-fc-btn" data-fc="wrc">wRC+</button><button type="button" class="pa-fc-btn" data-fc="war">타석·WAR</button></span></div>
                     <div class="pa-card-body" id="pa-fc-body"></div>
                 </div>
 
@@ -1029,7 +1029,7 @@
         function showForecast(key) {
             const data = fcGot[key], unit = window.PlayerAnalytics.forecast.UNITS[data.kind === 'pit' ? 'pit' : key], both = !!(fcGot.wrc && fcGot.war);
             fcObserver.disconnect();
-            document.getElementById('pa-fc-title').textContent = both ? '예측' : unit.tab;
+            document.getElementById('pa-fc-title').textContent = both ? '성적 예측' : unit.tab;
             const seg = document.getElementById('pa-fc-seg');
             seg.classList.toggle('hidden', !both);
             seg.querySelectorAll('[data-fc]').forEach(b => {

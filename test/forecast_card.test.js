@@ -132,3 +132,9 @@ test('투수 화면은 투수 예측만 받고, 타자 카드의 비슷했던 �
   assert.match(page, /isPitcher \? null : API\.getPlayerForecast\(playerId\)/);
   assert.ok(A.bodyHtml(card(PLAIN)).includes('<b>비슷했던 타자</b>') && A.bodyHtml(card(PLAIN)).includes('<span>wRC+ 143</span>'));
 });
+
+test("화면 파일: 두 예측을 바꿔 보는 카드의 제목은 '성적 예측'이고, 단추는 제목 묶음 밖(오른쪽)에 있습니다(evan 2026-12-30)", () => {
+  const html = readFileSync('dashboard_js/pages/player-analytics.html', 'utf8');
+  assert.match(html, /both \? '성적 예측' : unit\.tab/);
+  assert.match(html, /id="pa-fc-tag"><\/span><\/span>\s*<span class="pa-fc-seg hidden"/);
+});

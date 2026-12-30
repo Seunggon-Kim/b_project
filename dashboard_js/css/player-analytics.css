@@ -203,9 +203,12 @@
 /* 3년 예측 카드(2026-12-25): 카드 줄 전체 폭입니다. 1군 성적의 예측이라 퓨처스 보기에서는 감춥니다. */
 .pa-card--fc { grid-column: 1 / -1; }
 .pa-futures > .pa-card--fc { display: none; }
-.pa-card--fc .pa-card-tabs { align-items: center; }
-.pa-fc-tag { padding: 0 var(--sp-1); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.75rem; color: var(--text-muted); }
-.pa-fc-seg { display: inline-flex; gap: var(--sp-1); margin-left: var(--sp-3); }
+/* 단추는 다른 카드처럼 오른쪽에 두고 위아래로 8px 띄웁니다(evan 26-12-30). 제목은 줄 높이만큼 늘려 파란 밑줄이 구분선에 붙습니다. */
+.pa-card--fc .pa-card-tabs { justify-content: space-between; padding-right: var(--sp-2); }
+.pa-card--fc .pa-card-tabs-left > * { align-self: center; }
+.pa-card--fc .pa-card-tabs-left > .pa-card-tab { display: flex; align-items: center; align-self: stretch; }
+.pa-fc-tag { margin-left: var(--sp-2); padding: 0 var(--sp-1); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.75rem; color: var(--text-muted); }
+.pa-fc-seg { display: inline-flex; gap: var(--sp-1); margin: var(--sp-2) 0; }
 .pa-fc-seg.hidden { display: none; }
 .pa-fc-btn { padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
 .pa-fc-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
