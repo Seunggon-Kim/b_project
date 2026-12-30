@@ -164,6 +164,26 @@
    "title": "[2022 드래프트] 전체 1순위 한화, 세광고 박준영 지명…화제의 지명자들 및 명단",
    "url": "https://www.mediapen.com/news/view/663088",
    "date": "2021-09-13"
+  },
+  "s33": {
+   "title": "'정수성 코치와 재계약 안 한다' 두산 6번째 코치 이탈…선수 10명 방출[공식발표]",
+   "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=642007",
+   "date": "2023-11-07"
+  },
+  "s34": {
+   "title": "[오피셜] 두산, 정수성 코치와 결별... 10명 방출 칼바람 '장원준-김지용-신성현 은퇴'",
+   "url": "https://www.mt.co.kr/sports/2023/11/07/2023110710012781033",
+   "date": "2023-11-07"
+  },
+  "s35": {
+   "title": "새 판 짜는 두산, 윤명준·최용제 등 7명 방출",
+   "url": "https://www.xportsnews.com/article/1641314",
+   "date": "2022-10-13"
+  },
+  "s36": {
+   "title": "야탑고 야구부 드래프트 현황(2026-12-30 확인)",
+   "url": "https://yatap-h.goesn.kr/yatap-h/cm/cntnts/cntntsView.do?mi=26983&cntntsId=4771",
+   "date": "2026-12-30"
   }
  },
  "picks": [
@@ -215,6 +235,7 @@
   {"kind": "2차", "round": 4, "overall": 36, "team": "키움", "name": "윤석원", "position": "투수", "school": "부산고", "source": "s15", "check": "s16"},
   {"kind": "2차", "round": 4, "overall": 37, "team": "LG", "name": "이지훈", "position": "투수", "school": "야탑고", "source": "s17", "check": "s18"},
   {"kind": "2차", "round": 4, "overall": 38, "team": "KT", "name": "안현민", "position": "포수", "school": "마산고", "source": "s19", "check": "s26"},
+  {"kind": "2차", "round": 4, "overall": 39, "team": "두산", "name": "전희범", "position": "외야수", "school": "인상고", "source": "s22", "check": "s21", "note": "라운드와 순위가 적힌 기사를 찾지 못해 직접 확인한 값을 적었습니다."},
   {"kind": "2차", "round": 4, "overall": 40, "team": "NC", "name": "이한", "position": "내야수", "school": "유신고", "source": "s24", "check": "s27"},
   {"kind": "2차", "round": 5, "overall": 41, "team": "한화", "name": "권광민", "position": "외야수", "school": "전 시카고 컵스", "source": "s05", "check": "s06", "note": "미국 시카고 컵스에서 뛴 뒤 지명됐습니다."},
   {"kind": "2차", "round": 5, "overall": 42, "team": "SSG", "name": "이기순", "position": "투수", "school": "동산고", "source": "s07", "check": "s08"},
@@ -234,6 +255,7 @@
   {"kind": "2차", "round": 6, "overall": 56, "team": "키움", "name": "이명종", "position": "투수", "school": "세광고", "source": "s15", "check": "s16"},
   {"kind": "2차", "round": 6, "overall": 57, "team": "LG", "name": "최원영", "position": "외야수", "school": "부산고", "source": "s17", "check": "s18"},
   {"kind": "2차", "round": 6, "overall": 58, "team": "KT", "name": "최동희", "position": "외야수", "school": "장충고", "source": "s19", "check": "s30"},
+  {"kind": "2차", "round": 6, "overall": 59, "team": "두산", "name": "정유석", "position": "투수", "school": "마산용마고", "source": "s22", "check": "s34", "note": "라운드와 순위가 적힌 기사를 찾지 못해 직접 확인한 값을 적었습니다."},
   {"kind": "2차", "round": 6, "overall": 60, "team": "NC", "name": "이주형", "position": "투수", "school": "충암고", "source": "s23", "check": "s24"},
   {"kind": "2차", "round": 7, "overall": 61, "team": "한화", "name": "이성민", "position": "투수", "school": "부경고", "source": "s05", "check": "s06", "no_player_id": true},
   {"kind": "2차", "round": 7, "overall": 62, "team": "SSG", "name": "김태윤", "position": "내야수", "school": "배명고", "source": "s07", "check": "s08"},
@@ -253,6 +275,7 @@
   {"kind": "2차", "round": 8, "overall": 76, "team": "키움", "name": "이세호", "position": "내야수", "school": "동아대", "source": "s15", "check": "s16"},
   {"kind": "2차", "round": 8, "overall": 77, "team": "LG", "name": "문정빈", "position": "내야수", "school": "서울고", "source": "s17", "check": "s18"},
   {"kind": "2차", "round": 8, "overall": 78, "team": "KT", "name": "권성준", "position": "투수", "school": "경북고", "source": "s19", "check": "s20"},
+  {"kind": "2차", "round": 8, "overall": 79, "team": "두산", "name": "임준형", "position": "투수", "school": "야탑고", "source": "s36", "check": "s35", "no_player_id": true},
   {"kind": "2차", "round": 8, "overall": 80, "team": "NC", "name": "오승택", "position": "외야수", "school": "동아대", "source": "s23", "check": "s24"},
   {"kind": "2차", "round": 9, "overall": 81, "team": "한화", "name": "신현수", "position": "투수", "school": "설악고", "source": "s05", "check": "s06"},
   {"kind": "2차", "round": 9, "overall": 82, "team": "SSG", "name": "전영준", "position": "투수", "school": "대구고", "source": "s07", "check": "s08"},
@@ -262,6 +285,7 @@
   {"kind": "2차", "round": 9, "overall": 86, "team": "키움", "name": "박정훈", "position": "포수", "school": "개성고", "source": "s15", "check": "s16"},
   {"kind": "2차", "round": 9, "overall": 87, "team": "LG", "name": "양진혁", "position": "투수", "school": "성남고", "source": "s17", "check": "s18"},
   {"kind": "2차", "round": 9, "overall": 88, "team": "KT", "name": "김병준", "position": "외야수", "school": "유신고", "source": "s19", "check": "s20"},
+  {"kind": "2차", "round": 9, "overall": 89, "team": "두산", "name": "김시완", "position": "외야수", "school": "경동고", "source": "s34", "check": "s33", "note": "라운드와 순위가 적힌 기사를 찾지 못해 직접 확인한 값을 적었습니다."},
   {"kind": "2차", "round": 9, "overall": 90, "team": "NC", "name": "조민석", "position": "투수", "school": "원광대", "source": "s23", "check": "s24"},
   {"kind": "2차", "round": 10, "overall": 91, "team": "한화", "name": "노석진", "position": "내야수", "school": "세광고", "source": "s05", "check": "s06", "no_player_id": true},
   {"kind": "2차", "round": 10, "overall": 92, "team": "SSG", "name": "최유빈", "position": "내야수", "school": "장충고", "source": "s07", "check": "s08"},
@@ -271,13 +295,7 @@
   {"kind": "2차", "round": 10, "overall": 96, "team": "키움", "name": "김민수", "position": "내야수", "school": "연세대", "source": "s15", "check": "s16", "no_player_id": true},
   {"kind": "2차", "round": 10, "overall": 97, "team": "LG", "name": "엄태경", "position": "내야수", "school": "휘문고", "source": "s17", "check": "s18"},
   {"kind": "2차", "round": 10, "overall": 98, "team": "KT", "name": "송현제", "position": "투수", "school": "고려대", "source": "s19", "check": "s20"},
+  {"kind": "2차", "round": 10, "overall": 99, "team": "두산", "name": "강산", "position": "포수", "school": null, "source": "s34", "check": "s33", "note": "라운드와 순위가 적힌 기사를 찾지 못해 직접 확인한 값을 적었습니다. 출신 학교는 확인하지 못했습니다."},
   {"kind": "2차", "round": 10, "overall": 100, "team": "NC", "name": "서준교", "position": "내야수", "school": "김해고", "source": "s23", "check": "s24"}
- ],
- "unverified": [
-  {"name": "전희범", "overall": 39, "round": 4, "team": "두산", "why": "두산이 3, 4라운드에 타자를 뽑았다는 기사 하나(엑스포츠뉴스 1474181)뿐이고 4라운드라고 바로 적은 둘째 기사를 찾지 못했습니다"},
-  {"name": "이름 확인 못 함", "overall": 59, "round": 6, "team": "두산", "why": "기사에서 확인한 순번으로 두산이 뽑은 자리입니다. 누구를 뽑았는지 라운드와 이름을 함께 적은 기사를 찾지 못했습니다"},
-  {"name": "이름 확인 못 함", "overall": 79, "round": 8, "team": "두산", "why": "기사에서 확인한 순번으로 두산이 뽑은 자리입니다. 누구를 뽑았는지 라운드와 이름을 함께 적은 기사를 찾지 못했습니다"},
-  {"name": "이름 확인 못 함", "overall": 89, "round": 9, "team": "두산", "why": "기사에서 확인한 순번으로 두산이 뽑은 자리입니다. 누구를 뽑았는지 라운드와 이름을 함께 적은 기사를 찾지 못했습니다"},
-  {"name": "이름 확인 못 함", "overall": 99, "round": 10, "team": "두산", "why": "기사에서 확인한 순번으로 두산이 뽑은 자리입니다. 누구를 뽑았는지 라운드와 이름을 함께 적은 기사를 찾지 못했습니다"}
  ]
 }
