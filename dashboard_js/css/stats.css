@@ -219,6 +219,11 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .pv-table td, .pv-table th { white-space: nowrap; }
 .pv-sub { display: block; font-size: 0.72rem; font-weight: 400; color: var(--text-muted); }
 .pv-table .pv-team, .pv-table .pv-phone { display: none; }
+/* 순위 칸 폭입니다. 표를 좁히면 머리글이 '전체 순위'라 한 줄에 들어가게 넓히고, 휴대폰에서는 '순위'만 적습니다(evan 26-12-30). */
+.pv-table { --pv-rank: 2.6rem; }
+.pv-table.pv-part { --pv-rank: 4.6rem; }
+.pv-table th.ts-rank, .pv-table td.ts-rank { width: var(--pv-rank); min-width: var(--pv-rank); max-width: var(--pv-rank); white-space: nowrap; }
+.pv-table th.ts-name, .pv-table td.ts-name { left: var(--pv-rank); }
 /* 휴대폰: 구단을 이름 아래로 옮겨 금액 차이까지 한 화면에 보이게 합니다. */
 @media (max-width: 640px) {
     .pv-table .ts-pteam, .pv-table .sc-tag, .pv-table .pv-wide-col { display: none; }
@@ -227,8 +232,8 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
     .pv-table th { white-space: normal; word-break: keep-all; letter-spacing: 0; }
     .pv-table .pv-sub { white-space: normal; word-break: keep-all; }
     .pv-table .pv-team { display: block; white-space: nowrap; }
-    .pv-table th.ts-rank, .pv-table td.ts-rank { width: 2rem; min-width: 2rem; max-width: 2rem; }
-    .pv-table th.ts-name, .pv-table td.ts-name { left: 2rem; }
+    .pv-table, .pv-table.pv-part { --pv-rank: 2rem; }
+    .pv-all { display: none; }
 }
 .pv-more { margin-top: var(--sp-3); text-align: center; }
 .tip-box.tip-wide { max-width: min(420px, calc(100vw - 24px)); }
@@ -270,7 +275,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .dc-sums tr.dc-on > * { background: var(--bg-tertiary); font-weight: 700; }
 .dc-sums tr.dc-on th { color: var(--dc-name); }
 .dc-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-8); align-items: start; }
-.dc-split { grid-column: 1 / -1; width: 100%; margin: 0; border: 0; border-top: 2px solid var(--text-muted); opacity: 0.5; }
+.dc-first { grid-column-start: 1; }
 .dc-legend { margin: 0 0 var(--sp-4); font-size: 0.78rem; color: var(--text-muted); }
 .dc-dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-1); border: 1.5px solid var(--text-muted); border-radius: 50%; }
 .dc-dot.on { background: var(--dc-name); border-color: var(--dc-name); }

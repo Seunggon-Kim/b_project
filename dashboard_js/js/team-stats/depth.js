@@ -123,8 +123,7 @@
         : [bat ? (p === '10' ? '지명타자 타석' : '수비 타석') : '이닝', '비율'];
       const cells = x => (next ? [or(x.vol), or(x.war, war)].concat(bat ? [or(x.wrc), or(x.share, v => `${v}%`)] : []) : [x.n.toLocaleString('ko-KR'), `${x.share}%`]);
       const rows = listOf(spots, p).map(x => `<tr><th scope="row">${name(x, bat)}</th>${cells(x).map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
-      // 투수 카드는 구분선 아래 새 줄에서 시작합니다(evan 26-12-30).
-      return `${p === 'SP' ? '<hr class="dc-split">' : ''}<div class="dc-card"><h5>${FULL[p]}</h5><table class="dc-table"><thead><tr><th scope="col">선수</th>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>`
+      return `<div class="dc-card${p === 'SP' ? ' dc-first' : ''}"><h5>${FULL[p]}</h5><table class="dc-table"><thead><tr><th scope="col">선수</th>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>`
         + `<tbody>${rows || `<tr><td class="dc-none" colspan="${heads.length + 1}">해당하는 선수가 없습니다.</td></tr>`}</tbody></table></div>`;
     };
     return '<p class="dc-legend"><i class="dc-dot on"></i>주 포지션 <i class="dc-dot"></i>다른 포지션이 주 포지션</p>'

@@ -165,14 +165,6 @@ test('설명: 구장 자료를 구장마다 다르게 밝힙니다', () => {
   for (const t of parks.TEAMS) assert.equal(park(t).startsWith('포지션 옆 숫자는'), !parks.park(t, 2027).outline, t);
 });
 
-test('선수 표: 타자와 투수 사이에 구분선이 하나 있습니다', () => {
-  for (const look of ['next', 'last']) {
-    const h = html(data(), 'KT', look);
-    assert.equal(h.split('<hr class="dc-split">').length, 2);
-    assert.match(h, /<hr class="dc-split"><div class="dc-card"><h5>선발투수</);
-  }
-});
-
 test('설명: 군 복무는 빠진 선수가 있는지와 관계없이 같은 문장 하나입니다', () => {
   for (const t of parks.TEAMS) assert.equal(lines(html(data(), t)).filter((x) => x === '군 복무로 2027년에 뛰지 못하는 선수는 뺐습니다.').length, 1);
 });

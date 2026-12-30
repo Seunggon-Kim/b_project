@@ -69,7 +69,7 @@
   function table(rows, st, heads, cells) {
     if (!rows.length) return '<p class="text-muted">조건에 맞는 선수가 없습니다.</p>';
     const shown = st.all ? rows : rows.slice(0, FIRST), part = st.team || st.kind || (st.view !== 'next' && st.term);
-    let h = `<div class="table-container ts-wrap"><table class="table ts-table pv-table"><thead><tr><th class="ts-rank"><span class="ts-term" data-tip="rank">${part ? '전체<br>순위' : '순위'}</span></th><th class="ts-name">선수</th><th class="ts-pteam">구단</th>${heads}</tr></thead><tbody>`;
+    let h = `<div class="table-container ts-wrap"><table class="table ts-table pv-table${part ? ' pv-part' : ''}"><thead><tr><th class="ts-rank"><span class="ts-term" data-tip="rank">${part ? '<span class="pv-all">전체 </span>' : ''}순위</span></th><th class="ts-name">선수</th><th class="ts-pteam">구단</th>${heads}</tr></thead><tbody>`;
     shown.forEach(function (x) { h += `<tr><td class="ts-rank">${x.rank}</td>${nameCell(x.r)}${cells(x.r)}</tr>`; });
     h += '</tbody></table></div>';
     if (rows.length > FIRST) h += `<div class="pv-more"><button type="button" class="tabbtn" data-all="${st.all ? '' : '1'}">${st.all ? `${FIRST}명만 보기` : `${rows.length}명 모두 보기`}</button></div>`;

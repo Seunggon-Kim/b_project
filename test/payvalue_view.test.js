@@ -51,7 +51,7 @@ test('고르기: 구단, 타자·투수, 다년 계약. 순위는 전체 순위 
   assert.deepEqual(names(h), [3]);
   assert.match(body(h), /class="ts-rank">3</);
   // 좁힌 표는 머리글에 '전체 순위'라고 적습니다. 낮은 순으로 정렬해도 순위는 같습니다(evan 26-12-30).
-  assert.match(h, /data-tip="rank">전체<br>순위</);
+  assert.match(h, /data-tip="rank"><span class="pv-all">전체 <\/span>순위</);
   assert.match(V.html(DATA, st()), /data-tip="rank">순위</);
   const up = V.html(DATA, st({ sort: 'diff', dir: 'asc' }));
   assert.deepEqual([...body(up).matchAll(/class="ts-rank">(\d+)</g)].map((m) => m[1]), ['3', '2', '1']);
