@@ -41,8 +41,8 @@ test('표: 수직 차·수평 차 칸, 부호를 붙이고 투수 시점은 수�
 });
 
 test('선수 평균 원 툴팁: 같은 손 평균보다 몇 cm 더 솟는지·가라앉는지, 어느 쪽으로 몇 cm', () => {
-  assert.equal(M.vsAvgText(SUMMARY[0], CTX), '우투 평균보다 2.9cm 더 솟음 · 1루 쪽으로 6.8cm 더');
-  assert.equal(M.vsAvgText(SUMMARY[1], CTX), '우투 평균보다 0.8cm 더 가라앉음 · 1루 쪽으로 2.0cm 더');
+  assert.equal(M.vsAvgText(SUMMARY[0], CTX), '우투 평균보다 2.9cm 더 솟음\n1루 쪽으로 6.8cm 더 이동함');
+  assert.equal(M.vsAvgText(SUMMARY[1], CTX), '우투 평균보다 0.8cm 더 가라앉음\n1루 쪽으로 2.0cm 더 이동함');
   assert.equal(M.vsAvgText(SUMMARY[2], CTX), '');
   const svg = M.svgHtml([{ pitch_type: '직구', pfx_x: -3.2, pfx_z: 11.4 }], SUMMARY.slice(0, 1), 'catcher', CTX);
   assert.match(svg, /class="pa-mv-avg"[^>]*data-tip="[^"]*우투 평균보다 2\.9cm 더 솟음/);
@@ -50,5 +50,5 @@ test('선수 평균 원 툴팁: 같은 손 평균보다 몇 cm 더 솟는지·�
 
 test('차이가 0.05cm 미만이면 같음으로 씁니다', () => {
   const g = { type: '포심 패스트볼', x: -15.02, z: 26.01 };
-  assert.equal(M.vsAvgText(g, CTX), '우투 평균과 수직 같음 · 수평 같음');
+  assert.equal(M.vsAvgText(g, CTX), '우투 평균과 수직 같음\n수평 같음');
 });

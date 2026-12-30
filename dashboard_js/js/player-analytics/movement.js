@@ -154,14 +154,14 @@
     return a ? { dz: g.z - a.z, dx: g.x - a.x } : null;
   }
 
-  /** 선수 평균 원 툴팁의 차이 글자입니다. 1루 쪽·3루 쪽은 실제 방향이라 시점과 상관없습니다. */
+  /** 선수 평균 원 툴팁의 차이 글자입니다. 수직과 수평을 두 줄로 나눕니다(evan 26-12-30). 1루 쪽·3루 쪽은 실제 방향이라 시점과 상관없습니다. */
   function vsAvgText(g, ctx) {
     const d = vsAvg(g, ctx);
     if (!d) return '';
     const same = (v) => Math.abs(v) < 0.05;
     const vz = same(d.dz) ? '수직 같음' : fd(Math.abs(d.dz)) + 'cm 더 ' + (d.dz > 0 ? '솟음' : '가라앉음');
-    const vx = same(d.dx) ? '수평 같음' : (d.dx > 0 ? '1루' : '3루') + ' 쪽으로 ' + fd(Math.abs(d.dx)) + 'cm 더';
-    return ctx.label + ' 평균' + (same(d.dz) ? '과 ' : '보다 ') + vz + ' · ' + vx;
+    const vx = same(d.dx) ? '수평 같음' : (d.dx > 0 ? '1루' : '3루') + ' 쪽으로 ' + fd(Math.abs(d.dx)) + 'cm 더 이동함';
+    return ctx.label + ' 평균' + (same(d.dz) ? '과 ' : '보다 ') + vz + '\n' + vx;
   }
   /** 수평 값을 시점에 맞춰 글자로 만듭니다(-0.0 방지). */
   function fx(v, view) { return fd(v * flipOf(view)); }
