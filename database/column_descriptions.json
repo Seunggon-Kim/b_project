@@ -1005,7 +1005,8 @@
         "war_lo": "WAR 80% 예측 구간의 아래 끝",
         "war_hi": "WAR 80% 예측 구간의 위 끝",
         "chance": "그해 100타석 이상 들어설 확률(0~1)",
-        "wrc_plus": "WAR 계산에 쓴 wRC+ 예측(batter_wrc_forecast와 같은 값)"
+        "wrc_plus": "WAR 계산에 쓴 wRC+ 예측(batter_wrc_forecast와 같은 값)",
+        "comps": "나이, 출전량, 타격, 포지션·주루 점수가 가장 비슷했던 타자 5명의 [선수 ID, 시즌](JSON)"
       }
     },
     "pitcher_war_forecast": {

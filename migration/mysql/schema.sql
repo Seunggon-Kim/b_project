@@ -818,6 +818,7 @@ CREATE TABLE `batter_war_forecast` (
   `war_hi` DOUBLE NOT NULL,
   `chance` DOUBLE NOT NULL,
   `wrc_plus` DOUBLE NOT NULL,
+  `comps` VARCHAR(255) NOT NULL DEFAULT '[]',
   PRIMARY KEY (`season`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

@@ -2471,6 +2471,10 @@
    [
     "wrc_plus",
     "double"
+   ],
+   [
+    "comps",
+    "text"
    ]
   ],
   "renumber": null

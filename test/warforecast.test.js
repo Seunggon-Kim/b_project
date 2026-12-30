@@ -9,7 +9,7 @@ import { warForecastList, playerWarForecast, LIST_SQL, ONE_SQL } from '../src/ro
 const line = (id, season, more = {}) => ({
   player_id: String(id), season, base_season: 2026, vol: 518.2, vol_lo: 350.4, vol_hi: 650, war: 4.12, lo: 2.01, hi: 6.2, chance: 0.97,
   name: '홍길동', pos: '외야수', birthday: 20000815, team: 'LG', base_war: 3.94, base_vol: 497,
-  status: null, out_from: null, out_to: null, ...more,
+  comps: '[]', status: null, out_from: null, out_to: null, ...more,
 });
 const three = (id, more) => [2027, 2028, 2029].map((y) => line(id, y, more));
 
@@ -65,7 +65,7 @@ test('한 선수: 시즌별 WAR 과 예측', async () => {
   const b = await (await one({ rows: three(1), history: [{ season: 2025, war: '2.5' }, { season: 2026, war: '3.94' }] })).json();
   assert.deepEqual([b.player_id, b.kind, b.base_season, b.forecast.length], [1, 'bat', 2026, 3]);
   assert.deepEqual(b.history, [{ season: 2025, war: 2.5 }, { season: 2026, war: 3.94 }]);
-  assert.deepEqual(b.comps, []);
+  assert.deepEqual(b.comps, [], '칸을 채우기 전(기본값 [])에는 빈 목록입니다');
 });
 
 test('대상이 아니면 빈 목록, 모르는 kind 는 400, 없는 선수는 404, DB 오류는 503', async () => {
@@ -88,6 +88,15 @@ test('투수 목록: 타자와 같은 모양에 역할이 더 있습니다', asy
   const text = JSON.stringify(b);
   for (const w of ['입대 예정', 'status', 'out_from', 'out_to', 'source', 'comps']) assert.ok(!text.includes(w), w);
   for (const sql of [LIST_SQL.pit, ONE_SQL.pit]) assert.doesNotMatch(sql, /source_|m\.checked|m\.\*/);
+});
+
+test('타자 한 명: 비슷했던 타자의 이름과 그해 WAR 은 타자 WAR 표에서 읽습니다', async () => {
+  const names = [{ player_id: '8', player_name: '나타자', season: 2012, war: '4.12' }, { player_id: '7', player_name: '가타자', season: 2015, war: '-0.5' }];
+  const fake = db({ rows: three(1, { comps: '[[7,2015],[8,2012]]' }), names }), seen = [];
+  const res = await playerWarForecast(null, { MYSQL: { prepare(sql) { seen.push(sql); return fake.prepare(sql); } } }, null, { id: '1' });
+  assert.deepEqual((await res.json()).comps, [{ player_id: 7, name: '가타자', season: 2015, war: -0.5 }, { player_id: 8, name: '나타자', season: 2012, war: 4.12 }]);
+  const sql = seen.find((s) => s.includes('p.player_name, w.season'));
+  assert.ok(sql.includes('batter_war_season') && !sql.includes('pitcher_war_season'));
 });
 
 test('투수 한 명: 비슷했던 투수의 이름과 그해 WAR 이 가까운 순서로 나옵니다', async () => {

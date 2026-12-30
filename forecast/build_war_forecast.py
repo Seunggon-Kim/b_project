@@ -131,13 +131,13 @@ VALUES = ("war", "war_lo", "war_hi", "chance")
 KINDS = {
     "bat": Kind(
         "타자", "타석", "batter_war_forecast",
-        ("season", "player_id", "base_season", "pa", "pa_lo", "pa_hi", *VALUES, "wrc_plus"),
+        ("season", "player_id", "base_season", "pa", "pa_lo", "pa_hi", *VALUES, "wrc_plus", "comps"),
         """CREATE TABLE IF NOT EXISTS batter_war_forecast (
     season INTEGER NOT NULL, player_id INTEGER NOT NULL, base_season INTEGER NOT NULL,
     pa REAL NOT NULL, pa_lo REAL NOT NULL, pa_hi REAL NOT NULL,
     war REAL NOT NULL, war_lo REAL NOT NULL, war_hi REAL NOT NULL,
-    chance REAL NOT NULL, wrc_plus REAL NOT NULL, PRIMARY KEY (season, player_id))""",
-        load_bat, forecast_bat, lambda r, base: (r.season, r.player_id, base, *r[2:]), w.BAT_LIMITS),
+    chance REAL NOT NULL, wrc_plus REAL NOT NULL, comps TEXT NOT NULL, PRIMARY KEY (season, player_id))""",
+        load_bat, forecast_bat, lambda r, base: (r.season, r.player_id, base, *r[2:9], r.more[0], json.dumps(r.more[1])), w.BAT_LIMITS),
     "pit": Kind(
         "투수", "이닝", "pitcher_war_forecast",
         ("season", "player_id", "base_season", "role", "ip", "ip_lo", "ip_hi", *VALUES, "m_ridge", "m_similar", "comps"),
@@ -166,6 +166,8 @@ def check(kind, rows, rmse):
             bad.append("값이 이상합니다: %s" % (tuple(r),))
         if kind == "pit" and not (r.more[0] in ("SP", "RP") and len(r.more[3]) == wf.COMPS):
             bad.append("역할이나 비슷했던 투수가 이상합니다: %s" % (tuple(r),))
+        if kind == "bat" and len(r.more[1]) != wf.COMPS:
+            bad.append("비슷했던 타자가 다섯 명이 아닙니다: %s" % (tuple(r),))
     for group, limit in MAX_RMSE[kind].items():
         for name, unit in (("vol", KINDS[kind].unit), ("war", "WAR")):
             if not rmse[group][name][0] < limit[name]:

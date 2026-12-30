@@ -15,7 +15,7 @@ import { loadMoves, robustPlayerLookup } from './players.js';
 
 const SELECT = {
   bat: `SELECT f.player_id, f.season, f.base_season, f.pa AS vol, f.pa_lo AS vol_lo, f.pa_hi AS vol_hi,
-    f.war, f.war_lo AS lo, f.war_hi AS hi, f.chance,
+    f.war, f.war_lo AS lo, f.war_hi AS hi, f.chance, f.comps,
     p.player_name AS name, p.position AS pos, p.birthday, o.player_team AS team, w.war AS base_war, w.pa AS base_vol,
     m.status, m.out_from, m.out_to
   FROM batter_war_forecast f
@@ -59,12 +59,14 @@ function players(rows, moves) {
     .map((p) => (role.get(p.player_id) ? { ...p, role: role.get(p.player_id) } : p));
 }
 
-/** 비슷했던 투수의 [선수, 시즌]에 이름과 그해 WAR 을 붙입니다. 순서는 가까운 순입니다. */
-async function withNames(db, comps) {
+const WAR_TABLE = { bat: 'batter_war_season', pit: 'pitcher_war_season' };
+
+/** 비슷했던 선수의 [선수, 시즌]에 이름과 그해 WAR 을 붙입니다. 순서는 가까운 순입니다. */
+async function withNames(db, kind, comps) {
   if (!comps.length) return [];
   const { results } = await db.prepare(
     `SELECT p.player_id, p.player_name, w.season, w.war FROM players p
-     LEFT JOIN pitcher_war_season w ON w.player_id = p.player_id WHERE p.player_id IN (${comps.map(() => '?').join(',')})`,
+     LEFT JOIN ${WAR_TABLE[kind]} w ON w.player_id = p.player_id WHERE p.player_id IN (${comps.map(() => '?').join(',')})`,
   ).bind(...comps.map((c) => c[0])).all();
   const names = new Map(), war = new Map();
   for (const r of results || []) {
@@ -114,7 +116,7 @@ export async function playerWarForecast(request, env, ctx, params) {
     return json({
       player_id: id, kind, ...(me.role ? { role: me.role } : {}), base_season: base, note: me.note, forecast: me.forecast,
       history: (history.results || []).map((r) => ({ season: Number(r.season), war: Number(r.war) })),
-      comps: kind === 'pit' ? await withNames(db, JSON.parse(rows[0].comps)) : [],
+      comps: await withNames(db, kind, JSON.parse(rows[0].comps)),
     });
   } catch (err) {
     return dbError(err);

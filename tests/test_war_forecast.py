@@ -115,11 +115,35 @@ def test_WAR_은_wRC_예측과_타석_예측에서_나옵니다():
     d = league_war()
     rows, _ = w.forecast_bat(d, 2026)
     wrc = {(r.player_id, r.season): r.wrc_plus for r in wf.forecast(d.stats, d.born, d.gaps, 2026)[0]}
-    assert all(r.more == wrc[(r.player_id, r.season)] for r in rows)
+    assert all(r.more[0] == wrc[(r.player_id, r.season)] for r in rows)
     c0, c1, c2 = w.bat_rate(d, 2026)
     r = rows[0]
     extra = w.extra_runs(d, r.player_id, 2026)
-    assert r.war == pytest.approx((c0 + c1 * r.more + c2 * extra) * r.vol, abs=.02)
+    assert r.war == pytest.approx((c0 + c1 * r.more[0] + c2 * extra) * r.vol, abs=.02)
+
+
+def test_비슷했던_타자는_다섯_명이고_이듬해에도_100타석을_넘긴_국내_타자입니다():
+    d = league_war()
+    rows, _ = w.forecast_bat(d, 2026, skip={7})
+    for r in rows:
+        comps = r.more[1]
+        who = [p for p, _ in comps]
+        assert len(set(who)) == 5 and not {1, r.player_id} & set(who)
+        assert all(s <= 2025 and w.volume(d.wars, p, s + 1) >= 100 for p, s in comps)
+    # 한 선수의 세 해는 같은 다섯 명입니다.
+    assert all(len({str(r.more[1]) for r in rows if r.player_id == p}) == 1 for p in {r.player_id for r in rows})
+
+
+def test_비슷했던_타자는_출전량도_봅니다():
+    """다른 칸이 모두 같으면 타석이 가까운 시즌이 먼저 나옵니다."""
+    rng = np.random.default_rng(0)
+    keys = [(p, 2015) for p in range(1, 41)] + [(99, 2026)]
+    near = np.c_[rng.normal(0, 1, (41, 2)), np.r_[np.linspace(100, 600, 40), 600]]
+    near[[0, 39, 40], :2] = 0
+    n = len(keys)
+    table = w.Table(keys, np.ones(n, int), np.array([s + 1 for _, s in keys]), None, np.full(n, 300.0), None)
+    got = [p for p, _ in w.comps_of(w.BatNear(table, np.ones(n, bool), near), 2026, 40, 100)]
+    assert got[0] == 40 and 1 not in got
 
 
 # --- 투수 ------------------------------------------------------------------

@@ -79,6 +79,8 @@ def test_계산해서_저장합니다(db):
     assert len(rows) == 129 * 3 and {r[0] for r in rows} == {2027, 2028, 2029} and {r[2] for r in rows} == {2026}
     assert 1 not in {r[1] for r in rows}, "외국인을 예측했습니다"
     assert [c[1] for c in db.execute("PRAGMA table_info(batter_war_forecast)")] == list(b.KINDS["bat"].cols)
+    comps = json.loads(rows[0][-1])
+    assert len(comps) == 5 and all(p <= 130 and y <= 2025 for p, y in comps)
     assert b.main(["--write", "--kind", "bat"], today="2026-12-25") == 0
     assert saved(db) == rows, "같은 자료로 다시 돌리면 같은 표가 나와야 합니다"
 
@@ -123,10 +125,10 @@ def test_검사에_걸리면_옛_표가_남습니다(db, monkeypatch):
 
 def test_검사는_어긋난_값을_하나씩_잡습니다(monkeypatch):
     monkeypatch.setitem(b.MIN_PLAYERS, "bat", 1)
-    good = [w.Row(1, y, 500, 400, 600, 3.0, 1.0, 5.0, .9, 120) for y in (2027, 2028, 2029)]
+    good = [w.Row(1, y, 500, 400, 600, 3.0, 1.0, 5.0, .9, (120, [[p, 2015] for p in range(5)])) for y in (2027, 2028, 2029)]
     fine = {"타자": {"vol": [120, 130, 140], "war": [1.2, 1.3, 1.4]}}
     assert b.check("bat", good, fine) == []
-    for bad in (dict(vol_hi=700), dict(vol=390), dict(war=13, war_hi=14), dict(war_lo=3.5), dict(chance=1.2), dict(war=float("nan"))):
+    for bad in (dict(vol_hi=700), dict(vol=390), dict(war=13, war_hi=14), dict(war_lo=3.5), dict(chance=1.2), dict(war=float("nan")), dict(more=(120, [[2, 2015]]))):
         assert b.check("bat", [good[0]._replace(**bad)] + good[1:], fine), bad
     assert b.check("bat", good[:2], fine) and b.check("bat", good, {"타자": {"vol": [136], "war": [1.2]}})
     monkeypatch.setitem(b.MIN_PLAYERS, "bat", 2)
