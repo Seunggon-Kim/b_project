@@ -58,6 +58,7 @@ test('구단 카드: 계약마다 평균을 적고, 나눈 방법과 미계약 F
   assert.match(h, /&lt;b&gt;나&lt;\/b&gt;.*KT에서 계약.*연봉 3년으로 나눔/);
   assert.match(h, />다 <span class="sc-tag">옵션 포함<\/span>/);
   assert.match(h, /보장액 47억/);
+  assert.match(h, /'연봉 3년으로 나눔'은/);
   assert.match(h, /11억 7,500만/);
   assert.match(h, /아직 계약하지 않은 FA: &lt;i&gt;라&lt;\/i&gt;/);
   assert.match(h, /이 구단에 남는다는 뜻은 아닙니다/);
@@ -65,6 +66,7 @@ test('구단 카드: 계약마다 평균을 적고, 나눈 방법과 미계약 F
   assert.equal(F.openCard(DATA, '없음'), '');
   const empty = F.openCard(DATA, '롯데');
   assert.match(empty, /2027년에 걸린 계약 자료가 없습니다/);
+  assert.doesNotMatch(empty, /0만/);
   assert.doesNotMatch(empty, /아직 계약하지 않은 FA/);
 });
 

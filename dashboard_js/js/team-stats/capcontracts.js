@@ -18,6 +18,8 @@
     k_total: { label: '한 해 평균 합계', desc: '계약금은 보장 기간으로, 연봉 총액은 옵션 연도까지 넣은 기간으로 나눠 더합니다. 옵션은 넣지 않습니다. 옵션이 얼마인지 공개되지 않은 계약만 총액을 그대로 나눕니다.' },
     k_option: { label: '옵션(따로)', desc: '공개된 옵션 최대 금액을 해마다 똑같이 나눠 더한 값입니다. 왼쪽 합계에는 들어 있지 않습니다. 실제로 얼마를 받을지는 성적에 따라 달라집니다.' },
   });
+  /** 계약이 없으면 0만 대신 '-' 로 적습니다. */
+  const sumText = v => (v ? eok(v) : '-');
   const term = (key, text) => `<span class="ts-term" data-tip="${key}" tabindex="0">${esc(text)}</span>`;
 
   /** 가로축 끝(만원)입니다. 20억 단위로 올립니다. */
@@ -29,7 +31,8 @@
     const rect = (x, w, col) => (w > 0 ? `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" rx="3" fill="${col}"/>` : '');
     return rect(x0, x1 - x0, OLD) + rect(x1 + gap, x2 - x1 - gap, NEW);
   }
-  const rowTitle = t => `<title>${esc(t.team)} 이어지는 계약 ${eok(t.carried)}, 새 계약 ${eok(t.started)}</title>`;
+  const titleText = v => (v ? eok(v) : '없음');
+  const rowTitle = t => `<title>${esc(t.team)} 이어지는 계약 ${titleText(t.carried)}, 새 계약 ${titleText(t.started)}</title>`;
   const rowOpen = (t, open) => `<g class="sc-row${open === t.team ? ' sc-row-on' : ''}" data-open="${esc(t.team)}">`;
   const label = d => `${d.season} 구단별 계약의 한 해 평균 합계`;
 
@@ -82,7 +85,7 @@
       + cols.map(([k, t]) => `<th>${term(k, t)}</th>`).join('') + '</tr></thead><tbody>';
     d.teams.forEach(function (t, i) {
       h += `<tr><td class="ts-rank">${i + 1}</td><td class="ts-team"><a href="#" data-team="${esc(t.team)}">${esc(t.team)}</a></td><td>${t.count}건</td>`
-        + `<td>${eok(t.carried)}</td><td>${eok(t.started)}</td><td><strong>${eok(t.total)}</strong></td><td>${eok(t.option_total)}</td></tr>`;
+        + `<td>${sumText(t.carried)}</td><td>${sumText(t.started)}</td><td><strong>${sumText(t.total)}</strong></td><td>${sumText(t.option_total)}</td></tr>`;
     });
     return h + '</tbody></table></div>';
   }
@@ -108,12 +111,14 @@
   function openCard(d, team) {
     const t = d.teams.find(x => x.team === team);
     if (!t) return '';
-    let h = '<div class="sc-kpis">' + C.kpi('한 해 평균 합계', eok(t.total), `계약 ${t.count}건`) + C.kpi('이어지는 계약', eok(t.carried), `${d.season}년 전에 시작`)
-      + C.kpi('새 계약', eok(t.started), `${d.season}년에 시작`) + C.kpi('옵션(따로)', eok(t.option_total), '합계에 넣지 않음') + '</div>';
+    let h = '<div class="sc-kpis cc-kpis">' + C.kpi('한 해 평균 합계', sumText(t.total), `계약 ${t.count}건`) + C.kpi('이어지는 계약', sumText(t.carried), `${d.season}년 전에 시작`)
+      + C.kpi('새 계약', sumText(t.started), `${d.season}년에 시작`) + C.kpi('옵션(따로)', sumText(t.option_total), '합계에 넣지 않음') + '</div>';
+    h += `<h4 class="sc-sub">${d.season} 시즌에 걸린 FA·다년 계약</h4>`;
     h += t.contracts.length ? contractsTable(t.contracts, team) : `<p class="text-muted" style="margin:0">${d.season}년에 걸린 계약 자료가 없습니다.</p>`;
     const notes = [];
     if (t.open_fa.length) notes.push(`아직 계약하지 않은 FA: ${t.open_fa.map(esc).join(', ')}. ${d.season - 1}년에 이 구단에서 뛴 선수이고, 이 구단에 남는다는 뜻은 아닙니다. 금액은 합계에 넣지 않았습니다.`);
-    if (t.contracts.some(c => c.salary_years)) notes.push('\'연봉 3년으로 나눔\' 같은 표시는 연봉 총액에 옵션 연도의 연봉까지 들어 있어 그 기간으로 나눴다는 뜻입니다.');
+    const spans = [...new Set(t.contracts.map(c => c.salary_years).filter(Boolean))].sort((a, b) => a - b);
+    if (spans.length) notes.push(`${spans.map(n => `'연봉 ${n}년으로 나눔'`).join(', ')}은 연봉 총액에 옵션 연도의 연봉까지 들어 있어 그 기간으로 나눴다는 뜻입니다.`);
     if (t.contracts.some(c => c.with_option)) notes.push('\'옵션 포함\'은 옵션이 얼마인지 공개되지 않아 총액을 그대로 나눈 계약입니다. 실제 보장 금액은 이보다 적습니다.');
     if (notes.length) h += C.noteList(notes);
     return C.card(`${esc(t.team)} ${d.season} 계약`, h, '', 'sc-open-card', '<a href="#" class="tabbtn sc-close" data-open="">닫기</a>');
@@ -124,13 +129,13 @@
       '한 해 평균은 계약금을 보장 기간으로, 연봉 총액을 옵션 연도까지 넣은 기간으로 나눠 더한 값입니다.',
       '옵션은 합계에 넣지 않고 따로 적습니다. 옵션이 얼마인지 공개되지 않은 계약만 총액을 그대로 나눕니다.',
       '\'연봉 효율\' 탭은 연봉 총액도 보장 기간으로 나누므로, 옵션 연도가 있는 선수는 두 탭의 금액이 다릅니다.',
-      `KBO는 ${d.season}년에 실제로 받는 연봉에 계약금의 한 해 몫과 받은 옵션을 더하고, 상위 40명만 셉니다. 해마다의 연봉은 대개 공개되지 않아 여기서는 평균을 씁니다.`,
+      `KBO는 ${d.season}년에 실제로 받는 연봉에 계약금의 한 해 몫과 받은 옵션을 더하고, 상위 40명만 셉니다. 해마다 받는 연봉은 대개 공개되지 않아 여기서는 평균을 씁니다.`,
     ].concat(d.floor ? [`${d.season}년 하한액은 ${eok(d.floor)}${d.floor_estimated ? '(계산값)' : ''}입니다. 계약만 더한 이 합계로는 하한을 넘는지 알 수 없어 그림에 넣지 않았습니다.`] : []));
   }
 
   function html(d, open) {
     return C.card(label(d), legendHtml(d) + chartSvg(d, open) + narrowSvg(d, open),
-      '이 합계에는 여러 해 계약을 맺은 선수만 있습니다. 계약이 없는 선수는 빠져 있고, KBO는 그해 실제 연봉으로 세므로 KBO가 발표할 금액과 다릅니다. 막대나 아래 표의 구단 이름을 누르면 계약을 볼 수 있습니다.')
+      '여러 해 계약이 없는 선수는 빠져 있고, KBO는 그해 실제 연봉으로 세므로 KBO가 발표할 금액과 다릅니다. 막대나 아래 표의 구단 이름을 누르면 계약이 나옵니다.')
       + (open ? openCard(d, open) : '')
       + C.card('구단별 합계', teamTable(d), '점선 밑줄 칸에 마우스를 올리면 뜻이 나옵니다.')
       + C.card('계산 방법', methodHtml(d));
