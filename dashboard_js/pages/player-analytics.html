@@ -186,6 +186,21 @@
                     <div id="pa-badv-content"></div>
                 </div>
 
+                <!-- 궤적 (Pitching, 2026-12-30): 결정 시점까지 구종을 구분할 수 있는지 -->
+                <div id="pa-tn-section" class="detailed-stats-container fade-in hidden">
+                    <div class="section-header-flex">
+                        <h3 class="card-title mb-0">궤적</h3>
+                        <div class="flex-group gap-3 pa-ars-controls">
+                            <select id="pa-tn-season" class="pa-move-season" aria-label="궤적 시즌"></select>
+                            <div class="view-mode-selector" id="pa-tn-hand" role="group" aria-label="타자 손">
+                                <button type="button" class="mode-btn active" data-side="R">우타 상대</button>
+                                <button type="button" class="mode-btn" data-side="L">좌타 상대</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="pa-tn-content"></div>
+                </div>
+
                 <!-- Pitch Arsenal Grid (Pitching) -->
                 <div id="pitch-arsenal-section" class="detailed-stats-container fade-in hidden">
                     <div class="section-header-flex">
@@ -298,6 +313,9 @@
     <script src="../js/stats/columns.js"></script>
     <script src="../js/stats/season.js"></script>
     <script src="../js/stats/data.js"></script>
+    <script src="../js/stats/arsenal.js"></script>
+    <script src="../js/stats/tunnel.js"></script>
+    <script src="../js/player-analytics/tunnel.js"></script>
     <script src="../js/player-analytics/quicklook.js"></script>
     <script src="../js/player-analytics/percentile.js"></script>
     <script src="../js/player-analytics/batpct.js"></script>
@@ -571,6 +589,7 @@
         function hidePbpSections() {
             arsToken++;
             pdsToken++;
+            hideTunnelCard();
             ['detailed-stats-section', 'advanced-stats-section',
              'pitch-arsenal-section', 'pa-pdist-section'].forEach(id => {
                 const el = document.getElementById(id);
@@ -1160,6 +1179,27 @@
             return true;
         }
 
+        // ---- 궤적(2026-12-30) ----
+        // 기록이 있는 투수만 보입니다. 늦게 온 응답은 순번(tnToken)으로 버리고, 숨길 때 재생을 멈춥니다.
+        let tnToken = 0, tnStop = null;
+        function hideTunnelCard() {
+            tnToken++;
+            if (tnStop) tnStop();
+            tnStop = null;
+            document.getElementById('pa-tn-section').classList.add('hidden');
+            document.getElementById('pa-tn-content').innerHTML = '';
+        }
+        async function setupTunnelCard(playerId) {
+            const T = window.PlayerAnalytics.tunnel;
+            hideTunnelCard();
+            const token = tnToken;
+            const data = T.parse(await API.getPlayerTunnel(playerId));
+            if (token !== tnToken || !T.seasons(data).length) return;
+            const id = x => document.getElementById(x);
+            tnStop = T.mount({ season: id('pa-tn-season'), side: id('pa-tn-hand'), body: id('pa-tn-content') }, data);
+            id('pa-tn-section').classList.remove('hidden');
+        }
+
         // ---- 퓨처스(2군) 보기(2026-12-24) ----
         // Standard 제목 오른쪽 단추로 바꿉니다. 1군 구역은 늦게 온 응답이 hidden 을 풀기도 해서
         // 구역마다 감추지 않고 카드 줄의 pa-futures 클래스 하나로 감춥니다.
@@ -1545,6 +1585,8 @@
                     addCareer(advancedContent, advancedHeaders);
                     paintPercentileColors(player, pctToken).catch(err => console.warn('percentile paint failed:', err));
 
+                    // --- 궤적(Pitching): 미리 계산한 표를 한 번 받아 화면에서 고릅니다 ---
+                    setupTunnelCard(playerId);
                     // --- Pitch Arsenal Section (Pitching): 시즌은 따로 고릅니다 ---
                     setupArsenalSection(player, playerId);
                     // --- 시즌별 구종 추이(Pitching): 모든 시즌 합계를 한 번 받아 화면에서 고릅니다 ---
@@ -1555,6 +1597,7 @@
                 } else {
                     detailedSection.classList.add('hidden');
                     document.getElementById('advanced-stats-section').classList.add('hidden');
+                    hideTunnelCard();
                     arsToken++;
                     document.getElementById('pitch-arsenal-section').classList.add('hidden');
                     trToken++;

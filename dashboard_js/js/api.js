@@ -201,6 +201,18 @@ class API {
         }
     }
 
+    /** 구종 궤적과 비교 구종 오답률(시즌 × 타자 손)입니다. 없으면 빈 rows, 실패하면 null. */
+    static async getPlayerTunnel(playerId) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/players/${encodeURIComponent(playerId)}/tunnel`);
+            if (!response.ok) return null;
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching player tunnel:', error);
+            return null;
+        }
+    }
+
     /** 시즌별 구종 추이 합계(시즌 × 구종 × 타자 손 × 카운트). 없거나 실패하면 빈 rows. */
     static async getPitchTrend(playerId) {
         try {
