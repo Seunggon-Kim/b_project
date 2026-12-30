@@ -1,0 +1,191 @@
+{
+ "draft": 2021,
+ "held_on": {
+  "1차": "2020-08-24",
+  "2차": "2020-09-21"
+ },
+ "sources": {
+  "xports": {
+   "title": "[2021 신인지명] 김진욱·나승엽 롯데 1·2R 지명, 신인 100명 선발 완료 (종합)",
+   "url": "https://www.xportsnews.com/article/1327889",
+   "date": "2020-09-21"
+  },
+  "mt": {
+   "title": "[신인드래프트] '김진욱 1순위·학폭 외면·김기태 아들 KT행' 10구단 지명포기 없었다 (종합) - 머니투데이",
+   "url": "https://www.mt.co.kr/sports/2020/09/21/2020092113503439869",
+   "date": "2020-09-21"
+  },
+  "first": {
+   "title": "[KBO 1차지명]‘고교 특급’ 장재영, 키움 간다…강효종은 LG행, 롯데-한화는 보류",
+   "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=375695",
+   "date": "2020-08-24"
+  },
+  "first2": {
+   "title": "끝나지 않은 KBO 1차지명…롯데와 한화는 최종 고민 남겼다",
+   "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=375764",
+   "date": "2020-08-25"
+  },
+  "first_lh": {
+   "title": "[오피셜] 롯데, 포수 손성빈 1차 지명... 한화는 내야수 정민규 - 머니투데이",
+   "url": "https://www.mt.co.kr/amp/sports/2020/08/31/2020083114520977015",
+   "date": "2020-08-31"
+  },
+  "first_lh2": {
+   "title": "롯데, 장안고 C 손성빈 1차 지명...한화, 부산고 SS 정민규",
+   "url": "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01361206625872896",
+   "date": "2020-08-31"
+  },
+  "kia": {
+   "title": "KIA타이거즈, 2021년 신인 2차 지명 1라운드 박건우 지명",
+   "url": "https://www.gjinews.kr/news/articleView.html?idxno=1502",
+   "date": "2020-09-22"
+  },
+  "samsung": {
+   "title": "삼성 라이온즈, 2021년 신인 선수 11명과 입단 계약 완료 | 영남일보 | 권혁준 기자 | 스포츠",
+   "url": "https://www.yeongnam.com/web/view.php?key=20201018010002042",
+   "date": "2020-10-18"
+  },
+  "lg": {
+   "title": "LG트윈스, 신인선수 전원 계약 완료",
+   "url": "https://www.lg.co.kr/media/release/22575",
+   "date": "2020-10-22"
+  },
+  "sk": {
+   "title": "[오피셜] 김건우 2억-조형우 1억3천… SK, 신인 계약 완료",
+   "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=385670",
+   "date": "2020-10-21"
+  },
+  "hanwha": {
+   "title": "한화이글스 \"포지션별 뎁스 강화에 중점 두고 신인 지명\"",
+   "url": "https://edaily.co.kr/News/Read?mediaCodeNo=258&newsId=01364486625902416",
+   "date": "2020-09-21"
+  },
+  "kiwoom": {
+   "title": "키움, 2021년도 신인선수 계약 완료…김휘집은 계약금 1억원",
+   "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=386097",
+   "date": "2020-10-23"
+  },
+  "nc": {
+   "title": "2021 프로야구 신인 선발…NC, 김주원 1차 지명 - 경남도민일보",
+   "url": "https://www.idomin.com/news/articleView.html?idxno=740257",
+   "date": "2020-09-22"
+  },
+  "nc2": {
+   "title": "'1차지명 철회' NC…신중 또 신중하게 뽑은 '귀한 10명'",
+   "url": "https://www.spotvnews.co.kr/news/articleView.html?idxno=380892",
+   "date": "2020-09-21"
+  }
+ },
+ "picks": [
+  {"kind": "1차", "team": "KIA", "name": "이의리", "position": "투수", "school": "광주제일고", "source": "first", "check": "xports"},
+  {"kind": "1차", "team": "삼성", "name": "이승현", "position": "투수", "school": "대구상원고", "source": "first", "check": "xports"},
+  {"kind": "1차", "team": "LG", "name": "강효종", "position": "투수", "school": "충암고", "source": "first", "check": "xports"},
+  {"kind": "1차", "team": "두산", "name": "안재석", "position": "내야수", "school": "서울고", "source": "first", "check": "xports"},
+  {"kind": "1차", "team": "KT", "name": "신범준", "position": "투수", "school": "장안고", "source": "first", "check": "xports"},
+  {"kind": "1차", "team": "SSG", "name": "김건우", "position": "투수", "school": "제물포고", "source": "first", "check": "xports"},
+  {"kind": "1차", "team": "롯데", "name": "손성빈", "position": "포수", "school": "장안고", "source": "first_lh", "check": "first_lh2", "held_on": "2020-08-31", "note": "연고 지역 밖의 선수를 지명했습니다."},
+  {"kind": "1차", "team": "한화", "name": "정민규", "position": "내야수", "school": "부산고", "source": "first_lh", "check": "first_lh2", "held_on": "2020-08-31", "note": "연고 지역 밖의 선수를 지명했습니다."},
+  {"kind": "1차", "team": "NC", "name": "김유성", "position": "투수", "school": "김해고", "source": "first", "check": "first2", "signed": false, "note": "입단하지 않았습니다."},
+  {"kind": "1차", "team": "키움", "name": "장재영", "position": "투수", "school": "덕수고", "source": "first", "check": "xports"},
+  {"kind": "2차", "round": 1, "overall": 1, "team": "롯데", "name": "김진욱", "position": "투수", "school": "강릉고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 1, "overall": 2, "team": "한화", "name": "김기중", "position": "투수", "school": "유신고", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 1, "overall": 3, "team": "삼성", "name": "이재희", "position": "투수", "school": "대전고", "source": "xports", "check": "samsung"},
+  {"kind": "2차", "round": 1, "overall": 4, "team": "KIA", "name": "박건우", "position": "투수", "school": "고려대", "source": "xports", "check": "kia"},
+  {"kind": "2차", "round": 1, "overall": 5, "team": "KT", "name": "권동진", "position": "내야수", "school": "원광대", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 1, "overall": 6, "team": "NC", "name": "김주원", "position": "내야수", "school": "유신고", "source": "nc", "check": "nc2"},
+  {"kind": "2차", "round": 1, "overall": 7, "team": "LG", "name": "이영빈", "position": "내야수", "school": "세광고", "source": "xports", "check": "lg"},
+  {"kind": "2차", "round": 1, "overall": 8, "team": "SSG", "name": "조형우", "position": "포수", "school": "광주제일고", "source": "xports", "check": "sk"},
+  {"kind": "2차", "round": 1, "overall": 9, "team": "키움", "name": "김휘집", "position": "내야수", "school": "신일고", "source": "xports", "check": "kiwoom"},
+  {"kind": "2차", "round": 1, "overall": 10, "team": "두산", "name": "김동주", "position": "투수", "school": "선린인터넷고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 2, "overall": 11, "team": "롯데", "name": "나승엽", "position": "내야수", "school": "덕수고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 2, "overall": 12, "team": "한화", "name": "송호정", "position": "내야수", "school": "서울고", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 2, "overall": 13, "team": "삼성", "name": "홍무원", "position": "투수", "school": "경기고", "source": "xports", "check": "samsung"},
+  {"kind": "2차", "round": 2, "overall": 14, "team": "KIA", "name": "장민기", "position": "투수", "school": "마산용마고", "source": "xports", "check": "kia"},
+  {"kind": "2차", "round": 2, "overall": 15, "team": "KT", "name": "한차현", "position": "투수", "school": "성균관대", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 2, "overall": 16, "team": "NC", "name": "이용준", "position": "투수", "school": "서울디자인고", "source": "nc", "check": "nc2"},
+  {"kind": "2차", "round": 2, "overall": 17, "team": "LG", "name": "김진수", "position": "투수", "school": "중앙대", "source": "xports", "check": "lg"},
+  {"kind": "2차", "round": 2, "overall": 18, "team": "SSG", "name": "고명준", "position": "내야수", "school": "세광고", "source": "xports", "check": "sk"},
+  {"kind": "2차", "round": 2, "overall": 19, "team": "키움", "name": "김준형", "position": "투수", "school": "성남고", "source": "xports", "check": "kiwoom"},
+  {"kind": "2차", "round": 2, "overall": 20, "team": "두산", "name": "최승용", "position": "투수", "school": "소래고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 3, "overall": 21, "team": "롯데", "name": "김창훈", "position": "투수", "school": "경남고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 3, "overall": 22, "team": "한화", "name": "조은", "position": "투수", "school": "대전고", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 3, "overall": 23, "team": "삼성", "name": "오현석", "position": "내야수", "school": "안산공업고", "source": "xports", "check": "samsung"},
+  {"kind": "2차", "round": 3, "overall": 24, "team": "KIA", "name": "이승재", "position": "투수", "school": "강릉영동대", "source": "xports", "check": "kia"},
+  {"kind": "2차", "round": 3, "overall": 25, "team": "KT", "name": "유준규", "position": "내야수", "school": "군산상업고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 3, "overall": 26, "team": "NC", "name": "오장한", "position": "외야수", "school": "장안고", "source": "nc", "check": "nc2"},
+  {"kind": "2차", "round": 3, "overall": 27, "team": "LG", "name": "조건희", "position": "투수", "school": "서울고", "source": "xports", "check": "lg"},
+  {"kind": "2차", "round": 3, "overall": 28, "team": "SSG", "name": "조병현", "position": "투수", "school": "세광고", "source": "xports", "check": "sk"},
+  {"kind": "2차", "round": 3, "overall": 29, "team": "키움", "name": "김성진", "position": "투수", "school": "계명대", "source": "xports", "check": "kiwoom"},
+  {"kind": "2차", "round": 3, "overall": 30, "team": "두산", "name": "강현구", "position": "외야수", "school": "인천고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 4, "overall": 31, "team": "롯데", "name": "송재영", "position": "투수", "school": "라온고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 4, "overall": 32, "team": "한화", "name": "장규현", "position": "포수", "school": "인천고", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 4, "overall": 33, "team": "삼성", "name": "주한울", "position": "외야수", "school": "배명고", "source": "xports", "check": "samsung"},
+  {"kind": "2차", "round": 4, "overall": 34, "team": "KIA", "name": "권혁경", "position": "포수", "school": "신일고", "source": "xports", "check": "kia", "player_id": 51640, "now_name": "권다결", "note": "권혁경으로 지명됐고 지금 이름은 권다결입니다."},
+  {"kind": "2차", "round": 4, "overall": 35, "team": "KT", "name": "지명성", "position": "투수", "school": "신일고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 4, "overall": 36, "team": "NC", "name": "한재승", "position": "투수", "school": "인천고", "source": "nc", "check": "nc2"},
+  {"kind": "2차", "round": 4, "overall": 37, "team": "LG", "name": "이믿음", "position": "투수", "school": "강릉영동대", "source": "xports", "check": "lg"},
+  {"kind": "2차", "round": 4, "overall": 38, "team": "SSG", "name": "장지훈", "position": "투수", "school": "동의대", "source": "xports", "check": "sk", "note": "머니투데이 종합 기사는 정지훈으로 적었습니다."},
+  {"kind": "2차", "round": 4, "overall": 39, "team": "키움", "name": "이주형", "position": "외야수", "school": "야탑고", "source": "xports", "check": "kiwoom"},
+  {"kind": "2차", "round": 4, "overall": 40, "team": "두산", "name": "김도윤", "position": "투수", "school": "청주고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 5, "overall": 41, "team": "롯데", "name": "우강훈", "position": "투수", "school": "야탑고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 5, "overall": 42, "team": "한화", "name": "배동현", "position": "투수", "school": "한일장신대", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 5, "overall": 43, "team": "삼성", "name": "김동진", "position": "내야수", "school": "파주 챌린저스", "source": "xports", "check": "samsung", "note": "독립구단 소속으로 지명됐습니다. 드래프트 날 명단은 전 강릉영동대로 적었습니다.", "player_id": 51403},
+  {"kind": "2차", "round": 5, "overall": 44, "team": "KIA", "name": "이영재", "position": "외야수", "school": "유신고", "source": "xports", "check": "kia"},
+  {"kind": "2차", "round": 5, "overall": 45, "team": "KT", "name": "김영현", "position": "투수", "school": "광주동성고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 5, "overall": 46, "team": "NC", "name": "오태양", "position": "내야수", "school": "청원고", "source": "nc", "check": "nc2", "note": "엑스포츠뉴스 종합 기사는 4라운드 한재승을 5라운드에도 적었습니다."},
+  {"kind": "2차", "round": 5, "overall": 47, "team": "LG", "name": "김형욱", "position": "내야수", "school": "부산고", "source": "xports", "check": "lg", "no_player_id": true},
+  {"kind": "2차", "round": 5, "overall": 48, "team": "SSG", "name": "박정빈", "position": "외야수", "school": "경기고", "source": "xports", "check": "sk"},
+  {"kind": "2차", "round": 5, "overall": 49, "team": "키움", "name": "김시앙", "position": "포수", "school": "광주동성고", "source": "xports", "check": "kiwoom"},
+  {"kind": "2차", "round": 5, "overall": 50, "team": "두산", "name": "임태윤", "position": "내야수", "school": "경동고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 6, "overall": 51, "team": "롯데", "name": "정우준", "position": "투수", "school": "강릉영동대", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 6, "overall": 52, "team": "한화", "name": "조현진", "position": "내야수", "school": "마산고", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 6, "overall": 53, "team": "삼성", "name": "홍승원", "position": "투수", "school": "성남고", "source": "xports", "check": "samsung"},
+  {"kind": "2차", "round": 6, "overall": 54, "team": "KIA", "name": "김원경", "position": "내야수", "school": "비봉고", "source": "xports", "check": "kia"},
+  {"kind": "2차", "round": 6, "overall": 55, "team": "KT", "name": "최성민", "position": "외야수", "school": "광주동성고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 6, "overall": 56, "team": "NC", "name": "김준상", "position": "내야수", "school": "성남고", "source": "nc", "check": "nc2"},
+  {"kind": "2차", "round": 6, "overall": 57, "team": "LG", "name": "김지용", "position": "투수", "school": "라온고", "source": "xports", "check": "lg", "no_player_id": true},
+  {"kind": "2차", "round": 6, "overall": 58, "team": "SSG", "name": "박형준", "position": "외야수", "school": "대구고", "source": "xports", "check": "sk"},
+  {"kind": "2차", "round": 6, "overall": 59, "team": "키움", "name": "김현우", "position": "외야수", "school": "개성고", "source": "xports", "check": "kiwoom", "no_player_id": true},
+  {"kind": "2차", "round": 6, "overall": 60, "team": "두산", "name": "이상연", "position": "투수", "school": "부산고", "source": "xports", "check": "mt", "no_player_id": true},
+  {"kind": "2차", "round": 7, "overall": 61, "team": "롯데", "name": "이병준", "position": "투수", "school": "개성고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 7, "overall": 62, "team": "한화", "name": "이준기", "position": "투수", "school": "경기상업고", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 7, "overall": 63, "team": "삼성", "name": "김세민", "position": "포수", "school": "청담고", "source": "xports", "check": "samsung"},
+  {"kind": "2차", "round": 7, "overall": 64, "team": "KIA", "name": "장시현", "position": "내야수", "school": "충암고", "source": "xports", "check": "kia"},
+  {"kind": "2차", "round": 7, "overall": 65, "team": "KT", "name": "윤세훈", "position": "투수", "school": "야탑고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 7, "overall": 66, "team": "NC", "name": "조성현", "position": "투수", "school": "인천고", "source": "nc", "check": "nc2"},
+  {"kind": "2차", "round": 7, "overall": 67, "team": "LG", "name": "김유민", "position": "내야수", "school": "덕수고", "source": "xports", "check": "lg"},
+  {"kind": "2차", "round": 7, "overall": 68, "team": "SSG", "name": "조정호", "position": "투수", "school": "동강대", "source": "xports", "check": "sk", "player_id": 51809, "now_name": "조요한", "note": "조정호로 지명됐고 지금 이름은 조요한입니다."},
+  {"kind": "2차", "round": 7, "overall": 69, "team": "키움", "name": "양경식", "position": "내야수", "school": "제물포고", "source": "xports", "check": "kiwoom"},
+  {"kind": "2차", "round": 7, "overall": 70, "team": "두산", "name": "강원진", "position": "투수", "school": "백송고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 8, "overall": 71, "team": "롯데", "name": "최우인", "position": "투수", "school": "서울고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 8, "overall": 72, "team": "한화", "name": "김규연", "position": "투수", "school": "공주고", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 8, "overall": 73, "team": "삼성", "name": "이창용", "position": "내야수", "school": "강릉영동대", "source": "xports", "check": "samsung"},
+  {"kind": "2차", "round": 8, "overall": 74, "team": "KIA", "name": "이준범", "position": "내야수", "school": "광주동성고", "source": "xports", "check": "kia"},
+  {"kind": "2차", "round": 8, "overall": 75, "team": "KT", "name": "김건형", "position": "외야수", "school": "미국 보이시주립대", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 8, "overall": 76, "team": "NC", "name": "김정호", "position": "포수", "school": "성균관대", "source": "nc", "check": "nc2"},
+  {"kind": "2차", "round": 8, "overall": 77, "team": "LG", "name": "김대현", "position": "투수", "school": "성지고", "source": "xports", "check": "lg"},
+  {"kind": "2차", "round": 8, "overall": 78, "team": "SSG", "name": "장우준", "position": "투수", "school": "개성고", "source": "xports", "check": "sk"},
+  {"kind": "2차", "round": 8, "overall": 79, "team": "키움", "name": "정연제", "position": "투수", "school": "한일장신대", "source": "xports", "check": "kiwoom"},
+  {"kind": "2차", "round": 8, "overall": 80, "team": "두산", "name": "박성재", "position": "포수", "school": "부산고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 9, "overall": 81, "team": "롯데", "name": "김정주", "position": "투수", "school": "제물포고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 9, "overall": 82, "team": "한화", "name": "안진", "position": "포수", "school": "경기상업고", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 9, "overall": 83, "team": "삼성", "name": "김현준", "position": "외야수", "school": "개성고", "source": "xports", "check": "samsung"},
+  {"kind": "2차", "round": 9, "overall": 84, "team": "KIA", "name": "김선우", "position": "포수", "school": "강릉고", "source": "xports", "check": "kia"},
+  {"kind": "2차", "round": 9, "overall": 85, "team": "KT", "name": "정주원", "position": "투수", "school": "영남대", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 9, "overall": 86, "team": "NC", "name": "김재중", "position": "외야수", "school": "서울고", "source": "nc", "check": "nc2"},
+  {"kind": "2차", "round": 9, "overall": 87, "team": "LG", "name": "송승기", "position": "투수", "school": "야탑고", "source": "xports", "check": "lg"},
+  {"kind": "2차", "round": 9, "overall": 88, "team": "SSG", "name": "박제범", "position": "포수", "school": "인상고", "source": "xports", "check": "sk"},
+  {"kind": "2차", "round": 9, "overall": 89, "team": "키움", "name": "이재홍", "position": "내야수", "school": "고려대", "source": "xports", "check": "kiwoom"},
+  {"kind": "2차", "round": 9, "overall": 90, "team": "두산", "name": "김주완", "position": "투수", "school": "동강대", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 10, "overall": 91, "team": "롯데", "name": "권동현", "position": "투수", "school": "부경고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 10, "overall": 92, "team": "한화", "name": "문승진", "position": "투수", "school": "서울고", "source": "xports", "check": "hanwha"},
+  {"kind": "2차", "round": 10, "overall": 93, "team": "삼성", "name": "이기용", "position": "투수", "school": "마산용마고", "source": "xports", "check": "samsung"},
+  {"kind": "2차", "round": 10, "overall": 94, "team": "KIA", "name": "박대명", "position": "투수", "school": "광주동성고", "source": "xports", "check": "kia"},
+  {"kind": "2차", "round": 10, "overall": 95, "team": "KT", "name": "김민서", "position": "내야수", "school": "율곡고", "source": "xports", "check": "mt"},
+  {"kind": "2차", "round": 10, "overall": 96, "team": "NC", "name": "김진우", "position": "투수", "school": "군산상업고", "source": "nc", "check": "nc2", "no_player_id": true},
+  {"kind": "2차", "round": 10, "overall": 97, "team": "LG", "name": "박민호", "position": "포수", "school": "경남대", "source": "xports", "check": "lg", "no_player_id": true},
+  {"kind": "2차", "round": 10, "overall": 98, "team": "SSG", "name": "권혁찬", "position": "내야수", "school": "홍익대", "source": "xports", "check": "sk", "note": "머니투데이 종합 기사는 포수로 적었습니다."},
+  {"kind": "2차", "round": 10, "overall": 99, "team": "키움", "name": "장민호", "position": "투수", "school": "배재고", "source": "xports", "check": "kiwoom", "signed": false, "note": "대학에 진학해 입단하지 않았습니다(https://www.xportsnews.com/article/1341637)."},
+  {"kind": "2차", "round": 10, "overall": 100, "team": "두산", "name": "양현진", "position": "외야수", "school": "영문고", "source": "xports", "check": "mt"}
+ ]
+}
