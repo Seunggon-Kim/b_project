@@ -727,7 +727,9 @@
     }
     $('ts-note').hidden = !(needWar(st) && keysNow().includes('war'));
     $('fc-help').hidden = st.group !== 'fc';
-    $('ts-lead').hidden = !(st.group === 'fc' && forecastOf(st.tab, st.fv).LINE);
+    const lead = isTunnel(st) && y >= TS.tunnel.FIRST_SEASON ? TS.tunnel.LEAD : '';
+    if (lead) $('ts-lead').textContent = lead;
+    $('ts-lead').hidden = !(lead || (st.group === 'fc' && forecastOf(st.tab, st.fv).LINE));
     if (st.group === 'fc') {
       renderForecastGroup(alerts);
       renderAlerts(alerts);

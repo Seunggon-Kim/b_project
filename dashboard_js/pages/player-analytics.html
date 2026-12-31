@@ -131,14 +131,20 @@
                 </div>
 
                 <!-- 존별 성적 카드입니다(Savant Zone Charts 모양, 2026-12-30). 2016년 이후 1군 기록이 있는 선수만 보입니다(setupZoneCard).
-                     처음에는 꺼 두고, 스위치를 켤 때 값을 부릅니다(evan 26-12-30). -->
+                     처음에는 꺼 두고, 스위치를 켤 때 값을 부릅니다(evan 26-12-30).
+                     궤적 값이 있는 투수는 스위치 대신 '궤적 | 존별 성적' 탭이 나오고, 궤적이 먼저 열립니다(evan 26-12-31). -->
                 <div class="pa-card pa-card--zc pa-zc-off hidden" id="pa-zc-card">
-                    <div class="pa-card-tabs"><span class="pa-card-tabs-left"><span class="pa-card-tab">존별 성적</span>
+                    <div class="pa-card-tabs"><span class="pa-card-tabs-left"><span class="pa-card-tab" id="pa-zc-title">존별 성적</span>
+                        <span class="pa-zc-tabs" id="pa-zc-tabs" role="tablist" aria-label="궤적과 존별 성적"><button type="button" class="pa-card-tab" role="tab" data-tab="tn" aria-controls="pa-tn-content">궤적</button><button type="button" class="pa-card-tab" role="tab" data-tab="zc" aria-controls="pa-zc-body">존별 성적</button></span>
                         <button type="button" class="fc-help" id="pa-zc-help" aria-label="존별 성적 설명" aria-describedby="pa-zc-help-text">?</button><span id="pa-zc-help-text" class="sr-only"></span></span>
                         <span class="pa-mv-ctrl hidden" id="pa-zc-ctrl">
                             <select id="pa-zc-cmp" class="pa-move-season" aria-label="존별 성적 비교 시즌"></select>
                             <select id="pa-zc-side" class="pa-move-season" aria-label="존별 성적 상대 손"></select>
                             <select id="pa-zc-season" class="pa-move-season" aria-label="존별 성적 시즌"></select>
+                        </span>
+                        <span class="pa-mv-ctrl" id="pa-tn-ctrl">
+                            <select id="pa-tn-side" class="pa-move-season" aria-label="궤적 상대 손"></select>
+                            <select id="pa-tn-season" class="pa-move-season" aria-label="궤적 시즌"></select>
                         </span>
                         <button type="button" class="pa-zc-switch" id="pa-zc-switch" role="switch" aria-checked="false" aria-controls="pa-zc-body" aria-label="존별 성적 보기">보기<span class="pa-zc-track"></span></button></div>
                     <div class="pa-mv-view hidden" id="pa-zc-view" role="group" aria-label="존별 성적 시점">
@@ -146,6 +152,7 @@
                         <button type="button" class="pa-zc-view-btn" data-view="pitcher" aria-pressed="false">투수 시점</button>
                     </div>
                     <div class="pa-card-body" id="pa-zc-body"></div>
+                    <div class="pa-card-body" id="pa-tn-content"></div>
                 </div>
 
                 <!-- 3년 예측 카드입니다(2026-12-25). 예측 대상 선수만 켭니다(setupForecastCard). 단추는 타자의 두 예측이 다 있을 때만 나옵니다. -->
@@ -184,21 +191,6 @@
                 <div id="pa-badv-section" class="detailed-stats-container fade-in hidden">
                     <h3 class="card-title mb-3">Advanced</h3>
                     <div id="pa-badv-content"></div>
-                </div>
-
-                <!-- 궤적 (Pitching, 2026-12-30): 결정 시점까지 구종을 구분할 수 있는지 -->
-                <div id="pa-tn-section" class="detailed-stats-container fade-in hidden">
-                    <div class="section-header-flex">
-                        <h3 class="card-title mb-0">궤적</h3>
-                        <div class="flex-group gap-3 pa-ars-controls">
-                            <select id="pa-tn-season" class="pa-move-season" aria-label="궤적 시즌"></select>
-                            <div class="view-mode-selector" id="pa-tn-hand" role="group" aria-label="타자 손">
-                                <button type="button" class="mode-btn active" data-side="R">우타 상대</button>
-                                <button type="button" class="mode-btn" data-side="L">좌타 상대</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="pa-tn-content"></div>
                 </div>
 
                 <!-- Pitch Arsenal Grid (Pitching) -->
@@ -315,6 +307,7 @@
     <script src="../js/stats/data.js"></script>
     <script src="../js/stats/arsenal.js"></script>
     <script src="../js/stats/tunnel.js"></script>
+    <script src="../js/player-analytics/scene.js"></script>
     <script src="../js/player-analytics/tunnel.js"></script>
     <script src="../js/player-analytics/quicklook.js"></script>
     <script src="../js/player-analytics/percentile.js"></script>
@@ -1094,7 +1087,7 @@
 
         // ---- 존별 성적(2026-12-30) ----
         // 처음에는 꺼 둡니다. 켤 때 모든 시즌을 한 번에 받아 두고, 시즌·상대 손을 바꾸면 받은 값으로 다시 그립니다.
-        let zcToken = 0, zcView = 'catcher';   // 고른 시점은 무브먼트 카드처럼 다른 선수로 옮겨도 유지합니다.
+        let zcToken = 0, zcOpen = null, zcView = 'catcher';   // 고른 시점은 무브먼트 카드처럼 다른 선수로 옮겨도 유지합니다.
         function hideZoneCard() {
             zcToken++;
             document.getElementById('pa-zc-card').classList.add('hidden');
@@ -1117,12 +1110,15 @@
             if (!Z.mayHave(player, isPitcher)) return;
             setZoneHelp(isPitcher);
             let asked = false;
-            document.getElementById('pa-zc-switch').onclick = async e => {
-                const on = e.currentTarget.getAttribute('aria-checked') !== 'true';
-                switchZoneCard(on);
-                if (!on || asked) return;
+            zcOpen = async () => {
+                if (asked) return;
                 asked = true;
                 asked = await loadZoneCard(playerId, isPitcher);
+            };
+            document.getElementById('pa-zc-switch').onclick = e => {
+                const on = e.currentTarget.getAttribute('aria-checked') !== 'true';
+                switchZoneCard(on);
+                if (on) zcOpen();
             };
             document.getElementById('pa-zc-card').classList.remove('hidden');
         }
@@ -1137,7 +1133,7 @@
             if (token !== zcToken) return true;
             if (!rows.length) {
                 const failed = !(res && res.cols && res.cols.length);
-                body.innerHTML = `<p class="pa-zc-empty">${failed ? '존별 성적을 불러오지 못했습니다. 껐다가 다시 켜 주세요.' : '공 위치 기록이 없습니다.'}</p>`;
+                body.innerHTML = `<p class="pa-zc-empty">${failed ? '존별 성적을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' : '공 위치 기록이 없습니다.'}</p>`;
                 return !failed;
             }
             const season = document.getElementById('pa-zc-season'), side = document.getElementById('pa-zc-side'), cmp = document.getElementById('pa-zc-cmp');
@@ -1180,24 +1176,45 @@
         }
 
         // ---- 궤적(2026-12-30) ----
-        // 기록이 있는 투수만 보입니다. 늦게 온 응답은 순번(tnToken)으로 버리고, 숨길 때 재생을 멈춥니다.
-        let tnToken = 0, tnStop = null;
+        // 값이 있는 투수만 '존별 성적' 카드에 탭으로 붙습니다. 늦게 온 응답은 순번(tnToken)으로 버리고, 감출 때 재생을 멈춥니다.
+        let tnToken = 0, tnPause = null;
         function hideTunnelCard() {
             tnToken++;
-            if (tnStop) tnStop();
-            tnStop = null;
-            document.getElementById('pa-tn-section').classList.add('hidden');
+            if (tnPause) tnPause();
+            tnPause = null;
+            document.getElementById('pa-zc-card').classList.remove('pa-has-tn', 'pa-show-tn');
             document.getElementById('pa-tn-content').innerHTML = '';
         }
+        /** 탭을 바꿉니다. 존별 성적은 처음 열 때 값을 부릅니다. */
+        function showZoneTab(tab) {
+            const tn = tab === 'tn';
+            document.getElementById('pa-zc-card').classList.toggle('pa-show-tn', tn);
+            document.querySelectorAll('#pa-zc-tabs button').forEach(b => {
+                b.classList.toggle('active', b.dataset.tab === tab);
+                b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+            });
+            switchZoneCard(true);
+            if (tn) return;
+            if (tnPause) tnPause();
+            if (zcOpen) zcOpen();
+        }
+        document.getElementById('pa-zc-tabs').addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (b) showZoneTab(b.dataset.tab);
+        });
         async function setupTunnelCard(playerId) {
-            const T = window.PlayerAnalytics.tunnel;
+            const T = window.PlayerAnalytics.tunnel, card = document.getElementById('pa-zc-card');
             hideTunnelCard();
             const token = tnToken;
             const data = T.parse(await API.getPlayerTunnel(playerId));
             if (token !== tnToken || !T.seasons(data).length) return;
             const id = x => document.getElementById(x);
-            tnStop = T.mount({ season: id('pa-tn-season'), side: id('pa-tn-hand'), body: id('pa-tn-content') }, data);
-            id('pa-tn-section').classList.remove('hidden');
+            tnPause = T.mount({ season: id('pa-tn-season'), side: id('pa-tn-side'), body: id('pa-tn-content') }, data);
+            // 값이 오기 전에 존별 성적을 켰으면 보던 화면을 그대로 둡니다.
+            const seeing = !card.classList.contains('pa-zc-off');
+            card.classList.add('pa-has-tn');
+            card.classList.remove('hidden');
+            showZoneTab(seeing ? 'zc' : 'tn');
         }
 
         // ---- 퓨처스(2군) 보기(2026-12-24) ----

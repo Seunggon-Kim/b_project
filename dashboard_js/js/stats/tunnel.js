@@ -8,6 +8,8 @@
 
   const LEAGUE_MIN = 15;     // 리그 평균을 내는 최소 줄 수(src/routes/pitchTunnel.js 와 같음)
   const FIRST_SEASON = 2017;
+  // 표 위 한 줄입니다. 순위가 투수의 성적으로 읽히지 않게 합니다(2026-12-31).
+  const LEAD = '리그 대비가 높을수록 두 구종을 리그 평균보다 구분하기 어렵다는 뜻입니다. 성적이 좋다는 뜻은 아닙니다.';
 
   const nameOf = c => TS.arsenal.NAMES[c] || c;
   const pairLabel = key => key.split('-').map(nameOf).join(' vs ');
@@ -57,7 +59,7 @@
       });
   }
 
-  const api = { LEAGUE_MIN, FIRST_SEASON, pairLabel, shade, parse, league, options, rows };
+  const api = { LEAGUE_MIN, FIRST_SEASON, LEAD, pairLabel, shade, parse, league, options, rows };
   TS.tunnel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

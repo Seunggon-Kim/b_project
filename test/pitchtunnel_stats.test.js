@@ -1,6 +1,7 @@
 // 선수 통계 투구 > 구종 > '구종 구분' 보기(2026-12-30).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import '../dashboard_js/js/stats/columns.js';
 import '../dashboard_js/js/stats/data.js';
@@ -43,6 +44,13 @@ test('구종 구분 주소와 칸: 잘못된 값은 기본값, 기본값은 주�
   assert.match(TS.tunnel.shade(48), /#fff/);
   assert.equal(P.defaultSort('pit', 'pitch', C.pitchKeys('tunnel'), [r]).key, 'tdiff');
   assert.equal(P.defaultSort('pit', 'pitch', C.pitchKeys('stats'), [{ rv: 1 }]).key, 'rv');
+});
+
+test('구종 구분 표 위 한 줄: 순위가 성적이 아니라고 알리고, 다른 보기에서는 숨깁니다', () => {
+  assert.match(TS.tunnel.LEAD, /리그 평균보다 구분하기 어렵다는 뜻입니다\. 성적이 좋다는 뜻은 아닙니다/);
+  const page = readFileSync(new URL('../dashboard_js/js/player-stats/page.js', import.meta.url), 'utf8');
+  assert.match(page, /isTunnel\(st\) && y >= TS\.tunnel\.FIRST_SEASON \? TS\.tunnel\.LEAD : ''/);
+  assert.match(page, /\$\('ts-lead'\)\.hidden = !\(lead \|\|/);
 });
 
 test('loadTunnel: 빈 시즌은 오류가 아니고, 실패하면 이름을 붙여 알립니다', async () => {

@@ -272,7 +272,7 @@
   const NEED = '\n결정 시점: 포심이 홈에 닿기 0.167초 전입니다.';
   const TUNNEL = {
     tn: { label: '투구 수', kind: 'int', range: false, desc: '고른 타자 손을 상대로 던진 두 구종의 투구 수입니다. 정렬은 적은 쪽을 기준으로 합니다.', html: r => `${r.na}구 vs ${r.nb}구` },
-    terr: { label: '오답률', kind: 'f1', range: false, desc: '결정 시점까지의 궤적만 보고 두 구종을 구분할 때 틀리는 비율(%)입니다. 50%에 가까울수록 구분하기 어렵고, 0%에 가까울수록 쉽습니다. 공이 적으면 50%를 조금 넘기도 합니다. 투구 스타일을 보는 값이라 높다고 성적이 좋은 것은 아닙니다.' + NEED, html: r => `<span class="ts-err" style="${TS.tunnel.shade(r.terr)}">${fmt(r.terr, 'f1')}%</span>` },
+    terr: { label: '오답률', kind: 'f1', range: false, desc: '결정 시점까지의 궤적만 보고 두 구종을 구분할 때 틀리는 비율(%)입니다. 50%에 가까울수록 구분하기 어렵고, 0%에 가까울수록 쉽습니다. 공이 적으면 50%를 조금 넘기도 합니다. 투구 스타일을 보는 값이라 높다고 해서 성적이 좋은 것은 아닙니다.' + NEED, html: r => `<span class="ts-err" style="${TS.tunnel.shade(r.terr)}">${fmt(r.terr, 'f1')}%</span>` },
     tlg: { label: '리그 평균', kind: 'f1', range: false, desc: '같은 비교 구종의 그 시즌 리그 평균 오답률입니다. 두 구종을 60구 이상 던진 기록이 15개 이상일 때만 냅니다. 한 투수도 우타·좌타 상대를 따로 셉니다.', html: r => (r.tlg === null ? '-' : fmt(r.tlg, 'f1') + '%') },
     tdiff: { label: '리그 대비', kind: 'f1', range: false, desc: '오답률에서 같은 비교의 리그 평균을 뺀 값(%p)입니다.', formula: '오답률 - 리그 평균', html: r => (r.tdiff === null ? '-' : fmt(r.tdiff, 'signed1') + '%p') },
     tdec: { label: '결정 시점 간격', kind: 'f1', range: false, desc: '결정 시점에 두 구종의 평균 위치가 떨어진 거리(cm)입니다.' + NEED, html: r => fmt(r.tdec, 'f1') + 'cm' },
