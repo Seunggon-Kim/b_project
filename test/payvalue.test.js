@@ -65,7 +65,7 @@ test('WAR 합이 0 이하이면 1승 값과 금액 차이를 비웁니다', () =
 const next = (contracts, forecast, moves = []) => outlook({ season: 2026, price: 10000, players: PLAYERS, contracts, forecast, moves });
 const three = (id, extra) => [2027, 2028, 2029].map((s) => F(id, s, 4, extra));
 
-test('계약의 앞날: 예측 기간과 겹치는 해만 가능성을 곱해 더합니다', () => {
+test('남은 계약 평가: 예측 기간과 겹치는 해만 가능성을 곱해 더합니다', () => {
   const r = next([C(1, 2025, 2028, 160000, 240000), C(2, 2023, 2026, 0, 90000)], three(1));
   assert.deepEqual(r.seasons, [2027, 2028, 2029]);
   assert.equal(r.contracts.length, 1);

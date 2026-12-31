@@ -1,7 +1,7 @@
 /*
  * 팀 통계 '뎁스차트' 탭입니다(2026-12-26). 자료 받기와 HTML 문자열 만들기만 합니다.
  * 설계: docs/superpowers/specs/2026-12-26-depth-chart-design.md 5장
- * 상태·이벤트는 page.js 가 맡습니다. table.js, parks.js, depth-field.js 가 먼저 로드되어야 합니다.
+ * 상태·이벤트는 page.js 가 맡습니다. table.js, logo.js, parks.js, depth-field.js 가 먼저 로드되어야 합니다.
  *
  * 자료는 GET /stats/depth_chart 한 번입니다. 두 해와 모든 구단이 함께 옵니다.
  *   actual: 지난 시즌의 실제 기용,  next: 다음 시즌 예상(예측을 못 읽으면 null)
@@ -18,7 +18,7 @@
 
   const HELP = [
     '타자의 예측 타석과 WAR은 지난 시즌에 맡은 포지션의 비율대로 나눕니다. 지명타자로 나온 몫을 먼저 떼고, 나머지를 수비한 타석의 비율로 나눕니다.',
-    '예측 WAR은 100타석(투수는 30이닝) 이상 뛰었을 때의 값입니다. 연봉 효율 탭의 \'계약의 앞날\'은 여기에 1군에서 뛸 가능성을 곱하므로 숫자가 더 작습니다.',
+    '예측 WAR은 100타석(투수는 30이닝) 이상 뛰었을 때의 값입니다. 연봉 효율 탭의 \'남은 계약 평가\'는 여기에 1군에서 뛸 가능성을 곱하므로 숫자가 더 작습니다.',
     'WAR에는 수비가 들어 있지 않습니다. 수비를 잘하는 선수는 실제보다 낮게 나옵니다.',
     '재계약한 외국인 선수는 두 값을 반씩 섞습니다. 하나는 외국인 기록도 넣어 계산한 예측이고, 다른 하나는 과거에 이듬해에도 KBO에서 뛴 외국인 선수가 그 이듬해에 낸 WAR의 평균입니다. 아시아쿼터 선수는 국내 선수와 같은 방법으로 예측합니다.',
     '한 포지션에서 시즌 전체의 3% 이상을 맡은 선수만 올립니다. 예상에 나오는 국내 투수는 지난 시즌에 30이닝 이상 던진 선수입니다. 지난 시즌 1군 기록으로 만들기 때문에 신인과 2군에서만 뛴 선수, 부상 등으로 1군에서 뛰지 않은 선수는 없습니다.',
@@ -97,7 +97,7 @@
   function sumTable(d, team, cols, cls) {
     const sep = p => (p === 'SP' && cols.length > 2 ? ' class="dc-sep"' : '');
     const head = p => (p === '10' ? '<span class="dc-wide">지명타자</span><span class="dc-narrow">지명<br>타자</span>' : SHORT[p]);
-    const row = t => `<tr${t === team ? ' class="dc-on"' : ''}><th scope="row">${esc(t)}</th>`
+    const row = t => `<tr${t === team ? ' class="dc-on"' : ''}><th scope="row">${cls === 'dc-wide' ? TS.logo(t) : ''}${esc(t)}</th>`
       + cols.map(p => { const s = d.next[t][p]; return `<td${sep(p)}>${war(s.war)}${s.plus ? '<i>+</i>' : ''}</td>`; }).join('') + '</tr>';
     return `<table class="dc-table dc-sums ${cls}"><thead><tr><th scope="col">구단</th>${cols.map(p => `<th scope="col"${sep(p)}>${head(p)}</th>`).join('')}</tr></thead>`
       + `<tbody>${teams(d).map(row).join('')}</tbody></table>`;

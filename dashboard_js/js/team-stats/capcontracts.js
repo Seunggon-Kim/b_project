@@ -9,7 +9,7 @@
   'use strict';
   const TS = root.TeamStats = root.TeamStats || {};
   const C = TS.cap, esc = s => TS.table.esc(s), eok = C.eok, eok1 = C.eok1;
-  const OLD = '#3b82f6', NEW = '#d97706', CAP = '#dc2626';
+  const OLD = '#3b82f6', NEW = '#d97706', CAP = 'var(--over)';
 
   Object.assign(C.TIPS, {
     k_count: { label: '계약 수', desc: '이 시즌에 걸린 FA·다년 계약의 수입니다. 한 해 계약만 맺는 선수는 들어 있지 않습니다.' },
@@ -37,7 +37,7 @@
   const label = d => `${d.season} 구단별 계약의 한 해 평균 합계`;
 
   function chartSvg(d, open) {
-    const W = 1100, LEFT = 64, RIGHT = 120, TOP = 36, RH = 32, XMAX = axisMax(d);
+    const W = 1286, LEFT = 64, RIGHT = 120, TOP = 36, RH = 32, XMAX = axisMax(d);
     const pw = W - LEFT - RIGHT, H = TOP + RH * d.teams.length + 36, X = v => LEFT + v / XMAX * pw;
     const s = [`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${label(d)}" class="sc-chart cc-wide">`];
     for (let g = 0; g <= XMAX; g += 200000) {
@@ -49,34 +49,24 @@
       s.push(`${rowOpen(t, open)}<rect x="0" y="${y}" width="${W}" height="${RH}" fill="transparent"/>${rowTitle(t)}`);
       s.push(`<text x="${LEFT - 10}" y="${y + 20}" font-size="13" font-weight="600" text-anchor="end" fill="var(--text-primary)">${esc(t.team)}</text>`);
       s.push(bars(t, X, y + 6, 20));
-      s.push(`<text x="${LEFT + pw + 14}" y="${y + 20}" font-size="12.5" fill="var(--text-secondary)">${eok1(t.total)}</text></g>`);
+      s.push(`<text x="${LEFT + pw + 14}" y="${y + 20}" font-size="13" fill="var(--text-secondary)">${eok1(t.total)}</text></g>`);
     });
     s.push(`<line x1="${X(d.cap).toFixed(1)}" y1="${TOP - 10}" x2="${X(d.cap).toFixed(1)}" y2="${H - 30}" stroke="${CAP}" stroke-width="1.6"/>`);
-    s.push(`<text x="${(X(d.cap) - 4).toFixed(1)}" y="${TOP - 16}" font-size="11.5" text-anchor="end" fill="${CAP}" font-weight="600">${d.season} 상한 ${eok1(d.cap)}</text></svg>`);
+    s.push(`<text x="${(X(d.cap) - 4).toFixed(1)}" y="${TOP - 16}" font-size="12" text-anchor="end" fill="${CAP}" font-weight="600">${d.season} 상한 ${eok1(d.cap)}</text></svg>`);
     return s.join('');
   }
 
-  /** 좁은 화면의 그림입니다. 구단 이름과 금액을 막대 위에 적고, 상한선은 글을 가리지 않게 막대 자리에만 긋습니다. */
-  function narrowSvg(d, open) {
-    const W = 300, PAD = 12, TOP = 24, RH = 44, XMAX = axisMax(d), H = TOP + RH * d.teams.length + 22;
-    const X = v => PAD + v / XMAX * (W - PAD * 2), cx = X(d.cap).toFixed(1);
-    const s = [`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${label(d)}" class="sc-chart cc-narrow">`];
-    s.push(`<text x="${W - PAD}" y="14" font-size="11" text-anchor="end" fill="${CAP}" font-weight="600">${d.season} 상한 ${eok1(d.cap)}</text>`);
-    d.teams.forEach(function (t, i) {
-      const y = TOP + i * RH;
-      s.push(`${rowOpen(t, open)}<rect x="0" y="${y}" width="${W}" height="${RH}" fill="transparent"/>${rowTitle(t)}`);
-      s.push(`<text x="${PAD}" y="${y + 16}" font-size="13" font-weight="600" fill="var(--text-primary)">${esc(t.team)}<tspan font-size="12" font-weight="400" fill="var(--text-secondary)" dx="8">${eok1(t.total)}</tspan></text>`);
-      s.push(`<line x1="${PAD}" y1="${y + 30}" x2="${W - PAD}" y2="${y + 30}" stroke="var(--plot-grid)"/>${bars(t, X, y + 24, 12)}`);
-      s.push(`<line x1="${cx}" y1="${y + 21}" x2="${cx}" y2="${y + 39}" stroke="${CAP}" stroke-width="1.5"/></g>`);
+  /** 좁은 화면의 그림입니다. 막대 모양은 cap.js 의 phoneBars 를 같이 씁니다. */
+  function narrowBars(d, open) {
+    return C.phoneBars({
+      label: label(d), open, max: Math.max(d.cap, ...d.teams.map(t => t.total)) * 1.02, lines: [{ v: d.cap, col: CAP }],
+      rows: d.teams.map(t => ({ team: t.team, text: eok1(t.total), bars: [{ a: 0, b: t.carried, col: OLD }, { a: t.carried, b: t.total, col: NEW }] })),
     });
-    for (let g = 0; g <= XMAX; g += 400000) s.push(`<text x="${X(g).toFixed(1)}" y="${H - 4}" font-size="11" text-anchor="${g ? (g === XMAX ? 'end' : 'middle') : 'start'}" fill="var(--plot-label)">${g / 10000}억</text>`);
-    s.push('</svg>');
-    return s.join('');
   }
 
   function legendHtml(d) {
     return `<div class="sc-legend"><span><i style="background:${OLD}"></i>이어지는 계약</span><span><i style="background:${NEW}"></i>${d.season}년에 시작하는 계약</span>`
-      + `<span><i class="ln" style="border-color:${CAP}"></i>${d.season} 상한액</span></div>`;
+      + `<span><i class="ln" style="border-color:${CAP}"></i>${d.season} 상한액<span class="cc-narrow"> ${eok1(d.cap)}</span></span></div>`;
   }
 
   function teamTable(d) {
@@ -84,7 +74,7 @@
     let h = '<div class="table-container ts-wrap"><table class="table ts-table sc-table"><thead><tr><th class="ts-rank">#</th><th class="ts-team">팀</th>'
       + cols.map(([k, t]) => `<th>${term(k, t)}</th>`).join('') + '</tr></thead><tbody>';
     d.teams.forEach(function (t, i) {
-      h += `<tr><td class="ts-rank">${i + 1}</td><td class="ts-team"><a href="#" data-team="${esc(t.team)}">${esc(t.team)}</a></td><td>${t.count}건</td>`
+      h += `<tr><td class="ts-rank">${i + 1}</td><td class="ts-team"><a href="#" data-team="${esc(t.team)}">${TS.logo(t.team)}${esc(t.team)}</a></td><td>${t.count}건</td>`
         + `<td>${sumText(t.carried)}</td><td>${sumText(t.started)}</td><td><strong>${sumText(t.total)}</strong></td><td>${sumText(t.option_total)}</td></tr>`;
     });
     return h + '</tbody></table></div>';
@@ -101,7 +91,7 @@
         + (c.salary_years ? tag(`연봉 ${c.salary_years}년으로 나눔`) : '') + (c.with_option ? tag('옵션 포함') : '');
       const salary = c.salary === null && c.guaranteed !== null ? `<span class="text-muted">보장액 ${eok(c.guaranteed)}</span>` : money(c.salary);
       const src = c.source ? `<a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.date || '기사')}</a>` : '-';
-      h += `<tr><td class="sc-left sc-name">${esc(c.name)}${tags}</td><td><strong>${money(c.average)}</strong></td><td class="sc-left">${esc(c.type)}</td>`
+      h += `<tr><td class="sc-left sc-name">${esc(c.name)}${tags}</td><td><strong>${money(c.average)}</strong></td><td class="sc-left">${C.typeText(c.type)}</td>`
         + `<td class="sc-left">${c.first}~${c.last} (${c.years}년)</td><td>${money(c.total)}</td><td>${money(c.bonus)}</td><td>${salary}</td><td>${c.option_max === 0 ? '없음' : money(c.option_max)}</td><td class="sc-left">${src}</td></tr>`;
     });
     return h + '</tbody></table></div>';
@@ -134,7 +124,7 @@
   }
 
   function html(d, open) {
-    return C.card(label(d), legendHtml(d) + chartSvg(d, open) + narrowSvg(d, open),
+    return C.card(label(d), legendHtml(d) + chartSvg(d, open) + narrowBars(d, open),
       '여러 해 계약이 없는 선수는 빠져 있고, KBO는 그해 실제 연봉으로 세므로 KBO가 발표할 금액과 다릅니다. 막대나 아래 표의 구단 이름을 누르면 계약이 나옵니다.')
       + (open ? openCard(d, open) : '')
       + C.card('구단별 합계', teamTable(d), '점선 밑줄 칸에 마우스를 올리면 뜻이 나옵니다.')
@@ -157,7 +147,7 @@
     }
   }
 
-  const api = { load, html, chartSvg, narrowSvg, openCard, CAVEAT };
+  const api = { load, html, chartSvg, narrowBars, openCard, CAVEAT };
   TS.capContracts = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

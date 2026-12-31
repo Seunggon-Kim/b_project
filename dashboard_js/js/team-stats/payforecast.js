@@ -53,10 +53,13 @@
       + `${k.count ? ` 연봉이 발표된 선수는 ${k.count}명이고 그중 ${k.inside}명이 예상 범위에 들었습니다.` : ''}</p>`;
     // 휴대폰에서는 예상을 이름 바로 다음에 둡니다. 두 칸 가운데 하나만 보입니다(stats.css).
     const expectHead = cls => head(st, 'diff', `${d.season} 예상`, 'xmid', cls);
-    const heads = `${expectHead('pv-phone')}${head(st, 'pay', `${d.base_season} 연봉`, 'xpay')}${head(st, 'war', `${d.base_season} WAR`, 'war')}`
-      + `${expectHead('pv-wide-col')}<th><span class="ts-term" data-tip="xactual">발표된 연봉</span></th>`;
-    return card(`${d.season}년 연봉 예상`, lead + table(pick(d.players, st), st, heads, p =>
-      `${expectCell(p, 'pv-phone')}<td>${money(p.pay)}</td><td>${p.war.toFixed(1)}</td>${expectCell(p, 'pv-wide-col')}${actualCell(p)}`),
+    return card(`${d.season}년 연봉 예상`, lead + table(pick(d.players, st), st, [
+      { key: 'diff', head: expectHead('pv-phone'), cell: p => expectCell(p, 'pv-phone') },
+      { key: 'pay', head: head(st, 'pay', `${d.base_season} 연봉`, 'xpay'), cell: p => `<td>${money(p.pay)}</td>` },
+      { key: 'war', head: head(st, 'war', `${d.base_season} WAR`, 'war'), cell: p => `<td>${p.war.toFixed(1)}</td>` },
+      { key: 'diff', head: expectHead('pv-wide-col'), cell: p => expectCell(p, 'pv-wide-col') },
+      { head: '<th><span class="ts-term" data-tip="xactual">발표된 연봉</span></th>', cell: actualCell },
+    ]),
     'xhelp', '연봉을 예상하는 방법');
   }
 

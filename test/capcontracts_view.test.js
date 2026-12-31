@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ctx = vm.createContext({ console, URLSearchParams });
-for (const f of ['stats/table.js', 'team-stats/cap.js', 'team-stats/capcontracts.js', 'team-stats/page.js']) {
+for (const f of ['stats/table.js', 'team-stats/logo.js', 'team-stats/cap.js', 'team-stats/capcontracts.js', 'team-stats/page.js']) {
   vm.runInContext(readFileSync(`dashboard_js/js/${f}`, 'utf8'), ctx);
 }
 const F = ctx.TeamStats.capContracts, K = ctx.TeamStats.cap, page = ctx.TeamStats.page;
@@ -43,12 +43,12 @@ test('그림과 표: 합계를 적고, 남은 금액과 하한선은 두지 않�
 });
 
 test('막대: 이어지는 계약과 새 계약을 나누고 0은 그리지 않습니다', () => {
-  for (const f of [F.chartSvg, F.narrowSvg]) {
+  for (const [f, attr] of [[F.chartSvg, 'fill="'], [F.narrowBars, 'background:']]) {
     const s = f(DATA, 'LG');
-    assert.equal((s.match(/fill="#3b82f6"/g) || []).length, 2);
-    assert.equal((s.match(/fill="#d97706"/g) || []).length, 1);
+    assert.equal(s.split(`${attr}#3b82f6`).length - 1, 2);
+    assert.equal(s.split(`${attr}#d97706`).length - 1, 1);
     assert.equal((s.match(/sc-row-on/g) || []).length, 1);
-    assert.doesNotMatch(s, /width="-|undefined|NaN/);
+    assert.doesNotMatch(s, /width[=:]"?-|undefined|NaN/);
   }
   assert.match(F.chartSvg(DATA, ''), /<title>SSG 이어지는 계약 52억 5,000만, 새 계약 57억 5,000만<\/title>/);
 });

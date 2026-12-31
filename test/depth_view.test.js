@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ctx = vm.createContext({ console, URLSearchParams });
-for (const f of ['stats/table.js', 'team-stats/parks.js', 'team-stats/depth-field.js', 'team-stats/depth.js', 'team-stats/page.js']) {
+for (const f of ['stats/table.js', 'team-stats/logo.js', 'team-stats/parks.js', 'team-stats/depth-field.js', 'team-stats/depth.js', 'team-stats/page.js']) {
   vm.runInContext(readFileSync(`dashboard_js/js/${f}`, 'utf8'), ctx);
 }
 const { parks, depthField, depth, page } = ctx.TeamStats;
@@ -122,7 +122,7 @@ test('구단별 합계 표는 다음 시즌에만 있고, 고른 구단의 줄�
   const h = html(data((d) => { d.next.KT[9] = { ...d.next.KT[9], war: -0.31, plus: true }; }), 'KT');
   assert.match(h, /구단별 예측 WAR 합계/);
   // 넓은 화면의 표 하나와 좁은 화면의 타자·투수 표 둘입니다.
-  assert.equal((h.match(/<tr class="dc-on"><th scope="row">KT</g) || []).length, 3);
+  assert.equal((h.match(/<tr class="dc-on"><th scope="row">(<img [^>]*>)?KT</g) || []).length, 3);
   assert.equal((h.match(/−0\.3<i>\+<\/i>/g) || []).length, 2);
   assert.doesNotMatch(h, /순위/);
   assert.doesNotMatch(html(data(), 'KT', 'last'), /구단별 예측 WAR 합계|WAR 합계입니다/);
