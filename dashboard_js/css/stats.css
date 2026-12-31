@@ -329,6 +329,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-table.dm-grid th, .ts-table.dm-grid td { text-align: center; }
 .ts-table.dm-grid th.ts-team, .ts-table.dm-grid td.ts-team { left: 0; text-align: left; }
 .dm-net .ts-colgroups th { border-right: none; }
+.ts-table.dm-fa th.ts-team, .ts-table.dm-fa td.ts-team { left: 0; }
 .dm-deal { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--sp-3) var(--sp-4); align-items: center; border: 1px solid var(--border-color); border-radius: 10px; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3); }
 .dm-deal b { font-size: 0.95rem; }
 .dm-deal p { margin: var(--sp-1) 0 0; font-size: 0.85rem; color: var(--text-secondary); word-break: keep-all; }
