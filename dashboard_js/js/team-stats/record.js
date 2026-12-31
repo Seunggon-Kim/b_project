@@ -1,6 +1,6 @@
 /*
  * 팀 성적 탭의 상대 전적·월별 승률 표입니다. HTML 문자열만 만듭니다.
- * table.js·columns.js 가 먼저 로드되어야 합니다.
+ * table.js·columns.js·logo.js 가 먼저 로드되어야 합니다.
  */
 (function (root) {
   'use strict';
@@ -16,7 +16,7 @@
     order.forEach(function (t) {
       const s = splits[t];
       let W = 0, L = 0, D = 0;
-      h += `<tr${highlight && highlight === t ? ' class="ts-hl"' : ''}><td class="ts-team">${esc(t)}</td>`;
+      h += `<tr${highlight && highlight === t ? ' class="ts-hl"' : ''}><td class="ts-team">${TS.logo(t)}${esc(t)}</td>`;
       order.forEach(function (o) {
         if (o === t) { h += '<td class="ts-self">·</td>'; return; }
         const v = s && s.vs && s.vs[o];
@@ -39,7 +39,7 @@
     h += '</tr></thead><tbody>';
     order.forEach(function (t) {
       const mm = (splits[t] && splits[t].month) || {};
-      h += `<tr${highlight && highlight === t ? ' class="ts-hl"' : ''}><td class="ts-team">${esc(t)}</td>`;
+      h += `<tr${highlight && highlight === t ? ' class="ts-hl"' : ''}><td class="ts-team">${TS.logo(t)}${esc(t)}</td>`;
       months.forEach(function (m) {
         const v = mm[m];
         const pct = v && v.w + v.l > 0 ? v.w / (v.w + v.l) : null;

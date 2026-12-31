@@ -1,6 +1,6 @@
 /*
  * 팀 통계 '샐러리캡' 탭입니다(2026-12-21). 자료 받기와 HTML 문자열 만들기만 합니다.
- * 상태·이벤트는 page.js 가 맡습니다. table.js 가 먼저 로드되어야 합니다.
+ * 상태·이벤트는 page.js 가 맡습니다. table.js, logo.js 가 먼저 로드되어야 합니다.
  *
  * 자료는 GET /stats/salary_cap 한 번입니다. 금액은 모두 만원입니다.
  *   seasons: 연도별 상한·하한(KBO 보도자료를 손으로 넣은 표)
@@ -114,20 +114,57 @@
     return `<div class="card ts-card mt-3${extra ? ' ' + extra : ''}"><div class="card-header"><h3 class="card-title">${title}</h3>${head || ''}</div>`
       + `<div class="card-body">${body}${note ? `<p class="sc-note">${note}</p>` : ''}</div></div>`;
   }
-  const moneyCls = v => (v === null ? '' : v < 0 ? ' class="sc-neg"' : ' class="sc-pos"');
+  // 색은 상한을 넘었을 때(빨강)만 씁니다. 여유가 많은 것이 좋은 일은 아니기 때문입니다(evan 26-12-31).
+  const exceed = v => (v !== null && v < 0 ? 'sc-exceed' : '');
+  const moneyCls = v => (exceed(v) ? ' class="sc-exceed"' : '');
+  /** 계약 유형입니다. 자료의 '다년'은 FA 가 아닌 여러 해 계약입니다. */
+  const typeText = t => (t === '다년' ? '비FA 다년 계약' : esc(t));
+
+  /**
+   * 좁은 화면의 막대입니다. 구단 이름과 금액을 막대 위에 적습니다. '2027 계약'(capcontracts.js)도 같이 씁니다.
+   * o = { label, max, open, lines: [{ v, col, dash }], rows: [{ team, text, bars: [{ a, b, col, more }] }] }, more 는 점선 상자입니다.
+   */
+  function phoneBars(o) {
+    const pct = v => `${(v / o.max * 100).toFixed(2)}%`;
+    const bar = b => (b.b > b.a ? `<i${b.more ? ' class="sc-more"' : ''} style="left:${pct(b.a)};width:${pct(b.b - b.a)}${b.more ? '' : `;background:${b.col}`}"></i>` : '');
+    const line = l => `<i class="sc-line${l.dash ? ' sc-dash' : ''}" style="left:${pct(l.v)};border-color:${l.col}"></i>`;
+    return `<div class="cc-narrow" role="group" aria-label="${o.label}">` + o.rows.map(r => `<button type="button" class="sc-bar${o.open === r.team ? ' sc-row-on' : ''}" data-open="${esc(r.team)}" aria-expanded="${o.open === r.team}">`
+      + `<b>${TS.logo(r.team)}${esc(r.team)}</b><span>${r.text}</span><span class="sc-track">${r.bars.map(bar).join('')}${o.lines.map(line).join('')}</span></button>`).join('') + '</div>';
+  }
+
+  /** 상한·하한 선입니다. 첫 번째가 그 시즌 상한입니다. */
+  function limits(m) {
+    const lines = [];
+    if (m.cap) lines.push({ v: m.cap.cap, lab: `${m.season} 상한 ${eok1(m.cap.cap)}`, dash: '', col: 'var(--over)' });
+    if (m.next) lines.push({ v: m.next.cap, lab: `${m.season + 1} 상한 ${eok1(m.next.cap)}`, dash: '5 4', col: '#64748b' });
+    if (m.next && m.next.floor) lines.push({ v: m.next.floor, lab: `${m.season + 1} 하한 ${eok1(m.next.floor)}`, dash: '5 4', col: '#64748b' });
+    return lines;
+  }
+  const roomText = v => `${v >= 0 ? '여유' : '초과'} ${eok1(Math.abs(v))}`;
+
+  /** 좁은 화면의 그림입니다. 넓은 그림과 같은 값(발표 합계, 추정, 상한·하한)을 모두 그립니다. */
+  function narrowBars(m, open) {
+    const lines = limits(m);
+    return phoneBars({
+      label: `${m.season} 구단별 연봉 상위 40명 합계`, open, lines, max: Math.max(...m.teams.flatMap(t => [t.total, t.est || 0]), ...lines.map(l => l.v)) * 1.02,
+      rows: m.teams.map(t => ({
+        team: t.team,
+        text: `${eok1(t.total)}${t.room === null ? '' : ` · <span${moneyCls(t.room)}>${roomText(t.room)}</span>`}`,
+        bars: t.est === null ? [{ a: 0, b: t.total, col: '#3b82f6' }]
+          : [{ a: 0, b: t.total, col: '#bfdbfe' }, { a: 0, b: Math.min(t.est, t.total), col: '#3b82f6' }, { a: t.total, b: t.est, more: true }],
+      })),
+    });
+  }
 
   /** 구단별 막대 그림(SVG)입니다. 추정이 있으면 진한 막대로 겹칩니다. open = 명단을 펼친 구단(그 줄을 칠함). */
   function chartSvg(m, open) {
-    const W = 1100, LEFT = 64, RIGHT = 200, TOP = 36, RH = 32;
-    const lines = [];
-    if (m.cap) lines.push({ v: m.cap.cap, lab: `${m.season} 상한 ${eok1(m.cap.cap)}`, dash: '', col: '#dc2626' });
-    if (m.next) lines.push({ v: m.next.cap, lab: `${m.season + 1} 상한 ${eok1(m.next.cap)}`, dash: '5 4', col: '#94a3b8' });
-    if (m.next && m.next.floor) lines.push({ v: m.next.floor, lab: `${m.season + 1} 하한 ${eok1(m.next.floor)}`, dash: '5 4', col: '#94a3b8' });
+    const W = 1286, LEFT = 64, RIGHT = 200, TOP = 36, RH = 32;
+    const lines = limits(m);
     const top = Math.max(...m.teams.map(t => t.total), ...lines.map(l => l.v));
     const XMAX = Math.ceil(top / 200000) * 200000;
     const pw = W - LEFT - RIGHT, H = TOP + RH * m.teams.length + 36;
     const X = v => LEFT + v / XMAX * pw;
-    const s = [`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${m.season} 구단별 연봉 상위 40명 합계" class="sc-chart">`];
+    const s = [`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${m.season} 구단별 연봉 상위 40명 합계" class="sc-chart cc-wide">`];
     for (let g = 0; g <= XMAX; g += 200000) {
       s.push(`<line x1="${X(g).toFixed(1)}" y1="${TOP - 6}" x2="${X(g).toFixed(1)}" y2="${H - 30}" stroke="var(--plot-grid)"/>`);
       s.push(`<text x="${X(g).toFixed(1)}" y="${H - 12}" font-size="12" text-anchor="middle" fill="var(--plot-label)">${g / 10000}억</text>`);
@@ -145,14 +182,13 @@
           s.push(`<rect class="sc-over" x="${X(t.total).toFixed(1)}" y="${y + 7}" width="${(X(t.est) - X(t.total)).toFixed(1)}" height="18" rx="3" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 3"/>`);
         }
       }
-      const col = t.room === null ? 'var(--text-secondary)' : t.room >= 0 ? '#059669' : '#dc2626';
-      const roomTxt = t.room === null ? '' : `<tspan fill="${col}" font-weight="600" dx="8">${t.room >= 0 ? '여유' : '초과'} ${eok1(Math.abs(t.room))}</tspan>`;
-      s.push(`<text x="${(LEFT + pw + 14).toFixed(1)}" y="${y + 20}" font-size="12.5" fill="var(--text-secondary)">${eok1(t.total)}${roomTxt}</text></g>`);
+      const roomTxt = t.room === null ? '' : `<tspan${t.room < 0 ? ' fill="var(--over)"' : ''} font-weight="600" dx="8">${roomText(t.room)}</tspan>`;
+      s.push(`<text x="${(LEFT + pw + 14).toFixed(1)}" y="${y + 20}" font-size="13" fill="var(--text-secondary)">${eok1(t.total)}${roomTxt}</text></g>`);
     });
     lines.forEach(function (l, i) {
       s.push(`<line x1="${X(l.v).toFixed(1)}" y1="${TOP - 10}" x2="${X(l.v).toFixed(1)}" y2="${H - 30}" stroke="${l.col}" stroke-width="1.6"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}/>`);
       const right = i === 0;
-      s.push(`<text x="${(X(l.v) + (right ? -4 : 4)).toFixed(1)}" y="${TOP - 16}" font-size="11.5" text-anchor="${right ? 'end' : 'start'}" fill="${l.col}" font-weight="600">${l.lab}</text>`);
+      s.push(`<text x="${(X(l.v) + (right ? -4 : 4)).toFixed(1)}" y="${TOP - 16}" font-size="12" text-anchor="${right ? 'end' : 'start'}" fill="${l.col}" font-weight="600">${l.lab}</text>`);
     });
     s.push('</svg>');
     return s.join('');
@@ -167,8 +203,10 @@
         items.push('<span><i style="border:1.5px dashed #3b82f6;background:transparent"></i>추정이 발표보다 큰 부분(예외 선수 50% 등)</span>');
       }
     } else items.push('<span><i style="background:#3b82f6"></i>KBO 발표 합계</span>');
-    if (m.cap) items.push(`<span><i class="ln" style="border-color:#dc2626"></i>${m.season} 상한</span>`);
-    if (m.next) items.push(`<span><i class="ln" style="border-color:#94a3b8;border-top-style:dashed"></i>${m.season + 1} 상한${m.next.floor ? '·하한' : ''}</span>`);
+    // 좁은 화면에는 선 위에 금액을 적을 자리가 없어 여기에 적습니다.
+    const won = v => `<span class="cc-narrow"> ${eok1(v)}</span>`;
+    if (m.cap) items.push(`<span><i class="ln" style="border-color:var(--over)"></i>${m.season} 상한${won(m.cap.cap)}</span>`);
+    if (m.next) items.push(`<span><i class="ln" style="border-color:#64748b;border-top-style:dashed"></i>${m.season + 1} ${m.next.floor ? `하한${won(m.next.floor)}·` : ''}상한${won(m.next.cap)}</span>`);
     return `<div class="sc-legend">${items.join('')}</div>`;
   }
 
@@ -181,7 +219,7 @@
     const cell = function (t, k) {
       const v = t[k];
       if (v === null || v === undefined) return '<td>-</td>';
-      if (k === 'room' || k === 'roomNext' || k === 'floorNext') return `<td${moneyCls(v)}>${eok(v)}</td>`;
+      if (k === 'room' || k === 'roomNext') return `<td${moneyCls(v)}>${eok(v)}</td>`;
       if (k === 'pct') return `<td>${v.toFixed(1)}%</td>`;
       if (k === 'counted' || k === 'foreign' || k === 'rookie') return `<td>${v}</td>`;
       return `<td>${eok(v)}</td>`;
@@ -190,7 +228,7 @@
     cols.forEach(([k, lab]) => { h += `<th>${term(k, lab)}</th>`; });
     h += '</tr></thead><tbody>';
     m.teams.forEach(function (t) {
-      h += `<tr><td class="ts-rank">${t.rank}</td><td class="ts-team"><a href="#" data-team="${esc(t.team)}">${esc(t.team)}</a></td>`;
+      h += `<tr><td class="ts-rank">${t.rank}</td><td class="ts-team"><a href="#" data-team="${esc(t.team)}">${TS.logo(t.team)}${esc(t.team)}</a></td>`;
       cols.forEach(([k]) => { h += cell(t, k); });
       h += '</tr>';
     });
@@ -222,7 +260,7 @@
   /** 구단 전체 화면입니다. */
   function allHtml(m, open) {
     const src = m.teams.length ? m.teams[0].source : null;
-    let h = card(`${m.season} 구단별 연봉 상위 40명 합계`, legendHtml(m) + chartSvg(m, open),
+    let h = card(`${m.season} 구단별 연봉 상위 40명 합계`, legendHtml(m) + chartSvg(m, open) + narrowBars(m, open),
       (m.est ? '막대 전체 길이는 KBO 발표 합계이고, 진한 부분은 bstats가 연봉 칸과 공개된 계약금 연평균으로 다시 계산한 값입니다. 추정이 발표보다 크면 넘친 만큼 점선 상자로 그립니다. ' : '')
       + '오른쪽 숫자는 발표 합계와 그 시즌 상한액까지 남은 금액입니다. 막대나 아래 표의 구단 이름을 누르면 그 구단 카드가 바로 아래에 펼쳐집니다.');
     if (open) h += openCard(m, open);
@@ -271,7 +309,7 @@
         : `${eok(c.option_max)} (${c.option_years !== c.years ? `${c.option_years}년, ` : ''}연 ${eok(c.option_year)})`;
       const moved = c.signed_team && c.signed_team !== c.team ? ` <span class="sc-tag">${esc(c.signed_team)}에서 계약</span>` : '';
       const src = c.source ? `<a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.date || '기사')}</a>` : '-';
-      h += `<tr><td class="sc-left sc-name">${esc(c.name)}${moved}</td><td class="sc-left">${esc(c.type)}</td><td class="sc-left">${c.first}~${c.last} (${c.years}년)</td>`
+      h += `<tr><td class="sc-left sc-name">${esc(c.name)}${moved}</td><td class="sc-left">${typeText(c.type)}</td><td class="sc-left">${c.first}~${c.last} (${c.years}년)</td>`
         + `<td>${money(c.total)}</td><td>${bonus}</td><td>${option}</td><td class="sc-left">${src}</td></tr>`;
     });
     return h + '</tbody></table></div>';
@@ -330,10 +368,10 @@
     if (!t) return '';
     const n = m.season + 1;
     let k = kpi('KBO 발표 합계', eok(t.total), `${m.season} 상위 40명 · ${t.rank}위`);
-    k += kpi('상한까지 여유', eok(t.room), m.cap ? `상한 ${eok(m.cap.cap)}` : '', t.room !== null && t.room < 0 ? 'sc-neg' : 'sc-pos');
-    if (m.next) k += kpi(`${n} 상한까지`, eok(t.roomNext), `${n} 계약 반영 전`, t.roomNext < 0 ? 'sc-neg' : 'sc-pos');
+    k += kpi('상한까지 여유', eok(t.room), m.cap ? `상한 ${eok(m.cap.cap)}` : '', exceed(t.room));
+    if (m.next) k += kpi(`${n} 상한까지`, eok(t.roomNext), `${n} 계약 반영 전`, exceed(t.roomNext));
     if (t.est !== null) k += kpi('bstats 추정', eok(t.est), `발표의 ${t.pct.toFixed(1)}%${t.ex ? ` · 예외 선수 ${esc(t.ex.name)} 50% 뺌` : ''}${t.estMax !== null ? `<br>옵션을 모두 받으면 ${eok(t.estMax)}` : ''}`);
-    else if (m.next && m.next.floor) k += kpi(`${n} 하한 대비`, eok(t.floorNext), `하한 ${eok(m.next.floor)}`, t.floorNext < 0 ? 'sc-neg' : 'sc-pos');
+    else if (m.next && m.next.floor) k += kpi(`${n} 하한 대비`, eok(t.floorNext), `하한 ${eok(m.next.floor)}`);
     let body = `<div class="sc-kpis">${k}</div><h4 class="sc-sub">선수별 연봉(연봉 많은 순)</h4>`;
     body += t.players
       ? playersTable(t) + playersNote(m, t) + EXEMPT_NOTE
@@ -365,7 +403,7 @@
     }
   }
 
-  const api = { eok, eok1, seasonsWithTotals, nextSeason, model, optionMax, allHtml, openCard, chartSvg, TIPS, CAVEAT, load, card, kpi, noteList };
+  const api = { eok, eok1, seasonsWithTotals, nextSeason, model, optionMax, allHtml, openCard, chartSvg, narrowBars, phoneBars, typeText, TIPS, CAVEAT, load, card, kpi, noteList };
   TS.cap = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
