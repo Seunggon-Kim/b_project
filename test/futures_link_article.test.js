@@ -28,6 +28,54 @@ test('글의 주장이 계산 값과 맞습니다', () => {
   assert.equal(Math.max(...m.map((x) => x.r)), S.bat.metrics.k.r, '타자 삼진 비율이 가장 높습니다');
   assert.equal(Math.min(...m.map((x) => x.r)), S.pit.metrics.era.r, '평균자책점이 가장 낮습니다');
   assert.ok(m.every((x) => x.r < x.base_r), '모두 1군끼리 이은 값보다 낮습니다');
+  const c = S.bat.change, p = S.pit.change;
+  assert.ok(c.k.m > c.k.f && c.bb.m < c.bb.f && c.ops.m < c.ops.f, '타자는 1군에서 삼진이 늘고 볼넷과 OPS 가 줄었습니다');
+  assert.ok(p.k.m < p.k.f && p.bb.m > p.bb.f && p.era.m > p.era.f, '투수는 1군에서 삼진이 줄고 볼넷과 평균자책점이 늘었습니다');
+  for (const role of ['bat', 'pit']) {
+    const share = S[role].groups.map(([n, k]) => k / n);
+    assert.ok(share.every((v, i) => !i || v < share[i - 1]), '성적이 좋은 묶음일수록 기준을 채운 비율이 높습니다');
+  }
+  const top = (role, keys) => keys.map((k) => S[role].metrics[k].r);
+  assert.ok(Math.min(...top('bat', ['k', 'bb', 'iso'])) > S.bat.metrics.ops.r && Math.min(...top('pit', ['k', 'bb'])) > S.pit.metrics.era.r);
+  assert.ok(Math.abs(S.bat.k_ops) < 0.1, '삼진 비율과 이듬해 OPS 는 관계가 거의 없습니다');
+});
+
+test('본문은 3,000자를 넘지 않습니다(차트 카드 제외)', () => {
+  const text = view.slice(0, view.indexOf('id="fl-check"')).split('<article')[1];
+  // 차트 카드 뒤에는 늘 문단이나 소제목이 옵니다.
+  const body = text.replace(/<div class="chart-card">[\s\S]*?(?=<p|<h2|<ul)/g, '');
+  const length = [...body.matchAll(/<(h1|h2|p|li)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => m[2].replace(/<[^>]+>/g, '').trim().length).reduce((a, b) => a + b, 0);
+  assert.ok(length > 1500 && length <= 3000, String(length));
+});
+
+test('지표에 약자를 함께 적습니다', () => {
+  for (const name of ['삼진 비율(K%)', '볼넷 비율(BB%)', '순수 장타율(ISO)']) {
+    assert.ok(view.replace(/<[^>]+>/g, '').includes(name), `글: ${name}`);
+    assert.ok(F.forestSvg(S, 800).includes(`>${name}<`), `넓은 그림: ${name}`);
+  }
+  for (const abbr of ['K%', 'BB%', 'ISO']) assert.ok(F.forestSvg(S, 316).includes(`class="fl-abbr" x="0"`) && F.forestSvg(S, 316).includes(`>${abbr}</text>`), `좁은 그림: ${abbr}`);
+});
+
+test('새 그림은 요약의 숫자를 그대로 그립니다', () => {
+  for (const w of [280, 316, 390, 800]) {
+    const dots = F.hundredSvg(S, w);
+    assert.equal((dots.match(/<circle/g) || []).length, 200);
+    assert.equal((dots.match(/<circle class="fl-a"/g) || []).length, 16 + 18);
+    assert.deepEqual([...F.groupsSvg(S, w).matchAll(/>(\d+)%<\/text>/g)].map((m) => Number(m[1])), [30, 17, 14, 12, 8]);
+    const at = [...F.changeSvg(S, w).matchAll(/class="fl-val" x="([\d.-]+)" y="[\d.]+" text-anchor="(start|end)">([\d.]+)</g)];
+    assert.deepEqual(at.map((m) => m[3]), ['15.0', '21.0', '11.6', '8.6', '18.6', '16.7', '8.8', '10.1']);
+    // 숫자는 두 점의 바깥쪽에 적어 서로도, 왼쪽 이름과도 겹치지 않습니다.
+    for (let i = 0; i < 8; i += 2) assert.notEqual(at[i][2], at[i + 1][2]);
+    for (const m of at) assert.ok(m[2] === 'end' ? m[1] - 28 > 78 : Number(m[1]) + 28 <= w, `${w}: ${m[0]}`);
+    assert.match(F.linkSvg(w), new RegExp(`viewBox="0 0 ${w} `));
+  }
+});
+
+test('확인하기: 타자·투수는 단추, 지표는 탭이고 결과 숫자가 같은 카드에 있습니다', () => {
+  const pick = view.split('class="fl-pick"')[1].split('id="fl-check-title"')[0];
+  assert.equal((pick.match(/type="radio" name="fl-role"/g) || []).length, 2);
+  assert.match(pick, /id="fl-metric" role="radiogroup" aria-label="지표"/);
+  for (const id of ['fl-min-f', 'fl-min-m', 'fl-kpi']) assert.ok(pick.includes(`id="${id}"`), id);
 });
 
 test('다시 뽑기는 파이썬 계산과 같은 값을 냅니다', () => {
@@ -65,6 +113,13 @@ test('그림은 화면 너비 그대로 그려 휴대폰에서 글자가 작아�
   assert.match(svg, /viewBox="0 0 320 /);
   assert.equal((svg.match(/<circle/g) || []).length, 3);
   assert.match(F.forestSvg(S, 320), /viewBox="0 0 320 /);
+});
+
+test('좁은 화면에서도 세로축의 긴 숫자가 잘리지 않습니다', () => {
+  const pts = [[-0.1, -0.09], [0.1, 0.18]].map(([x, y], i) => ({ id: i, season: 2020, name: '가', x, y }));
+  const svg = F.scatterSvg(pts, { name: '순수 장타율', unit: '' }, 316);
+  const [, x, text] = svg.match(/<text x="([\d.]+)" y="[\d.]+" text-anchor="end">([+−]0\.\d\d)</);
+  assert.ok(Number(x) >= text.length * 7.6, `${text}: ${x}`);
 });
 
 test('글 목록과 주소에 이어져 있고, 탭이 다른 글과 섞이지 않습니다', () => {

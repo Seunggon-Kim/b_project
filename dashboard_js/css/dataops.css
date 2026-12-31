@@ -89,10 +89,16 @@
 .ops-tabs button{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:var(--sp-2) var(--sp-4);font:inherit;font-size:.96rem;color:var(--text-muted);cursor:pointer}
 .ops-tabs button:hover{color:var(--text-primary)}
 .ops-tabs button[aria-selected="true"]{color:var(--primary-dark);border-bottom-color:var(--primary-dark);font-weight:600}
-#ops-tracking{--tk-plus:37,125,224;--tk-minus:236,70,71;--tk-now:#257de0}
-[data-theme="dark"] #ops-tracking{--tk-now:#338ced}
+#ops-tracking{--tk-plus:37,125,224;--tk-minus:236,70,71}
+#tk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tk-bar{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-4);font-size:.9rem;color:var(--text-secondary);flex-wrap:wrap}
-.tk-bar select{padding:var(--sp-2) var(--sp-3);border:1px solid var(--border-color);border-radius:6px;font:inherit;font-size:.9rem;background:var(--bg-secondary);color:var(--text-primary)}
+.tk-years{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:var(--sp-4)}
+.tk-years button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--text-secondary);cursor:pointer}
+.tk-years button:first-child{margin-left:calc(-1*var(--sp-3))}.tk-years button:hover:not(:disabled){background:var(--bg-tertiary);color:var(--text-primary)}.tk-years button:disabled{opacity:.3;cursor:default}
+.tk-years select{min-height:44px;border:0;background-color:transparent;color:var(--text-primary);font:inherit;font-size:1.45rem;font-weight:700;cursor:pointer}
+.tk-years option{font-size:1rem;background:var(--bg-secondary)}
+.tk-years :is(button,select):focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.tk-years span{margin-left:var(--sp-3);font-size:.92rem;color:var(--text-secondary)}
 .tk-seg{display:inline-flex;border:1px solid var(--border-color);border-radius:8px;overflow:hidden}
 .tk-seg button{border:0;background:var(--bg-secondary);color:var(--text-secondary);font:inherit;font-size:.85rem;padding:var(--sp-2) var(--sp-3);cursor:pointer}
 .tk-seg button[aria-pressed="true"]{background:var(--primary-dark);color:#fff;font-weight:600}
@@ -118,23 +124,14 @@
 .tk-key{display:flex;gap:var(--sp-2) var(--sp-4);flex-wrap:wrap;font-size:.78rem;color:var(--text-muted);margin-top:var(--sp-3)}
 .tk-key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:var(--sp-1)}
 .tk-key i.box{box-shadow:inset 0 0 0 2px var(--text-primary)}
-.tk-key i.dot-now,.tk-key i.dot-old{width:9px;height:9px;border-radius:50%;vertical-align:0;background:var(--tk-now)}
-.tk-key i.dot-old{background:var(--text-muted);opacity:.5}
 .tk-table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
 .tk-table th,.tk-table td{padding:var(--sp-2);border-bottom:1px solid var(--border-color);text-align:right;white-space:nowrap}
 .tk-table th{background:var(--bg-tertiary);color:var(--text-muted);font-size:.76rem;font-weight:600}
 .tk-table .l{text-align:left}
-.tk-table .nm{display:flex;align-items:center;gap:var(--sp-2);font-weight:600}
-.tk-table img{width:24px;height:24px;object-fit:contain}
-.tk-table .df{font-weight:700}
-.tk-table svg{display:block;width:220px;margin-left:auto}
-.tk-table svg line{stroke:var(--plot-axes)}
-.tk-table svg circle{fill:var(--text-muted);opacity:.5}
-.tk-table svg circle.now{fill:var(--tk-now);opacity:1}
 .tk-def{font-size:.86rem;color:var(--text-secondary)}
 .tk-def dt{font-weight:700;color:var(--text-primary);margin-top:var(--sp-3)}
 .tk-def dd{margin:var(--sp-1) 0 0;word-break:keep-all}
 @media (max-width:900px){.tk-two{grid-template-columns:minmax(0,1fr)}.tk-heat{min-width:620px}.tk-heat.tk-wide{min-width:760px}
 .tk-heat th[scope=row],.tk-heat thead th:first-child{position:sticky;left:0;background:var(--bg-secondary);z-index:1}}
 @media (max-width:600px){#ops-tracking .ops-sec{padding:var(--sp-4)}.tk-table{font-size:.82rem}.tk-table th,.tk-table td{padding:var(--sp-2) var(--sp-1)}
-.tk-table :is(.c-type,.c-base,.c-recent,.c-last,.wide){display:none}.tk-table svg{width:64px}.tk-table td.l{white-space:normal;word-break:keep-all}.tk-table .nm{white-space:nowrap}}
+.tk-years span{width:100%;margin:0}#tk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#tk-tiles>:last-child{grid-column:1/-1}}

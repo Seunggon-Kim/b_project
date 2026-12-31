@@ -141,6 +141,35 @@ def tbf_estimate_error(rows):
     return dict(n=n, over_pct=sum(over) / n if n else None, k_diff=sum(diff) / n if n else None)
 
 
+def change(role, futures, top, link):
+    """같은 쌍의 퓨처스 평균(f)과 이듬해 1군 평균(m), 1군 값이 더 낮은 쌍의 수(lower)입니다. 리그 평균을 빼지 않은 값입니다."""
+    fut, first = ({(m["player_id"], m["season"]): rates(role, m) for m in merge_seasons(role, rows)} for rows in (futures, top))
+    out = {}
+    for k in METRICS[role]:
+        v = [(fut[r["player_id"], r["season"]][k], first[r["player_id"], r["season"] + 1][k]) for r in link]
+        v = [(a, b) for a, b in v if a is not None and b is not None]
+        n = len(v)
+        out[k] = dict(n=n, f=round(sum(a for a, _ in v) / n, 6) if n else None, m=round(sum(b for _, b in v) / n, 6) if n else None,
+                      lower=sum(b < a for a, b in v))
+    return out
+
+
+def groups(role, seasons, reached):
+    """퓨처스 시즌을 성적이 좋은 순서로 다섯 등분해 [시즌 수, 이듬해 기준을 채운 수]를 냅니다.
+
+    타자는 OPS, 투수는 평균자책점(낮은 쪽이 위)이고 그해 리그 평균과의 차이로 견줍니다. seasons 는 {(선수, 시즌): {지표: 차이}} 입니다.
+    """
+    key, sign = ("ops", -1) if role == "bat" else ("era", 1)
+    order = sorted((k for k, dev in seasons.items() if dev[key] is not None), key=lambda k: (sign * seasons[k][key], k))
+    size, extra = divmod(len(order), 5)
+    out, at = [], 0
+    for i in range(5):
+        part = order[at:at + size + (i < extra)]
+        at += len(part)
+        out.append([len(part), sum(k in reached for k in part)])
+    return out
+
+
 def role_summary(role, futures, top):
     """글에 쓰는 값입니다. 표에 넣는 넷째 자리 값으로 계산해 화면의 '확인하기'와 같게 둡니다."""
     fut, first = deviations(role, futures), deviations(role, top)
@@ -156,6 +185,11 @@ def role_summary(role, futures, top):
         a, b = interval(pts)
         metrics[k] = dict(n=g["n"], r=round(g["r"], 6), lo=round(a, 6), hi=round(b, 6), slope=round(g["slope"], 6),
                           base_n=len(ref), base_r=round(regression(ref)["r"], 6))
-    return dict(min=[lo, hi], pairs=len(link), players=len({r["player_id"] for r in link}),
-                eligible=sum(size >= lo * unit and s < last for (_, s), (size, _d) in fut.items()),
-                reached=len(link), first=min(s for _, s in fut), last=last - 1, metrics=metrics)
+    eligible = {k: dev for k, (size, dev) in fut.items() if size >= lo * unit and k[1] < last}
+    out = dict(min=[lo, hi], pairs=len(link), players=len({r["player_id"] for r in link}), eligible=len(eligible),
+               reached=len(link), first=min(s for _, s in fut), last=last - 1, metrics=metrics, change=change(role, futures, top, link),
+               groups=groups(role, eligible, {(r["player_id"], r["season"]) for r in link}))
+    if role == "bat":                                   # 퓨처스 삼진 비율과 이듬해 1군 OPS 의 상관계수
+        r = regression([(p["k_f"], p["ops_m"]) for p in link])["r"] if link else None
+        out["k_ops"] = None if r is None else round(r, 6)
+    return out

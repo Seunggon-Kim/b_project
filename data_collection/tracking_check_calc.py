@@ -1,25 +1,15 @@
 # -*- coding: utf-8 -*-
-"""측정 점검(구장 치우침, 투수 이탈) 계산(순수 함수). DB 를 모릅니다.
+"""측정 점검(구장 치우침) 계산(순수 함수). DB 를 모릅니다.
 
 입력 줄은 (경기, 투수, 구종) 하나의 평균입니다: game, date(YYYYMMDD), stadium, pitcher, type,
 n(구종·구속이 있는 공), nt(그중 무브먼트가 있는 공), v(km/h), x·z(인치, 포수 시점).
 규칙은 docs/superpowers/specs/2026-12-31-tracking-check-futures-link-design.md §2 에 있습니다.
 """
-import math
-import statistics
-
 METRICS = ("v", "x", "z")
 # 공 추적 시작점이 50ft 에서 55ft 로 바뀐 것으로 보이는 날입니다(docs/2026-12-24-pitch-start-55ft.md).
 CHANGE_DATE = 20260716
 MIN_GAME_PITCHES = 50      # 구장 치우침에 쓰는 경기의 최소 공 수
 MIN_CELL_GAMES = 3         # 구장·달 한 칸의 최소 경기 수
-FASTBALLS = ("직구", "투심")
-MIN_START_PITCHES = 10
-RECENT = 3
-MIN_GAMES = 8              # 최근 3경기 + 그 앞 5경기
-MIN_BASE_PITCHES = 100
-SHIFT = {"v": 1.5, "x": 1.5, "z": 1.5}     # km/h, 인치
-SERIES = 20
 _CITY = {"한밭": "대전", "마산": "창원"}
 
 
@@ -110,39 +100,3 @@ def season_bias(rows, metric):
     for seg in (0, 1):
         games += game_residuals([r for r in rows if segment(r["date"]) == seg], metric)
     return stadium_bias(games)
-
-
-def _fastball(starts):
-    """많이 던진 구종 하나만 남깁니다. 공 수가 같으면 직구입니다."""
-    n = {t: sum(r["n"] for r in starts if r["type"] == t) for t in FASTBALLS}
-    top = max(FASTBALLS, key=lambda t: n[t])
-    return [r for r in starts if r["type"] == top]
-
-
-def pitcher_shifts(rows, bias):
-    """대상 투수마다 최근 3경기와 그 앞 경기를 견준 값입니다. bias 는 {항목: season_bias 결과} 입니다."""
-    by = {}
-    for r in rows:
-        if r["type"] in FASTBALLS:
-            by.setdefault(r["pitcher"], []).append(r)
-    out = []
-    for pitcher, starts in sorted(by.items()):
-        k = []
-        for r in _fastball(starts):
-            cell = (bias_stadium(r["stadium"], r["date"] // 10000), period(r["date"]))
-            if r["n"] < MIN_START_PITCHES or r["x"] is None or any(cell not in bias[m] for m in METRICS):
-                continue
-            k.append(dict(r, **{m: r[m] - bias[m][cell]["bias"] for m in METRICS}))
-        k.sort(key=lambda r: (r["date"], str(r["game"])))
-        k = [r for r in k if segment(r["date"]) == segment(k[-1]["date"])]
-        old, new = k[:-RECENT], k[-RECENT:]
-        if len(k) < MIN_GAMES or sum(r["n"] for r in old) < MIN_BASE_PITCHES:
-            continue
-        metrics = {}
-        for m in METRICS:
-            base, recent = _mean((r[m], r["n"]) for r in old), _mean((r[m], r["n"]) for r in new)
-            sd, diff = statistics.stdev(r[m] for r in old), recent - base
-            metrics[m] = dict(base=base, recent=recent, diff=diff, sd=sd, series=[r[m] for r in k[-SERIES:]],
-                              flag=abs(diff) >= SHIFT[m] and abs(diff) >= 2 * sd / math.sqrt(RECENT))
-        out.append(dict(pitcher=pitcher, type=k[-1]["type"], games=len(k), last_date=k[-1]["date"], metrics=metrics))
-    return out

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""측정 점검(누락, 구장 치우침, 투수 이탈) 계산입니다(2026-12-31). 투구는 지어낸 것입니다."""
+"""측정 점검(누락, 구장 치우침) 계산입니다(2026-12-31). 투구는 지어낸 것입니다."""
 import json
 import sqlite3
 
@@ -79,72 +79,6 @@ def test_무브먼트가_빈_투구는_구속_치우침에만_들어갑니다():
     assert ("울산", 40) in tc.season_bias(rows, "v")
 
 
-# ---- 투수 이탈 ----
-def starts(vals, date=20250401, n=30, pitcher=7, type_="직구", key="v"):
-    return [row("g%d" % (date + i), date + i, "잠실", pitcher, type_, n=n, **{key: v}) for i, v in enumerate(vals)]
-
-
-def flat(season=2025):
-    """보정값이 모두 0 인 치우침 표입니다."""
-    per = [30, 40, 50, 60, 70, 71, 80, 90, 100]
-    return {m: {(s, p): dict(games=9, bias=0.0, centered=0.0) for s in ("잠실", "문학") for p in per} for m in tc.METRICS}
-
-
-BASE = [145.0, 145.2, 144.8, 145.1, 144.9]
-
-
-def test_최근_3경기가_벗어난_투수를_표시합니다():
-    got = tc.pitcher_shifts(starts(BASE + [147.0, 147.2, 146.8]), flat())
-    assert len(got) == 1
-    v = got[0]["metrics"]["v"]
-    assert (v["base"], v["recent"], v["diff"]) == (pytest.approx(145.0), pytest.approx(147.0), pytest.approx(2.0))
-    assert v["flag"] and not got[0]["metrics"]["x"]["flag"]
-    assert (got[0]["games"], got[0]["last_date"], got[0]["type"]) == (8, 20250408, "직구")
-    assert v["series"] == pytest.approx(BASE + [147.0, 147.2, 146.8])
-
-
-def test_기준보다_작거나_경기마다_흔들리면_표시하지_않습니다():
-    small = tc.pitcher_shifts(starts(BASE + [146.4] * 3), flat())[0]["metrics"]["v"]
-    assert not small["flag"]
-    noisy = tc.pitcher_shifts(starts([141.0, 149.0, 141.0, 149.0, 145.0] + [147.0] * 3), flat())[0]["metrics"]["v"]
-    assert noisy["diff"] == pytest.approx(2.0) and not noisy["flag"]
-
-
-def test_대상은_8경기와_앞_경기_100구_이상입니다():
-    assert tc.pitcher_shifts(starts(BASE[1:] + [147.0] * 3), flat()) == []
-    assert tc.pitcher_shifts(starts(BASE + [147.0] * 3, n=19), flat()) == []      # 앞 5경기 95구
-    assert len(tc.pitcher_shifts(starts(BASE + [147.0] * 3, n=20), flat())) == 1
-    short = starts(BASE + [147.0] * 3)
-    short[0]["n"] = short[0]["nt"] = 9                                             # 10구 미만 경기는 빠집니다
-    assert tc.pitcher_shifts(short, flat()) == []
-
-
-def test_많이_던진_구종_하나만_봅니다():
-    rows = starts(BASE + [147.0] * 3) + starts([140.0] * 8, type_="투심", n=20) + starts([130.0] * 8, type_="슬라이더", n=90)
-    got = tc.pitcher_shifts(rows, flat())
-    assert [g["type"] for g in got] == ["직구"]
-
-
-def test_2026년은_마지막_측정_구간만_쓰고_투수마다_한_번만_나옵니다():
-    before, after = starts(BASE + [147.0] * 3, date=20260601), starts([150.0] * 8, date=20260801)
-    got = tc.pitcher_shifts(before + after, flat())
-    assert len(got) == 1 and got[0]["metrics"]["v"]["base"] == pytest.approx(150.0)
-    # 뒤 구간이 짧으면 앞 구간으로 대신하지 않습니다.
-    assert tc.pitcher_shifts(before + after[:3], flat()) == []
-
-
-def test_그_달_그_구장의_치우침을_먼저_뺍니다():
-    b = flat()
-    b["v"][("문학", 40)] = dict(games=5, bias=2.0, centered=1.0)
-    rows = starts(BASE + [147.0] * 3)
-    for r in rows[-3:]:
-        r["stadium"] = "문학"
-    v = tc.pitcher_shifts(rows, b)[0]["metrics"]["v"]
-    assert v["diff"] == pytest.approx(0.0) and not v["flag"]
-    del b["x"][("문학", 40)]            # 한 항목이라도 치우침을 모르면 그 경기는 뺍니다
-    assert tc.pitcher_shifts(rows, b) == []
-
-
 # ---- 질의와 표 ----
 @pytest.fixture
 def db():
@@ -186,22 +120,14 @@ def test_누락은_구장마다_더하고_경기는_비율이_높은_것부터_�
     assert worst[0] == [20180402, "창원", "LG", "NC", 200, 4]
 
 
-def test_파일은_화면이_읽는_모양입니다(monkeypatch):
-    shifts = tc.pitcher_shifts(starts(BASE + [147.0] * 3), flat())
-    monkeypatch.setattr(tc, "season_bias", lambda rows, m: flat()[m])
-    monkeypatch.setattr(tc, "pitcher_shifts", lambda rows, bias: shifts)
-    out = tr.build({2025: ([("g1", 20250401, "잠실", "LG", "NC", 300, 3, 0, 0)], [], [(7, "가나다", "LG")])})
+def test_파일은_화면이_읽는_모양입니다():
+    rows = [tuple(r[c] for c in tr.PITCH_COLS) for r in league(3.0)]
+    out = tr.build({2025: ([("g1", 20250401, "잠실", "LG", "NC", 300, 3, 0, 0)], rows)})
     assert out["missing"]["rows"] == [[2025, "잠실", 1, 0, 300, 3, 0, 0]]
     y = out["seasons"]["2025"]
-    assert y["change_date"] is None and len(y["bias"]["rows"]) == 3 * 18 and y["pitchers"]["eligible"] == 1
-    p, = rec(y["pitchers"])                       # 벗어난 항목만 넣습니다
-    assert (p["player_id"], p["name"], p["team"], p["metric"]) == (7, "가나다", "LG", "v")
-    assert p["series"] == [145.0, 145.2, 144.8, 145.1, 144.9, 147.0, 147.0, 147.0]
-
-
-def test_투수_이름이_없어도_파일을_만듭니다():
-    shifts = tc.pitcher_shifts(starts(BASE + [147.0] * 3), flat())
-    assert tr.pitcher_part(shifts, [])["rows"][0][:3] == [7, None, None]
+    assert list(y) == ["change_date", "games", "bias"] and y["change_date"] is None
+    assert {(b["metric"], b["stadium"]): b["value"] for b in rec(y["bias"]) if b["metric"] == "x"} == \
+        {("x", "문학"): pytest.approx(1.5), ("x", "잠실"): pytest.approx(-1.5)}
 
 
 def test_저장된_파일에는_열_시즌이_있고_2026년만_측정_기준이_바뀝니다():
@@ -210,5 +136,4 @@ def test_저장된_파일에는_열_시즌이_있고_2026년만_측정_기준이
     assert [y for y, v in d["seasons"].items() if v["change_date"]] == ["2026"]
     r = [x for x in rec(d["missing"]) if x["season"] == 2026]
     assert (sum(x["no_loc"] for x in r), sum(x["n"] for x in r), sum(x["games"] for x in r)) == (87, 222758, 724)
-    p = d["seasons"]["2026"]["pitchers"]
-    assert (len({x["player_id"] for x in rec(p)}), p["eligible"]) == (12, 70)
+    assert all(list(v) == ["change_date", "games", "bias"] for v in d["seasons"].values())

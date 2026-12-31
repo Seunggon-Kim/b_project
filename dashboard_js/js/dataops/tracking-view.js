@@ -17,8 +17,10 @@
   }
   function renderMissing() {
     const g = T.missingGrid(data.missing), t = T.missingTotal(data.missing, data.season);
-    $('tk-season').innerHTML = g.seasons.slice().reverse().map(y => '<option' + (y === data.season ? ' selected' : '') + '>' + y + '</option>').join('');
-    $('tk-count').textContent = T.num(t.n) + '구, ' + T.num(t.games) + '경기';
+    $('tk-season').innerHTML = g.seasons.slice().reverse().map(y => '<option value="' + y + '"' + (y === data.season ? ' selected' : '') + '>' + y + ' 시즌</option>').join('');
+    const near = T.around(g.seasons, data.season);
+    [['tk-prev', near.prev], ['tk-next', near.next]].forEach(function (b) { $(b[0]).disabled = b[1] === null; $(b[0]).dataset.season = b[1] || ''; });
+    $('tk-count').textContent = '투구 ' + T.num(t.n) + '구, ' + T.num(t.games) + '경기';
     $('tk-missing').innerHTML = '<thead><tr><th></th>' + g.seasons.map(y => '<th scope="col"' + (y === data.season ? ' class="on"' : '') + '>' + y + '</th>').join('') + '</tr></thead><tbody>'
       + g.rows.map(r => '<tr><th scope="row">' + esc(r.stadium) + '</th>' + r.cells.map((c, i) => (c
         ? '<td class="lv' + c.level + '"' + tip([r.stadium + ' ' + g.seasons[i], '누락 ' + T.num(c.no_loc) + '구 / ' + T.num(c.n) + '구', c.games + '경기']) + '>' + c.text + '</td>'
@@ -47,18 +49,6 @@
       + (data.change_date ? '<span>점선은 측정 기준이 바뀐 ' + T.day(data.change_date) + '</span>' : '') + '<span>빈칸은 3경기 미만</span>';
     document.querySelectorAll('#tk-metric button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === metric)));
   }
-  function renderPitchers() {
-    const W = 220, H = 36, rows = T.pitcherRows(data.pitchers), n = T.flaggedPitchers(data.pitchers);
-    $('tk-pitchers-sub').textContent = T.pitchersNote(data.season, data.pitchers.eligible, n);
-    $('tk-pitchers').innerHTML = '<thead><tr><th class="l">투수</th><th class="l c-type">구종</th><th class="l">항목</th><th class="c-base">기준선</th><th class="c-recent">최근 3경기</th><th>차이</th>'
-      + '<th class="c-last">마지막 경기</th><th><span class="wide">경기별 </span>흐름</th></tr></thead><tbody>' + rows.map(function (r) {
-        const s = T.spark(r.series, r.baseValue, W, H);
-        return '<tr><td class="l"><span class="nm">' + (r.logo ? '<img src="../assets/logos/' + r.logo + '.png" alt="' + esc(r.team) + '">' : '') + esc(r.name) + '</span></td><td class="l c-type">' + esc(r.type)
-          + '</td><td class="l">' + r.metric + '</td><td class="c-base">' + r.base + '</td><td class="c-recent">' + r.recent + '</td><td class="df">' + r.diff + '</td><td class="c-last">' + r.last
-          + '</td><td><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(r.name) + ' 경기별 ' + r.metric + '"><line x1="0" x2="' + W + '" y1="' + s.base.toFixed(1) + '" y2="' + s.base.toFixed(1) + '"/>'
-          + s.dots.map(d => '<circle cx="' + d.x.toFixed(1) + '" cy="' + d.y.toFixed(1) + '" r="' + (d.recent ? 4.5 : 3.5) + '"' + (d.recent ? ' class="now"' : '') + '/>').join('') + '</svg></td></tr>';
-      }).join('') + '</tbody>';
-  }
 
   function load(season) {
     const turn = ++wanted;
@@ -69,9 +59,9 @@
         const d = T.pick(all, season);
         if (!d) throw new Error('empty');
         data = d;
-        renderTiles(); renderMissing(); renderBias(); renderPitchers();
         $('tk-msg').hidden = true;
         $('tk-body').hidden = false;
+        renderTiles(); renderMissing(); renderBias();
       })
       .catch(function () {
         if (turn !== wanted) return;
@@ -100,6 +90,7 @@
     });
   });
   $('tk-season').addEventListener('change', e => { location.hash = T.tabHash('tracking', e.target.value); });
+  ['tk-prev', 'tk-next'].forEach(id => $(id).addEventListener('click', function () { location.hash = T.tabHash('tracking', this.dataset.season); }));
   document.querySelectorAll('#tk-metric button').forEach(b => b.addEventListener('click', function () { metric = b.dataset.m; renderBias(); }));
   addEventListener('hashchange', route);
   route();
