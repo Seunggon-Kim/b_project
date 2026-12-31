@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  inningsExpr, careerOf, championsOf, titlesOf, mergeSeasons,
+  inningsExpr, careerOf, championsOf, titlesOf, teamRecord, mergeSeasons,
   scopeOf, scopeSeasons,
 } from '../src/routes/teamrecord.js';
 
@@ -161,4 +161,20 @@ test('titlesOf 는 그해 표기명이 같은 우승만 고릅니다', () => {
   const all = [{ season: 1982, team_name: 'OB', note: '' }, { season: 2001, team_name: '두산', note: '' }, { season: 2002, team_name: '삼성', note: '' }];
   assert.deepEqual(titlesOf(names, all).map((r) => r.season), [1982, 2001]);
   assert.deepEqual(titlesOf(null, all), []);
+});
+
+test('팀 이름을 골라도 순위 기록이 없는 2008년 전 우승과 활동 기간을 셉니다', async () => {
+  // 삼성은 1982년부터 같은 이름입니다. 순위 표에는 2008년부터만 있습니다.
+  const names = Array.from({ length: 45 }, (_, i) => ({ season: 1982 + i, team_name: '삼성' }));
+  const ranks = names.filter((r) => r.season >= 2008).map((r) => ({ ...r, rank: 2, games: 144, wins: 80, losses: 60, draws: 4 }));
+  const db = { prepare(sql) {
+    const rows = /FROM team_season_rank/.test(sql) ? ranks : /FROM team_seasons/.test(sql) ? names : [];
+    return { bind() { return this; }, all: async () => ({ results: rows }), first: async () => ({ franchise_id: 'SS', current_name: '삼성', first_season: 1982 }) };
+  } };
+  const get = async (q) => (await teamRecord(new Request(`https://x.test/teams/SS${q}`), { MYSQL: db }, {}, { id: 'SS' })).json();
+  const all = await get(''), picked = await get('?name=삼성');
+  assert.deepEqual(picked.champions, all.champions);
+  assert.deepEqual(picked.champions.seasons, [1985, 2002, 2005, 2006, 2011, 2012, 2013, 2014, 2026]);
+  assert.deepEqual(picked.champions.no_series, [1985]);
+  assert.deepEqual(picked.scope, { name: '삼성', first_season: 1982, last_season: 2026 });
 });

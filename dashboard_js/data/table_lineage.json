@@ -1271,8 +1271,8 @@
    "routes": []
   },
   {
-   "desc": "한국시리즈 우승 구단입니다(1982~2025). 2026년은 아직 넣지 않았습니다.",
-   "made_by": "사람이 입력(2008년부터는 data_collection/korean_series.py로 경기 기록과 대조)",
+   "desc": "한국시리즈 우승 구단입니다(1982~2026).",
+   "made_by": "사람이 입력(2008~2025년은 data_collection/korean_series.py로 경기 기록과 대조)",
    "name": "korean_series_champion.json",
    "pages": [
     "pages/team-record.html"

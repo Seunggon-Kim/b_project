@@ -284,11 +284,12 @@ export async function teamRecord(request, env, ctx, params) {
   // 우승 파일에는 **그 시즌 표기명**이 들어 있습니다('OB' 이지 '두산' 이
   // 아닙니다). 프랜차이즈로 묶으려면 `team_seasons`(위의 names)를 거쳐야 합니다.
   // 계보 판단이 한 곳에만 있도록 하기 위해서입니다.
-  const scope = scopeOf(seasons, picked);
+  //
+  // 활동 기간과 우승은 순위 행(seasons)이 아니라 names 로 셉니다. 순위 기록은 2008년부터만
+  // 있어서, 순위 행으로 좁히면 그 전 우승이 빠집니다(삼성이 9회가 아니라 5회로 나옴).
+  const scope = scopeOf(names, picked);
   const scoped = scopeSeasons(seasons, picked);
-  const scopedYears = picked ? scoped.map((r) => r.season) : null;
-
-  const champions = championsOf(titlesOf(names, KS.champions), scopedYears);
+  const champions = championsOf(titlesOf(scopeSeasons(names, picked), KS.champions));
 
   // 통산 성적은 고른 이름일 때만 셉니다. 이름이 없으면 계보 전체입니다.
   const career = careerOf(scoped);
