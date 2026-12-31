@@ -45,7 +45,7 @@
 
   // 기간별 표의 줄입니다. 누르면 아래 카드가 그 시즌·달·경기만 보여 줍니다(S.sel).
   const perRow = (k, text) => '<tr class="per' + (S.sel === k ? ' on' : '') + '" data-k="' + k + '"><td><button type="button" class="mu-y" aria-pressed="' + (S.sel === k) + '">' + text + '</button></td>';
-  const perNote = (a, b) => '<p class="mu-note">' + a + ' 누르면 아래 기록이 모두 그 ' + b + ' 바뀝니다. 한 번 더 누르면 선택이 풀립니다.</p>';
+  const perNote = (a, b) => '<p class="mu-note">' + a + ' 누르면 아래 기록이 모두 ' + b + ' 바뀝니다. 한 번 더 누르면 선택이 풀립니다.</p>';
   // 고른 경기 밑에 펼치는 타석 줄입니다. n 은 D.pas 의 순번이고, 누르면 그 타석만 보여 줍니다(S.sub).
   const subOn = (x) => D.pas[S.sub] === x;
   const innOf = (x) => { const same = D.pas.filter((q) => q.g === x.g && q.inn === x.inn); return x.inn + (same.length > 1 ? ' ' + (same.indexOf(x) + 1) + '번째' : ''); };
@@ -74,7 +74,7 @@
   const mvTip = (p) => tipOf(p).split('\n').slice(0, 2).concat('상하 ' + sgn(p.mz) + 'cm · 좌우 ' + sgn(p.mx) + 'cm').join('\n');
   function mvmt(all) {
     const M = root.PlayerAnalytics.movement, has = all.filter(mvHas), show = has.filter((p) => !HIDET.has(p.t));
-    if (!has.length) return '<div class="mu-msg">무브먼트 기록이 없습니다. 2016년 6월부터 있습니다.</div>';
+    if (!has.length) return '<div class="mu-msg">고른 공에는 무브먼트 기록이 없습니다. 2016년 6월부터 있습니다.</div>';
     // 평균 점은 그리지 않습니다(evan). 점은 투구 위치 카드와 비슷한 크기이고, 공이 적으면 더 크게 그립니다.
     const rows = show.map(mvRow), few = has.length <= 20; let n = 0;
     // 모두 숨겨도 빈 원은 남깁니다.
@@ -109,12 +109,12 @@
       const show = S.more ? rows : rows.slice(0, 12);
       return '<div class="mu-scroll"><table class="mu-t"><thead><tr><th>날짜</th><th class="l">경기</th><th class="l">구장</th><th>타석</th><th>타수</th><th>안타</th><th>홈런</th><th>볼넷</th><th>삼진</th><th class="l">타석 결과</th></tr></thead><tbody>'
         + show.map((v) => { const t = tally(v), a = v[0]; return perRow(a.g, date(a.d)) + '<td class="l">' + esc(a.me) + ' 대 ' + esc(a.op) + '</td><td class="l">' + esc(a.st) + '</td>' + [t.pa, t.ab, t.h, t.hr, t.bb, t.so].map((n) => '<td>' + n + '</td>').join('') + '<td class="l"><span class="mu-rs">' + v.map(badge).join('') + '</span></td></tr>' + (S.sel === a.g ? subRows(v) : ''); }).join('')
-        + '</tbody></table></div>' + (rows.length > 12 ? '<button type="button" class="mu-more" id="more">' + (S.more ? '최근 12경기만 보기' : '전체 ' + rows.length + '경기 보기') + '</button>' : '') + '<p class="mu-note">경기를 누르면 타석이, 타석을 누르면 공 하나하나가 펼쳐집니다. 공을 누르면 그림에서 그 공의 위치를 짚어 줍니다. 아래 기록도 누른 경기나 타석으로 바뀝니다. 한 번 더 누르면 접힙니다. 타석의 점수는 마지막 공을 던지기 전 기준입니다.</p>';
+        + '</tbody></table></div>' + (rows.length > 12 ? '<button type="button" class="mu-more" id="more">' + (S.more ? '최근 12경기만 보기' : '전체 ' + rows.length + '경기 보기') + '</button>' : '') + '<p class="mu-note">경기를 누르면 타석이, 타석을 누르면 공 하나하나가 펼쳐집니다. 공을 누르면 두 그림에서 그 공만 진하게 보여 줍니다. 아래 기록도 누른 경기나 타석으로 바뀝니다. 한 번 더 누르면 접힙니다. 타석의 점수는 마지막 공을 던지기 전 기준입니다.</p>';
     }
     const m = S.by === 'year' ? group(list, (x) => String(x.d).slice(0, 4)) : group(list, (x) => String(x.d).slice(4, 6));
     const keys = [...m.keys()].sort(); if (S.by === 'year') keys.reverse();
     return '<div class="mu-scroll"><table class="mu-t">' + head(S.by === 'year' ? '시즌' : '월') + '<tbody>'
-      + keys.map((k) => (S.by === 'month' ? perRow(k, Number(k) + '월') : S.yr ? '<tr><td>' + k + '</td>' : perRow(k, k)) + cells(tally(m.get(k))) + '</tr>').join('') + '</tbody>' + total + cells(tally(list)) + '</tr></tfoot></table></div>' + (S.by === 'month' ? perNote('월을', '달로') : S.yr ? '' : perNote('시즌을', '시즌으로'));
+      + keys.map((k) => (S.by === 'month' ? perRow(k, Number(k) + '월') : S.yr ? '<tr><td>' + k + '</td>' : perRow(k, k)) + cells(tally(m.get(k))) + '</tr>').join('') + '</tbody>' + total + cells(tally(list)) + '</tr></tfoot></table></div>' + (S.by === 'month' ? perNote('달을', '그달 기록으로') : S.yr ? '' : perNote('시즌을', '그 시즌으로'));
   }
   function pitches(list) {
     const all = [];
@@ -159,7 +159,7 @@
     V.forEach((p) => { const s = byType ? [COLOR[p.t] || '#94a3b8', 0.85, 4.2] : st[kind(p)]; g += '<circle class="d" data-tip="' + tipOf(p) + '" cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.z).toFixed(1) + '" r="' + s[2] + '" fill="' + s[0] + '" fill-opacity="' + s[1] + '" stroke="var(--bg-secondary)" stroke-width=".6"/>'; });
     return '<div class="mu-loc"><svg viewBox="10 10 280 272" role="img" aria-label="투구 위치">' + g + '<path d="M106 270H194V274L150 281L106 274Z" fill="var(--bg-tertiary)" stroke="var(--text-muted)" stroke-width=".8"/></svg><div class="mu-lg">'
       + (byType ? typeLegend(L) : [['hit', '안타'], ['out', '범타'], ['whiff', '헛스윙'], ['strike', '스트라이크'], ['foul', '파울'], ['ball', '볼'], ['etc', '기타']].filter(([k]) => k !== 'etc' || n.etc).map(([k, t]) => legendBtn('data-kind', k, t, n[k], st[k][0], HIDE.has(k))).join('')) + '</div></div>'
-      + '<ul class="mu-note mu-ul"><li>투구 위치 기록은 2016년 6월부터 있습니다.</li><li>투구 ' + all.length + '개 중 ' + all.filter((p) => p.x !== null).length + '개가 추적되었습니다.</li><li>' + (byType ? '구종을 누르면 무브먼트에서도 함께 숨거나 다시 보입니다.' : '범례를 누르면 그 점을 숨기거나 다시 볼 수 있습니다.') + '</li></ul>';
+      + '<ul class="mu-note mu-ul"><li>투구 위치 기록은 2016년 6월부터 있습니다.</li><li>투구 ' + all.length + '개 중 ' + all.filter((p) => p.x !== null).length + '개가 추적되었습니다.</li><li>' + (byType ? '구종을 누르면 그 점을 숨기거나 다시 볼 수 있습니다. 무브먼트 그림도 함께 바뀝니다.' : '범례를 누르면 그 점을 숨기거나 다시 볼 수 있습니다.') + '</li></ul>';
   }
   const OUTS = ['무사', '1사', '2사'], base = (b) => (b === '' ? '주자 없음' : b === '123' ? '만루' : b.split('').join('·') + '루');
   const card = (t, inner, right) => '<section class="mu-card"><div class="mu-hd"><h2>' + t + '</h2>' + (right || '') + '</div>' + inner + '</section>';

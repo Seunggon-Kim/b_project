@@ -53,7 +53,7 @@
     yr.disabled = !D || !D.pas.length;
     if (!S.b && !S.p) return msg('타자나 투수를 먼저 골라 주세요. 한 명만 고르면 많이 상대한 선수를 보여 줍니다.');
     if (!S.b || !S.p) {
-      if (!OPP) return msg('많이 상대한 선수를 찾고 있습니다. 5초쯤 걸릴 수 있습니다.');
+      if (!OPP) return msg('많이 상대한 선수를 찾고 있습니다. 처음 찾는 선수는 5초쯤 걸립니다.');
       const o = S.b ? 'p' : 'b', me = S.b || S.p;
       $('#app').innerHTML = card(esc(me.name) + ' 선수가 많이 상대한 ' + KO[o], '<div class="mu-scroll"><table class="mu-t">' + sortHead(KO[o]) + '<tbody>'
         + sorted(OPP.rows, S.sort, o).map(([r, n]) => '<tr class="pa" data-p="' + n + '"><td class="go">' + esc(r.who.name) + '</td><td class="l">' + esc(info(r.who, o)) + '</td><td class="l">' + (r.y0 === r.y1 ? r.y0 : r.y0 + '~' + r.y1) + '</td>' + cells(r) + '</tr>').join('')
