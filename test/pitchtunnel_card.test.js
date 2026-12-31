@@ -8,7 +8,7 @@ import '../dashboard_js/js/stats/tunnel.js';
 import '../dashboard_js/js/player-analytics/scene.js';
 import '../dashboard_js/js/player-analytics/tunnel.js';
 
-const PA = globalThis.PlayerAnalytics.tunnel, S = globalThis.PlayerAnalytics.scene;
+const PA = globalThis.PlayerAnalytics.tunnel, S = globalThis.PlayerAnalytics.scene, TS = globalThis.TeamStats;
 const path = (dx) => JSON.stringify(Array.from({ length: 21 }, (_, i) => [dx * i, 16.76 - i * 0.8165, 180 - i * 5]));
 const type = (side, code, n, fl) => [2026, side, code, n, 500, 145, fl, 255, 49, 102, 100, 30, 90, 18, '[1,6.5,120]', path(code === 'FF' ? 0 : 2)];
 const answer = () => ({
@@ -107,7 +107,8 @@ test('타자 시점이 처음 화면이고, 세 시점이 모두 그려집니다
   assert.deepEqual([PA.clock(null), PA.clock(255.4), PA.clock(500)], ['0.000초', '0.255초', '0.500초']);
   assert.deepEqual([PA.atStop(null, 255), PA.atStop(255, 255), PA.atStop(200, 255)], [false, true, false]);
   const notes = h.slice(h.indexOf('<ul class="pa-tn-notes">'));
-  assert.equal((notes.match(/<li>/g) || []).length, 9);
+  assert.equal((notes.match(/<li>/g) || []).length, 10);
+  assert.ok(notes.includes(`<li>${TS.tunnel.TERM}</li>`) && notes.includes(`<li>${TS.tunnel.CUTOFF}(포심이 적으면`), '용어 설명과 결정 시점의 근거 링크');
   assert.match(h, /오답률은 타자 눈에서 본 각도로 계산합니다/);
   assert.match(PA.bodyHtml(v, null, 'side'), /aria-label="옆에서 본 평균 궤적"/);
   assert.notEqual(PA.sceneSvg('batter', v, on, 100, 760), PA.sceneSvg('batter', v, on, 200, 760));

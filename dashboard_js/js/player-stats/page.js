@@ -727,8 +727,8 @@
     }
     $('ts-note').hidden = !(needWar(st) && keysNow().includes('war'));
     $('fc-help').hidden = st.group !== 'fc';
-    const lead = isTunnel(st) && y >= TS.tunnel.FIRST_SEASON ? TS.tunnel.LEAD : '';
-    if (lead) $('ts-lead').textContent = lead;
+    const lead = isTunnel(st) && y >= TS.tunnel.FIRST_SEASON ? `${TS.tunnel.TERM}<br>${TS.tunnel.CUTOFF}.<br>${TS.tunnel.LEAD}` : '';
+    if (lead) $('ts-lead').innerHTML = lead;
     $('ts-lead').hidden = !(lead || (st.group === 'fc' && forecastOf(st.tab, st.fv).LINE));
     if (st.group === 'fc') {
       renderForecastGroup(alerts);

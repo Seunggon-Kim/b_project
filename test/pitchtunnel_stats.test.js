@@ -46,10 +46,14 @@ test('구종 구분 주소와 칸: 잘못된 값은 기본값, 기본값은 주�
   assert.equal(P.defaultSort('pit', 'pitch', C.pitchKeys('stats'), [{ rv: 1 }]).key, 'rv');
 });
 
-test('구종 구분 표 위 한 줄: 순위가 성적이 아니라고 알리고, 다른 보기에서는 숨깁니다', () => {
+test('구종 구분 표 위 안내: 용어와 결정 시점을 설명하고, 순위가 성적이 아니라고 알리고, 다른 보기에서는 숨깁니다', () => {
   assert.match(TS.tunnel.LEAD, /리그 평균보다 구분하기 어렵다는 뜻입니다\. 성적이 좋다는 뜻은 아닙니다/);
   const page = readFileSync(new URL('../dashboard_js/js/player-stats/page.js', import.meta.url), 'utf8');
-  assert.match(page, /isTunnel\(st\) && y >= TS\.tunnel\.FIRST_SEASON \? TS\.tunnel\.LEAD : ''/);
+  assert.ok(page.includes("isTunnel(st) && y >= TS.tunnel.FIRST_SEASON ? `${TS.tunnel.TERM}<br>${TS.tunnel.CUTOFF}.<br>${TS.tunnel.LEAD}` : ''"));
+  // 0.167초의 근거는 터널링 아티클과 같은 글입니다.
+  const article = readFileSync(new URL('../dashboard_js/pages/article.html', import.meta.url), 'utf8');
+  assert.ok(article.includes(TS.tunnel.CUTOFF.match(/<a .*<\/a>/)[0]));
+  assert.ok(TS.tunnel.TERM.includes('href="article#tunneling"') && article.includes("'tunneling': 'view-tunneling'"));
   assert.match(page, /\$\('ts-lead'\)\.hidden = !\(lead \|\|/);
 });
 

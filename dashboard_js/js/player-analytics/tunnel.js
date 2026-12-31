@@ -17,10 +17,11 @@
   const ICON = { play: 'M7 4.5v15l12.5-7.5z', pause: 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' };
 
   // 카드 맨 아래 안내입니다. 글머리표 목록으로 문장마다 한 줄씩 보입니다.
-  const NOTES = [
+  const notes = () => [
+    root.TeamStats.tunnel.TERM,
     '유인구 스윙%는 존 밖 공에 스윙한 비율, 헛스윙%는 스윙 가운데 헛스윙한 비율입니다.',
     '유인구나 스윙이 50개보다 적으면 흐리게 표시합니다.',
-    '결정 시점은 포심이 홈에 닿기 0.167초 전입니다(포심이 적으면 가장 빠른 구종 기준).',
+    root.TeamStats.tunnel.CUTOFF + '(포심이 적으면 가장 빠른 구종 기준).',
     '시간은 홈에서 16.8m(55피트) 떨어진 곳부터 잽니다.',
     '60구 이상 던진 구종만 보여 줍니다.',
     '오답률은 타자 눈에서 본 각도로 계산합니다.',
@@ -239,7 +240,7 @@
     return `<div class="pa-tn-body"><div><div class="pa-tn-eye" role="group" aria-label="보는 시점">${Object.keys(EYES).map(k => `<button type="button" class="pa-tn-view-btn${EYES[k] === E ? ' active' : ''}" data-eye="${k}" aria-pressed="${EYES[k] === E}">${EYES[k][0]}</button>`).join('')}</div>`
       + `<p class="pa-tn-sub">${E[1]}</p><div id="pa-tn-front">${E[2](v, on, null, W || WIDE)}</div>${dockHtml(v)}<div id="pa-tn-near">${nearSvg(key, v, on, W || WIDE)}</div>${leg}</div>`
       + `<div class="pa-tn-mxbox">${matrixHtml(v, sel)}</div></div>${resultHtml(v)}`
-      + `<ul class="pa-tn-notes">${NOTES.map(n => `<li>${n}</li>`).join('')}</ul>`;
+      + `<ul class="pa-tn-notes">${notes().map(n => `<li>${n}</li>`).join('')}</ul>`;
   }
 
   /** 재생 상태를 dt(ms)만큼 넘깁니다. s = { t, hold, end } → 새 상태, 다 끝나면 null. */
