@@ -890,6 +890,28 @@ CREATE TABLE `player_salary_season` (
   PRIMARY KEY (`season`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- 다음 시즌 연봉 예상과 기사로 알려진 연봉(2026-12-31, migration/mysql/salary_forecast.sql).
+CREATE TABLE `salary_forecast` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `base_season` SMALLINT NOT NULL,
+  `salary_lo` INT NOT NULL,
+  `salary_mid` INT NOT NULL,
+  `salary_hi` INT NOT NULL,
+  PRIMARY KEY (`season`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `player_salary_news` (
+  `season` SMALLINT NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `team_id` VARCHAR(16) NOT NULL,
+  `salary_manwon` INT NOT NULL,
+  `source_title` VARCHAR(255) NOT NULL,
+  `source_url` VARCHAR(255) NOT NULL,
+  `source_date` DATE NOT NULL,
+  PRIMARY KEY (`season`, `player_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- FA·비FA 다년 계약(2026-12-21, migration/mysql/fa_contracts.sql).
 CREATE TABLE `fa_contracts` (
   `contract_id` INT NOT NULL,
