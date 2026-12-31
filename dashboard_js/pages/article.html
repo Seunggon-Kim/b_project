@@ -19,6 +19,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="../js/chart-tip.js"></script>
     <script src="../js/article/good-location.js"></script>
+    <script src="../js/article/futures-link.js"></script>
     <style>
         .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-6); }
         /* 색은 테마 변수를 씁니다(다크 모드에서 흰 카드에 밝은 글자가 겹쳐 안 보이던 문제, 2026-12-21). */
@@ -50,7 +51,7 @@
         .hidden { display: none !important; }
 
         /* ===== 아티클 뷰 (가운데 정렬) ===== */
-        #view-article, #view-good-location, #view-mitt-distance, #view-mitt-draft { max-width: 860px; margin: 0 auto; }
+        #view-article, #view-good-location, #view-mitt-distance, #view-mitt-draft, #view-futures-link { max-width: 860px; margin: 0 auto; }
 
         /* 글 목록: 썸네일, 설명, 태그 카드를 두 칸으로 놓습니다(evan 26-12-30). 그림은 assets/article/thumb_*.svg 입니다. */
         #view-list { max-width: 1040px; margin: 0 auto; }
@@ -160,6 +161,42 @@
             #view-mitt-draft table.gl-table td.left { white-space: nowrap; }
             .mt-ci, .mt-cnt { display: block; color: var(--text-secondary); font-size: 0.72rem; }
         }
+        /* 퓨처스 글의 그림입니다(2026-12-31). 퓨처스와 비교값을 두 색으로 나눕니다. */
+        #view-futures-link { --fl-a: #257de0; --fl-b: #f47230; }
+        [data-theme="dark"] #view-futures-link { --fl-a: #338ced; --fl-b: #e76624; }
+        #view-futures-link svg { width: 100%; display: block; }
+        #view-futures-link svg text { font-size: 12.5px; fill: var(--text-secondary); }
+        #view-futures-link svg .fl-val { font-weight: 600; fill: var(--text-primary); }
+        #view-futures-link svg .fl-head { font-size: 13.5px; font-weight: 700; fill: var(--text-primary); }
+        .fl-grid { stroke: var(--plot-grid); } .fl-zero { stroke: var(--plot-axes); }
+        .fl-fit { stroke: var(--text-primary); stroke-width: 2; pointer-events: none; }
+        .fl-ci { stroke: var(--fl-a); stroke-width: 2; opacity: 0.5; }
+        .fl-a { fill: var(--fl-a); } .fl-b { fill: var(--fl-b); }
+        #fl-scatter circle, #fl-check-scatter circle { fill: var(--fl-a); fill-opacity: 0.45; stroke: var(--bg-secondary); stroke-width: 0.8; }
+        .fl-key { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: 0.85rem; color: var(--text-secondary); margin-bottom: var(--sp-2); }
+        .fl-key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: var(--sp-1); vertical-align: -1px; }
+        .fl-key .ka { background: var(--fl-a); } .fl-key .kb { background: var(--fl-b); }
+        .fl-msg { color: var(--text-muted); font-size: 0.9rem; }
+        #view-futures-link .controls label { font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); }
+        #view-futures-link .controls select { font-weight: 400; margin-left: var(--sp-1); }
+        #fl-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #fl-kpi .kpi-card { padding: var(--sp-3) var(--sp-4); }
+        #fl-kpi .kpi-value { font-size: 1.45rem; }
+        #view-futures-link { word-break: keep-all; }
+        #fl-table th { cursor: default; }
+        #fl-table th:not(.left) { text-align: right; }
+        #fl-table tr.on td { font-weight: 700; background: var(--bg-tertiary); }
+        @media (max-width: 640px) {
+            #fl-kpi { grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+            #view-futures-link .chart-card { padding: var(--sp-4) var(--sp-3); }
+            #fl-table { font-size: 0.85rem; }
+            #fl-table th, #fl-table td { padding: var(--sp-2) var(--sp-1); }
+            #fl-table th { white-space: normal; }
+            #fl-table th:nth-child(2), #fl-table td:nth-child(2) { display: none; }   /* 모든 줄이 같은 값이고 위 선택 칸에 보입니다. */
+            #view-futures-link .controls { display: grid; grid-template-columns: 1fr 1fr; }
+            #view-futures-link .controls select { display: block; width: 100%; margin: var(--sp-1) 0 0; }
+        }
+        @media (max-width: 400px) { #fl-table th:nth-child(4), #fl-table td:nth-child(4) { display: none; } }   /* 선수 수는 위 칸에 보입니다. */
         .interactive-intro { color: var(--text-secondary); font-size: 0.92rem; margin-bottom: var(--sp-6); }
     </style>
     <script src="../js/theme-toggle.js"></script>
@@ -192,6 +229,14 @@
             <h1>아티클</h1>
             <p class="list-sub">데이터와 방법론을 글로 풀어낸 분석 노트입니다. 카드를 누르면 글이 열립니다.</p>
             <div class="article-list">
+                <a class="article-card" href="#futures-link">
+                    <img class="ac-thumb" src="../assets/article/thumb_futures_link.svg" alt="" width="800" height="450">
+                    <div class="ac-body">
+                        <div class="ac-title">퓨처스 기록과 이듬해 1군 성적의 관계</div>
+                        <div class="ac-desc">퓨처스에서 잘한 선수가 이듬해 1군에서도 잘하는지 16년 치 시즌 기록으로 확인했습니다. 지표마다 얼마나 이어지는지 비교하고, 최소 타석과 이닝을 바꿔 가며 직접 볼 수 있습니다.</div>
+                        <div class="ac-tags"><span>퓨처스</span><span>상관계수</span><span>육성</span></div>
+                    </div>
+                </a>
                 <a class="article-card" href="#mitt-distance">
                     <img class="ac-thumb" src="../assets/article/thumb_mitt_distance.svg" alt="" width="800" height="450">
                     <div class="ac-body">
@@ -566,16 +611,57 @@
                 <p>투수마다 기준보다 공을 많이 잰 경기 가운데 하나를 무작위로 뽑아 상관계수를 구하고, 3,000번 되풀이한 평균을 냈습니다. 95% 범위는 투수도 함께 다시 뽑아 구했습니다. 나머지 경기의 볼넷 비율에는 앞서 치른 경기도 들어 있습니다.</p></details>
             </article>
         </section>
+        <!-- ===== 퓨처스와 이듬해 1군 아티클(2026-12-31). 그림은 js/article/futures-link.js, 숫자는 data/futures_link_summary.json ===== -->
+        <section id="view-futures-link" class="hidden">
+            <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
+            <div class="atabs">
+                <button class="atab active" type="button" data-tab="text">글</button>
+                <button class="atab" type="button" data-tab="check">확인하기</button>
+            </div>
+            <div id="fl-text"><article class="article">
+                <h1>퓨처스 기록과 이듬해 1군 성적의 관계</h1>
+                <p>퓨처스에서 잘한 선수가 이듬해 1군에서도 잘할까요. <span data-fact="first">2010</span>년부터 <span data-fact="last">2025</span>년까지의 퓨처스 시즌 기록을 이듬해 1군 기록과 선수별로 이어 확인했습니다. 삼진과 볼넷, 장타력은 어느 정도 이어졌지만 평균자책점은 거의 이어지지 않았습니다.</p>
+                <h2>지표별로 다른 이어짐</h2>
+                <div class="chart-card"><h3>이듬해 1군 기록과의 상관계수</h3><div class="subtitle">타자 <span data-fact="bat.pairs">446</span>쌍(양쪽 <span data-fact="bat.min">100</span>타석 이상), 투수 <span data-fact="pit.pairs">361</span>쌍(양쪽 <span data-fact="pit.min">30</span>이닝 이상). 1에 가까울수록 그대로 이어집니다. 가로선은 95% 구간입니다.</div>
+                    <div class="fl-key"><span><i class="ka"></i>퓨처스 → 이듬해 1군</span><span><i class="kb"></i>비교: 1군 → 이듬해 1군</span></div><div id="fl-forest"></div></div>
+                <p>1군 기록끼리 이어 봐도 상관계수는 1에 한참 못 미칩니다. 그래서 퓨처스 기록은 이 값과 견줘 읽어야 합니다. 타자 삼진 비율은 <span data-fact="bat.k">0.58</span>로 가장 높지만, 1군끼리 이은 <span data-fact="bat.k.base">0.75</span>보다는 낮습니다. 투수 평균자책점은 1군끼리 이어도 <span data-fact="pit.era.base">0.26</span>이고 퓨처스에서는 <span data-fact="pit.era">0.11</span>입니다.</p>
+                <h2>가장 잘 이어지는 타자 삼진 비율</h2>
+                <div class="chart-card"><h3>타자 삼진 비율, 퓨처스와 이듬해 1군</h3><div class="subtitle">점 하나가 한 선수의 한 시즌입니다. 두 축 모두 그해 리그 평균과의 차이(%p)입니다.</div><div id="fl-scatter"></div></div>
+                <p>퓨처스 삼진 비율이 10%p 더 높은 타자는 이듬해 1군 삼진 비율도 약 <b><span data-fact="bat.tenk">6.7</span>%p</b> 더 높은 경향이 있습니다. 다만 같은 퓨처스 기록에서도 1군 결과는 넓게 퍼집니다.</p>
+                <h2>읽을 때 주의할 점</h2>
+                <ul>
+                    <li><b>1군에 올라간 선수만 봅니다.</b> 퓨처스에서 <span data-fact="bat.min">100</span>타석 이상 나온 타자 가운데 이듬해 1군에서도 <span data-fact="bat.min">100</span>타석 이상 나온 경우는 <span data-fact="bat.reach">16</span>%입니다. 투수는 <span data-fact="pit.min">30</span>이닝 기준으로 <span data-fact="pit.reach">18</span>%입니다.</li>
+                    <li><b>퓨처스에는 타석별 공개 기록이 없습니다.</b> 시즌 합계만으로 계산했고, 구속이나 타구 질은 볼 수 없습니다.</li>
+                    <li><b>투수 볼넷·삼진 비율은 실제 상대 타자 수로 나눴습니다.</b> 이 값이 빈 <span data-fact="pit.blank">3</span>쌍은 두 지표에서만 뺐습니다. 이닝으로 어림하면(3 × 이닝 + 피안타 + 볼넷 + 사구) 상대 타자 수가 평균 <span data-fact="tbf.over">2.7</span>% 크게, 삼진 비율은 <span data-fact="tbf.k">0.44</span>%p 낮게 나옵니다.</li>
+                    <li><b>구장과 남부·북부 리그 차이는 보정하지 않았습니다.</b></li>
+                </ul>
+            </article></div>
+            <div id="fl-check" class="hidden">
+                <p class="interactive-intro">지표와 최소 기준을 바꿔 가며 퓨처스 기록과 이듬해 1군 기록의 관계를 확인합니다.</p>
+                <div class="controls">
+                    <label>구분<select class="season-select" id="fl-role"><option value="bat">타자</option><option value="pit">투수</option></select></label>
+                    <label>지표<select class="season-select" id="fl-metric"></select></label>
+                    <label>퓨처스 최소<select class="season-select" id="fl-min-f"></select></label>
+                    <label>1군 최소<select class="season-select" id="fl-min-m"></select></label>
+                </div>
+                <div class="kpi-grid" id="fl-kpi"></div>
+                <div class="chart-card"><h3 id="fl-check-title"></h3><div class="subtitle" id="fl-check-sub"></div><div id="fl-check-scatter"></div></div>
+                <div class="chart-card"><h3>최소 기준에 따른 변화</h3><div class="subtitle">기준을 높이면 기록은 안정되지만 표본이 줄어듭니다.</div><div class="table-wrap"><table class="wrc-table" id="fl-table"></table></div></div>
+                <div class="article"><p class="gl-src">두 값 모두 그해 리그 평균과의 차이로 계산했습니다. 95% 구간은 선수 단위로 400번 다시 뽑아 구했습니다. 선수는 이름이 아니라 KBO 선수 번호로 이었습니다. 자료: 2010~2025년 퓨처스 시즌 기록, 2011~2026년 1군 공식 기록.</p></div>
+            </div>
+        </section>
+
     </main>
 
     <script>
     // 주소는 js/config.js 가 정합니다.
     const API = window.KBO_API_BASE;
     let stadiumChart = null, distChart = null;
-    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft'];
-    // 글마다 화면 구역입니다. 탭이 있는 글은 wRC+ 하나입니다.
+    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft', 'futures-link'];
+    // 글마다 화면 구역입니다. 탭이 있는 글은 wRC+ 와 퓨처스 글이고, 퓨처스 글의 탭은 js/article/futures-link.js 가 맡습니다.
     const ARTICLE_VIEWS = { 'wrc-plus': 'view-article', 'good-location': 'view-good-location',
-        'mitt-distance': 'view-mitt-distance', 'mitt-draft': 'view-mitt-draft' };
+        'mitt-distance': 'view-mitt-distance', 'mitt-draft': 'view-mitt-draft',
+        'futures-link': 'view-futures-link' };
     let interactiveInited = false;
 
     async function fetchJSON(path) {
@@ -807,11 +893,12 @@
         document.getElementById('view-list').classList.add('hidden');
         Object.keys(ARTICLE_VIEWS).forEach(k => document.getElementById(ARTICLE_VIEWS[k]).classList.toggle('hidden', k !== id));
         if (id === 'good-location') window.GoodLocationArticle.draw();
+        else if (id === 'futures-link') window.FuturesLinkArticle.open();
         else if (id === 'wrc-plus') switchTab('text');
         window.scrollTo(0, 0);
     }
     function switchTab(tab) {
-        document.querySelectorAll('.atab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('#view-article .atab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
         document.getElementById('tab-text').classList.toggle('hidden', tab !== 'text');
         document.getElementById('tab-check').classList.toggle('hidden', tab !== 'check');
         if (tab === 'check' && !interactiveInited) {
@@ -824,7 +911,7 @@
         }
     }
 
-    document.querySelectorAll('.atab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('#view-article .atab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
     // Cloudflare Pages 는 영상의 부분 요청(Range)을 받지 않아 아이폰 사파리가 재생하지 못합니다.
     // 영상이 화면에 가까워지면 파일을 통째로 받아 넣습니다. 받지 못하면 원래 주소로 재생합니다.

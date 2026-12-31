@@ -49,6 +49,12 @@
 
     <main class="container">
         <h1 class="fade-in">데이터 관리</h1>
+        <div class="ops-tabs" role="tablist" aria-label="데이터 관리">
+            <button type="button" role="tab" data-tab="storage" aria-selected="true" aria-controls="ops-storage">저장소와 수집</button>
+            <button type="button" role="tab" data-tab="tracking" aria-selected="false" aria-controls="ops-tracking" tabindex="-1">측정 점검</button>
+        </div>
+
+        <div id="ops-storage" role="tabpanel">
         <p class="text-secondary mb-3">이 사이트의 데이터가 어디에 얼마나 있는지, 언제 들어왔는지, 어디서 오는지 보여 줍니다.</p>
 
         <div class="ops-sum">
@@ -123,10 +129,66 @@ MySQL 용량은 데이터+인덱스의 추정치입니다.">i</span></h2>
                 <ul class="tl" id="ops-hist"></ul>
             </section>
         </div>
+        </div>
+
+        <!-- 측정 점검(2026-12-31). 계산과 그리기는 js/dataops/tracking-model.js, tracking-view.js 입니다. -->
+        <div id="ops-tracking" role="tabpanel" hidden>
+            <p class="text-secondary mb-3">투구마다 기록된 구종, 구속, 위치, 무브먼트가 제대로 측정됐는지 봅니다.</p>
+            <p class="ops-msg" id="tk-msg">불러오는 중입니다.</p>
+            <div id="tk-body" hidden>
+                <div class="tk-bar"><label>시즌 <select id="tk-season"></select></label><span id="tk-count"></span></div>
+                <div class="ops-sum" id="tk-tiles"></div>
+                <div class="tk-two">
+                    <section class="ops-sec">
+                        <h2>구장별 측정 누락</h2>
+                        <p class="sub">위치와 무브먼트가 빠진 투구의 비율(%)입니다. 두 값은 항상 함께 빠집니다.</p>
+                        <div class="tk-scroll"><table class="tk-heat tk-small" id="tk-missing"></table></div>
+                        <div class="tk-key"><span><i class="lv0"></i>1% 미만</span><span><i class="lv1"></i>1~10%</span><span><i class="lv2"></i>10% 이상</span><span>빈칸은 경기 없음</span></div>
+                    </section>
+                    <section class="ops-sec">
+                        <h2>누락이 많은 경기</h2>
+                        <p class="sub" id="tk-games-sub"></p>
+                        <table class="tk-table" id="tk-games"></table>
+                        <p class="sub tk-note" id="tk-type-note"></p>
+                    </section>
+                </div>
+                <section class="ops-sec">
+                    <h2>구장별 측정 치우침</h2>
+                    <p class="sub">투수와 구종 차이를 뺀 뒤에도 남는 구장 차이입니다. 같은 투수의 공이 그 구장에서만 다르게 찍혔다는 뜻이라 측정 장비를 의심할 근거가 됩니다.</p>
+                    <div class="tk-bar">
+                        <div class="tk-seg" id="tk-metric" role="group" aria-label="항목"><button type="button" data-m="x">가로 무브먼트</button><button type="button" data-m="z">세로 무브먼트</button><button type="button" data-m="v">구속</button></div>
+                        <span id="tk-bias-unit"></span>
+                    </div>
+                    <div class="tk-scroll"><table class="tk-heat tk-wide" id="tk-bias"></table></div>
+                    <div class="tk-key" id="tk-bias-key"></div>
+                </section>
+                <section class="ops-sec">
+                    <h2>투수별 최근 이탈</h2>
+                    <p class="sub" id="tk-pitchers-sub"></p>
+                    <div class="tk-scroll"><table class="tk-table" id="tk-pitchers"></table></div>
+                    <div class="tk-key"><span><i class="dot-now"></i>최근 3경기</span><span><i class="dot-old"></i>그 앞 경기</span><span>가로선은 기준선</span></div>
+                </section>
+                <section class="ops-sec">
+                    <h2>계산 기준</h2>
+                    <dl class="tk-def">
+                        <dt>누락 비율</dt>
+                        <dd>값이 없는 투구 ÷ 전체 투구. 고의 볼과 피치클락 위반은 실제로 던진 공이 아니라서 뺍니다.</dd>
+                        <dt>구장 치우침</dt>
+                        <dd>투수와 구종마다 시즌 평균을 뺀 나머지를 구장과 달로 묶은 평균입니다. 그 달 전체 구장의 평균을 0으로 두며 3경기 이상인 달만 셉니다. 표에 보이는 값이 무브먼트 3.8cm 이상 또는 구속 1.0km/h 이상이면 테두리로 표시합니다. 구장끼리 견준 값이라 어느 구장이 정확한지는 알 수 없습니다.</dd>
+                        <dt>투수 기준선과 이탈</dt>
+                        <dd>직구와 투심 가운데 많이 던진 구종으로, 최근 3경기 평균과 그 앞 경기 평균(기준선)을 비교합니다. 그 달 그 구장에서 던진 투수 전체의 차이를 먼저 빼므로 표의 값은 실제 측정값과 조금 다릅니다. 구속 1.5km/h 이상 또는 무브먼트 3.8cm 이상 벌어지고, 차이가 표준오차의 2배를 넘으면 표시합니다.</dd>
+                        <dt>대상</dt>
+                        <dd>그 구종을 10구 이상 던진 경기만 셉니다. 기준선은 5경기, 100구 이상이어야 합니다. 2026년은 7월 16일에 측정 기준이 바뀌어 그 앞뒤를 섞지 않습니다.</dd>
+                    </dl>
+                </section>
+            </div>
+        </div>
     </main>
 
     <script src="../js/lineage/model.js"></script>
     <script src="../js/dataops/model.js"></script>
     <script src="../js/dataops/view.js"></script>
+    <script src="../js/dataops/tracking-model.js"></script>
+    <script src="../js/dataops/tracking-view.js"></script>
 </body>
 </html>

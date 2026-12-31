@@ -273,6 +273,10 @@
    "to": "page:pages/team-record.html"
   },
   {
+   "from": "table:futures_link_season",
+   "to": "page:pages/article.html"
+  },
+  {
    "from": "table:futures_season_stats",
    "to": "page:pages/player-analytics.html"
   },
@@ -463,6 +467,14 @@
   {
    "from": "table:kbo_official_pitcher_stats",
    "to": "page:index.html"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
+   "to": "page:pages/article.html"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
+   "to": "page:pages/data-ops.html"
   },
   {
    "from": "table:kbo_official_pitcher_stats",
@@ -1061,6 +1073,18 @@
    "to": "page:pages/team-stats.html"
   },
   {
+   "from": "table:tracking_missing_game",
+   "to": "page:pages/data-ops.html"
+  },
+  {
+   "from": "table:tracking_pitcher_shift",
+   "to": "page:pages/data-ops.html"
+  },
+  {
+   "from": "table:tracking_stadium_bias",
+   "to": "page:pages/data-ops.html"
+  },
+  {
    "from": "table:war_constants",
    "to": "table:batter_war_forecast"
   },
@@ -1487,6 +1511,7 @@
    "explorer": false,
    "path": "pages/article.html",
    "routes": [
+    "/stats/futures_link",
     "/wrc/by-stadium",
     "/wrc/distribution",
     "/wrc/leaderboard",
@@ -1500,7 +1525,8 @@
    "path": "pages/data-ops.html",
    "routes": [
     "/jobs/status",
-    "/ops/storage"
+    "/ops/storage",
+    "/stats/tracking_check"
    ],
    "title": "데이터 관리 - Bstats"
   },
@@ -1666,6 +1692,7 @@
     "foreign_war_forecast",
     "franchises",
     "futures_games",
+    "futures_link_season",
     "futures_season_stats",
     "futures_teams",
     "games",
@@ -1707,6 +1734,9 @@
     "team_seasons",
     "team_stadium_by_season",
     "teams",
+    "tracking_missing_game",
+    "tracking_pitcher_shift",
+    "tracking_stadium_bias",
     "war_constants",
     "weighted_pf_by_batter_season",
     "wrc_plus_comparison",
@@ -1734,6 +1764,7 @@
     "foreign_war_forecast",
     "franchises",
     "futures_games",
+    "futures_link_season",
     "futures_season_stats",
     "futures_teams",
     "games",
@@ -1775,6 +1806,9 @@
     "team_seasons",
     "team_stadium_by_season",
     "teams",
+    "tracking_missing_game",
+    "tracking_pitcher_shift",
+    "tracking_stadium_bias",
     "war_constants",
     "weighted_pf_by_batter_season",
     "wrc_plus_comparison",
@@ -1804,6 +1838,7 @@
     "foreign_war_forecast",
     "franchises",
     "futures_games",
+    "futures_link_season",
     "futures_season_stats",
     "futures_teams",
     "games",
@@ -1845,6 +1880,9 @@
     "team_seasons",
     "team_stadium_by_season",
     "teams",
+    "tracking_missing_game",
+    "tracking_pitcher_shift",
+    "tracking_stadium_bias",
     "war_constants",
     "weighted_pf_by_batter_season",
     "wrc_plus_comparison",
@@ -2312,6 +2350,20 @@
    ]
   },
   {
+   "file": "src/routes/futuresLink.js",
+   "live": false,
+   "pages": [
+    "pages/article.html"
+   ],
+   "path": "/stats/futures_link",
+   "reads_all_tables": false,
+   "tables": [
+    "futures_link_season",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats"
+   ]
+  },
+  {
    "file": "src/routes/goodLocation.js",
    "live": false,
    "pages": [
@@ -2499,6 +2551,21 @@
    "tables": [
     "games",
     "play_by_play"
+   ]
+  },
+  {
+   "file": "src/routes/trackingCheck.js",
+   "live": false,
+   "pages": [
+    "pages/data-ops.html"
+   ],
+   "path": "/stats/tracking_check",
+   "reads_all_tables": false,
+   "tables": [
+    "kbo_official_pitcher_stats",
+    "tracking_missing_game",
+    "tracking_pitcher_shift",
+    "tracking_stadium_bias"
    ]
   },
   {
@@ -3841,6 +3908,23 @@
    ]
   },
   {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [],
+   "desc": "퓨처스 시즌과 이듬해 1군 시즌을 선수 ID로 이은 표입니다(퓨처스 2010~2025). 타자는 양쪽 50타석, 투수는 양쪽 20이닝 이상입니다. 아티클이 읽습니다.",
+   "kind": "manual",
+   "manual_note": "퓨처스 시즌과 이듬해 1군 시즌을 선수 ID로 이은 표입니다. futures_season_stats와 1군 공식 기록을 읽어 data_collection/futures_link.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
+   "name": "futures_link_season",
+   "pages": [
+    "pages/article.html"
+   ],
+   "routes": [
+    "/stats/futures_link"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
+  },
+  {
    "category": "공식 통계",
    "derived_from": [],
    "desc": "KBO 기록실의 퓨처스(2군) 선수별 시즌 기록으로, 타자(타율·안타·홈런 등)와 투수(평균자책점·승패·이닝·상대 타자 수 등) 기록을 함께 담습니다.",
@@ -3952,6 +4036,7 @@
     "/players/search",
     "/stats/batters",
     "/stats/forecast",
+    "/stats/futures_link",
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/salary_cap",
@@ -3987,6 +4072,8 @@
    "name": "kbo_official_pitcher_stats",
    "pages": [
     "index.html",
+    "pages/article.html",
+    "pages/data-ops.html",
     "pages/matchup.html",
     "pages/player-analytics.html",
     "pages/player-stats.html",
@@ -4002,10 +4089,12 @@
     "/players/:id/war-forecast",
     "/players/search",
     "/stats/batters",
+    "/stats/futures_link",
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/salary_cap",
     "/stats/seasons",
+    "/stats/tracking_check",
     "/stats/war",
     "/stats/war-forecast",
     "/teams/:id"
@@ -4852,6 +4941,57 @@
     "/dashboard/stats",
     "/games",
     "/teams"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [],
+   "desc": "경기마다 던진 공 수와 위치·무브먼트, 구종, 구속이 빠진 공 수입니다(2017~2026). 데이터 관리 화면의 측정 점검 탭이 읽습니다.",
+   "kind": "manual",
+   "manual_note": "경기마다 던진 공 수와 측정값이 빠진 공 수를 센 표입니다(2017~2026). play_by_play를 읽어 data_collection/tracking_check.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
+   "name": "tracking_missing_game",
+   "pages": [
+    "pages/data-ops.html"
+   ],
+   "routes": [
+    "/stats/tracking_check"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [],
+   "desc": "투수가 많이 던진 직구나 투심의 최근 3경기 평균과 그 앞 경기 평균을 비교한 표입니다(2017~2026). 구장 치우침을 뺀 값입니다. 데이터 관리 화면의 측정 점검 탭이 읽습니다.",
+   "kind": "manual",
+   "manual_note": "투수마다 최근 3경기와 그 앞 경기의 구속·무브먼트를 비교한 표입니다(2017~2026). play_by_play를 읽어 data_collection/tracking_check.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
+   "name": "tracking_pitcher_shift",
+   "pages": [
+    "pages/data-ops.html"
+   ],
+   "routes": [
+    "/stats/tracking_check"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [],
+   "desc": "투수와 구종 차이를 뺀 뒤 남는 구장별 측정 차이를 달마다 센 표입니다(2017~2026). 3경기 이상인 칸만 있습니다. 데이터 관리 화면의 측정 점검 탭이 읽습니다.",
+   "kind": "manual",
+   "manual_note": "투수와 구종 차이를 뺀 뒤 남는 구장별 측정 차이를 달마다 센 표입니다(2017~2026). play_by_play를 읽어 data_collection/tracking_check.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
+   "name": "tracking_stadium_bias",
+   "pages": [
+    "pages/data-ops.html"
+   ],
+   "routes": [
+    "/stats/tracking_check"
    ],
    "stop_reason": null,
    "stopped": false,
