@@ -26,6 +26,7 @@
     <script src="../js/player-analytics/scene.js"></script>
     <script src="../js/player-analytics/tunnel.js"></script>
     <script src="../js/article/tunneling.js"></script>
+    <script src="../js/article/arsenal-change.js"></script>
     <style>
         .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-6); }
         /* 색은 테마 변수를 씁니다(다크 모드에서 흰 카드에 밝은 글자가 겹쳐 안 보이던 문제, 2026-12-21). */
@@ -57,7 +58,7 @@
         .hidden { display: none !important; }
 
         /* ===== 아티클 뷰 (가운데 정렬) ===== */
-        #view-article, #view-good-location, #view-mitt-distance, #view-mitt-draft, #view-futures-link, #view-tunneling { max-width: 860px; margin: 0 auto; }
+        #view-article, #view-good-location, #view-mitt-distance, #view-mitt-draft, #view-futures-link, #view-tunneling, #view-arsenal-change { max-width: 860px; margin: 0 auto; }
 
         /* 글 목록: 썸네일, 설명, 태그 카드를 두 칸으로 놓습니다(evan 26-12-30). 그림은 assets/article/thumb_*.svg 입니다. */
         #view-list { max-width: 1040px; margin: 0 auto; }
@@ -233,10 +234,10 @@
         }
         @media (max-width: 400px) { #fl-table th:nth-child(4), #fl-table td:nth-child(4) { display: none; } }   /* 선수 수는 위 칸에 보입니다. */
         /* 피치 터널링 글의 그림입니다(2026-12-31). 야구장 그림의 색은 css/player-analytics.css 를 씁니다. */
-        #view-tunneling { --tn-a: #257de0; word-break: keep-all; }
-        [data-theme="dark"] #view-tunneling { --tn-a: #338ced; }
-        #view-tunneling .article p a, #view-tunneling .article li a { color: var(--primary); }
-        #view-tunneling svg { width: 100%; height: auto; display: block; }
+        #view-tunneling, #view-arsenal-change { --tn-a: #257de0; word-break: keep-all; }
+        [data-theme="dark"] #view-tunneling, [data-theme="dark"] #view-arsenal-change { --tn-a: #338ced; }
+        #view-tunneling .article p a, #view-tunneling .article li a, #view-arsenal-change .article p a { color: var(--primary); }
+        #view-tunneling svg, #view-arsenal-change svg { width: 100%; height: auto; display: block; }
         .tn-chart svg text, .tn-gap text { font-size: 12.5px; fill: var(--text-secondary); }
         .tn-chart svg .tn-val { font-weight: 600; fill: var(--text-primary); paint-order: stroke; stroke: var(--bg-secondary); stroke-width: 3px; stroke-linejoin: round; }
         .tn-gap .tn-num { font-size: 17px; font-weight: 700; fill: var(--text-primary); }
@@ -253,8 +254,16 @@
         @media (max-width: 440px) { .tn-gap text { font-size: 16px; } .tn-gap .tn-num { font-size: 21px; } }
         @media (max-width: 640px) {
             .tn-pair { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
-            #view-tunneling .chart-card { padding: var(--sp-4) var(--sp-3); }
+            #view-tunneling .chart-card, #view-arsenal-change .chart-card { padding: var(--sp-4) var(--sp-3); }
         }
+        /* 구종 변화 글의 그림입니다(2026-12-31). 선과 글자 모양은 위의 tn- 스타일을 같이 씁니다. */
+        #view-arsenal-change { --mc-b: #f47230; } [data-theme="dark"] #view-arsenal-change { --mc-b: #e76624; }
+        .mc-key { margin-top: var(--sp-2); }
+        .mc-key .mc-up { background: var(--tn-a); } .mc-key .mc-side { background: var(--mc-b); }
+        .mc-dot { stroke: var(--bg-secondary); stroke-width: 2; } .mc-dot.mc-up { fill: var(--tn-a); } .mc-dot.mc-side { fill: var(--mc-b); }
+        .mc-ci { stroke-width: 3; stroke-linecap: round; opacity: 0.45; } .mc-ci.mc-up { stroke: var(--tn-a); } .mc-ci.mc-side { stroke: var(--mc-b); }
+        .mc-from { stroke: var(--text-primary); stroke-width: 1; }
+        .mc-arrow { stroke: var(--text-primary); stroke-width: 2.5; } .mc-head { fill: var(--text-primary); }
         .interactive-intro { color: var(--text-secondary); font-size: 0.92rem; margin-bottom: var(--sp-6); }
     </style>
     <script src="../js/theme-toggle.js"></script>
@@ -287,6 +296,14 @@
             <h1>아티클</h1>
             <p class="list-sub">데이터와 방법론을 글로 풀어낸 분석 노트입니다. 카드를 누르면 글이 열립니다.</p>
             <div class="article-list">
+                <a class="article-card" href="#arsenal-change">
+                    <img class="ac-thumb" src="../assets/article/thumb_arsenal_change.svg" alt="" width="800" height="450">
+                    <div class="ac-body">
+                        <div class="ac-title">구종 하나를 바꾸면 다른 구종도 바뀔까</div>
+                        <div class="ac-desc">포심의 움직임이 달라진 투수는 다른 구종도 함께 달라졌는지 KBO 10시즌 투구로 확인했습니다. 구종마다 포심과 얼마나 함께 바뀌었는지 비교하고, 양현종의 두 시즌도 살펴봅니다.</div>
+                        <div class="ac-tags"><span>무브먼트</span><span>구종</span><span>상관계수</span></div>
+                    </div>
+                </a>
                 <a class="article-card" href="#tunneling">
                     <img class="ac-thumb" src="../assets/article/thumb_tunneling.svg" alt="" width="800" height="450">
                     <div class="ac-body">
@@ -789,17 +806,58 @@
             </article>
         </section>
 
+        <!-- ===== 구종 변화 아티클(2026-12-31). 그림은 js/article/arsenal-change.js, 숫자는 data/arsenal_change_article.json ===== -->
+        <section id="view-arsenal-change" class="hidden">
+            <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
+            <article class="article fade-in">
+                <h1>구종 하나를 바꾸면 다른 구종도 바뀔까</h1>
+                <p>"포심을 더 솟게 만들면 변화구가 덜 떨어진다." 피치 디자인에서 흔히 하는 말입니다. 피치 디자인은 구종의 움직임을 원하는 모양으로 다듬는 일입니다. 한 구종만 고치려다 다른 구종까지 달라진다는 뜻입니다. KBO 투수들도 그랬을까요. 2017년부터 2026년까지 정규시즌 투구로 확인했습니다. 포심이 바뀐 투수는 체인지업과 싱커도 같은 쪽으로 바뀌는 경향이 있었습니다. 슬라이더는 관계가 약했고, 커브에서는 그런 경향을 찾지 못했습니다.</p>
+                <h2>이어진 두 시즌을 비교했다</h2>
+                <p>무브먼트는 공이 회전하면서 휘거나 덜 떨어진 거리입니다. 수직 무브먼트가 클수록 공이 덜 떨어져 타자에게는 솟는 것처럼 보입니다. 같은 투수가 이어진 두 시즌에 같은 구종을 100구 이상씩 던졌으면, 이듬해 무브먼트에서 그해 무브먼트를 뺐습니다. 모두 필자가 계산한 값입니다.</p>
+                <p>구장의 추적 장비마다 값이 조금씩 치우쳐 있어 경기별 치우침을 먼저 뺐습니다. 구장별 치우침은 <a href="data-ops#tracking">측정 점검</a>에서 볼 수 있습니다. 리그 전체의 변화도 뺐습니다. 그래서 이 글에서 "더 솟았다"는 말은 같은 해 다른 투수들의 변화보다 더 솟았다는 뜻입니다.</p>
+                <p>한 해 사이의 변화는 대체로 작았습니다. 포심 <span data-fact="big.pairs">1,092</span>쌍 가운데 절반은 변화가 <span data-fact="big.median">1.0</span>cm를 넘지 않았습니다. 2cm 이상 바뀐 경우는 <span data-fact="big.share">20</span>%였습니다.</p>
+                <h2>체인지업은 포심을 따라갔다</h2>
+                <div class="chart-card"><h3>포심이 바뀔 때 체인지업과 슬라이더는</h3><div class="subtitle">점 하나가 한 투수의 이어진 두 시즌입니다. 오른쪽일수록 포심이, 위쪽일수록 비교한 구종이 더 솟았습니다. 2017~2026년 정규시즌입니다.</div><div id="mc-scatter" class="tn-pair"></div></div>
+                <p>포심이 더 솟은 투수는 체인지업도 더 솟는 경향이 있었습니다. 투수 <span data-fact="CH.pitchers">112</span>명의 <span data-fact="CH.n">264</span>쌍에서 두 변화의 상관계수는 <span data-fact="CH.up.r">0.55</span>였습니다. 상관계수가 1에 가까울수록 둘이 함께 바뀌고, 0에 가까우면 그런 경향이 없습니다. 포심이 1cm 더 솟으면 체인지업은 평균 <span data-fact="CH.up.slope">0.8</span>cm 더 솟았습니다.</p>
+                <p>슬라이더는 달랐습니다. 투수 <span data-fact="SL.pitchers">238</span>명의 <span data-fact="SL.n">602</span>쌍에서 상관계수가 <span data-fact="SL.up.r">0.11</span>에 그쳤습니다. 포심과 같은 쪽으로 바뀐 경우도 <span data-fact="SL.up.same">53</span>%로 절반을 조금 넘었습니다. 체인지업은 <span data-fact="CH.up.same">65</span>%였습니다.</p>
+                <h2>포심이 크게 바뀐 투수만 보면</h2>
+                <p>변화가 작으면 우연히 생긴 차이와 구별하기 어렵습니다. 그래서 포심이 2cm 이상 바뀐 경우만 모았습니다. 체인지업을 함께 던진 <span data-fact="big.CH.n">44</span>쌍에서 포심은 평균 <span data-fact="big.CH.ff">3.4</span>cm 바뀌었고 체인지업도 같은 쪽으로 <span data-fact="big.CH.other">2.7</span>cm 바뀌었습니다. <span data-fact="big.CH.same">86</span>%가 포심과 같은 쪽이었습니다.</p>
+                <p>슬라이더를 함께 던진 <span data-fact="big.SL.n">96</span>쌍에서는 포심이 평균 <span data-fact="big.SL.ff">2.9</span>cm 바뀌는 동안 슬라이더는 같은 쪽으로 <span data-fact="big.SL.other">0.6</span>cm 바뀌는 데 그쳤습니다. 95% 구간에 0이 들어 있어 슬라이더가 따라갔다고 보기는 어렵습니다.</p>
+                <h2>포심과의 차이는 얼마나 벌어질까</h2>
+                <p>포심이 더 솟으면 다른 구종과의 수직 무브먼트 차이도 그만큼 벌어질 것 같지만 체인지업은 달랐습니다. 포심이 1cm 더 솟을 때 체인지업도 평균 <span data-fact="CH.up.slope">0.8</span>cm 더 솟아 둘의 차이는 <span data-fact="CH.gap">0.2</span>cm만 벌어졌습니다. 슬라이더는 평균 <span data-fact="SL.up.slope">0.2</span>cm만 더 솟아 차이가 <span data-fact="SL.gap">0.8</span>cm 벌어졌습니다.</p>
+                <h2>구종마다 관계가 달랐다</h2>
+                <div class="chart-card"><h3>포심의 변화와 다섯 구종의 변화</h3><div class="subtitle">상관계수가 1에 가까울수록 포심과 같은 쪽으로 함께 바뀌었습니다. 가로선은 95% 구간이고, 0에 걸치면 관계가 있다고 보기 어렵습니다.<div class="fl-key mc-key"><span><i class="mc-up"></i>수직 무브먼트</span><span><i class="mc-side"></i>수평 무브먼트</span></div></div><div id="mc-corr" class="tn-chart"></div></div>
+                <p>싱커도 체인지업처럼 포심과 함께 움직였습니다. 상관계수는 수직이 <span data-fact="SI.up.r">0.46</span>, 수평이 <span data-fact="SI.side.r">0.58</span>입니다. 다만 <span data-fact="SI.n">79</span>쌍뿐이라 95% 구간이 넓습니다. 스플리터는 수직에서만 약한 관계(<span data-fact="FS.up.r">0.19</span>)가 보였습니다.</p>
+                <p>슬라이더는 수직보다 수평에서 관계가 조금 더 뚜렷했습니다(<span data-fact="SL.side.r">0.26</span>). 커브는 수직과 수평 모두 95% 구간에 0이 들어 있어 관계가 있다고 말하기 어렵습니다.</p>
+                <p>왜 체인지업과 싱커만 뚜렷했는지는 이 자료로 알 수 없습니다. 짐작할 만한 이유는 팔 높이입니다. 메이저리그에서는 <a href="https://www.mlb.com/news/how-arm-slot-and-arm-angle-affect-pitches" target="_blank" rel="noopener">팔 높이를 바꾼 투수의 포심이나 싱커 무브먼트가 달라진 사례</a>가 있습니다. KBO 자료에는 팔 높이가 없어 확인하지 못했습니다.</p>
+                <h2>양현종의 2024년과 2025년</h2>
+                <div class="chart-card"><h3>양현종의 구종별 무브먼트 변화</h3><div class="subtitle">동그라미는 2024년 평균이고, 화살표는 2025년까지의 변화입니다. 리그 전체의 변화는 뺐습니다. 이름 옆 숫자는 수직 무브먼트의 변화입니다.</div><div id="mc-case" class="tn-chart"></div></div>
+                <p>KIA 양현종은 이 결과를 잘 보여 주는 투수라서 골랐습니다. 리그 전체의 변화를 빼면 2025년 양현종의 포심은 2024년보다 <span data-fact="case.FF.dz">2.4</span>cm 더 솟았습니다. 체인지업도 똑같이 <span data-fact="case.CH.dz">2.4</span>cm 더 솟았습니다. 반대로 슬라이더는 <span data-fact="case.SL.dz">1.4</span>cm 더 떨어졌습니다. 그래서 포심과 체인지업의 차이는 거의 그대로였고 포심과 슬라이더의 차이는 <span data-fact="case.gap.SL">3.8</span>cm 벌어졌습니다. 포심의 평균 구속은 <span data-fact="case.FF.v0">140.2</span>km/h에서 <span data-fact="case.FF.v1">140.3</span>km/h로 비슷했습니다.</p>
+                <p>모든 투수가 이렇지는 않습니다. 포심과 체인지업이 서로 반대로 바뀐 경우도 <span data-fact="CH.other">35</span>%였습니다. NC 구창모는 2017년과 2018년 사이에 포심이 <span data-fact="counter.FF">2.8</span>cm 덜 솟았지만 체인지업은 <span data-fact="counter.CH">1.7</span>cm 더 솟았습니다. 다른 투수의 무브먼트는 <a href="player-analytics?id=77637">선수 분석</a>에서 볼 수 있습니다.</p>
+                <h2>읽을 때 주의할 점</h2>
+                <ul>
+                    <li><b>바꾸려고 했는지는 알 수 없습니다.</b> 일부러 바꾼 투수와 저절로 바뀐 투수가 섞여 있습니다. 그립을 바꿨는지 몸동작을 바꿨는지도 자료에 없습니다.</li>
+                    <li><b>크게 바뀐 투수의 영향이 큽니다.</b> 포심과 체인지업 중 하나라도 변화가 가장 큰 5%에 든 경우를 빼면 수직 상관계수가 <span data-fact="CH.up.trim">0.36</span>으로 줄어듭니다.</li>
+                    <li><b>측정 오차 때문에 생긴 관계인지 따로 확인했습니다.</b> 포심과 체인지업의 변화를 서로 다른 경기로 계산해도 상관계수는 <span data-fact="CH.up.cross">0.53</span>이었습니다. 한 투수의 포심을 같은 팀 동료의 체인지업과 비교하면 <span data-fact="mate">−0.04</span>로 관계가 사라졌습니다.</li>
+                    <li><b>두 시즌 모두 던진 구종만 보았습니다.</b> 새로 배웠거나 그만 던진 구종은 빠졌습니다. 성적이 좋아졌는지도 다루지 않았습니다.</li>
+                </ul>
+                <p>포심을 다듬는 투수라면 체인지업과 싱커의 움직임도 함께 재 보는 편이 좋습니다. 하지만 슬라이더와 커브까지 포심을 따라 덜 떨어진다는 말은 KBO 기록에서 뚜렷하게 확인되지 않았습니다.</p>
+                <p class="gl-src">자료: KBO 정규시즌 투구 추적 기록(2017~2026). 팔 높이와 무브먼트의 관계는 <a href="https://www.mlb.com/news/how-arm-slot-and-arm-angle-affect-pitches">MLB.com(2024)</a>을 참고했습니다.</p>
+            </article>
+        </section>
+
     </main>
 
     <script>
     // 주소는 js/config.js 가 정합니다.
     const API = window.KBO_API_BASE;
     let stadiumChart = null, distChart = null;
-    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft', 'futures-link', 'tunneling'];
+    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft', 'futures-link', 'tunneling', 'arsenal-change'];
     // 글마다 화면 구역입니다. 탭이 있는 글은 wRC+ 와 퓨처스 글이고, 퓨처스 글의 탭은 js/article/futures-link.js 가 맡습니다.
     const ARTICLE_VIEWS = { 'wrc-plus': 'view-article', 'good-location': 'view-good-location',
         'mitt-distance': 'view-mitt-distance', 'mitt-draft': 'view-mitt-draft',
-        'futures-link': 'view-futures-link', 'tunneling': 'view-tunneling' };
+        'futures-link': 'view-futures-link', 'tunneling': 'view-tunneling',
+        'arsenal-change': 'view-arsenal-change' };
     let interactiveInited = false;
 
     async function fetchJSON(path) {
@@ -1033,6 +1091,7 @@
         if (id === 'good-location') window.GoodLocationArticle.draw();
         else if (id === 'futures-link') window.FuturesLinkArticle.open();
         else if (id === 'tunneling') window.TunnelingArticle.open();
+        else if (id === 'arsenal-change') window.ArsenalChangeArticle.open();
         else if (id === 'wrc-plus') switchTab('text');
         window.scrollTo(0, 0);
     }

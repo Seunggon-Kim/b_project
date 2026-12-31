@@ -659,6 +659,14 @@
         "play_by_play"
       ]
     },
+    "arsenal_change_article.json": {
+      "desc": "구종 변화 아티클의 그림 자료입니다. 2017~2026년 정규시즌 기록으로 한 번 만들었습니다.",
+      "made_by": "저장소 밖 스크립트(한 번만 만든 파일)",
+      "reads": [
+        "play_by_play",
+        "players"
+      ]
+    },
     "salary_cap.json": {
       "desc": "경쟁균형세 상한·하한과 구단별 연봉 상위 40명 합계입니다(2023~2026, 상한은 2028년까지).",
       "made_by": "사람이 KBO 보도자료 4건을 보고 입력",
