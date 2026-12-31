@@ -2465,6 +2465,23 @@
    ]
   },
   {
+   "file": "src/routes/salaryforecast.js",
+   "live": false,
+   "pages": [],
+   "path": "/stats/salary_forecast",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_war_season",
+    "fa_contracts",
+    "pitcher_war_season",
+    "player_military",
+    "player_salary_news",
+    "player_salary_season",
+    "players",
+    "salary_forecast"
+   ]
+  },
+  {
    "file": "src/routes/stats.js",
    "live": false,
    "pages": [
@@ -3653,6 +3670,7 @@
    "routes": [
     "/players/:id/war-forecast",
     "/stats/pay_value",
+    "/stats/salary_forecast",
     "/stats/war",
     "/stats/war-forecast"
    ],
@@ -3774,7 +3792,8 @@
     "/stats/cap_contracts",
     "/stats/depth_chart",
     "/stats/pay_value",
-    "/stats/salary_cap"
+    "/stats/salary_cap",
+    "/stats/salary_forecast"
    ],
    "stop_reason": null,
    "stopped": false,
@@ -4295,6 +4314,7 @@
     "/players/:id/war-forecast",
     "/stats/depth_chart",
     "/stats/pay_value",
+    "/stats/salary_forecast",
     "/stats/war",
     "/stats/war-forecast"
    ],
@@ -4383,6 +4403,7 @@
     "/stats/depth_chart",
     "/stats/forecast",
     "/stats/pay_value",
+    "/stats/salary_forecast",
     "/stats/war-forecast"
    ],
    "stop_reason": null,
@@ -4438,7 +4459,9 @@
    "manual_note": "기사나 구단 발표로 알려진 다음 시즌 연봉입니다. 기사를 사람이 확인해 migration/mysql/salary_forecast.sql로 세 명을 넣었습니다. 새 연봉이 발표되면 같은 방식으로 한 줄씩 더합니다.",
    "name": "player_salary_news",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/stats/salary_forecast"
+   ],
    "stop_reason": null,
    "stopped": false,
    "written_by": []
@@ -4454,7 +4477,8 @@
     "pages/team-stats.html"
    ],
    "routes": [
-    "/stats/pay_value"
+    "/stats/pay_value",
+    "/stats/salary_forecast"
    ],
    "stop_reason": null,
    "stopped": false,
@@ -4532,6 +4556,7 @@
     "/stats/regulation",
     "/stats/roster_deals",
     "/stats/salary_cap",
+    "/stats/salary_forecast",
     "/stats/seasons",
     "/stats/swing_take",
     "/stats/war-forecast"
@@ -4688,7 +4713,9 @@
    "manual_note": "다음 시즌 연봉 예상입니다. forecast/build_salary_forecast.py를 겨울에 한 번 손으로 돌려 넣습니다. 이미 넣은 시즌은 다시 쓰지 않고, 정기 작업은 없습니다.",
    "name": "salary_forecast",
    "pages": [],
-   "routes": [],
+   "routes": [
+    "/stats/salary_forecast"
+   ],
    "stop_reason": null,
    "stopped": false,
    "written_by": []
