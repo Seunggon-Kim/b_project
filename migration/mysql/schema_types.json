@@ -2676,6 +2676,68 @@
   ],
   "renumber": null
  },
+ "salary_forecast": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "base_season",
+    "int"
+   ],
+   [
+    "salary_lo",
+    "int"
+   ],
+   [
+    "salary_mid",
+    "int"
+   ],
+   [
+    "salary_hi",
+    "int"
+   ]
+  ],
+  "renumber": null
+ },
+ "player_salary_news": {
+  "columns": [
+   [
+    "season",
+    "int"
+   ],
+   [
+    "player_id",
+    "int"
+   ],
+   [
+    "team_id",
+    "text"
+   ],
+   [
+    "salary_manwon",
+    "int"
+   ],
+   [
+    "source_title",
+    "text"
+   ],
+   [
+    "source_url",
+    "text"
+   ],
+   [
+    "source_date",
+    "text"
+   ]
+  ],
+  "renumber": null
+ },
  "fa_contracts": {
   "columns": [
    [

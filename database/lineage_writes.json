@@ -584,6 +584,8 @@
     }
   },
   "manual_tables": {
+    "salary_forecast": "다음 시즌 연봉 예상입니다. forecast/build_salary_forecast.py를 겨울에 한 번 손으로 돌려 넣습니다. 이미 넣은 시즌은 다시 쓰지 않고, 정기 작업은 없습니다.",
+    "player_salary_news": "기사나 구단 발표로 알려진 다음 시즌 연봉입니다. 기사를 사람이 확인해 migration/mysql/salary_forecast.sql로 세 명을 넣었습니다. 새 연봉이 발표되면 같은 방식으로 한 줄씩 더합니다.",
     "franchises": "구단 계보표입니다. migration/build_franchises.py가 KBO 기록실 팀 드롭다운을 읽어 로컬 DB에 한 번 만들었고, 정기 작업은 없습니다.",
     "team_seasons": "시즌별 팀 표기명입니다. 1982~2026은 franchises와 같이 migration/build_franchises.py로 한 번 만들었습니다. 2027 부터는 daily 팀 순위(team_ranks.py --current)가 그 시즌 줄이 없을 때만 채웁니다.",
     "teams": "현재 10팀 목록입니다. database/schema.sql의 INSERT OR IGNORE 시드로 채웠고, 정기 작업은 없습니다.",

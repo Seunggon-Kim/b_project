@@ -224,6 +224,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .pv-on circle { stroke: var(--primary); stroke-width: 3; }
 .pv-table td, .pv-table th { white-space: nowrap; }
 .pv-sub { display: block; font-size: 0.72rem; font-weight: 400; color: var(--text-muted); }
+.pv-sub a { color: inherit; text-decoration: underline; }
 .pv-table .pv-team, .pv-table .pv-phone { display: none; }
 /* 순위 칸 폭입니다. 표를 좁히면 머리글이 '전체 순위'라 한 줄에 들어가게 넓히고, 휴대폰에서는 '순위'만 적습니다(evan 26-12-30). */
 .pv-table { --pv-rank: 2.6rem; }
@@ -237,6 +238,7 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
     .pv-table th, .pv-table td { padding-left: var(--sp-1); padding-right: var(--sp-1); }
     .pv-table th { white-space: normal; word-break: keep-all; letter-spacing: 0; }
     .pv-table .pv-sub { white-space: normal; word-break: keep-all; }
+    .pv-table .pv-one .pv-sub { white-space: nowrap; }
     .pv-table .pv-team { display: block; white-space: nowrap; }
     .pv-table, .pv-table.pv-part { --pv-rank: 2rem; }
     .pv-all { display: none; }

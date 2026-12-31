@@ -853,6 +853,10 @@
    "to": "page:pages/player-analytics.html"
   },
   {
+   "from": "table:player_salary_news",
+   "to": "page:pages/team-stats.html"
+  },
+  {
    "from": "table:player_salary_season",
    "to": "page:pages/team-stats.html"
   },
@@ -954,6 +958,10 @@
   },
   {
    "from": "table:salary_cap_team",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:salary_forecast",
    "to": "page:pages/team-stats.html"
   },
   {
@@ -1640,6 +1648,7 @@
     "/stats/pitchers",
     "/stats/roster_deals",
     "/stats/salary_cap",
+    "/stats/salary_forecast",
     "/stats/seasons",
     "/stats/team_range"
    ],
@@ -1714,6 +1723,7 @@
     "player_military",
     "player_moves",
     "player_photos",
+    "player_salary_news",
     "player_salary_season",
     "player_war_team_season",
     "players",
@@ -1724,6 +1734,7 @@
     "run_expectancy",
     "salary_cap_season",
     "salary_cap_team",
+    "salary_forecast",
     "self_park_factor",
     "stadium_dim",
     "statiz_park_factor",
@@ -1786,6 +1797,7 @@
     "player_military",
     "player_moves",
     "player_photos",
+    "player_salary_news",
     "player_salary_season",
     "player_war_team_season",
     "players",
@@ -1796,6 +1808,7 @@
     "run_expectancy",
     "salary_cap_season",
     "salary_cap_team",
+    "salary_forecast",
     "self_park_factor",
     "stadium_dim",
     "statiz_park_factor",
@@ -1860,6 +1873,7 @@
     "player_military",
     "player_moves",
     "player_photos",
+    "player_salary_news",
     "player_salary_season",
     "player_war_team_season",
     "players",
@@ -1870,6 +1884,7 @@
     "run_expectancy",
     "salary_cap_season",
     "salary_cap_team",
+    "salary_forecast",
     "self_park_factor",
     "stadium_dim",
     "statiz_park_factor",
@@ -2508,6 +2523,25 @@
     "players",
     "salary_cap_season",
     "salary_cap_team"
+   ]
+  },
+  {
+   "file": "src/routes/salaryforecast.js",
+   "live": false,
+   "pages": [
+    "pages/team-stats.html"
+   ],
+   "path": "/stats/salary_forecast",
+   "reads_all_tables": false,
+   "tables": [
+    "batter_war_season",
+    "fa_contracts",
+    "pitcher_war_season",
+    "player_military",
+    "player_salary_news",
+    "player_salary_season",
+    "players",
+    "salary_forecast"
    ]
   },
   {
@@ -3714,6 +3748,7 @@
    "routes": [
     "/players/:id/war-forecast",
     "/stats/pay_value",
+    "/stats/salary_forecast",
     "/stats/war",
     "/stats/war-forecast"
    ],
@@ -3835,7 +3870,8 @@
     "/stats/cap_contracts",
     "/stats/depth_chart",
     "/stats/pay_value",
-    "/stats/salary_cap"
+    "/stats/salary_cap",
+    "/stats/salary_forecast"
    ],
    "stop_reason": null,
    "stopped": false,
@@ -4378,6 +4414,7 @@
     "/players/:id/war-forecast",
     "/stats/depth_chart",
     "/stats/pay_value",
+    "/stats/salary_forecast",
     "/stats/war",
     "/stats/war-forecast"
    ],
@@ -4466,6 +4503,7 @@
     "/stats/depth_chart",
     "/stats/forecast",
     "/stats/pay_value",
+    "/stats/salary_forecast",
     "/stats/war-forecast"
    ],
    "stop_reason": null,
@@ -4516,6 +4554,23 @@
   {
    "category": "공식 통계",
    "derived_from": [],
+   "desc": "기사나 구단 발표로 먼저 알려진 다음 시즌 연봉(만원)과 출처입니다. 사람이 기사를 확인해 한 줄씩 넣으며 자동 수집은 없습니다. 다년 계약은 fa_contracts에 있습니다.",
+   "kind": "manual",
+   "manual_note": "기사나 구단 발표로 알려진 다음 시즌 연봉입니다. 기사를 사람이 확인해 migration/mysql/salary_forecast.sql로 세 명을 넣었습니다. 새 연봉이 발표되면 같은 방식으로 한 줄씩 더합니다.",
+   "name": "player_salary_news",
+   "pages": [
+    "pages/team-stats.html"
+   ],
+   "routes": [
+    "/stats/salary_forecast"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
+  },
+  {
+   "category": "공식 통계",
+   "derived_from": [],
    "desc": "국내 선수의 시즌 연봉(만원)입니다. players의 연봉 칸에는 가장 최근 연봉만 있어 시즌마다 옮겨 둡니다. 팀 통계 '연봉 효율' 탭이 씁니다. 2026 시즌부터 있습니다.",
    "kind": "manual",
    "manual_note": "국내 선수의 시즌 연봉입니다. players의 연봉을 시즌마다 한 번 migration/mysql/player_salary_season.sql로 옮깁니다. 새 시즌 연봉을 받기 전에 지난 시즌이 들어 있는지 먼저 확인합니다.",
@@ -4524,7 +4579,8 @@
     "pages/team-stats.html"
    ],
    "routes": [
-    "/stats/pay_value"
+    "/stats/pay_value",
+    "/stats/salary_forecast"
    ],
    "stop_reason": null,
    "stopped": false,
@@ -4602,6 +4658,7 @@
     "/stats/regulation",
     "/stats/roster_deals",
     "/stats/salary_cap",
+    "/stats/salary_forecast",
     "/stats/seasons",
     "/stats/swing_take",
     "/stats/war-forecast"
@@ -4745,6 +4802,23 @@
    "routes": [
     "/stats/cap_contracts",
     "/stats/salary_cap"
+   ],
+   "stop_reason": null,
+   "stopped": false,
+   "written_by": []
+  },
+  {
+   "category": "공식 통계",
+   "derived_from": [],
+   "desc": "다년 계약이 없는 국내 선수의 다음 시즌 연봉 예상(만원)입니다. 지난 연봉과 최근 두 시즌 기록으로 bstats가 계산한 값이며 구단 발표가 아닙니다. 겨울에 한 번 넣고, 연봉이 발표돼도 고치지 않습니다. 팀 통계 '연봉 효율' 탭의 '연봉 예상'이 씁니다.",
+   "kind": "manual",
+   "manual_note": "다음 시즌 연봉 예상입니다. forecast/build_salary_forecast.py를 겨울에 한 번 손으로 돌려 넣습니다. 이미 넣은 시즌은 다시 쓰지 않고, 정기 작업은 없습니다.",
+   "name": "salary_forecast",
+   "pages": [
+    "pages/team-stats.html"
+   ],
+   "routes": [
+    "/stats/salary_forecast"
    ],
    "stop_reason": null,
    "stopped": false,

@@ -22,6 +22,8 @@
         "salary_cap_season",
         "salary_cap_team",
         "player_salary_season",
+        "salary_forecast",
+        "player_salary_news",
         "fa_contracts",
         "depth_usage_season",
         "depth_roster"
@@ -1089,6 +1091,33 @@
         "player_id": "선수 고유 ID(PK)",
         "team_id": "그 시즌 마지막 소속 구단(예: SSG, 키움)",
         "salary_manwon": "시즌 연봉(만원). 계약금과 옵션은 들어 있지 않음"
+      }
+    },
+    "salary_forecast": {
+      "category": "공식 통계",
+      "table_desc": "다년 계약이 없는 국내 선수의 다음 시즌 연봉 예상(만원)입니다. 지난 연봉과 최근 두 시즌 기록으로 bstats가 계산한 값이며 구단 발표가 아닙니다. 겨울에 한 번 넣고, 연봉이 발표돼도 고치지 않습니다. 팀 통계 '연봉 효율' 탭의 '연봉 예상'이 씁니다.",
+      "update_freq": "수동(시즌이 끝난 뒤 한 번)",
+      "columns": {
+        "season": "예상한 시즌(PK)",
+        "player_id": "선수 고유 ID(PK)",
+        "base_season": "계산에 쓴 마지막 시즌",
+        "salary_lo": "예상 범위의 낮은 쪽(만원)",
+        "salary_mid": "예상 범위의 가운데 값(만원)",
+        "salary_hi": "예상 범위의 높은 쪽(만원)"
+      }
+    },
+    "player_salary_news": {
+      "category": "공식 통계",
+      "table_desc": "기사나 구단 발표로 먼저 알려진 다음 시즌 연봉(만원)과 출처입니다. 사람이 기사를 확인해 한 줄씩 넣으며 자동 수집은 없습니다. 다년 계약은 fa_contracts에 있습니다.",
+      "update_freq": "수동(연봉 발표 때)",
+      "columns": {
+        "season": "연봉이 걸린 시즌(PK)",
+        "player_id": "선수 고유 ID(PK)",
+        "team_id": "계약한 구단(예: 두산, 키움)",
+        "salary_manwon": "발표된 연봉(만원)",
+        "source_title": "출처 기사 제목",
+        "source_url": "출처 주소",
+        "source_date": "출처 날짜"
       }
     },
     "fa_contracts": {

@@ -41,6 +41,7 @@ import { rollingBoard } from './routes/rollingBoard.js';
 import { salaryCap } from './routes/salaryCap.js';
 import { capContractsRoute } from './routes/capcontracts.js';
 import { payValue } from './routes/payvalue.js';
+import { salaryForecast } from './routes/salaryforecast.js';
 import { depthChart } from './routes/depthchart.js';
 import { draft, rosterDeals } from './routes/draftmoves.js';
 import { swingTake } from './routes/swingTake.js';
@@ -131,6 +132,8 @@ router.add('GET', '/stats/salary_cap', salaryCap);
 router.add('GET', '/stats/cap_contracts', capContractsRoute);
 // 연봉 효율. 시즌 연봉·계약·WAR 표를 읽어 요청 때 계산합니다.
 router.add('GET', '/stats/pay_value', payValue);
+// 다음 시즌 연봉 예상. 미리 넣어 둔 예상 표에 발표된 연봉과 이적을 붙입니다.
+router.add('GET', '/stats/salary_forecast', salaryForecast);
 // 뎁스차트. 자리별 기용과 예측 표를 읽어 요청 때 계산합니다.
 router.add('GET', '/stats/depth_chart', depthChart);
 // 신인지명과 이적. 손 입력 표와 구단별 WAR 표를 읽어 요청 때 계산합니다.

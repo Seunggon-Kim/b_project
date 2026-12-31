@@ -38,10 +38,10 @@
   };
   const CAVEAT = '보수는 선수 표의 연봉 칸(네이버 스포츠 선수 정보)과 기사·구단 발표로 공개된 FA·다년 계약으로 계산합니다. 외국인 선수는 연봉이 달러이고 시장이 달라 뺐습니다. 1군 기록이 없는 선수는 WAR을 0으로 둡니다.';
 
-  /** 정렬 칸입니다. 지난 시즌 평가와 계약의 앞날이 같은 이름(pay·war·diff)을 씁니다. */
-  const FIELD = { last: { pay: 'pay', war: 'war', diff: 'diff' }, next: { pay: 'pay_year', war: 'war', diff: 'diff' } };
+  /** 정렬 칸입니다. 세 보기가 같은 이름(pay·war·diff)을 씁니다. 연봉 예상(expect, payforecast.js)의 diff 는 예상의 가운데 값입니다. */
+  const FIELD = { last: { pay: 'pay', war: 'war', diff: 'diff' }, next: { pay: 'pay_year', war: 'war', diff: 'diff' }, expect: { pay: 'pay', war: 'war', diff: 'mid' } };
   function sortOf(st) {
-    return Object.prototype.hasOwnProperty.call(FIELD.last, st.sort) ? { key: st.sort, dir: st.dir || 'desc' } : { key: 'diff', dir: 'desc' };
+    return Object.prototype.hasOwnProperty.call(FIELD.last, st.sort) ? { key: st.sort, dir: st.dir || 'desc' } : { key: st.view === 'expect' ? 'pay' : 'diff', dir: 'desc' };
   }
 
   function head(st, key, label, tip, cls) {
@@ -63,12 +63,12 @@
     const rank = new Map(TS.table.sortRows(rows, f, 'desc').map((r, i) => [r, i + 1]));
     return TS.table.sortRows(rows, f, s.dir).map(r => ({ r, rank: rank.get(r) }))
       .filter(({ r }) => (!st.team || r.team === st.team) && (!st.kind || r.kind === st.kind)
-        && (st.view === 'next' || !st.term || r.multi === (st.term === 'multi')));
+        && (st.view !== 'last' || !st.term || r.multi === (st.term === 'multi')));
   }
 
   function table(rows, st, heads, cells) {
     if (!rows.length) return '<p class="text-muted">조건에 맞는 선수가 없습니다.</p>';
-    const shown = st.all ? rows : rows.slice(0, FIRST), part = st.team || st.kind || (st.view !== 'next' && st.term);
+    const shown = st.all ? rows : rows.slice(0, FIRST), part = st.team || st.kind || (st.view === 'last' && st.term);
     let h = `<div class="table-container ts-wrap"><table class="table ts-table pv-table${part ? ' pv-part' : ''}"><thead><tr><th class="ts-rank"><span class="ts-term" data-tip="rank">${part ? '<span class="pv-all">전체 </span>' : ''}순위</span></th><th class="ts-name">선수</th><th class="ts-pteam">구단</th>${heads}</tr></thead><tbody>`;
     shown.forEach(function (x) { h += `<tr><td class="ts-rank">${x.rank}</td>${nameCell(x.r)}${cells(x.r)}</tr>`; });
     h += '</tbody></table></div>';
@@ -136,9 +136,9 @@
     return s.join('') + '</svg>';
   }
 
-  function card(title, body) {
+  function card(title, body, tip = 'help', label = '연봉 효율을 계산하는 방법') {
     return `<div class="card ts-card"><div class="card-header"><div class="ts-head"><h3 class="card-title">${title}</h3>`
-      + `<button type="button" class="fc-help" data-tip="help" aria-label="연봉 효율을 계산하는 방법">?</button></div></div><div class="card-body">${body}</div></div>`;
+      + `<button type="button" class="fc-help" data-tip="${tip}" aria-label="${label}">?</button></div></div><div class="card-body">${body}</div></div>`;
   }
 
   function lastHtml(d, st) {
@@ -184,7 +184,7 @@
     }
   }
 
-  const api = { load, html, dotSvg, sortOf, TIPS, CAVEAT };
+  const api = { load, html, dotSvg, sortOf, TIPS, CAVEAT, kit: { head, small, pick, table, card } };
   TS.pay = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
