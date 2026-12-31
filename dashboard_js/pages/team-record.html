@@ -91,7 +91,8 @@
         /* 라벨 열을 고정합니다. 폭을 내용에 맡기면 '비고' 처럼 값이 긴
            행에서 라벨이 눌려 다른 행과 어긋납니다. '한국시리즈 우승'
            이 가장 긴 라벨이라 그 폭에 맞춥니다. */
-        .tr-facts .k { color: var(--text-muted); flex: 0 0 8rem; }
+        .tr-facts .k { color: var(--text-muted); flex: 0 0 auto; min-width: 8rem; word-break: keep-all; }
+        @media (max-width: 600px) { .tr-facts .k { max-width: 8rem; } }
         .tr-facts .v { flex: 1; font-weight: 600; text-align: right; }
 
         .tr-note { font-size: 0.85rem; color: var(--text-muted); margin-top: var(--sp-2); }
@@ -549,8 +550,7 @@
             document.getElementById('tr-facts').innerHTML = [
                 spanRow,
                 ...(home ? [['홈구장', home]] : []),
-                ['통산 전적', `${career.wins ?? 0}승 ${career.losses ?? 0}패 ${career.draws ?? 0}무`],
-                ['통산 승률', fmt3(career.pct)],
+                ...TeamRecordNames.careerRows(scopedRows, scope ? scope.first_season : f.first_season, career, fmt3(career.pct)),
                 ['한국시리즈 우승', championLine(d.champions)],
                 ...(f.note ? [['비고', f.note]] : []),
             ].map(([k, v]) => `<li><span class="k">${esc(k)}</span>`

@@ -45,7 +45,23 @@
     }).join('');
   }
 
-  const api = { FULL_NAMES, fullName, marks, marksHtml };
+  /**
+   * 통산 전적·승률 줄 [이름, 값] 두 개입니다. 순위 기록은 2008년부터만 있어, 그 전부터 뛴 팀은 이름에
+   * 시작 해를 적고, 기록이 하나도 없는 팀은 0승이 아니라 '기록 없음'으로 둡니다(2026-12-31).
+   * rows 는 화면에 보일 시즌 행, first 는 그 팀이 뛰기 시작한 해, pct 는 이미 글자로 바꾼 승률입니다.
+   */
+  function careerRows(rows, first, career, pct) {
+    if (!(rows || []).length) return [['통산 전적', '기록 없음'], ['통산 승률', '기록 없음']];
+    const from = Math.min.apply(null, rows.map(function (r) { return Number(r.season); }));
+    const tail = Number(first) < from ? ` (${from}년부터)` : '';
+    const c = career || {};
+    return [
+      [`통산 전적${tail}`, `${c.wins || 0}승 ${c.losses || 0}패 ${c.draws || 0}무`],
+      [`통산 승률${tail}`, pct],
+    ];
+  }
+
+  const api = { FULL_NAMES, fullName, marks, marksHtml, careerRows };
   root.TeamRecordNames = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

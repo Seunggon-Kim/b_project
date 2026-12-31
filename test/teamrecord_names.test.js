@@ -39,3 +39,12 @@ test('시즌 표시: 정규시즌 1위·우승·통합우승, 양대리그는 �
   assert.match(N.marksHtml({ season: 1985, rank: 1 }, ch), />통합우승</);
   assert.equal(N.marksHtml({ season: 2016, rank: 9 }, ch), '');
 });
+
+test('통산 전적: 2008년 전부터 뛴 팀은 시작 해를 적고, 기록이 없는 팀은 기록 없음', () => {
+  const plain = (x) => JSON.parse(JSON.stringify(x));
+  const c = { wins: 1358, losses: 1236, draws: 48 };
+  assert.deepEqual(plain(N.careerRows([{ season: 2026 }, { season: 2008 }], 1982, c, '0.524')),
+    [['통산 전적 (2008년부터)', '1358승 1236패 48무'], ['통산 승률 (2008년부터)', '0.524']]);
+  assert.deepEqual(plain(N.careerRows([{ season: 2016 }, { season: 2015 }], 2015, c, '0.500'))[0], ['통산 전적', '1358승 1236패 48무']);
+  assert.deepEqual(plain(N.careerRows([], 1985, { wins: 0 }, '-')), [['통산 전적', '기록 없음'], ['통산 승률', '기록 없음']]);
+});
