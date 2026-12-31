@@ -841,6 +841,10 @@
    "to": "page:pages/player-analytics.html"
   },
   {
+   "from": "table:player_salary_news",
+   "to": "page:pages/team-stats.html"
+  },
+  {
    "from": "table:player_salary_season",
    "to": "page:pages/team-stats.html"
   },
@@ -942,6 +946,10 @@
   },
   {
    "from": "table:salary_cap_team",
+   "to": "page:pages/team-stats.html"
+  },
+  {
+   "from": "table:salary_forecast",
    "to": "page:pages/team-stats.html"
   },
   {
@@ -1614,6 +1622,7 @@
     "/stats/pitchers",
     "/stats/roster_deals",
     "/stats/salary_cap",
+    "/stats/salary_forecast",
     "/stats/seasons",
     "/stats/team_range"
    ],
@@ -2467,7 +2476,9 @@
   {
    "file": "src/routes/salaryforecast.js",
    "live": false,
-   "pages": [],
+   "pages": [
+    "pages/team-stats.html"
+   ],
    "path": "/stats/salary_forecast",
    "reads_all_tables": false,
    "tables": [
@@ -4458,7 +4469,9 @@
    "kind": "manual",
    "manual_note": "기사나 구단 발표로 알려진 다음 시즌 연봉입니다. 기사를 사람이 확인해 migration/mysql/salary_forecast.sql로 세 명을 넣었습니다. 새 연봉이 발표되면 같은 방식으로 한 줄씩 더합니다.",
    "name": "player_salary_news",
-   "pages": [],
+   "pages": [
+    "pages/team-stats.html"
+   ],
    "routes": [
     "/stats/salary_forecast"
    ],
@@ -4712,7 +4725,9 @@
    "kind": "manual",
    "manual_note": "다음 시즌 연봉 예상입니다. forecast/build_salary_forecast.py를 겨울에 한 번 손으로 돌려 넣습니다. 이미 넣은 시즌은 다시 쓰지 않고, 정기 작업은 없습니다.",
    "name": "salary_forecast",
-   "pages": [],
+   "pages": [
+    "pages/team-stats.html"
+   ],
    "routes": [
     "/stats/salary_forecast"
    ],

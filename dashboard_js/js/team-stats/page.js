@@ -3,7 +3,7 @@
  * 화면 그리기, 이벤트를 맡습니다.
  *
  * 계산은 metrics.js, 칸 정의는 columns.js, 데이터는 data.js, 표는
- * table.js, 상대 전적·월별은 record.js, 샐러리캡 탭은 cap.js, 연봉 효율 탭은 pay.js, 뎁스차트 탭은 depth.js,
+ * table.js, 상대 전적·월별은 record.js, 샐러리캡 탭은 cap.js, 연봉 효율 탭은 pay.js(연봉 예상은 payforecast.js), 뎁스차트 탭은 depth.js,
  * 지명·이적 탭은 draft.js(이적은 deals.js, 연표는 timeline.js)가 합니다. 위쪽 순수 함수는 Node 로 검증하고, 아래 화면 부분은 브라우저에서만 돕니다.
  */
 (function (root) {
@@ -41,7 +41,7 @@
       // 샐러리캡 예외 선수(구단:선수 ID, 쉼표로 여러 구단)입니다.
       ex: parseEx(g('ex')),
       // 연봉 효율 탭: 보기, 타자·투수, 다년 계약·그 밖, 모두 보기입니다.
-      view: g('view') === 'next' ? 'next' : 'last',
+      view: oneOf(g('view'), ['next', 'expect']) || 'last',
       kind: oneOf(g('kind'), ['bat', 'pit']),
       term: oneOf(g('term'), ['multi', 'single']),
       all: g('all') === '1',
@@ -72,7 +72,7 @@
     if (s.season && !NO_SEASON.includes(s.tab)) p.set('season', String(s.season));
     if (s.team) p.set('team', s.team);
     if (s.tab === 'pay') {
-      if (s.view === 'next') p.set('view', 'next');
+      if (s.view !== 'last') p.set('view', s.view);
       if (s.kind) p.set('kind', s.kind);
       if (s.term) p.set('term', s.term);
     }
@@ -161,7 +161,7 @@
     custom: { bat: null, pit: null }, panelOpen: false,
     // pbpMax: 기록이 있는 가장 최근 시즌(시즌 목록 맨 앞). '기록 있음' 판단에만 씁니다.
     // kst: 한국 시각 오늘. state: 시즌 → season.js loadSeasonState 결과(진행 중 판단·기간 기본값).
-    seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null, capContracts: null, pay: null, depth: null, draft: null,
+    seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null, capContracts: null, pay: null, payForecast: null, depth: null, draft: null,
     kst: null, state: {}, stateLoading: {},
   };
 
@@ -260,7 +260,9 @@
       return;
     }
     if (st.tab === 'pay') {
-      if (!S.pay || !S.pay.ok) S.pay = await TS.pay.load(base);
+      if (st.view === 'expect') {
+        if (!S.payForecast || !S.payForecast.ok) S.payForecast = await TS.payForecast.load(base);
+      } else if (!S.pay || !S.pay.ok) S.pay = await TS.pay.load(base);
       return;
     }
     if (st.tab === 'depth') {
@@ -348,7 +350,7 @@
     $('ts-main-card').hidden = own;
     $('ts-cap').hidden = st.tab !== 'cap';
     $('ts-pay').hidden = $('ts-pay-view').hidden = $('ts-pay-kind').hidden = !pay;
-    $('ts-pay-term').hidden = !pay || st.view === 'next';
+    $('ts-pay-term').hidden = !pay || st.view !== 'last';
     $('ts-depth').hidden = $('ts-depth-view').hidden = !depth;
     $('ts-draft').hidden = $('ts-draft-view').hidden = !draft;
     $('ts-draft-year').hidden = !draft || st.dview !== 'cmp';
@@ -401,7 +403,7 @@
   /** 지금 상태를 그리는 데 필요한 데이터가 다 왔는지 봅니다. */
   function dataReady(st, store) {
     if (st.tab === 'cap') return !!store.cap && (!capNeedsContracts(st, store.cap) || !!store.capContracts);
-    if (st.tab === 'pay') return !!store.pay;
+    if (st.tab === 'pay') return st.view === 'expect' ? !!store.payForecast : !!store.pay;
     if (st.tab === 'depth') return !!store.depth;
     if (st.tab === 'draft') return !!store.draft;
     const y = st.season;
@@ -583,20 +585,21 @@
     renderAlerts(alerts);
   }
 
-  /** 연봉 효율 탭을 그립니다. 시즌은 연봉과 WAR 이 모두 있는 가장 최근 시즌 하나입니다. */
+  /** 연봉 효율 탭을 그립니다. 시즌은 고르지 않습니다. '연봉 예상'은 자료를 따로 받아, 못 받아도 다른 두 보기는 그대로입니다. */
   function renderPay() {
-    const st = S.st, c = S.pay, box = $('ts-pay');
+    const st = S.st, box = $('ts-pay'), expect = st.view === 'expect';
+    const c = expect ? S.payForecast : S.pay, V = expect ? TS.payForecast : TS.pay, name = expect ? '연봉 예상' : '연봉 효율';
     syncTabs();
-    $('caveat-note').textContent = TS.pay.CAVEAT;
-    renderAlerts(c.ok ? [] : [{ kind: 'warn', text: `연봉 효율 자료를 받지 못했습니다 (${c.error}).` }]);
+    $('caveat-note').textContent = V.CAVEAT;
+    renderAlerts(c.ok ? [] : [{ kind: 'warn', text: `${name} 자료를 받지 못했습니다 (${c.error}).` }]);
     if (!c.ok || !c.data.players.length) {
-      box.innerHTML = c.ok ? createEmptyState('연봉 효율 자료가 없습니다.') : createErrorMessage('연봉 효율 자료를 불러오지 못했습니다.');
+      box.innerHTML = c.ok ? createEmptyState(`${name} 자료가 없습니다.`) : createErrorMessage(`${name} 자료를 불러오지 못했습니다.`);
       return;
     }
-    fillTeams(c.data.teams.map(t => t.team));
+    fillTeams(c.data.players.map(p => p.team));
     // 표를 옆으로 민 자리는 다시 그려도 그대로 둡니다(휴대폰에서 정렬할 때).
     const old = box.querySelector('.ts-wrap'), left = old ? old.scrollLeft : 0;
-    box.innerHTML = TS.pay.html(c.data, st);
+    box.innerHTML = V.html(c.data, st);
     const now = box.querySelector('.ts-wrap');
     if (now) now.scrollLeft = left;
   }
@@ -769,9 +772,11 @@
       refresh();
     });
     $('link-btn').addEventListener('click', copyLink);
-    // 연봉 효율 탭: 보기 단추, 고르기, 구단 점, 정렬, 모두 보기입니다. 모두 받은 자료로 다시 그리기만 합니다.
+    // 연봉 효율 탭: 보기 단추, 고르기, 구단 점, 정렬, 모두 보기입니다. 받은 자료로 다시 그리고, 고른 보기의 자료가 없으면 받습니다.
     function payChange(change) {
       Object.assign(S.st, change);
+      const st = S.st, failed = st.tab === 'pay' && st.view === 'expect' && S.payForecast && !S.payForecast.ok;
+      if (failed || !dataReady(st, S)) { refresh(); return; }
       writeUrl();
       render();
     }
