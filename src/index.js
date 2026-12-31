@@ -16,6 +16,7 @@ import {
   statsSeasons, statsRegulation, statsBatters, statsPitchers,
 } from './routes/stats.js';
 import { zoneStats } from './routes/zoneStats.js';
+import { matchup, opponents } from './routes/matchup.js';
 import { pitchArsenal } from './routes/pitcharsenal.js';
 import { paLog } from './routes/palog.js';
 import { batExtra } from './routes/batextra.js';
@@ -104,6 +105,9 @@ router.add('GET', '/players/:id/pitch_trend', pitchTrend);
 // 존 칸(Savant 13칸)별 성적입니다(?role=batter 는 타자, 2026-12-30).
 router.add('GET', '/players/:id/zones', zoneStats);
 router.add('GET', '/players/:id/pa_log', paLog);
+// 상대 전적(타자 대 투수, 2026-12-31). 많이 상대한 선수는 무거운 질의라 엣지에 일주일 둡니다.
+router.add('GET', '/players/:id/opponents', opponents);
+router.add('GET', '/matchup', matchup);
 router.add('GET', '/players/:id/bat_extra', batExtra);
 // 선수의 퓨처스(2군) 시즌 기록입니다. 저장된 표만 읽습니다.
 router.add('GET', '/players/:id/futures', futuresSeasons);
