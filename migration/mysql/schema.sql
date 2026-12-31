@@ -1066,3 +1066,65 @@ CREATE TABLE `player_war_team_season` (
   `war` DOUBLE NOT NULL,
   PRIMARY KEY (`season`, `player_id`, `team_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 측정 점검 표(2026-12-31, migration/mysql/tracking_check.sql).
+CREATE TABLE `tracking_missing_game` (
+  `season` SMALLINT NOT NULL,
+  `game_id` VARCHAR(64) NOT NULL,
+  `game_date` INT NOT NULL,
+  `stadium` VARCHAR(16) NOT NULL,
+  `away` VARCHAR(16) NOT NULL,
+  `home` VARCHAR(16) NOT NULL,
+  `n` INT NOT NULL,
+  `n_no_loc` INT NOT NULL,
+  `n_no_type` INT NOT NULL,
+  `n_no_speed` INT NOT NULL,
+  PRIMARY KEY (`season`, `game_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `tracking_stadium_bias` (
+  `season` SMALLINT NOT NULL,
+  `metric` VARCHAR(4) NOT NULL,
+  `stadium` VARCHAR(16) NOT NULL,
+  `period` SMALLINT NOT NULL,
+  `games` INT NOT NULL,
+  `bias` DOUBLE NOT NULL,
+  `bias_centered` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `metric`, `stadium`, `period`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `tracking_pitcher_shift` (
+  `season` SMALLINT NOT NULL,
+  `pitcher_ID` INT UNSIGNED NOT NULL,
+  `metric` VARCHAR(4) NOT NULL,
+  `pitch_type` VARCHAR(16) NOT NULL,
+  `games` INT NOT NULL,
+  `last_date` INT NOT NULL,
+  `base_avg` DOUBLE NOT NULL,
+  `recent_avg` DOUBLE NOT NULL,
+  `diff` DOUBLE NOT NULL,
+  `base_sd` DOUBLE NOT NULL,
+  `flagged` TINYINT NOT NULL,
+  `series` VARCHAR(255) NOT NULL,
+  PRIMARY KEY (`season`, `pitcher_ID`, `metric`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- 퓨처스 연결 표(2026-12-31, migration/mysql/futures_link.sql).
+CREATE TABLE `futures_link_season` (
+  `role` VARCHAR(4) NOT NULL,
+  `player_id` INT UNSIGNED NOT NULL,
+  `season` SMALLINT NOT NULL,
+  `size_f` INT NOT NULL,
+  `size_m` INT NOT NULL,
+  `k_f` DOUBLE,
+  `k_m` DOUBLE,
+  `bb_f` DOUBLE,
+  `bb_m` DOUBLE,
+  `iso_f` DOUBLE,
+  `iso_m` DOUBLE,
+  `ops_f` DOUBLE,
+  `ops_m` DOUBLE,
+  `era_f` DOUBLE,
+  `era_m` DOUBLE,
+  PRIMARY KEY (`role`, `player_id`, `season`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
