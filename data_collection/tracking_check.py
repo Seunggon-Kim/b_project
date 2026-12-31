@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """데이터 관리 화면의 '측정 점검' 탭이 읽는 dashboard_js/data/tracking_check.json 을 만듭니다.
 
-계산은 tracking_check_calc.py 입니다. 투구를 MySQL 에서 (경기, 투수, 구종)으로 묶어 읽기만 하고, 표를 만들거나
+계산은 tracking_check_calc.py, 경기별 값은 tracking_games_calc.py 입니다. 투구를 MySQL 에서 (경기, 투수, 구종)으로 묶어 읽기만 하고, 표를 만들거나
 고치지 않습니다. 예약 작업은 없습니다. 파일을 다시 만들면 화면을 배포해야 보입니다.
 
     py data_collection/tracking_check.py --dry-run      # 저장된 파일과 다르면 알리고 1 로 끝납니다
@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from data_collection import tracking_check_calc as tc  # noqa: E402
+from data_collection import tracking_games_calc as tg  # noqa: E402
 
 FIRST_SEASON = 2017        # 2016 은 위치가 있는 공이 절반뿐입니다.
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -28,6 +29,10 @@ WORST_GAMES = 6
 MISSING = ("season", "stadium", "games", "clean", "n", "no_loc", "no_type", "no_speed")
 GAMES = ("date", "stadium", "away", "home", "n", "no_loc")
 BIAS = ("metric", "stadium", "period", "games", "value")
+# 경기별 값(인치)입니다. first, last, at 은 경기 줄의 번호입니다.
+FLOW = ("date", "stadium", "away", "home", "pitchers", "x", "z")
+LEVELS = ("metric", "stadium", "first", "last", "value")
+ALONE = ("metric", "at")
 # 고의 볼과 피치클락 위반은 실제로 던진 공이 아닙니다.
 _WHERE = ("FROM play_by_play WHERE game_date >= %s AND game_date < %s AND pitch_result <> '' "
           "AND pitch_result <> '고의 볼' AND pitch_result NOT LIKE '피치클락%%' ")
@@ -72,12 +77,21 @@ def bias_rows(bias):
     return [[m, s, p, c["games"], round(c["centered"], 6)] for m in tc.METRICS for (s, p), c in sorted(bias[m].items())]
 
 
+def flow_part(rows, missing_raw):
+    games, levels, single = tg.season_games(rows)
+    teams = {g[0]: (g[3], g[4]) for g in missing_raw}
+    return {"games": {"cols": FLOW, "rows": [[g["date"], g["stadium"], *teams.get(g["game"], (None, None)), g["pitchers"],
+                                              g["x"], g["z"]] for g in games]},
+            "levels": {"cols": LEVELS, "rows": levels}, "alone": {"cols": ALONE, "rows": single}}
+
+
 def season_part(season, missing_raw, pitch_raw):
     rows = pitch_rows(pitch_raw)
     bias = {m: tc.season_bias(rows, m) for m in tc.METRICS}
     return {"change_date": tc.CHANGE_DATE if season == tc.CHANGE_DATE // 10000 else None,
             "games": {"cols": GAMES, "rows": worst_games(missing_raw)},
-            "bias": {"cols": BIAS, "rows": bias_rows(bias)}}
+            "bias": {"cols": BIAS, "rows": bias_rows(bias)},
+            "flow": flow_part(rows, missing_raw)}
 
 
 def build(raw):

@@ -82,6 +82,39 @@ test('타일: 측정 기준 변경은 그 시즌에만 보이고, 다른 시즌�
   assert.deepEqual([T.tiles(none)[1].value, T.tiles(none)[1].note], ['0', '비교한 9곳 가운데 없음']);
 });
 
+const FLOWS = { games: { cols: ['date', 'stadium', 'away', 'home', 'pitchers', 'x', 'z'],
+  rows: [[20260701, '문학', 'LG', 'SSG', 8, inch(-10), 0], [20260702, '문학', 'LG', 'SSG', 9, inch(-2), 0],
+    [20260720, '문학', 'KT', 'SSG', 7, inch(13), 0], [20260729, '문학', '두산', 'SSG', 9, inch(0.3), 0], [20260701, '잠실', 'NC', 'LG', 6, inch(1), 0]] },
+  levels: { cols: ['metric', 'stadium', 'first', 'last', 'value'], rows: [['x', '문학', 0, 1, inch(-10)], ['x', '문학', 2, 2, inch(13)], ['x', '문학', 3, 3, inch(0.3)], ['x', '잠실', 4, 4, inch(1)], ['z', '문학', 0, 3, 0]] },
+  alone: { cols: ['metric', 'at'], rows: [['x', 1], ['z', 4]] } };
+
+test('경기별 치우침: 값이 바뀐 날과 한 경기만 다른 경기를 적고, 측정 기준이 바뀐 앞뒤는 견주지 않습니다', () => {
+  const r = plain(T.flowRows(FLOWS, 'x', 20260716));
+  assert.deepEqual(r.map((q) => q.stadium), ['잠실', '문학']);
+  assert.deepEqual(r[1].changes, [{ kind: 'one', date: 20260702, before: '−10.0', after: '−2.0' }, { kind: 'from', date: 20260729, before: '+13.0', after: '+0.3' }]);
+  assert.deepEqual(r[1].dots.map((d) => d.one), [false, true, false, false]);
+  assert.deepEqual(r[1].dots[3].tip, ['문학 7월 29일', '두산 : SSG', '+0.3cm, 투수 9명']);
+  assert.deepEqual(plain(T.flowCount(T.flowRows(FLOWS, 'x', 20260716))), { from: 1, one: 1 });
+  assert.equal(T.flowRows(FLOWS, 'x', null)[1].changes.length, 3);          // 기준이 바뀌지 않은 시즌이면 7월 20일도 셉니다
+});
+
+test('경기별 치우침: 열 시즌 모두 점과 글자가 그림 안에 있습니다', () => {
+  const file = JSON.parse(readFileSync('dashboard_js/data/tracking_check.json', 'utf8'));
+  for (const [season, one] of Object.entries(file.seasons)) for (const m of ['x', 'z']) for (const w of [260, 420, 880]) {
+    const rows = T.flowRows(one.flow, m, one.change_date), s = T.flowScale(rows, m);
+    assert.equal(rows.reduce((a, r) => a + r.dots.length, 0), one.flow.games.rows.length);
+    for (const r of rows) {
+      const g = T.flowPlot(r, s, w, 60);
+      assert.ok(g.dots.every((d) => d.x >= g.left && d.x <= g.right && d.y >= 5 && d.y <= 55), `${season} ${m} ${w} ${r.stadium}`);
+      assert.ok(g.marks.every((x) => x > g.left && x < g.right) && g.ticks.some((t) => t.value === 0));
+    }
+    const mon = T.flowMonths(s, w);
+    assert.ok(mon.length >= 5 && mon.every((q, i) => q.x >= 30 && q.x + 28 <= w && (!i || q.x - mon[i - 1].x >= 26)), `${season} ${w}`);
+  }
+  const y = file.seasons[2026], x = T.flowRows(y.flow, 'x', y.change_date).find((r) => r.stadium === '문학');
+  assert.deepEqual(plain(x.changes), [{ kind: 'from', date: 20260729, before: '+13.1', after: '+0.3' }]);
+});
+
 test('시즌 이동: 앞뒤 시즌을 내고 끝에서는 비웁니다', () => {
   assert.deepEqual(plain(T.around([2024, 2025, 2026], 2025)), { prev: 2024, next: 2026 });
   assert.deepEqual(plain(T.around([2024, 2025, 2026], 2026)), { prev: 2025, next: null });
@@ -100,7 +133,7 @@ test('화면 문구: 수집을 다시 하는 것처럼 적지 않고, 줄표를 
   const text = tab.slice(0, tab.indexOf('</main>')) + readFileSync('dashboard_js/js/dataops/tracking-view.js', 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
     + readFileSync('dashboard_js/js/dataops/tracking-model.js', 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
   assert.doesNotMatch(text, /매일|실시간|CSV|내려받기|—/);
-  for (const id of ['tk-season', 'tk-tiles', 'tk-missing', 'tk-games', 'tk-bias', 'tk-prev', 'tk-next', 'tk-count']) assert.ok(tab.includes(`id="${id}"`), id);
+  for (const id of ['tk-season', 'tk-tiles', 'tk-missing', 'tk-games', 'tk-bias', 'tk-flow', 'tk-flow-metric', 'tk-flow-sum', 'tk-flow-key', 'tk-prev', 'tk-next', 'tk-count']) assert.ok(tab.includes(`id="${id}"`), id);
   // 투수 한 명의 이탈은 대부분 실제 변화라 점검에 쓰지 않습니다(evan 26-12-31).
   assert.doesNotMatch(tab, /투수별 최근 이탈|기준선/);
 });

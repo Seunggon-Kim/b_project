@@ -96,6 +96,57 @@
     ];
   }
 
+  // ---- 경기별 측정 치우침 ----
+  const LEAP = Date.UTC(2020, 0, 1), dayNo = d => (Date.UTC(2020, Math.floor(d / 100) % 100 - 1, d % 100) - LEAP) / 864e5;
+  /** 구장마다 경기 점(games), 평소 값(levels), 달라진 자리(changes)를 묶습니다. 측정 기준이 바뀐 앞뒤는 견주지 않습니다. */
+  function flowRows(flow, metric, change) {
+    const games = recs(flow.games), alone = new Set(recs(flow.alone).filter(r => r.metric === metric).map(r => r.at));
+    const levels = recs(flow.levels).filter(r => r.metric === metric), side = i => !!change && games[i].date >= change;
+    return order(uniq(levels.map(r => r.stadium))).map(function (stadium) {
+      const mine = levels.filter(r => r.stadium === stadium), dots = [], changes = [];
+      mine.forEach(function (l, i) {
+        const before = mine[i - 1];
+        if (before && side(before.first) === side(l.first)) {
+          changes.push({ kind: 'from', date: games[l.first].date, before: text(metric, before.value), after: text(metric, l.value) });
+        }
+        for (let k = l.first; k <= l.last; k++) {
+          const g = games[k], one = alone.has(k);
+          dots.push({ date: g.date, value: g[metric], one: one, tip: [stadium + ' ' + day(g.date), g.away + ' : ' + g.home, text(metric, g[metric]) + 'cm, 투수 ' + g.pitchers + '명'] });
+          if (one) changes.push({ kind: 'one', date: g.date, before: text(metric, l.value), after: text(metric, g[metric]) });
+        }
+      });
+      return { stadium: stadium, dots: dots, changes: changes, levels: mine.map(l => ({ from: games[l.first].date, to: games[l.last].date, value: l.value })) };
+    });
+  }
+  /** 모든 구장이 같이 쓰는 가로(날짜)와 세로(cm) 범위입니다. */
+  function flowScale(rows, metric) {
+    const cm = METRICS[metric].scale, all = rows.flatMap(r => r.dots), v = all.map(d => d.value * cm), x = all.map(d => dayNo(d.date));
+    return { cm: cm, x: [Math.min(...x) - 2, Math.max(...x) + 2], y: [Math.min(-7, ...v) - 1, Math.max(7, ...v) + 1] };
+  }
+  const FLOW = { left: 30, right: 6, pad: 6 };
+  const flowX = (s, w) => d => FLOW.left + (dayNo(d) - s.x[0]) / (s.x[1] - s.x[0]) * (w - FLOW.left - FLOW.right);
+  /** 달의 첫날 자리입니다. 끝에 붙어 글자가 잘리는 달은 뺍니다. */
+  function flowMonths(s, w) {
+    const x = flowX(s, w);
+    return [4, 5, 6, 7, 8, 9, 10, 11].map(m => ({ name: m + '월', x: x(m * 100 + 1) })).filter(m => m.x >= FLOW.left && m.x <= w - 28);
+  }
+  /** 구장 한 줄의 그림 자리입니다. w, h 는 그림 크기(px)입니다. */
+  function flowPlot(row, s, w, h) {
+    const x = flowX(s, w), y = v => FLOW.pad + (s.y[1] - v) / (s.y[1] - s.y[0]) * (h - 2 * FLOW.pad);
+    return {
+      left: FLOW.left, right: w - FLOW.right,
+      ticks: [-20, -10, 0, 10, 20].filter(v => v >= s.y[0] && v <= s.y[1]).map(v => ({ value: v, y: y(v), text: (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) })),
+      dots: row.dots.map(d => ({ x: x(d.date), y: y(d.value * s.cm), one: d.one, tip: d.tip })),
+      levels: row.levels.map(l => ({ x1: x(l.from) - 3, x2: x(l.to) + 3, y: y(l.value * s.cm) })),
+      marks: row.changes.filter(c => c.kind === 'from').map(c => x(c.date)),
+      cut: d => x(d) - 2,
+    };
+  }
+  function flowCount(rows) {
+    const all = rows.flatMap(r => r.changes), from = all.filter(c => c.kind === 'from').length;
+    return { from: from, one: all.length - from };
+  }
+
   /** 고른 시즌의 앞뒤 시즌입니다. 없으면 null 입니다. */
   function around(seasons, season) {
     const i = seasons.indexOf(season), at = k => (seasons[k] === undefined ? null : seasons[k]);
@@ -114,5 +165,5 @@
   }
   const tabHash = (tab, season) => '#' + tab + (tab === 'tracking' && season ? '-' + season : '');
 
-  D.tracking = { METRICS, recs, over, text, day, num, periods, biasGrid, lastMonth, missingTotal, missingGrid, typeNote, tiles, around, parseHash, tabHash, pick };
+  D.tracking = { METRICS, recs, over, text, day, num, periods, biasGrid, lastMonth, missingTotal, missingGrid, typeNote, tiles, flowRows, flowScale, flowMonths, flowPlot, flowCount, around, parseHash, tabHash, pick };
 })(typeof window !== 'undefined' ? window : globalThis);
