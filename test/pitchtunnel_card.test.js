@@ -27,12 +27,18 @@ test('궤적 카드: 응답을 시즌·손으로 묶고 표와 문장을 만듭�
   assert.equal(v.types[0].lgChase, 25);
   const h = PA.bodyHtml(v, null);
   const box = (x) => x.slice(x.indexOf('<div class="pa-tn-sel"'), x.indexOf('</dl>')).replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
-  assert.equal(box(h), '|비교 구종|포심 vs| |슬라이더|48%|투구 수|300구 vs 150구|리그 평균 오답률|31%|결정 시점 간격|5cm|홈 간격|33cm|');   // 비교가 하나뿐일 때
-  const more = { ...v, pairs: v.pairs.concat({ a: 'FF', b: 'CU', na: 300, nb: 60, e: 12, dec: 9, home: 40 }) };
-  assert.match(box(PA.matrixHtml(more, null)), /^\|가장 헷갈리는 두 구종\|포심 vs\| \|슬라이더\|48%/);
-  assert.equal(box(PA.matrixHtml(more, more.pairs[1])), '|고른 두 구종|포심 vs| |커브|12%|투구 수|300구 vs 60구|결정 시점 간격|9cm|홈 간격|40cm|');   // 리그 평균이 없으면 뺌
+  assert.equal(box(h), '|비교 구종|포심 vs| |슬라이더|95%|투구 수|300구 vs 150구|리그 평균 겹침|62%|결정 시점 간격|5cm|홈 간격|33cm|');   // 비교가 하나뿐일 때
+  const more = { ...v, pairs: v.pairs.concat({ a: 'FF', b: 'CU', na: 300, nb: 60, e: 24, dec: 9, home: 40 }) };
+  assert.match(box(PA.matrixHtml(more, null)), /^\|가장 많이 겹치는 두 구종\|포심 vs\| \|슬라이더\|95%/);
+  assert.equal(box(PA.matrixHtml(more, more.pairs[1])), '|고른 두 구종|포심 vs| |커브|24%|투구 수|300구 vs 60구|결정 시점 간격|9cm|홈 간격|40cm|');   // 리그 평균이 없으면 뺌
   // 색칠한 칸을 모두 더한 높이와 상자 높이가 같습니다(칸 사이 2px).
   for (const n of [1, 2, 3, 4, 5, 6]) { const [all, one] = PA.mxSize(n); assert.ok(Math.abs(one * n + 2 * (n - 1) - all) < 1e-9 && one >= 36 && all >= 150, n + ':' + all + ',' + one); }
+  assert.match(h, /100%에 가까울수록 구분하기 어렵고/);
+  assert.match(h, /aria-label="포심 300구 vs 슬라이더 150구, 궤적 겹침 95%"/);
+  assert.ok(!/오답률|헷갈리는/.test(h));
+  // 100%에서 잘린 비교끼리도 원래 값이 큰 순서를 지킵니다.
+  const tie = answer(); tie.pairs.rows = [[2026, 'R', 'FF', 'SL', 300, 150, 50.2, 1, 5, 40], [2026, 'R', 'FF', 'CU', 300, 60, 51.4, 1, 5, 80]];
+  assert.deepEqual(PA.parse(tie)[2026].R.pairs.map((q) => [q.b, q.e]), [['CU', 100], ['SL', 100]]);
   assert.match(h, /커브는 투구 수가 적어 뺐습니다/);
   assert.match(PA.matrixHtml({ ...v, types: v.types.map((t) => (t.k === 'CU' ? { ...t, k: 'CH' } : t)) }, null), /체인지업은 투구 수가 적어 뺐습니다/);
   assert.match(h, /투구 스타일을 보는 값이라 높다고 해서 성적이 좋은 것은 아닙니다/);
@@ -90,7 +96,7 @@ test('타자 시점이 처음 화면이고, 세 시점이 모두 그려집니다
   const v = PA.parse(answer())[2026].R, on = () => 1, h = PA.bodyHtml(v, null);
   assert.match(h, /data-eye="batter" aria-pressed="true">타자 시점/);
   assert.match(h, /data-eye="catcher" aria-pressed="false">포수 시점/);
-  const order = ['pa-tn-front', 'pa-tn-leg', 'pa-tn-mxbox', 'pa-tn-res'].map((c) => h.indexOf(c));   // 그림, 범례, 오답률 표, 결과 표 순서
+  const order = ['pa-tn-front', 'pa-tn-leg', 'pa-tn-mxbox', 'pa-tn-res'].map((c) => h.indexOf(c));   // 그림, 범례, 궤적 겹침 표, 결과 표 순서
   assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), String(order));
   // 조작부: 시점 탭은 그림 위, 재생은 그림 바로 아래(휴대폰은 야구장 그림과 확대 그림 사이)입니다.
   for (const eye of ['batter', 'catcher', 'side']) for (const W of [PA.WIDE, 400]) {
@@ -107,9 +113,9 @@ test('타자 시점이 처음 화면이고, 세 시점이 모두 그려집니다
   assert.deepEqual([PA.clock(null), PA.clock(255.4), PA.clock(500)], ['0.000초', '0.255초', '0.500초']);
   assert.deepEqual([PA.atStop(null, 255), PA.atStop(255, 255), PA.atStop(200, 255)], [false, true, false]);
   const notes = h.slice(h.indexOf('<ul class="pa-tn-notes">'));
-  assert.equal((notes.match(/<li>/g) || []).length, 10);
+  assert.equal((notes.match(/<li>/g) || []).length, 11);
   assert.ok(notes.includes(`<li>${TS.tunnel.TERM}</li>`) && notes.includes(`<li>${TS.tunnel.CUTOFF}(포심이 적으면`), '용어 설명과 결정 시점의 근거 링크');
-  assert.match(h, /오답률은 타자 눈에서 본 각도로 계산합니다/);
+  assert.ok(notes.includes(`<li>${TS.tunnel.WHAT}</li>`) && notes.includes('홈 간격이 작으면 비슷한 공일 뿐입니다'), '궤적 겹침의 뜻');
   assert.match(PA.bodyHtml(v, null, 'side'), /aria-label="옆에서 본 평균 궤적"/);
   assert.notEqual(PA.sceneSvg('batter', v, on, 100, 760), PA.sceneSvg('batter', v, on, 200, 760));
   for (const eye of ['batter', 'catcher']) for (const ms of [null, 0, 100, 999]) assert.ok(!/NaN|undefined|null|Infinity/.test(PA.sceneSvg(eye, v, on, ms, 400)));

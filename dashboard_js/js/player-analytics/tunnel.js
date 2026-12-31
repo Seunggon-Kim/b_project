@@ -1,7 +1,7 @@
 /*
  * 선수 분석 '궤적' 카드입니다(1군 투수, 2026-12-30). 값은 GET /players/:id/tunnel 입니다.
  * 위쪽은 값 → HTML 순수 함수(Node 로 검증), 아래쪽 mount 만 화면(DOM)을 다룹니다.
- * 구종 이름·색은 js/stats/arsenal.js, 오답률 색은 js/stats/tunnel.js 를 씁니다. 좌표는 x·높이 cm, 거리 m 입니다.
+ * 구종 이름·색은 js/stats/arsenal.js, 궤적 겹침 값과 색은 js/stats/tunnel.js 를 씁니다. 좌표는 x·높이 cm, 거리 m 입니다.
  * 타자·포수 시점의 원근 그림은 scene.js 가 그립니다. '존별 성적'과 한 카드에서 탭으로 바꿔 봅니다(2026-12-31, evan).
  */
 (function (root) {
@@ -19,15 +19,16 @@
   // 카드 맨 아래 안내입니다. 글머리표 목록으로 문장마다 한 줄씩 보입니다.
   const notes = () => [
     root.TeamStats.tunnel.TERM,
+    root.TeamStats.tunnel.WHAT,
+    '두 구종이 겹쳐 보여도 홈 간격이 작으면 비슷한 공일 뿐입니다.',
+    '궤적 겹침은 투구 스타일을 보는 값이라 높다고 해서 성적이 좋은 것은 아닙니다.',
     '유인구 스윙%는 존 밖 공에 스윙한 비율, 헛스윙%는 스윙 가운데 헛스윙한 비율입니다.',
     '유인구나 스윙이 50개보다 적으면 흐리게 표시합니다.',
     root.TeamStats.tunnel.CUTOFF + '(포심이 적으면 가장 빠른 구종 기준).',
     '시간은 홈에서 16.8m(55피트) 떨어진 곳부터 잽니다.',
     '60구 이상 던진 구종만 보여 줍니다.',
-    '오답률은 타자 눈에서 본 각도로 계산합니다.',
     '타자 눈은 높이 160cm, 홈플레이트 가운데에서 옆으로 90cm 떨어진 곳에 있다고 가정했습니다.',
     '확대 그림의 cm는 기준 구종과 좌우·높이로 벌어진 간격이고, m는 앞뒤로 떨어진 거리입니다.',
-    '오답률은 투구 스타일을 보는 값이라 높다고 해서 성적이 좋은 것은 아닙니다.',
   ];
 
   const nameOf = c => A().NAMES[c] || c;
@@ -40,10 +41,10 @@
 
   /** 응답을 시즌 → { R|L: { n, tc, zone, types, pairs } } 로 바꿉니다. */
   function parse(res) {
-    const out = {}, lgT = {}, lgP = {};
+    const out = {}, lgT = {}, lgP = {}, ov = root.TeamStats.tunnel.overlap;
     const L = (res && res.league) || {};
     (L.types || []).forEach(r => { lgT[r[0] + r[1]] = { chase: pct(r[3], r[2]), whiff: pct(r[5], r[4]) }; });
-    (L.pairs || []).forEach(r => { lgP[r[0] + r[1] + r[2]] = r[3]; });
+    (L.pairs || []).forEach(r => { lgP[r[0] + r[1] + r[2]] = ov(r[3]); });
     objects(res && res.types).forEach(function (r) {
       const y = out[r.season] || (out[r.season] = {});
       const v = y[r.side] || (y[r.side] = { side: r.side, n: r.n_side, tc: r.tc_ms, zone: [r.zone_bot_cm, r.zone_top_cm], types: [], pairs: [] });
@@ -51,11 +52,11 @@
       v.types.push({ k: r.pitch_code, n: r.n, pct: pct(r.n, r.n_side), v: r.speed, fl: r.fly_ms, c: JSON.parse(r.dec_pos), path: JSON.parse(r.path),
         chase: pct(r.o_sw, r.o_n), no: r.o_n, whiff: pct(r.wh, r.sw), ns: r.sw, lgChase: lg.chase, lgWhiff: lg.whiff });
     });
-    objects(res && res.pairs).forEach(function (r) {
+    objects(res && res.pairs).sort((a, b) => b.err - a.err).forEach(function (r) {
       const v = out[r.season] && out[r.season][r.side];
-      if (v) v.pairs.push({ a: r.code_a, b: r.code_b, na: r.n_a, nb: r.n_b, e: r.err, dec: r.gap_dec_cm, home: r.gap_home_cm, lg: lgP[r.season + r.code_a + r.code_b] });
+      if (v) v.pairs.push({ a: r.code_a, b: r.code_b, na: r.n_a, nb: r.n_b, e: ov(r.err), dec: r.gap_dec_cm, home: r.gap_home_cm, lg: lgP[r.season + r.code_a + r.code_b] });
     });
-    Object.values(out).forEach(y => ['R', 'L'].forEach(h => { if (y[h]) { y[h].types.sort((a, b) => b.n - a.n); y[h].pairs.sort((a, b) => b.e - a.e); } }));
+    Object.values(out).forEach(y => ['R', 'L'].forEach(h => { if (y[h]) { y[h].types.sort((a, b) => b.n - a.n); } }));
     return out;
   }
   const seasons = d => Object.keys(d).map(Number).sort((a, b) => b - a);
@@ -114,7 +115,7 @@
 
   /**
    * 결정 시점의 공을 정면에서 본 확대 그림입니다(evan 26-12-31). 공 크기와 간격이 같은 비율이고, 숫자는 기준 구종과의 간격입니다.
-   * 비교를 고르면 그 두 구종만 크게 보입니다. 간격은 오답률 표의 '평균 위치 간격'과 같은 값입니다.
+   * 비교를 고르면 그 두 구종만 크게 보입니다. 간격은 궤적 겹침 표의 '결정 시점 간격'과 같은 값입니다.
    */
   function closeup(v, on, x, y) {
     const T = v.types.filter(t => on(t.k) === 1), base = T.find(t => t.k === 'FF') || T.slice().sort((a, b) => a.c[1] - b.c[1])[0];
@@ -183,7 +184,7 @@
 
   const pairOf = (v, a, b) => v.pairs.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a)) || null;
 
-  /** 오답률 표 n줄의 [색칠한 칸 전체 높이, 칸 하나 높이]입니다. 옆 상자와 높이를 맞춥니다(evan 26-12-31). 칸 사이는 2px 입니다. */
+  /** 궤적 겹침 표 n줄의 [색칠한 칸 전체 높이, 칸 하나 높이]입니다. 옆 상자와 높이를 맞춥니다(evan 26-12-31). 칸 사이는 2px 입니다. */
   function mxSize(n) {
     const all = Math.max(150, 38 * n - 2);
     return [all, (all - 2 * (n - 1)) / n];
@@ -191,20 +192,20 @@
 
   function matrixHtml(v, sel) {
     const T = v.types.filter(t => v.pairs.some(q => q.a === t.k || q.b === t.k)), few = v.types.filter(t => !T.includes(t));
-    const head = '<h4>결정 시점까지 구종 오답률</h4><p class="pa-tn-sub">50%에 가까울수록 구분하기 어렵고, 0%에 가까울수록 쉽습니다'
+    const head = '<h4>결정 시점까지 궤적 겹침</h4><p class="pa-tn-sub">100%에 가까울수록 구분하기 어렵고, 0%에 가까울수록 쉽습니다'
       + (few.length && T.length ? `. ${josa(few.map(t => nameOf(t.k)).join('·'), '은', '는')} 투구 수가 적어 뺐습니다` : '') + '</p>';
     if (!T.length) return head + '<p class="pa-tn-sub">비교할 만큼 던진 구종이 두 개가 안 됩니다.</p>';
     const rows = T.slice(1).map((r, i) => `<tr><th scope="row">${nameOf(r.k)}</th>` + T.slice(0, -1).map(function (c, j) {
       const q = j > i ? null : pairOf(v, r.k, c.k);
       if (!q) return '<td></td>';
       const say = `${nameOf(q.a)} ${q.na}구 vs ${nameOf(q.b)} ${q.nb}구`;
-      return `<td><button type="button" class="pa-tn-cell" data-a="${q.a}" data-b="${q.b}" aria-pressed="${sel === q}" aria-label="${say}, 오답률 ${Math.round(q.e)}%" title="${say}" style="${root.TeamStats.tunnel.shade(q.e)}">${Math.round(q.e)}%</button></td>`;
+      return `<td><button type="button" class="pa-tn-cell" data-a="${q.a}" data-b="${q.b}" aria-pressed="${sel === q}" aria-label="${say}, 궤적 겹침 ${Math.round(q.e)}%" title="${say}" style="${root.TeamStats.tunnel.shade(q.e)}">${Math.round(q.e)}%</button></td>`;
     }).join('') + '</tr>').join('');
     const s = sel || v.pairs[0], size = mxSize(T.length - 1), dot = (c, end) => `<span><i style="background:${colorOf(c)}"></i>${nameOf(c)}${end}</span>`;
     const item = (k, x) => `<div><dt>${k}</dt><dd>${x}</dd></div>`;
     return head + `<table class="pa-tn-mx" style="--cell:${size[1].toFixed(2)}px"><tbody>${rows}<tr><th></th>${T.slice(0, -1).map(t => `<th scope="col">${nameOf(t.k)}</th>`).join('')}</tr></tbody></table>`
-      + `<div class="pa-tn-sel" style="--box:${size[0]}px"><p><small>${sel ? '고른 두 구종' : v.pairs.length > 1 ? '가장 헷갈리는 두 구종' : '비교 구종'}</small><strong>${dot(s.a, ' vs')} ${dot(s.b, '')}</strong><b>${Math.round(s.e)}%</b></p>`
-      + `<dl>${item('투구 수', `${s.na}구 vs ${s.nb}구`)}${s.lg === undefined ? '' : item('리그 평균 오답률', Math.round(s.lg) + '%')}`
+      + `<div class="pa-tn-sel" style="--box:${size[0]}px"><p><small>${sel ? '고른 두 구종' : v.pairs.length > 1 ? '가장 많이 겹치는 두 구종' : '비교 구종'}</small><strong>${dot(s.a, ' vs')} ${dot(s.b, '')}</strong><b>${Math.round(s.e)}%</b></p>`
+      + `<dl>${item('투구 수', `${s.na}구 vs ${s.nb}구`)}${s.lg === undefined ? '' : item('리그 평균 겹침', Math.round(s.lg) + '%')}`
       + `${item('결정 시점 간격', s.dec.toFixed(0) + 'cm')}${item('홈 간격', s.home.toFixed(0) + 'cm')}</dl></div>`;
   }
 

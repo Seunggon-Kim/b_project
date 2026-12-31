@@ -2,11 +2,13 @@
  * 아티클 '피치 터널링, 타자에게 얼마나 통할까'의 그림입니다(2026-12-31). 글은 pages/article.html 에 있습니다.
  * 값은 ../data/tunnel_article.json 한 파일입니다(자료가 고정이라 표와 API 를 만들지 않았습니다).
  * 야구장 그림은 선수 분석 '궤적' 카드의 scene.js, tunnel.js 를, 구종 이름과 색은 stats/arsenal.js 를 그대로 씁니다.
+ * 자료의 err 는 stats/tunnel.js 의 overlap 으로 바꿔 '궤적 겹침'으로 보여 줍니다.
  */
 (function (root) {
   'use strict';
   const nameOf = c => root.TeamStats.arsenal.NAMES[c], colorOf = c => root.TeamStats.arsenal.COLORS[c];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ov = e => root.TeamStats.tunnel.overlap(e);
   const signed = (v, d) => { const s = Math.abs(v).toFixed(d); return (Number(s) === 0 ? '' : v > 0 ? '+' : '−') + s; };
   const f1 = v => v.toFixed(1);
   const line = (x1, y1, x2, y2, c) => `<line class="${c}" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}"/>`;
@@ -24,7 +26,7 @@
 
   /** 글에 적은 숫자입니다. test/tunneling_article.test.js 가 글과 대조합니다. */
   function facts(d) {
-    const out = { 'slider.r': f1(d.rhb_slider), 'chase.total': `${Math.floor(d.chase.total / 10000)}만 ${(d.chase.total % 10000).toLocaleString('en-US')}`,
+    const out = { 'slider.r': f1(ov(d.rhb_slider)), 'chase.total': `${Math.floor(d.chase.total / 10000)}만 ${(d.chase.total % 10000).toLocaleString('en-US')}`,
       'chase.diff': f1(d.chase.diff[0]), 'chase.base': f1(d.chase.base), 'next.repeat': d.next.repeat.toFixed(2),
       'next.whiff': d.next.whiff.toFixed(2), 'next.nospeed': d.next.no_speed.toFixed(2), 'next.r2': d.next.r2_before.toFixed(0), 'next.r2after': d.next.r2_after.toFixed(0) };
     d.pitchers.forEach(function (p, i) {
@@ -35,7 +37,7 @@
     const FF = d.pitchers.map(fourSeam);
     FF.forEach((q, i) => { out['ab'[i] + '.ff'] = f1(q.speed); });
     out['rel.up'] = Math.abs(FF[0].z - FF[1].z).toFixed(0); out['rel.side'] = Math.abs(FF[0].x - FF[1].x).toFixed(0);
-    d.league.forEach(function (r) { out[r[0] + '.err'] = f1(r[2]); out[r[0] + '.dec'] = f1(r[3]); out[r[0] + '.home'] = f1(r[4]); });
+    d.league.forEach(function (r) { out[r[0] + '.err'] = f1(ov(r[2])); out[r[0] + '.dec'] = f1(r[3]); out[r[0] + '.home'] = f1(r[4]); });
     return out;
   }
 
@@ -57,14 +59,14 @@
   const CROP = '60 50 340 250';   // 야구장 그림에서 공이 지나가는 곳만 보입니다(아래쪽 빈 잔디를 뺍니다).
   function pitcherHtml(p) {
     const v = viewOf(p), q = v.pairs[0];
-    return `<figure><figcaption><b>${esc(p.team)} ${esc(p.name)}</b><span>오답률 ${f1(q.e)}%</span></figcaption>`
+    return `<figure><figcaption><b>${esc(p.team)} ${esc(p.name)}</b><span>궤적 겹침 ${f1(q.e)}%</span></figcaption>`
       + root.PlayerAnalytics.tunnel.sceneSvg('batter', v, () => 1, null, 400).replace('viewBox="0 0 400 440"', `viewBox="${CROP}"`) + gapSvg(v)
       + `<div class="tn-n">${nameOf(q.a)} ${q.na}구, ${nameOf(q.b)} ${q.nb}구</div></figure>`;
   }
 
   // ---- 그림 2: 포심과 비교한 구종 ----
   const LABEL = { SI: [11, -7, ''], FC: [11, 15, ''], CU: [0, -14, MID] };   // 이름표가 겹치는 구종만 자리를 옮깁니다.
-  // 휴대폰에서는 이름과 오답률을 두 줄로 적습니다. 값은 [가로, 첫 줄 세로, 정렬]입니다.
+  // 휴대폰에서는 이름과 궤적 겹침을 두 줄로 적습니다. 값은 [가로, 첫 줄 세로, 정렬]입니다.
   const SMALL = { FS: [11, -6, ''], SI: [-10, -3, END], FC: [11, 1, ''], SL: [11, 8, ''], CU: [0, 24, MID] };
   function leagueSvg(rows, W) {
     const small = W < 520, H = small ? 360 : 380, L = 40, R = 12, T = 26, B = 46, X = v => L + v / 40 * (W - L - R), Y = v => H - B - v / 32 * (H - B - T);
@@ -74,9 +76,9 @@
     s += line(X(0), Y(0), X(32), Y(32), 'tn-ref');
     rows.forEach(function (r) {
       const x = X(r[3]), y = Y(r[4]), o = small ? SMALL[r[0]] || [11, -3, ''] : LABEL[r[0]] || [11, 4, ''];
-      const say = small ? [nameOf(r[0]), f1(r[2]) + '%'] : [`${nameOf(r[0])} ${f1(r[2])}%`];
+      const say = small ? [nameOf(r[0]), f1(ov(r[2])) + '%'] : [`${nameOf(r[0])} ${f1(ov(r[2]))}%`];
       const name = say.map((q, i) => text(x + o[0], y + o[1] + 14 * i, q, o[2] + ' class="tn-val"')).join('');
-      s += `<g data-tip="포심 vs ${nameOf(r[0])}\n결정 시점 간격 ${f1(r[3])}cm, 홈 간격 ${f1(r[4])}cm\n오답률 ${f1(r[2])}%"><circle cx="${f1(x)}" cy="${f1(y)}" r="14" fill="transparent"/>`
+      s += `<g data-tip="포심 vs ${nameOf(r[0])}\n결정 시점 간격 ${f1(r[3])}cm, 홈 간격 ${f1(r[4])}cm\n궤적 겹침 ${f1(ov(r[2]))}%"><circle cx="${f1(x)}" cy="${f1(y)}" r="14" fill="transparent"/>`
         + `<circle class="tn-dot" cx="${f1(x)}" cy="${f1(y)}" r="6"/>` + name + '</g>';
     });
     s += text((L + W - R) / 2, H - 6, '결정 시점 간격(cm)', MID) + text(0, 12, '홈 간격(cm)');
