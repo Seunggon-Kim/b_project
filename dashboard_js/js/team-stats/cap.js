@@ -267,7 +267,7 @@
     let h = '<div class="table-container ts-wrap"><table class="table ts-table sc-contracts"><thead><tr><th class="sc-left">선수</th><th class="sc-left">유형</th><th class="sc-left">기간</th><th>총액</th><th>계약금</th><th>옵션 최대</th><th class="sc-left">출처</th></tr></thead><tbody>';
     rows.forEach(function (c) {
       const bonus = c.bonus === null ? money(null) : `${eok(c.bonus)}${c.bonus_year ? ` (연 ${eok(c.bonus_year)})` : ''}`;
-      const option = c.option_max === null || !c.option_year ? money(c.option_max)
+      const option = c.option_max === 0 ? '없음' : c.option_max === null || !c.option_year ? money(c.option_max)
         : `${eok(c.option_max)} (${c.option_years !== c.years ? `${c.option_years}년, ` : ''}연 ${eok(c.option_year)})`;
       const moved = c.signed_team && c.signed_team !== c.team ? ` <span class="sc-tag">${esc(c.signed_team)}에서 계약</span>` : '';
       const src = c.source ? `<a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.date || '기사')}</a>` : '-';

@@ -17,6 +17,7 @@ import {
 } from './routes/stats.js';
 import { zoneStats } from './routes/zoneStats.js';
 import { matchup, opponents } from './routes/matchup.js';
+import { playerTunnel, pitchTunnelStats } from './routes/pitchTunnel.js';
 import { pitchArsenal } from './routes/pitcharsenal.js';
 import { paLog } from './routes/palog.js';
 import { batExtra } from './routes/batextra.js';
@@ -107,6 +108,8 @@ router.add('GET', '/players/:id/pitch_values', pitchValues);
 router.add('GET', '/players/:id/pitch_trend', pitchTrend);
 // 존 칸(Savant 13칸)별 성적입니다(?role=batter 는 타자, 2026-12-30).
 router.add('GET', '/players/:id/zones', zoneStats);
+// 궤적·비교 구종 오답률(2026-12-30). 표 pitch_tunnel_type·pair 를 읽습니다.
+router.add('GET', '/players/:id/tunnel', playerTunnel);
 router.add('GET', '/players/:id/pa_log', paLog);
 // 상대 전적(타자 대 투수, 2026-12-31). 많이 상대한 선수는 무거운 질의라 엣지에 일주일 둡니다.
 router.add('GET', '/players/:id/opponents', opponents);
@@ -154,6 +157,7 @@ router.add('GET', '/stats/futures_link', futuresLink);
 router.add('GET', '/stats/batters', statsBatters);
 router.add('GET', '/stats/pitchers', statsPitchers);
 router.add('GET', '/stats/pitch_arsenal', pitchArsenal);
+router.add('GET', '/stats/pitch_tunnel', pitchTunnelStats);
 router.add('GET', '/games', games);
 // 1군 등록·말소입니다. KBO 는 오늘 것만 보여 줘서 daily 가 매일 쌓습니다.
 router.add('GET', '/roster', roster);

@@ -139,6 +139,11 @@ test('계약금 몫·계약 현황(2026-12-21): 명단에 계약금 칸, 카드�
   assert.match(h, /미공개/);
   assert.match(h, /NC에서 계약/);
   assert.doesNotMatch(h, /<b>가<\/b>/);
+  // 옵션이 없는 계약은 0만 대신 없음으로 적습니다.
+  ssg.contracts[0].option_max = 0; ssg.contracts[0].option_year = 0;
+  const zero = K.openCard(K.model(D, 2026), 'SSG');
+  assert.match(zero, /<td>없음<\/td><td class="sc-left"><a href="https:\/\/n\.test\/a"/);
+  assert.doesNotMatch(zero, /<td>0만/);
   // 계약이 없는 구단은 안내 문구
   assert.match(K.openCard(K.model(DATA, 2026), 'SSG'), /이 시즌에 걸린 FA·다년 계약 자료가 없습니다/);
 });

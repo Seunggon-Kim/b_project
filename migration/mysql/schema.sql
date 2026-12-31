@@ -762,6 +762,44 @@ CREATE TABLE `zone_run_value` (
   KEY `idx_role_player` (`role`, `player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE `pitch_tunnel_type` (
+  `season` SMALLINT NOT NULL,
+  `pitcher_ID` INT NOT NULL,
+  `side` CHAR(1) NOT NULL,
+  `pitch_code` CHAR(2) NOT NULL,
+  `n` INT NOT NULL,
+  `n_side` INT NOT NULL,
+  `speed` DOUBLE,
+  `fly_ms` DOUBLE NOT NULL,
+  `tc_ms` DOUBLE NOT NULL,
+  `zone_bot_cm` DOUBLE NOT NULL,
+  `zone_top_cm` DOUBLE NOT NULL,
+  `o_n` INT NOT NULL,
+  `o_sw` INT NOT NULL,
+  `sw` INT NOT NULL,
+  `wh` INT NOT NULL,
+  `dec_pos` VARCHAR(40) NOT NULL,
+  `path` VARCHAR(800) NOT NULL,
+  PRIMARY KEY (`season`, `pitcher_ID`, `side`, `pitch_code`),
+  KEY `idx_pitcher` (`pitcher_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `pitch_tunnel_pair` (
+  `season` SMALLINT NOT NULL,
+  `pitcher_ID` INT NOT NULL,
+  `side` CHAR(1) NOT NULL,
+  `code_a` CHAR(2) NOT NULL,
+  `code_b` CHAR(2) NOT NULL,
+  `n_a` INT NOT NULL,
+  `n_b` INT NOT NULL,
+  `err` DOUBLE NOT NULL,
+  `gap_dec_cm` DOUBLE NOT NULL,
+  `gap_home_cm` DOUBLE NOT NULL,
+  `late_ms` DOUBLE NOT NULL,
+  PRIMARY KEY (`season`, `pitcher_ID`, `side`, `code_a`, `code_b`),
+  KEY `idx_pitcher` (`pitcher_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- 수비 제외 WAR(2026-12-24, migration/mysql/war_season.sql).
 CREATE TABLE `batter_war_season` (
   `season` SMALLINT NOT NULL,

@@ -150,6 +150,13 @@
     return { arsenal: { cols: [], rows: [] }, errors: [{ what: '구종 집계', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
   }
 
+  /** 그 시즌 비교 구종 오답률(/stats/pitch_tunnel)을 받습니다('구종 구분' 보기, 2026-12-30). */
+  async function loadTunnel(base, season, opts) {
+    const r = await getJson(`${base}/stats/pitch_tunnel?season=${season}`, null, (opts || {}).fetch);
+    if (r.ok && Array.isArray(r.data.rows) && Array.isArray(r.data.cols)) return { tunnel: { cols: r.data.cols, rows: r.data.rows }, errors: [] };
+    return { tunnel: { cols: [], rows: [] }, errors: [{ what: '구종 구분', error: r.ok ? '응답 모양이 다릅니다' : r.error }] };
+  }
+
   /** 그 시즌 타자별 가치·선구 합계(/stats/batter_values)를 { 선수 ID: 행 } 으로 받습니다(백분위 묶음, 2026-12-20). */
   async function loadBatterValues(base, season, opts) {
     const r = await getJson(`${base}/stats/batter_values?season=${season}`, null, (opts || {}).fetch);
@@ -278,7 +285,7 @@
     return { regulation: {}, errors: [{ what: '규정 기준', error: r.ok ? 'regulation이 없습니다' : r.error }] };
   }
 
-  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadBatterValues, loadRolling, loadSwingTake, loadWar, loadForecast, loadWarForecast, loadGoodLocation, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
+  const api = { CACHE_TTL_MS, badReason, getJson, getTable, loadRefs, loadSeason, loadArsenal, loadTunnel, loadBatterValues, loadRolling, loadSwingTake, loadWar, loadForecast, loadWarForecast, loadGoodLocation, loadGames, loadRange, loadStandings, loadSeasons, fallbackSeasons, loadRegulation };
   TS.data = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

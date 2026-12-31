@@ -42,6 +42,14 @@
   },
   {
    "from": "job:daily",
+   "to": "table:pitch_tunnel_pair"
+  },
+  {
+   "from": "job:daily",
+   "to": "table:pitch_tunnel_type"
+  },
+  {
+   "from": "job:daily",
    "to": "table:plate_discipline_league"
   },
   {
@@ -601,6 +609,22 @@
    "to": "page:pages/player-analytics.html"
   },
   {
+   "from": "table:pitch_tunnel_pair",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:pitch_tunnel_pair",
+   "to": "page:pages/player-stats.html"
+  },
+  {
+   "from": "table:pitch_tunnel_type",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:pitch_tunnel_type",
+   "to": "page:pages/player-stats.html"
+  },
+  {
    "from": "table:pitcher_war_forecast",
    "to": "page:pages/player-analytics.html"
   },
@@ -723,6 +747,14 @@
   {
    "from": "table:play_by_play",
    "to": "table:pitch_run_value_zone"
+  },
+  {
+   "from": "table:play_by_play",
+   "to": "table:pitch_tunnel_pair"
+  },
+  {
+   "from": "table:play_by_play",
+   "to": "table:pitch_tunnel_type"
   },
   {
    "from": "table:play_by_play",
@@ -1276,6 +1308,16 @@
      "status_key": null
     },
     {
+     "name": "궤적·비교 구종 오답률 계산",
+     "script": "data_collection/pitch_tunnel.py",
+     "status_key": "pitch_tunnel"
+    },
+    {
+     "name": "궤적·비교 구종 오답률 결과 기록",
+     "script": "data_collection/record_job_run.py",
+     "status_key": null
+    },
+    {
      "name": "팀 순위(네이버)",
      "script": "data_collection/naver_team_ranks.py",
      "status_key": "team_ranks"
@@ -1585,6 +1627,7 @@
     "/players/:id/pa_log",
     "/players/:id/pitch_trend",
     "/players/:id/pitch_values",
+    "/players/:id/tunnel",
     "/players/:id/usage",
     "/players/:id/war-forecast",
     "/players/:id/zones",
@@ -1614,6 +1657,7 @@
     "/stats/forecast",
     "/stats/good_location",
     "/stats/pitch_arsenal",
+    "/stats/pitch_tunnel",
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/rolling",
@@ -1716,6 +1760,8 @@
     "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
+    "pitch_tunnel_pair",
+    "pitch_tunnel_type",
     "pitcher_war_forecast",
     "pitcher_war_season",
     "plate_discipline_league",
@@ -1790,6 +1836,8 @@
     "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
+    "pitch_tunnel_pair",
+    "pitch_tunnel_type",
     "pitcher_war_forecast",
     "pitcher_war_season",
     "plate_discipline_league",
@@ -1866,6 +1914,8 @@
     "pitch_arsenal_season",
     "pitch_run_value",
     "pitch_run_value_zone",
+    "pitch_tunnel_pair",
+    "pitch_tunnel_type",
     "pitcher_war_forecast",
     "pitcher_war_season",
     "plate_discipline_league",
@@ -2152,6 +2202,20 @@
    ]
   },
   {
+   "file": "src/routes/pitchTunnel.js",
+   "live": false,
+   "pages": [
+    "pages/player-analytics.html"
+   ],
+   "path": "/players/:id/tunnel",
+   "reads_all_tables": false,
+   "tables": [
+    "pitch_arsenal_season",
+    "pitch_tunnel_pair",
+    "pitch_tunnel_type"
+   ]
+  },
+  {
    "file": "src/routes/players.js",
    "live": false,
    "pages": [
@@ -2431,6 +2495,20 @@
    "tables": [
     "pitch_arsenal_season",
     "players"
+   ]
+  },
+  {
+   "file": "src/routes/pitchTunnel.js",
+   "live": false,
+   "pages": [
+    "pages/player-stats.html"
+   ],
+   "path": "/stats/pitch_tunnel",
+   "reads_all_tables": false,
+   "tables": [
+    "pitch_arsenal_season",
+    "pitch_tunnel_pair",
+    "pitch_tunnel_type"
    ]
   },
   {
@@ -3085,6 +3163,27 @@
     "pitch_run_value_zone",
     "plate_discipline_league",
     "run_expectancy"
+   ]
+  },
+  {
+   "desc": "올 시즌 정규시즌 PBP의 추적값으로 투수 × 타자 손 × 구종의 평균 궤적과, 결정 시점까지의 궤적만 보고 두 구종을 구분할 때 틀릴 확률을 계산해 MySQL에 넣습니다(계산은 pitch_tunnel_calc.py). 선수 분석 '궤적' 카드와 선수 통계 '구종 구분' 보기가 씁니다.",
+   "jobs": [
+    "daily"
+   ],
+   "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
+   "path": "data_collection/pitch_tunnel.py",
+   "reads": [
+    "play_by_play"
+   ],
+   "sources": [],
+   "status_keys": {
+    "daily": "pitch_tunnel"
+   },
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "writes": [
+    "pitch_tunnel_pair",
+    "pitch_tunnel_type"
    ]
   },
   {
@@ -4302,7 +4401,9 @@
     "pages/player-stats.html"
    ],
    "routes": [
-    "/stats/pitch_arsenal"
+    "/players/:id/tunnel",
+    "/stats/pitch_arsenal",
+    "/stats/pitch_tunnel"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
@@ -4351,6 +4452,52 @@
    "stopped": true,
    "written_by": [
     "data_collection/pitch_run_value.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "play_by_play"
+   ],
+   "desc": "시즌 × 투수 × 타자 손 × 비교 구종마다 결정 시점까지의 궤적으로 두 구종을 구분할 때 틀릴 확률입니다(2017~). 선수 통계 '구종 구분' 보기와 선수 분석 '궤적' 카드가 읽습니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "pitch_tunnel_pair",
+   "pages": [
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
+   ],
+   "routes": [
+    "/players/:id/tunnel",
+    "/stats/pitch_tunnel"
+   ],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "data_collection/pitch_tunnel.py"
+   ]
+  },
+  {
+   "category": "세이버메트릭스 분석",
+   "derived_from": [
+    "play_by_play"
+   ],
+   "desc": "시즌 × 투수 × 타자 손 × 구종(60구 이상)의 평균 궤적과 결정 시점 위치, 유인구 스윙·헛스윙 수입니다(2017~). 선수 분석 '궤적' 카드가 읽습니다.",
+   "kind": "derived",
+   "manual_note": null,
+   "name": "pitch_tunnel_type",
+   "pages": [
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
+   ],
+   "routes": [
+    "/players/:id/tunnel",
+    "/stats/pitch_tunnel"
+   ],
+   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
+   "stopped": true,
+   "written_by": [
+    "data_collection/pitch_tunnel.py"
    ]
   },
   {

@@ -70,6 +70,13 @@ test('구단 카드: 계약마다 평균을 적고, 나눈 방법과 미계약 F
   assert.doesNotMatch(empty, /아직 계약하지 않은 FA/);
 });
 
+test('구단 카드: 옵션이 없는 계약은 0만 대신 없음으로, 금액을 모르는 계약은 미공개로 적습니다', () => {
+  const card = (option_max) => F.openCard({ ...DATA, teams: [team('KT', 145000, 0, { option_total: 0, contracts: [deal({ signed_team: 'KT', option_max, option_year: option_max })] })] }, 'KT');
+  assert.match(card(0), /<td>없음<\/td><td class="sc-left"><a href/);
+  assert.doesNotMatch(card(0), /<td>0만|미공개/);
+  assert.match(card(null), /미공개<\/span><\/td><td class="sc-left"><a href/);
+});
+
 test('받기: 빈 응답과 오류는 ok 가 false 입니다', async () => {
   const res = (body, ok = true) => async () => ({ ok, status: ok ? 200 : 503, json: async () => body });
   assert.equal((await F.load('b', res(DATA))).data.season, 2027);

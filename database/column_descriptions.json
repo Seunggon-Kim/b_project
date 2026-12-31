@@ -52,6 +52,8 @@
         "rolling_leaderboard",
         "swing_take",
         "zone_run_value",
+        "pitch_tunnel_type",
+        "pitch_tunnel_pair",
         "good_location_season",
         "batter_war_season",
         "pitcher_war_season",
@@ -945,6 +947,48 @@
         "rv_tk": "보낸 공의 가치 합(그 역할 쪽 부호)",
         "n_ct": "스윙해 맞힌 공 수(타격·파울·번트파울)",
         "rv_ct": "맞힌 공의 가치 합(그 역할 쪽 부호)"
+      }
+    },
+    "pitch_tunnel_type": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "시즌 × 투수 × 타자 손 × 구종(60구 이상)의 평균 궤적과 결정 시점 위치, 유인구 스윙·헛스윙 수입니다(2017~). 선수 분석 '궤적' 카드가 읽습니다.",
+      "update_freq": "매일 03:33 (daily, 올 시즌)",
+      "columns": {
+        "season": "시즌 연도",
+        "pitcher_ID": "투수 ID",
+        "side": "타자 손(L 좌타, R 우타). 양타는 투수 반대 손",
+        "pitch_code": "구종 코드(FF 포심, SI 싱커 등)",
+        "n": "이 구종 공 수(추적값이 모두 있는 공)",
+        "n_side": "그 타자 손에게 던진 공 수(구사율 분모)",
+        "speed": "평균 구속(km/h)",
+        "fly_ms": "홈에서 55피트 떨어진 곳부터 홈 앞면까지 평균 시간(ms)",
+        "tc_ms": "같은 곳부터 결정 시점까지 시간(ms). 포심이 홈에 닿기 0.167초 전",
+        "zone_bot_cm": "스트라이크존 아래 평균(cm)",
+        "zone_top_cm": "스트라이크존 위 평균(cm)",
+        "o_n": "존 밖 공 수",
+        "o_sw": "존 밖 공에 스윙한 수",
+        "sw": "스윙 수",
+        "wh": "헛스윙 수",
+        "dec_pos": "결정 시점 평균 위치 [좌우 cm, 홈까지 m, 높이 cm]",
+        "path": "평균 궤적 21점(시간이 같은 간격), 각 점은 [좌우 cm, 홈까지 m, 높이 cm]"
+      }
+    },
+    "pitch_tunnel_pair": {
+      "category": "세이버메트릭스 분석",
+      "table_desc": "시즌 × 투수 × 타자 손 × 비교 구종마다 결정 시점까지의 궤적으로 두 구종을 구분할 때 틀릴 확률입니다(2017~). 선수 통계 '구종 구분' 보기와 선수 분석 '궤적' 카드가 읽습니다.",
+      "update_freq": "매일 03:33 (daily, 올 시즌)",
+      "columns": {
+        "season": "시즌 연도",
+        "pitcher_ID": "투수 ID",
+        "side": "타자 손(L 좌타, R 우타). 양타는 투수 반대 손",
+        "code_a": "구종 코드(앞)",
+        "code_b": "구종 코드(뒤)",
+        "n_a": "앞 구종 공 수",
+        "n_b": "뒤 구종 공 수",
+        "err": "오답률(%). 50이면 구분 불가, 0이면 완벽히 구분",
+        "gap_dec_cm": "결정 시점 평균 위치 간격(cm)",
+        "gap_home_cm": "홈 앞면 평균 위치 간격(cm)",
+        "late_ms": "뒤 구종이 앞 구종보다 늦게 닿는 시간(ms)"
       }
     },
     "batter_war_season": {

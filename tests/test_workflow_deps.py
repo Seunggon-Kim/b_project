@@ -60,6 +60,8 @@ ENTRYPOINTS = {
         "data_collection/swing_take.py",
         # 존 칸별 Run Value(선수 분석 존별 성적 카드, 2026-12-30).
         "data_collection/zone_run_value.py",
+        # 궤적·비교 구종 오답률(선수 분석 궤적 카드, 선수 통계 구종 구분, 2026-12-30).
+        "data_collection/pitch_tunnel.py",
         # 공식 기록은 브라우저 없이 HTTP 로 읽습니다.
         "data_collection/official_stats_http.py",
         "data_collection/csv_to_d1.py",
