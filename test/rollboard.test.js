@@ -117,14 +117,16 @@ test('카드 HTML: 제목·버튼·THEN NOW Δ, 점선 줄, 펼치면 전체', (
   assert.doesNotMatch(none, /data-rl-toggle/);
 });
 
-test('설명 상자(Savant 안내문 모양): 타자는 타석, 투수는 상대 타자·음수 빨강', () => {
-  const bat = B.infoHtml('bat');
-  assert.match(bat, /class="rl-info"/);
-  for (const w of ['THEN', 'NOW', 'Δ', '참고']) assert.match(bat, new RegExp('<b>' + w + '</b>'));
+test('설명: 표 위에는 한 문장, 나머지는 ? 단추. 타자는 타석, 투수는 상대 타자·음수 빨강', () => {
+  assert.equal(B.lead('bat'), '바로 앞 구간과 비교해 성적이 크게 오르거나 떨어진 선수를 찾는 표입니다.');
+  assert.match(B.lead('pit'), /떨어진 투수를 찾는/);
+  const bat = B.helpText('bat');
+  assert.equal(bat.split('\n')[0], '롤링 읽는 법');
+  for (const w of ['THEN은', 'NOW는', 'Δ는']) assert.ok(bat.split('\n').some((l) => l.startsWith(w)), w);
   assert.match(bat, /바로 앞 N타석/);
   assert.match(bat, /2N타석 이상/);
   assert.doesNotMatch(bat, /음수면/);
-  const pit = B.infoHtml('pit');
+  const pit = B.helpText('pit');
   assert.match(pit, /바로 앞 N타자/);
   assert.match(pit, /2N명 이상/);
   assert.match(pit, /음수면 빨강/);

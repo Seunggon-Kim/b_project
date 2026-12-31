@@ -22,9 +22,6 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ctrl-group { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: nowrap; flex-shrink: 0; }
 .ctrl-group label { white-space: nowrap; flex-shrink: 0; margin: 0; }
 .ctrl-group .tabbtn { height: 37px; box-sizing: border-box; }
-/* CSV·링크 복사·기록실은 표 카드 제목 줄 오른쪽에 둡니다. */
-.ts-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
-.ts-actions .tabbtn { height: 34px; box-sizing: border-box; }
 @media (max-width: 640px) { .ts-card .card-header { flex-wrap: wrap; gap: var(--sp-2); } }
 /* 월별 승률 표는 카드 너비를 다 채웁니다(evan 26-12-21). 팀 칸은 좁게 두고 남는 폭은 달 칸이 똑같이 나눕니다. */
 .ts-table.ts-month { width: 100%; table-layout: fixed; }
@@ -138,13 +135,12 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 .ts-lead a { color: var(--primary); }
 .ts-lead:has(+ .ts-lead) { margin-bottom: var(--sp-2); }
 .fc-tag { margin-left: var(--sp-1); padding: 0 var(--sp-1); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.72rem; color: var(--text-muted); }
-/* 휴대폰: 이름 칸이 고정이라 남는 폭이 80px 남짓입니다. 머리글·범위·'미필'의 줄을 바꿔 한 해가 한 번에 보이게 합니다. */
+/* 휴대폰: 이름 칸이 고정이라 남는 폭이 80px 남짓입니다. 머리글과 범위의 줄을 바꿔 한 해가 한 번에 보이게 합니다. */
 @media (max-width: 640px) {
     .ts-table .fc-range { display: block; }
     .ts-table .fc-ch { display: block; }
     .ts-table .fc-sep { display: none; }
     .ts-table th[data-key^="fw_"], .ts-table th[data-key^="fc_"] { white-space: normal; word-break: keep-all; }
-    .ts-table .ts-name .fc-tag { display: block; width: fit-content; margin-left: calc(var(--sp-8) + var(--sp-2)); }
 }
 /* 롤링 묶음(Savant Rolling Windows 모양, 2026-12-21): 카드 세 장(50·100·250타석), 줄마다 THEN·NOW·Δ.
    위 5명(좋아짐) · 점선 · 아래 5명(나빠짐). '전체 보기'는 카드 높이(열 줄 + 점선)를 그대로 두고 안에서 스크롤합니다. */
@@ -171,8 +167,3 @@ a.tabbtn { text-decoration: none; display: inline-flex; align-items: center; }
 /* 점선은 줄 가운데에 그립니다(위 5명과 아래 5명 사이). */
 .rl-table tr.rl-gap td { height: 18px; padding: 0; background: repeating-linear-gradient(to right, var(--primary) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat; opacity: 0.7; }
 .rl-empty { margin: var(--sp-2) 0; font-size: 0.9rem; }
-/* 카드 위 설명 상자(Savant 머리 안내문 모양): 옅은 초록 바탕, 첫 줄 아래 가는 선 */
-.rl-info { border: 1px solid rgba(34, 139, 34, 0.28); background: rgba(34, 139, 34, 0.07); border-radius: 8px; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); font-size: 0.88rem; line-height: 1.6; }
-.rl-info p { margin: var(--sp-1) 0; }
-.rl-info p.rl-info-lead { padding-bottom: var(--sp-2); margin-bottom: var(--sp-2); border-bottom: 1px solid rgba(34, 139, 34, 0.2); }
-.rl-info b { display: inline-block; min-width: 3.6rem; }

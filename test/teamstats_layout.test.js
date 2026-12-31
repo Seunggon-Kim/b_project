@@ -10,7 +10,7 @@ for (const f of ['stats/table.js', 'stats/metrics.js', 'stats/columns.js', 'team
 }
 const { page, logo, table, columns, record } = ctx.TeamStats;
 const html = readFileSync('dashboard_js/pages/team-stats.html', 'utf8');
-const css = readFileSync('dashboard_js/css/team-stats.css', 'utf8');
+const css = readFileSync('dashboard_js/css/team-stats.css', 'utf8'), layout = readFileSync('dashboard_js/css/stats-layout.css', 'utf8'), player = readFileSync('dashboard_js/css/player-stats.css', 'utf8');
 
 test('설명은 탭마다 하나이고, 처음 화면에는 타격 설명이 들어 있습니다', () => {
   assert.deepEqual(Object.keys(page.INTRO).sort(), [...page.TABS].sort());
@@ -50,20 +50,21 @@ test('링크 복사와 기록실, 기간 단추가 고르기 줄에 있고 날�
   assert.match(bar, /id="ts-range-ctrl" hidden>/);
 });
 
-test('글자 크기: team-stats.css 는 28·24·18·15·13·12px 만 씁니다', () => {
-  const size = [...css.matchAll(/font(?:-size)?:[^;}]*?([\d.]+(?:px|rem|em))/g)].map((m) => m[1]);
+test('글자 크기: 팀 통계와 선수 통계의 CSS 는 28·24·18·15·13·12px 만 씁니다', () => {
+  const size = [...(layout + css + player).matchAll(/font(?:-size)?:[^;}]*?([\d.]+(?:px|rem|em))/g)].map((m) => m[1]);
   assert.ok(size.length > 40);
   assert.deepEqual([...new Set(size)].filter((x) => !['28px', '24px', '18px', '15px', '13px', '12px'].includes(x)), []);
 });
 
-test('팀 통계 스타일은 팀 통계 페이지만 싣습니다', () => {
-  assert.ok(html.indexOf('css/stats.css') < html.indexOf('css/team-stats.css'));
-  for (const p of ['player-stats', 'factor-stats']) assert.doesNotMatch(readFileSync(`dashboard_js/pages/${p}.html`, 'utf8'), /team-stats\.css/);
+test('stats.css 다음에 공용 배치, 그다음에 페이지 전용 스타일을 싣고, 요인 통계는 공용 배치를 싣지 않습니다', () => {
+  const links = (p) => [...readFileSync(`dashboard_js/pages/${p}.html`, 'utf8').matchAll(/href="\.\.\/css\/([\w-]+)\.css"/g)].map((m) => m[1]);
+  assert.deepEqual(links('team-stats'), ['style', 'stats', 'stats-layout', 'team-stats']);
+  assert.deepEqual(links('player-stats'), ['style', 'stats', 'stats-layout', 'player-stats']);
+  assert.ok(!links('factor-stats').some((f) => ['stats-layout', 'team-stats', 'player-stats'].includes(f)));
 });
 
-test('선수 통계도 쓰는 휴대폰 탭 여백은 공용 stats.css 에 남아 있습니다', () => {
-  const shared = readFileSync('dashboard_js/css/stats.css', 'utf8');
-  assert.match(readFileSync('dashboard_js/pages/player-stats.html', 'utf8'), /id="ts-tabs"/);
-  assert.match(shared, /max-width: 640px\) \{ #ts-tabs \.fs-tab \{ padding-left: var\(--sp-3\)/);
-  assert.match(css, /#ts-tabs \.fs-tab \{ padding-left: 0; padding-right: 0; \}/);
+test('휴대폰 탭 여백은 공용 배치가 stats.css 와 같은 id 로 덮습니다', () => {
+  assert.match(readFileSync('dashboard_js/css/stats.css', 'utf8'), /max-width: 640px\) \{ #ts-tabs \.fs-tab \{ padding-left: var\(--sp-3\)/);
+  for (const p of ['team-stats', 'player-stats']) assert.match(readFileSync(`dashboard_js/pages/${p}.html`, 'utf8'), /id="ts-tabs"/);
+  assert.match(layout, /#ts-tabs \.fs-tab \{ padding-left: 0; padding-right: 0; \}/);
 });

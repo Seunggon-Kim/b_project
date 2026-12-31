@@ -1,0 +1,71 @@
+/*
+ * 선수 통계 페이지(pages/player-stats.html)만 쓰는 스타일입니다(2026-12-31).
+ * stats.css, stats-layout.css 다음에 실립니다. 탭·고르기 줄·카드·표의 공용 모양은 stats-layout.css 에 있습니다.
+ * 글자 크기는 stats-layout.css 의 다섯 단계(28·24, 18, 15, 13, 12px)만 씁니다.
+ */
+/* 묶음 단추가 열 개라 고르기와 줄을 나눕니다. 좁은 화면에서는 한 줄 그대로 옆으로 밀고, 가려진 단추가 있는 쪽 끝을 흐립니다. */
+#ts-groups { --l: 0px; --r: 0px; display: flex; width: fit-content; max-width: 100%; margin-bottom: var(--sp-2); overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
+#ts-groups::-webkit-scrollbar { display: none; }
+#ts-groups.ps-left { --l: 36px; }
+#ts-groups.ps-right { --r: 36px; }
+/* 넓은 화면에서는 '조건' 단추 없이 고르기를 한 줄에 잇습니다. */
+.ps-cond { display: contents; }
+.ps-cond-btn { display: none; }
+.ts-bar .input:disabled { opacity: 0.5; }
+
+/* 표: 줄 높이를 줄이고 이름을 사진 가운데에 맞춥니다. */
+.ts-table td { height: 44px; padding-top: var(--sp-1); padding-bottom: var(--sp-1); }
+.ts-table .ts-pl { display: flex; }
+.ps-who { line-height: 1.3; }
+.ps-sub { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.ts-table .ts-tm { display: flex; gap: 0; }
+.ts-badge, .fc-range, .fc-away, .fc-vol, .fc-tag { font-size: 12px; }
+.ts-card .card-title { word-break: keep-all; }
+.ts-empty { font-size: 13px; }
+.ts-note { font-size: 12px; }
+
+/* 쪽 넘기기 */
+.ts-pager { font-size: 13px; font-variant-numeric: tabular-nums; }
+.ts-pager .tabbtn { border-color: var(--line); font-weight: 500; }
+.ts-pager .input { height: 32px; padding-top: 0; padding-bottom: 0; font-size: 13px; border-color: var(--line); border-radius: 8px; }
+.ts-pager:not(.ts-pager-top) { margin-bottom: var(--sp-1); }
+
+/* 롤링 카드 */
+/* 표 카드 안에 또 테두리를 두지 않고, 세 구간 사이에 가는 선만 긋습니다. */
+.rl-cards { gap: var(--sp-6); margin-top: var(--sp-2); }
+.rl-card { border: 0; border-radius: 0; padding: 0; background: none; }
+.rl-card + .rl-card { border-left: 1px solid var(--border-color); padding-left: var(--sp-6); }
+@media (max-width: 1100px) { .rl-card + .rl-card { border-left: 0; padding-left: 0; border-top: 1px solid var(--border-color); padding-top: var(--sp-4); } }
+.rl-title { font-size: 15px; }
+.rl-btn { border-color: var(--line); font-weight: 500; }
+.rl-btn, .rl-table td, .rl-empty { font-size: 13px; }
+.rl-table thead th { font-size: 12px; }
+
+@media (max-width: 640px) {
+    #ts-groups .tabbtn { height: 34px; }
+    .ts-bar #fv-group { width: auto; }
+    .ts-bar #fv-group .tabbtn { padding: 0 var(--sp-3); }
+    .ts-table th.sorted .sort-ind::before { content: "\2060"; }  /* 예측 표에서 정렬 화살표만 다음 줄로 떨어지지 않게 글자에 붙입니다. */
+    .ps-sub .fc-tag { margin-left: var(--sp-1); }
+    /* 칸 고르기는 안에서 밀어 표가 멀리 내려가지 않게 합니다. */
+    .col-panel { padding: var(--sp-3); }
+    .col-panel-head { flex-wrap: nowrap; white-space: nowrap; }
+    .col-panel-btns .tabbtn { padding: var(--sp-1) var(--sp-2); }
+    .col-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-2); max-height: 208px; overflow-y: auto; }
+    /* 시즌·보기·팀·조건이 한 줄에 들어가게 칸의 양옆 여백을 줄입니다. */
+    .ts-bar .input { padding-left: var(--sp-3); padding-right: var(--sp-3); }
+    .ts-pager-top { display: none; }
+    .ps-cond-btn { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--sp-3); border-color: var(--line); background: var(--bg-secondary); font-weight: 500; }
+    .ps-cond-btn[aria-expanded="true"] { border-color: var(--primary); }
+    .ps-cond { display: none; }
+    /* 연 뒤에는 '최소'와 '최소 투구'를 가릴 수 있게 이름표를 칸 위에 보입니다. */
+    .ps-cond.open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-3); flex: 1 1 100%; padding: var(--sp-3); border: 1px solid var(--line); border-radius: 12px; background: var(--bg-secondary); }
+    .ts-bar .ps-cond .ctrl-group { flex-direction: column; align-items: stretch; gap: var(--sp-1); }
+    .ts-bar .ps-cond .ctrl-group > label { position: static; width: auto; height: auto; clip-path: none; }
+    .ts-bar .ps-cond .input { width: 100%; max-width: none !important; }
+}
+@media (max-width: 380px) {
+    .ts-bar { column-gap: var(--sp-1); }
+    .ts-bar .input, .ps-cond-btn { padding-left: var(--sp-2); padding-right: var(--sp-2); }
+    .col-panel-head { flex-wrap: wrap; }
+}

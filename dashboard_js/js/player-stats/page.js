@@ -21,6 +21,11 @@
   // '' = wRC+(js/stats/forecast.js), 'war' = 타석·WAR 이고 투구 탭에서 '' = 선발, 'rp' = 구원입니다(js/stats/warforecast.js).
   const GROUPS_BY_TAB = { bat: ['dash', 'std', 'adv', 'sit', 'val', 'fc', 'roll', 'swtk', 'pct', 'custom'], pit: ['dash', 'std', 'adv', 'fc', 'pitch', 'loc', 'roll', 'swtk', 'pct', 'custom'] };
   const FC_VIEWS = { bat: ['war'], pit: ['rp'] };
+  // 페이지 제목 아래의 설명입니다. 지금 탭의 설명만 보입니다.
+  const INTRO = {
+    bat: '선수별 타격 기록입니다. 지표 이름에 마우스를 올리면 뜻이 나오고 누르면 정렬됩니다.',
+    pit: '선수별 투구 기록입니다. 지표 이름에 마우스를 올리면 뜻이 나오고 누르면 정렬됩니다.',
+  };
   const SY_MODES = ['season', 'all', 'career'];
   const SPT_KEYS = ['', 'fb', 'br', 'os', 'FF', 'SI', 'FC', 'SL', 'ST', 'CU', 'CH', 'FS', 'KN', 'SV'];
   const SMIN_STEPS = [1, 100, 250, 500, 1000, 2000];
@@ -281,6 +286,9 @@
     $('ts-pager-top').innerHTML = html;
   }
 
+  /** 제목 옆 ? 단추의 도움말입니다(예측·롤링). */
+  function setHelp(text) { $('fc-help').dataset.tip = $('fc-help-text').textContent = text; }
+
   /** 표 아래 쪽 넘기기 줄입니다. pg 는 table.pageOf 결과, size 는 한 쪽 인원(0 = 전체)입니다. */
   function pagerHtml(pg, total, size) {
     const btn = (k, label, off) => `<button type="button" class="tabbtn" data-page="${k}"${off ? ' disabled' : ''}>${label}</button>`;
@@ -375,6 +383,37 @@
   /** 여러 시즌 보기의 최소 타석(고르지 않았으면 모드 기본값). */
   function sminNow(st) { return st.smin || SMIN_DEFAULT[st.sy] || 1; }
 
+  // 휴대폰에서 '조건' 단추로 접는 고르기입니다(player-stats.html 의 #ps-cond 안과 같은 순서).
+  const COND = ['pt', 'pr', 'vs', 'val', 'hand', 'spt', 'pos', 'min', 'smin', 'mp', 'tn', 'mpa'];
+
+  /** 지금 화면에서 쓰는 접는 고르기입니다. { 이름: 기본값과 다르게 골랐는지 } 로 줍니다. */
+  function condOf(st) {
+    const o = {}, sw = st.group === 'swtk', multi = sw && st.sy !== 'season', pg = isPitchGroup(st), tun = isTunnel(st);
+    if (pg && st.view === 'stats') Object.assign(o, { pt: !!st.pt, mp: st.mp !== 'q', mpa: st.mpa !== 1 });
+    if (pg && st.view === 'arsenal') Object.assign(o, { val: st.val !== 'pct', hand: !!st.hand });
+    if (tun) Object.assign(o, { pr: !!st.pr, vs: st.vs !== 'R', tn: st.tn !== TN_DEFAULT });
+    if (sw) o.spt = !!st.spt;
+    if (st.tab === 'bat') o.pos = !!st.pos;
+    // 여러 시즌 보기는 규정이 뜻이 없어 최소 타석(smin)으로 고릅니다. 롤링은 'THEN·NOW 를 다 채운 선수(2N타석)'가
+    // 기준이라 최소를 쓰지 않습니다(evan 26-12-21). 예측은 마지막 시즌 100타석(투수는 30이닝) 이상이 정해진 대상입니다.
+    if (multi) o.smin = sminNow(st) !== SMIN_DEFAULT[st.sy];
+    else if (st.group !== 'roll' && st.group !== 'fc' && !tun) o.min = st.min !== 'q';
+    return o;
+  }
+
+  /** '조건' 단추의 글자입니다. 기본값과 다르게 고른 조건이 있으면 개수를 붙입니다. */
+  function condLabel(st) {
+    const o = condOf(st), n = Object.keys(o).filter(k => o[k]).length;
+    return n ? `조건 ${n}` : '조건';
+  }
+
+  /** 정렬한 칸을 굵게 표시합니다. phone 이면 그 칸을 맨 앞(이름 바로 옆)으로 옮깁니다. 칸 정의는 바꾸지 않습니다(팀 통계와 같음). */
+  function sortedCols(cols, key, phone) {
+    const out = cols.map(c => (c.key === key ? Object.assign({}, c, { cls: [c.cls, 'ts-sorted'].filter(Boolean).join(' ') }) : c));
+    if (!phone) return out;
+    return out.filter(c => c.key === key).concat(out.filter(c => c.key !== key));
+  }
+
   // ===== 화면(브라우저에서만) =====
 
   const S = {
@@ -401,7 +440,7 @@
     pitForecast: null,
     // 좋은 위치 집계(loadGoodLocation 결과)입니다. 키는 시즌입니다.
     loc: {},
-    custom: { bat: null, pit: null }, panelOpen: false,
+    custom: { bat: null, pit: null }, panelOpen: false, condOpen: false, strip: '',
     seasonErrors: [], seq: 0, last: null,
     // 한국 시각 올해 시즌의 진행 중 판단(js/stats/season.js loadSeasonState 결과)입니다. init 에서 채웁니다.
     liveState: null,
@@ -410,6 +449,24 @@
   let tipHide = function () {};
 
   function $(id) { return document.getElementById(id); }
+  const PHONE = typeof root.matchMedia === 'function' ? root.matchMedia('(max-width: 640px)') : { matches: false };
+  /** 화면에 그릴 칸입니다. 묶음 머리글이 있는 표는 칸을 옮기면 묶음이 깨지므로 순서를 그대로 둡니다. */
+  function viewCols(cols, sort, grouped) { return sortedCols(cols, sort.key, PHONE.matches && !grouped); }
+
+  /** 묶음 단추 줄의 양 끝을 흐리게 할지 정합니다. 가려진 단추가 있는 쪽만 흐립니다. */
+  function stripEdges() {
+    const el = $('ts-groups');
+    el.classList.toggle('ps-left', el.scrollLeft > 1);
+    el.classList.toggle('ps-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  }
+
+  /** 탭이나 묶음이 바뀌면 고른 묶음 단추가 보이게 옆으로 밉니다. */
+  function showGroup() {
+    const el = $('ts-groups'), on = el.querySelector('.active'), key = S.st.tab + ':' + S.st.group;
+    if (on && S.strip !== key) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+    S.strip = key;
+    stripEdges();
+  }
   function keysNow() { return visibleKeys(S.st.tab, S.st.group, S.st.season, S.custom[S.st.tab], S.st.group === 'fc' ? S.st.fv : S.st.view); }
   function forecastData() { return S[forecastSlot(S.st.tab, S.st.fv)]; }
 
@@ -513,7 +570,8 @@
   function fillSelect(id, list, key) {
     const el = $(id), esc = TS.table.esc;
     if (S.st[key] && !list.includes(S.st[key])) S.st[key] = '';
-    el.innerHTML = '<option value="">전체</option>'
+    // 휴대폰에서는 팀의 이름표를 숨기므로 칸 안에 '팀 전체'라고 적습니다.
+    el.innerHTML = `<option value="">${key === 'team' && PHONE.matches ? '팀 전체' : '전체'}</option>`
       + list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
     el.value = S.st[key];
   }
@@ -528,47 +586,43 @@
     const st = S.st;
     document.querySelectorAll('#ts-tabs [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === st.tab));
     document.querySelectorAll('#ts-groups [data-group]').forEach(b => b.classList.toggle('active', b.dataset.group === st.group));
+    $('ts-intro').textContent = INTRO[st.tab];
     $('group-sit').hidden = st.tab !== 'bat';
     $('group-val').hidden = st.tab !== 'bat';
     $('group-fc').title = st.tab === 'bat' ? '앞으로 3년의 wRC+, 타석, WAR 예측과 범위' : '앞으로 3년의 이닝과 WAR 예측, 범위';
     $('group-pitch').hidden = st.tab !== 'pit';
     $('group-loc').hidden = st.tab !== 'pit';
-    // 구종 묶음 고르기: 보기는 늘, 구종·최소 투구 수·최소 PA 는 구종별 성적, 값·손은 구종 구성에서만 보입니다.
-    const pg = isPitchGroup(st), stats = pg && st.view === 'stats', ars = pg && st.view === 'arsenal', tun = isTunnel(st);
-    $('pv-group').hidden = !pg;
+    const cond = condOf(st);
+    COND.forEach(k => { $(k + '-group').hidden = !(k in cond); });
+    $('cond-btn').hidden = !Object.keys(cond).length;
+    $('cond-btn').textContent = condLabel(st);
+    $('cond-btn').setAttribute('aria-expanded', String(S.condOpen));
+    $('ps-cond').classList.toggle('open', S.condOpen);
+    $('pv-group').hidden = !isPitchGroup(st);
     $('pv-select').value = st.view;
-    $('pt-group').hidden = !stats;
     $('pt-select').value = st.pt || '';
-    $('mp-group').hidden = !stats;
     $('mp-select').value = String(st.mp);
-    $('mpa-group').hidden = !stats;
     $('mpa-select').value = String(st.mpa);
-    $('val-group').hidden = !ars;
     $('val-select').value = st.val;
-    $('hand-group').hidden = !ars;
     $('hand-select').value = st.hand;
-    ['pr-group', 'vs-group', 'tn-group'].forEach(id => { $(id).hidden = !tun; });
     $('vs-select').value = st.vs;
     $('tn-select').value = String(st.tn);
-    $('pos-group').hidden = st.tab !== 'bat';
     $('rm-group').hidden = st.group !== 'roll';
     const sw = st.group === 'swtk', multi = sw && st.sy !== 'season';
     $('sy-group').hidden = !sw;
+    // 휴대폰에서는 이름표('연도')를 숨기고 칸도 좁아서 짧게 적습니다. 자세한 말은 표 제목에 있습니다.
+    (PHONE.matches ? ['한 시즌', '모든 시즌', '통산'] : ['시즌', '모든 시즌(나눔)', '통산(2016~)']).forEach((t, i) => { $('sy-select').options[i].textContent = t; });
     $('sy-select').value = st.sy || 'season';
-    $('spt-group').hidden = !sw;
     if (sw && !$('spt-select').options.length) {
       $('spt-select').innerHTML = TS.swtake.PTS.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('');
     }
     $('spt-select').value = st.spt || '';
-    $('smin-group').hidden = !multi;
     if (multi) {
       const unit = st.tab === 'pit' ? '타자' : '타석';
       $('smin-select').innerHTML = SMIN_STEPS.map(v => `<option value="${v}">${v}${unit} 이상</option>`).join('');
       $('smin-select').value = String(sminNow(st));
     }
-    // 여러 시즌 보기는 시즌 하나·규정이 뜻이 없어 숨깁니다. 롤링은 'THEN·NOW 를 다 채운 선수(2N타석)'가
-    // 기준이라 최소를 쓰지 않습니다(evan 26-12-21).
-    // 예측은 마지막 시즌 100타석(투수는 30이닝) 이상이 정해진 대상이라 시즌과 최소를 고르지 않습니다.
+    // 예측은 시즌을 고르지 않습니다.
     const fc = st.group === 'fc';
     $('season-group').hidden = fc;
     $('fv-group').hidden = !fc;
@@ -576,11 +630,10 @@
       b.hidden = (b.dataset.fvTab || 'bat') !== st.tab;
       b.classList.toggle('active', b.dataset.fv === (st.fv || ''));
     });
-    $('min-group').hidden = multi || st.group === 'roll' || fc || tun;
-    $('min-divider').hidden = st.group === 'roll' || fc;
     $('season-select').disabled = multi;
     $('rm-select').value = st.rm || 'woba';
     $('col-panel').classList.toggle('hidden', !(st.group === 'custom' && S.panelOpen));
+    showGroup();
   }
 
   /** 사용자 지정 칸입니다. 비어 있으면 대시보드 칸을 켠 것으로 봅니다(표와 패널이 같은 기준). */
@@ -605,37 +658,41 @@
   /** 구종 묶음 앞 칸입니다(사진+이름, 팀 로고, 구종 배지 또는 손). HTML 은 여기서 이스케이프합니다. */
   /**
    * 이름(얼굴 사진 + 이름, 선수 분석으로 가는 링크)·팀(팀 이름 + 로고) 칸입니다. 모든 묶음이 씁니다.
+   * phone 이면 팀 칸을 없애고 이름 아래에 팀 이름을 적습니다. tag(줄) 은 이름(휴대폰에서는 팀 이름) 옆에 붙일 HTML 입니다. 로고가 없는 옛 팀은 같은 너비의 빈칸을 둡니다.
    * 사진은 원(.ts-ph) 안에서 얼굴 쪽을 키워 보입니다(원본 210×262, 모자·어깨까지 찍힘). 사진이 없으면 원을 지웁니다.
    */
-  function idCols() {
+  function idCols(phone, tag) {
     const esc = TS.table.esc, base = root.KBO_API_BASE;
+    const mark = r => (tag ? tag(r) : ''), after = r => (phone ? '' : mark(r));
+    const who = r => `<span class="ps-who">${esc(r.name)}${phone && (r.team || mark(r)) ? `<span class="ps-sub">${esc(r.team)}${mark(r)}</span>` : ''}</span>`;
     const name = {
       key: 'name', label: '이름', cls: 'ts-name',
-      html: r => (r.id === null || r.id === undefined || r.id === '' ? esc(r.name)
+      html: r => (r.id === null || r.id === undefined || r.id === '' ? who(r)
         : `<a class="player-link ts-pl" href="player-analytics?id=${encodeURIComponent(r.id)}">`
           + `<span class="ts-ph"><img src="${esc(base)}/photo/${encodeURIComponent(r.id)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`
-          + `${esc(r.name)}</a>`),
+          + `${who(r)}</a>`) + after(r),
     };
+    if (phone) return [name];
     const team = {
       key: 'team', label: '팀', cls: 'ts-pteam',
-      html: r => `<span class="ts-tm">${esc(r.team)}`
-        + (TEAM_LOGO[r.team] ? `<img class="ts-logo" src="${esc(base)}/logo/${TEAM_LOGO[r.team]}" alt="" loading="lazy">` : '')
-        + '</span>',
+      html: r => '<span class="ts-tm">'
+        + (TEAM_LOGO[r.team] ? `<img class="ts-logo" src="${esc(base)}/logo/${TEAM_LOGO[r.team]}" alt="" loading="lazy">` : '<span class="ts-logo"></span>')
+        + `${esc(r.team)}</span>`,
     };
     return [name, team];
   }
 
   function pitchIdCols(view) {
     const esc = TS.table.esc, A = TS.arsenal;
-    const [name, team] = idCols();
+    const ids = idCols(PHONE.matches);
     if (view === 'tunnel') {
       const bd = c => `<span class="ts-badge" style="background:${esc(A.COLORS[c])};color:${A.textColor(A.COLORS[c])}">${esc(A.NAMES[c])}</span>`;
-      return [name, team, { key: 'pair', label: '비교 구종', cls: 'ts-pitch', html: r => `${bd(r.a)} vs ${bd(r.b)}` }];
+      return [...ids, { key: 'pair', label: '비교 구종', cls: 'ts-pitch', html: r => `${bd(r.a)} vs ${bd(r.b)}` }];
     }
     if (view === 'arsenal') {
-      return [name, team, { key: 'hand', label: '손', cls: 'ts-hand', html: r => (r.hand === 'L' ? '좌투' : r.hand === 'R' ? '우투' : '-') }];
+      return [...ids, { key: 'hand', label: '손', cls: 'ts-hand', html: r => (r.hand === 'L' ? '좌투' : r.hand === 'R' ? '우투' : '-') }];
     }
-    return [name, team, {
+    return [...ids, {
       key: 'pitch', label: '구종', cls: 'ts-pitch',
       html: r => `<span class="ts-badge" style="background:${esc(r.color)};color:${A.textColor(r.color)}">${esc(r.pitch)}</span>`,
     }];
@@ -689,7 +746,7 @@
       $('ts-table').innerHTML = createEmptyState('이 시즌은 구종 집계가 없습니다(2016년부터 있습니다).');
     } else {
       $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 줄이 없습니다.</p>')
-        + T.renderTable(Object.assign({ cols: cols, rows: rows, league: null, sort: sort, idCols: idCols,
+        + T.renderTable(Object.assign({ cols: viewCols(cols, sort, !!opt.groups), rows: rows, league: null, sort: sort, idCols: idCols,
           page: { size: st.size, index: st.page } }, opt));
     }
     setPager(rows.length ? pagerHtml(pg, rows.length, st.size).replace(/명/g, st.view === 'arsenal' ? '명' : '줄') : '');
@@ -726,8 +783,10 @@
       Object.assign(tbl, addLoc(tbl, lc && lc.values));
     }
     $('ts-note').hidden = !(needWar(st) && keysNow().includes('war'));
-    $('fc-help').hidden = st.group !== 'fc';
-    const lead = isTunnel(st) && y >= TS.tunnel.FIRST_SEASON ? `${TS.tunnel.TERM}<br>${TS.tunnel.CUTOFF}.<br>${TS.tunnel.LEAD}` : '';
+    const roll = st.group === 'roll';
+    $('fc-help').hidden = !(roll || st.group === 'fc');
+    $('fc-help').setAttribute('aria-label', roll ? '롤링 설명' : '예측 설명');
+    const lead = roll ? TS.rollboard.lead(st.tab) : isTunnel(st) && y >= TS.tunnel.FIRST_SEASON ? `${TS.tunnel.TERM}<br>${TS.tunnel.CUTOFF}.<br>${TS.tunnel.LEAD}` : '';
     if (lead) $('ts-lead').innerHTML = lead;
     $('ts-lead').hidden = !(lead || (st.group === 'fc' && forecastOf(st.tab, st.fv).LINE));
     if (st.group === 'fc') {
@@ -784,14 +843,14 @@
     const pg = T.pageOf(shown.length, { size: st.size, index: st.page });
     if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
 
-    const ids = idCols();
+    const ids = idCols(PHONE.matches);
     S.last = { cols: cols, rows: shown, league: league, sort: sort, idCols: ids, all: tbl.rows };
     $('ts-title').textContent = titleText(st, shown.length);
     if (!tbl.rows.length) {
       $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
     } else {
       $('ts-table').innerHTML = (shown.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다.</p>')
-        + T.renderTable({ cols: cols, rows: shown, league: league, sort: sort, idCols: ids, page: { size: st.size, index: st.page } });
+        + T.renderTable({ cols: viewCols(cols, sort), rows: shown, league: league, sort: sort, idCols: ids, page: { size: st.size, index: st.page } });
     }
     setPager(shown.length ? pagerHtml(pg, shown.length, st.size) : '');
     renderAlerts(alerts);
@@ -815,14 +874,14 @@
     const sort = pickSort(st, keys, rows);
     const pg = T.pageOf(rows.length, { size: st.size, index: st.page });
     if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
-    const ids = idCols();
+    const ids = idCols(PHONE.matches);
     S.last = { cols: cols, rows: rows, league: null, sort: sort, idCols: ids, all: rows };
     $('ts-title').textContent = titleText(st, rows.length).replace(/^(타자|투수) \(/, '$1 백분위 (') + ` · 비교 대상 ${pool.length}명`;
     if (!tbl.rows.length) {
       $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
     } else {
       $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다.</p>')
-        + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids,
+        + T.renderTable({ cols: viewCols(cols, sort), rows: rows, league: null, sort: sort, idCols: ids,
           page: { size: st.size, index: st.page }, heat: (r, c) => B.heat(r[c.key]) });
     }
     setPager(rows.length ? pagerHtml(pg, rows.length, st.size) : '');
@@ -839,7 +898,7 @@
     errAlerts(alerts, (res && res.errors) || []);
     const wins = B.byWin(res ? res.values : null);
     const shown = filterRows(tbl.rows, Object.assign({}, st, { min: 'all' }), qualOf);
-    const name = idCols()[0], base = root.KBO_API_BASE;
+    const name = idCols(false)[0], base = root.KBO_API_BASE;
     // Savant 처럼 팀 로고 · 얼굴 · 이름 순입니다(로고가 없는 옛 팀은 빈 자리).
     const who = r => '<span class="rl-tm">'
       + (TEAM_LOGO[r.team] ? `<img class="ts-logo" src="${esc(base)}/logo/${TEAM_LOGO[r.team]}" alt="${esc(r.team)}" title="${esc(r.team)}" loading="lazy">` : '')
@@ -852,12 +911,12 @@
     if (!tbl.rows.length) {
       $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
     } else {
-      // 카드 위 설명 상자는 Savant 머리 안내문 모양입니다(evan 26-12-21).
-      $('ts-table').innerHTML = B.infoHtml(st.tab) + '<div class="rl-cards">'
+      $('ts-table').innerHTML = '<div class="rl-cards">'
         + B.WINDOWS.map(w => B.cardHtml({ tab: st.tab, win: w, metric: st.rm, open: !!S.rollOpen[w],
           rows: B.cardRows(shown, wins[w], st.rm, st.tab), who: who })).join('')
         + '</div>';
     }
+    setHelp(B.helpText(st.tab));
     setPager('');
   }
 
@@ -878,7 +937,7 @@
     const sort = pickSort(st, keys, rows);
     const pg = T.pageOf(rows.length, { size: st.size, index: st.page });
     if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
-    const ids = idCols().concat(st.sy === 'all' ? [{ key: 'season', label: '시즌', cls: 'ts-season' }] : []);
+    const ids = idCols(PHONE.matches).concat(st.sy === 'all' ? [{ key: 'season', label: '시즌', cls: 'ts-season' }] : []);
     S.last = { cols: cols, rows: rows, league: null, sort: sort, idCols: ids, all: rows };
     const sc = B.scales(rows);
     const ptName = (B.PTS.find(p => p[0] === (st.spt || '')) || B.PTS[0])[1];
@@ -891,7 +950,7 @@
       $('ts-table').innerHTML = createEmptyState('해당 시즌 기록이 없습니다.');
     } else {
       $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다(Swing/Take는 2016년부터 있습니다).</p>')
-        + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids, groups: B.groups(),
+        + T.renderTable({ cols: viewCols(cols, sort, true), rows: rows, league: null, sort: sort, idCols: ids, groups: B.groups(),
           page: { size: st.size, index: st.page }, heat: (r, c) => B.heat(c.key, r[c.key], sc[c.key]) });
     }
     setPager(rows.length ? pagerHtml(pg, rows.length, st.size).replace(/명/g, st.sy === 'all' ? '줄' : '명') : '');
@@ -913,17 +972,16 @@
     const sort = pickSort(st, keys, all);
     const pg = T.pageOf(rows.length, { size: st.size, index: st.page });
     if (pg.index !== st.page) { st.page = pg.index; writeUrl(true); }
-    const [name, team] = idCols();
-    const ids = [Object.assign({}, name, { html: r => name.html(r) + (r.note ? ` <span class="fc-tag">${esc(r.note)}</span>` : '') }), team];
+    const ids = idCols(PHONE.matches, r => (r.note ? ` <span class="fc-tag">${esc(r.note)}</span>` : ''));
     S.last = { cols: cols, rows: rows, league: null, sort: sort, idCols: ids, all: all };
     $('ts-title').textContent = B.title(st, base, rows.length);
     if (!all.length) {
       $('ts-table').innerHTML = createEmptyState('예측 자료가 없습니다.');
     } else {
       $('ts-table').innerHTML = (rows.length ? '' : '<p class="text-muted ts-empty">조건에 맞는 선수가 없습니다.</p>')
-        + T.renderTable({ cols: cols, rows: rows, league: null, sort: sort, idCols: ids, page: { size: st.size, index: st.page } });
+        + T.renderTable({ cols: viewCols(cols, sort), rows: rows, league: null, sort: sort, idCols: ids, page: { size: st.size, index: st.page } });
     }
-    $('fc-help').dataset.tip = $('fc-help-text').textContent = B.helpText();
+    setHelp(B.helpText());
     setPager(rows.length ? pagerHtml(pg, rows.length, st.size) : '');
   }
 
@@ -1131,6 +1189,12 @@
       refresh();
     });
     $('link-btn').addEventListener('click', copyLink);
+    $('cond-btn').addEventListener('click', function () { S.condOpen = !S.condOpen; syncTabs(); });
+    $('ts-groups').addEventListener('scroll', stripEdges, { passive: true });
+    root.addEventListener('resize', stripEdges);
+    // 글꼴이 늦게 오면 단추 너비가 바뀌므로 고른 단추를 다시 맞춥니다.
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { S.strip = ''; showGroup(); });
+    if (PHONE.addEventListener) PHONE.addEventListener('change', function () { S.strip = ''; syncTabs(); render(); });
     $('ts-table').addEventListener('click', function (e) {
       // 롤링 카드 '전체 보기'·'접기'입니다. 주소에는 적지 않습니다.
       const tg = e.target.closest('[data-rl-toggle]');
@@ -1232,7 +1296,7 @@
   }
 
   const api = {
-    idCols, parseState, toSearch, forecastSlot, visibleKeys, defaultSort, pickSort, filterRows, needRegulation,
+    INTRO, COND, condOf, condLabel, sortedCols, idCols, parseState, toSearch, forecastSlot, visibleKeys, defaultSort, pickSort, filterRows, needRegulation,
     teamsOf, positionsOf, minOptions, minLabel, titleText, pagerHtml, dataReady,
     isPitchGroup, needWar, addWar, locValues, addLoc, locMissing, PT_CODES, VIEWS, MP_STEPS, MPA_STEPS, VAL_KEYS, pitchTitleText, TEAM_LOGO,
   };

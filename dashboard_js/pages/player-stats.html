@@ -21,6 +21,8 @@
     <!-- Styles -->
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/stats.css">
+    <link rel="stylesheet" href="../css/stats-layout.css">
+    <link rel="stylesheet" href="../css/player-stats.css">
     <script src="../js/config.js"></script>
     <script src="../js/theme-toggle.js"></script>
     <script src="../js/nav.js"></script>
@@ -50,7 +52,7 @@
 
     <main class="container" id="ps-page">
         <h1 class="fade-in">선수 통계</h1>
-        <p class="text-secondary mb-3">KBO 선수별 기록입니다. 묶음 탭으로 지표 묶음을 바꿉니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
+        <p class="ts-intro" id="ts-intro">선수별 타격 기록입니다. 지표 이름에 마우스를 올리면 뜻이 나오고 누르면 정렬됩니다.</p>
 
         <div class="fs-tabs" id="ts-tabs">
             <button type="button" class="fs-tab active" data-tab="bat">타격</button>
@@ -72,30 +74,53 @@
             <button type="button" class="tabbtn" data-group="custom">사용자 지정</button>
         </div>
 
-        <div class="card ctrl-card">
-            <div class="card-body ctrl-bar">
-                <div class="ctrl-group" id="season-group">
-                    <label for="season-select"><strong>시즌</strong></label>
-                    <select id="season-select" class="input" style="max-width:120px;">
-                        <option value="">불러오는 중…</option>
-                    </select>
-                </div>
-                <!-- 예측 묶음의 보기입니다(2026-12-25). -->
-                <div class="ctrl-group" id="fv-group" hidden>
-                    <strong>보기</strong>
-                    <button type="button" class="tabbtn" data-fv="">wRC+</button>
-                    <button type="button" class="tabbtn" data-fv="war">타석·WAR</button>
-                    <button type="button" class="tabbtn" data-fv="" data-fv-tab="pit" hidden>선발</button>
-                    <button type="button" class="tabbtn" data-fv="rp" data-fv-tab="pit" hidden>구원</button>
-                </div>
-                <div class="ctrl-group" id="pv-group" hidden>
-                    <label for="pv-select"><strong>보기</strong></label>
-                    <select id="pv-select" class="input" style="max-width:150px;" title="구종별 성적: 한 줄이 투수 × 구종입니다(Savant Pitch Arsenal Stats). 구종 구성: 한 줄이 투수이고 구종마다 한 칸입니다(Savant Pitch Arsenals).">
-                        <option value="stats">구종별 성적</option>
-                        <option value="arsenal">구종 구성</option>
-                        <option value="tunnel">구종 구분</option>
-                    </select>
-                </div>
+        <div class="ts-bar">
+            <div class="ctrl-group" id="season-group">
+                <label for="season-select"><strong>시즌</strong></label>
+                <select id="season-select" class="input" style="max-width:120px;">
+                    <option value="">불러오는 중…</option>
+                </select>
+            </div>
+            <!-- 예측 묶음의 보기입니다(2026-12-25). -->
+            <div class="ts-groups" id="fv-group" hidden role="group" aria-label="보기">
+                <button type="button" class="tabbtn" data-fv="">wRC+</button>
+                <button type="button" class="tabbtn" data-fv="war">타석·WAR</button>
+                <button type="button" class="tabbtn" data-fv="" data-fv-tab="pit" hidden>선발</button>
+                <button type="button" class="tabbtn" data-fv="rp" data-fv-tab="pit" hidden>구원</button>
+            </div>
+            <div class="ctrl-group" id="pv-group" hidden>
+                <label for="pv-select"><strong>보기</strong></label>
+                <select id="pv-select" class="input" style="max-width:150px;" title="구종별 성적: 한 줄이 투수 × 구종입니다(Savant Pitch Arsenal Stats). 구종 구성: 한 줄이 투수이고 구종마다 한 칸입니다(Savant Pitch Arsenals).">
+                    <option value="stats">구종별 성적</option>
+                    <option value="arsenal">구종 구성</option>
+                    <option value="tunnel">구종 구분</option>
+                </select>
+            </div>
+            <div class="ctrl-group" id="sy-group" hidden>
+                <label for="sy-select"><strong>연도</strong></label>
+                <select id="sy-select" class="input" style="max-width:160px;" title="시즌: 위 시즌 하나. 모든 시즌: 선수마다 시즌별 한 줄(2016~). 통산: 2016~ 합 한 줄.">
+                    <option value="season">시즌</option>
+                    <option value="all">모든 시즌(나눔)</option>
+                    <option value="career">통산(2016~)</option>
+                </select>
+            </div>
+            <div class="ctrl-group" id="rm-group" hidden>
+                <label for="rm-select"><strong>지표</strong></label>
+                <select id="rm-select" class="input" style="max-width:130px;" title="카드 세 장(50·100·250타석)에 보일 지표입니다. 투수는 피안타율처럼 상대 타자 기록입니다.">
+                    <option value="woba">wOBA</option>
+                    <option value="ba">타율</option>
+                    <option value="slg">장타율</option>
+                </select>
+            </div>
+            <div class="ctrl-group">
+                <label for="team-select"><strong>팀</strong></label>
+                <select id="team-select" class="input" style="max-width:120px;">
+                    <option value="">전체</option>
+                </select>
+            </div>
+            <!-- 휴대폰에서는 아래 고르기를 이 단추로 접습니다. 넓은 화면에서는 단추가 없고 한 줄에 이어집니다. -->
+            <button type="button" id="cond-btn" class="tabbtn ps-cond-btn" aria-controls="ps-cond" aria-expanded="false" hidden>조건</button>
+            <div class="ps-cond" id="ps-cond">
                 <div class="ctrl-group" id="pt-group" hidden>
                     <label for="pt-select"><strong>구종</strong></label>
                     <select id="pt-select" class="input" style="max-width:150px;">
@@ -124,30 +149,6 @@
                         <option value="L">좌타</option>
                     </select>
                 </div>
-                <div class="ctrl-group" id="sy-group" hidden>
-                    <label for="sy-select"><strong>연도</strong></label>
-                    <select id="sy-select" class="input" style="max-width:160px;" title="시즌: 위 시즌 하나. 모든 시즌: 선수마다 시즌별 한 줄(2016~). 통산: 2016~ 합 한 줄.">
-                        <option value="season">시즌</option>
-                        <option value="all">모든 시즌(나눔)</option>
-                        <option value="career">통산(2016~)</option>
-                    </select>
-                </div>
-                <div class="ctrl-group" id="spt-group" hidden>
-                    <label for="spt-select"><strong>구종</strong></label>
-                    <select id="spt-select" class="input" style="max-width:150px;"></select>
-                </div>
-                <div class="ctrl-group" id="smin-group" hidden>
-                    <label for="smin-select"><strong>최소</strong></label>
-                    <select id="smin-select" class="input" style="max-width:140px;" title="여러 시즌 보기는 시즌마다 규정이 달라 타석(투수는 상대 타자) 수로 고릅니다."></select>
-                </div>
-                <div class="ctrl-group" id="rm-group" hidden>
-                    <label for="rm-select"><strong>지표</strong></label>
-                    <select id="rm-select" class="input" style="max-width:130px;" title="카드 세 장(50·100·250타석)에 보일 지표입니다. 투수는 피안타율처럼 상대 타자 기록입니다.">
-                        <option value="woba">wOBA</option>
-                        <option value="ba">타율</option>
-                        <option value="slg">장타율</option>
-                    </select>
-                </div>
                 <div class="ctrl-group" id="val-group" hidden>
                     <label for="val-select"><strong>값</strong></label>
                     <select id="val-select" class="input" style="max-width:170px;">
@@ -166,11 +167,9 @@
                         <option value="L">좌투</option>
                     </select>
                 </div>
-                <div class="ctrl-group">
-                    <label for="team-select"><strong>팀</strong></label>
-                    <select id="team-select" class="input" style="max-width:120px;">
-                        <option value="">전체</option>
-                    </select>
+                <div class="ctrl-group" id="spt-group" hidden>
+                    <label for="spt-select"><strong>구종</strong></label>
+                    <select id="spt-select" class="input" style="max-width:150px;"></select>
                 </div>
                 <div class="ctrl-group" id="pos-group">
                     <label for="pos-select"><strong>포지션</strong></label>
@@ -178,12 +177,15 @@
                         <option value="">전체</option>
                     </select>
                 </div>
-                <div class="ctrl-divider" id="min-divider" aria-hidden="true"></div>
                 <div class="ctrl-group" id="min-group">
                     <label for="min-select"><strong>최소</strong></label>
                     <select id="min-select" class="input" style="max-width:170px;">
                         <option value="q">규정 타석 이상</option>
                     </select>
+                </div>
+                <div class="ctrl-group" id="smin-group" hidden>
+                    <label for="smin-select"><strong>최소</strong></label>
+                    <select id="smin-select" class="input" style="max-width:140px;" title="여러 시즌 보기는 시즌마다 규정이 달라 타석(투수는 상대 타자) 수로 고릅니다."></select>
                 </div>
                 <!-- 최소 투구·최소 PA 는 최소(이닝) 다음입니다(evan 26-12-20: 최소를 먼저 고름). -->
                 <div class="ctrl-group" id="mp-group" hidden>
@@ -221,18 +223,21 @@
                         <option value="200">200</option>
                     </select>
                 </div>
-                <div id="col-panel" class="col-panel hidden">
-                    <div class="col-panel-head">
-                        <strong>보일 칸</strong>
-                        <span class="text-muted" id="col-count"></span>
-                        <span class="col-panel-btns">
-                            <button type="button" data-col-preset="basic" class="tabbtn">대시보드와 같게</button>
-                            <button type="button" data-col-preset="all" class="tabbtn">전체</button>
-                            <button type="button" id="col-close" class="tabbtn">닫기</button>
-                        </span>
-                    </div>
-                    <div id="col-list" class="col-list"></div>
+            </div>
+            <div class="ts-links">
+                <button type="button" id="link-btn" title="지금 보는 화면 그대로 열리는 주소를 복사합니다.">링크 복사</button>
+            </div>
+            <div id="col-panel" class="col-panel hidden">
+                <div class="col-panel-head">
+                    <strong>보일 칸</strong>
+                    <span class="text-muted" id="col-count"></span>
+                    <span class="col-panel-btns">
+                        <button type="button" data-col-preset="basic" class="tabbtn">대시보드와 같게</button>
+                        <button type="button" data-col-preset="all" class="tabbtn">전체</button>
+                        <button type="button" id="col-close" class="tabbtn">닫기</button>
+                    </span>
                 </div>
+                <div id="col-list" class="col-list"></div>
             </div>
         </div>
 
@@ -245,11 +250,8 @@
                         <h3 class="card-title" id="ts-title">타자</h3>
                         <button type="button" class="fc-help" id="fc-help" aria-label="예측 설명" aria-describedby="fc-help-text" hidden>?</button><span id="fc-help-text" class="sr-only" hidden></span>
                     </div>
-                    <div class="ts-actions">
-                        <!-- 위쪽 쪽 넘기기: 아래 쪽 넘기기와 같은 내용입니다(evan 26-12-20). -->
-                        <div id="ts-pager-top" class="ts-pager ts-pager-top"></div>
-                        <button type="button" id="link-btn" class="tabbtn" title="지금 보는 화면 그대로 열리는 주소를 복사합니다.">링크 복사</button>
-                    </div>
+                    <!-- 위쪽 쪽 넘기기: 아래 쪽 넘기기와 같은 내용입니다(evan 26-12-20). 휴대폰에서는 아래 것만 보입니다. -->
+                    <div id="ts-pager-top" class="ts-pager ts-pager-top"></div>
                 </div>
                 <div class="card-body">
                     <!-- 표 위 한 줄 문구입니다(타석·WAR 예측). -->
