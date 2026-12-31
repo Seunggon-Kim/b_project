@@ -101,6 +101,7 @@ def test_요약은_비교값과_이듬해_기준을_채운_비율을_냅니다()
     top = [bat(i, y, so=20 + 5 * i, BB=10 + i, HR=i) for i in range(1, 5) for y in (2021, 2022)]
     s = fc.role_summary("bat", fut, top)
     assert s["pairs"] == 4 and s["players"] == 4
+    assert sum(n for n, _ in s["groups"]) == 6 and "k_ops" in s
     assert (s["reached"], s["eligible"]) == (4, 6)                          # 2026년 퓨처스는 이듬해가 없어 뺍니다
     assert s["metrics"]["k"]["r"] == pytest.approx(1) and s["metrics"]["k"]["base_r"] == pytest.approx(1)
 
@@ -131,9 +132,34 @@ def test_파일은_구분마다_필요한_칸만_넷째_자리까지_둡니다()
     assert r["k_f"] is None and r["era_f"] == 0 and r["size_f"] == 150 and "iso_f" not in r
 
 
+def test_기록_변화는_같은_선수의_실제_값_평균입니다():
+    fut = [bat(1, 2020, so=20), bat(2, 2020, so=40), bat(3, 2020, so=60)]
+    top = [bat(1, 2021, so=40), bat(2, 2021, so=60), bat(3, 2021, so=50), bat(3, 2020, pa=10)]
+    c = fc.change("bat", fut, top, fc.pairs("bat", fut, top, 100, 100))["k"]
+    assert (c["n"], c["f"], c["m"], c["lower"]) == (3, 20.0, 25.0, 1)        # 리그 평균을 빼지 않은 값입니다
+
+
+def test_투수_기록_변화는_상대_타자_수를_모르는_쌍을_뺍니다():
+    fut, top = [pit(1, 2020, tbf=None), pit(2, 2020), pit(3, 2020)], [pit(i, 2021) for i in (1, 2, 3)]
+    c = fc.change("pit", fut, top, fc.pairs("pit", fut, top, 30, 30))
+    assert (c["k"]["n"], c["era"]["n"]) == (2, 3)
+
+
+def test_성적_묶음은_좋은_순서로_다섯_등분하고_이듬해_기준을_채운_수를_셉니다():
+    ops = {(i, 2020): dict(ops=i / 100) for i in range(1, 13)}
+    assert fc.groups("bat", ops, {(i, 2020) for i in (12, 11, 10, 5)}) == [[3, 3], [3, 0], [2, 1], [2, 0], [2, 0]]
+    era = {(i, 2020): dict(era=i) for i in range(1, 6)}                     # 투수는 평균자책점이 낮은 쪽이 위입니다
+    assert fc.groups("pit", era, {(1, 2020), (2, 2020)}) == [[1, 1], [1, 1], [1, 0], [1, 0], [1, 0]]
+
+
 def test_글의_요약_파일이_같은_모양입니다():
     s = json.loads(fl.SUMMARY.read_text(encoding="utf-8"))
     # 반올림을 두 번 하면 0.50496 이 0.51 로 보입니다. 그래서 여섯째 자리까지 둡니다.
     assert round(s["bat"]["metrics"]["iso"]["r"], 2) == 0.50
     assert set(s) == {"bat", "pit"}
     assert set(s["bat"]["metrics"]) == {"k", "iso", "bb", "ops"} and set(s["pit"]["metrics"]) == {"bb", "k", "era"}
+    for role in ("bat", "pit"):
+        g = s[role]["groups"]
+        assert (sum(n for n, _ in g), sum(k for _, k in g)) == (s[role]["eligible"], s[role]["reached"])
+        assert {k: c["n"] for k, c in s[role]["change"].items()} == {k: m["n"] for k, m in s[role]["metrics"].items()}
+    assert abs(s["bat"]["k_ops"]) < 0.1

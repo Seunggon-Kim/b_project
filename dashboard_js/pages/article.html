@@ -176,25 +176,54 @@
         .fl-key { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: 0.85rem; color: var(--text-secondary); margin-bottom: var(--sp-2); }
         .fl-key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: var(--sp-1); vertical-align: -1px; }
         .fl-key .ka { background: var(--fl-a); } .fl-key .kb { background: var(--fl-b); }
+        /* 100건 그림의 채우지 못한 점, 쌍을 잇는 그림의 칸과 화살표입니다. */
+        #view-futures-link { --fl-n: #d5dbe3; } [data-theme="dark"] #view-futures-link { --fl-n: #3d4858; }
+        .fl-n { fill: var(--fl-n); } .fl-key .kn { background: var(--fl-n); }
+        .fl-box-a, .fl-box-b { stroke-width: 1.5; fill-opacity: 0.14; }
+        .fl-box-a { fill: var(--fl-a); stroke: var(--fl-a); } .fl-box-b { fill: var(--fl-b); stroke: var(--fl-b); }
+        .fl-box-x, .fl-off { fill: none; stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+        .fl-on { stroke: var(--text-primary); stroke-width: 2; } .fl-tip { fill: var(--text-primary); } .fl-gap { stroke: var(--text-muted); stroke-width: 2; }
+        #view-futures-link svg .fl-big { font-size: 26px; font-weight: 700; fill: var(--text-primary); }
+        #view-futures-link svg .fl-abbr { font-size: 11.5px; fill: var(--text-muted); }
         .fl-msg { color: var(--text-muted); font-size: 0.9rem; }
-        #view-futures-link .controls label { font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); }
-        #view-futures-link .controls select { font-weight: 400; margin-left: var(--sp-1); }
-        #fl-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        #fl-kpi .kpi-card { padding: var(--sp-3) var(--sp-4); }
+        /* 확인하기의 선택 구역입니다. 타자·투수는 단추, 지표는 탭, 최소 기준은 선택 칸이고 결과 숫자를 같은 카드에 둡니다. */
+        .fl-pick { margin-bottom: var(--sp-4); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; font-size: 0.92rem; }
+        .fl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-4) var(--sp-6) var(--sp-3); }
+        .fl-seg { display: grid; grid-template-columns: 1fr 1fr; min-width: 184px; border-radius: 8px; background: var(--bg-tertiary); }
+        .fl-seg label, .fl-tabs label { position: relative; }
+        .fl-seg input, .fl-tabs input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+        .fl-seg span, .fl-tabs span { display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--text-secondary); white-space: nowrap; }
+        .fl-seg span { border-radius: 8px; }
+        .fl-seg label:hover span, .fl-tabs label:hover span { color: var(--text-primary); }
+        .fl-seg input:checked + span { background: var(--primary-dark); color: #fff; font-weight: 600; }
+        .fl-min { display: flex; gap: var(--sp-6); }
+        .fl-min label { display: flex; align-items: center; gap: var(--sp-2); color: var(--text-secondary); }
+        .fl-min select { min-height: 44px; padding: 0 var(--sp-1); border: 0; border-bottom: 2px solid var(--primary-dark); border-radius: 0; background-color: transparent; color: var(--primary-dark); font: inherit; font-weight: 600; cursor: pointer; }
+        .fl-min option { background: var(--bg-secondary); color: var(--text-primary); }
+        .fl-tabs { display: flex; padding: 0 var(--sp-4); border-bottom: 1px solid var(--border-color); }
+        .fl-tabs span { gap: var(--sp-1); padding: 0 var(--sp-3); border-bottom: 2px solid transparent; }
+        .fl-tabs small { font-size: 0.8rem; font-weight: 400; color: var(--text-muted); }
+        .fl-tabs input:checked + span { color: var(--primary-dark); border-color: var(--primary-dark); font-weight: 600; }
+        [data-theme="dark"] .fl-min select, [data-theme="dark"] .fl-tabs input:checked + span { color: var(--primary-light); border-color: var(--primary-light); }
+        .fl-pick input:focus-visible + span, .fl-pick select:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+        #fl-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: var(--sp-3) var(--sp-2); }
+        #fl-kpi .kpi-card { padding: var(--sp-3) var(--sp-4); border: 0; background: none; box-shadow: none; }
         #fl-kpi .kpi-value { font-size: 1.45rem; }
-        #view-futures-link { word-break: keep-all; }
+        #view-futures-link { word-break: keep-all; } .fl-nb { white-space: nowrap; }
         #fl-table th { cursor: default; }
         #fl-table th:not(.left) { text-align: right; }
         #fl-table tr.on td { font-weight: 700; background: var(--bg-tertiary); }
         @media (max-width: 640px) {
-            #fl-kpi { grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+            #fl-kpi { grid-template-columns: 1fr 1fr; padding: var(--sp-2) 0; }
+            #fl-kpi .kpi-card { padding: var(--sp-2) var(--sp-3); }
+            .fl-top { padding: var(--sp-3); } .fl-seg { width: 100%; }
+            .fl-min { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); width: 100%; } .fl-min label { display: block; } .fl-min select { width: 100%; }
+            .fl-tabs { padding: 0; } .fl-tabs label { flex: 1 1 auto; } .fl-tabs span { flex-direction: column; gap: 0; min-height: 52px; padding: 0 var(--sp-1); }
             #view-futures-link .chart-card { padding: var(--sp-4) var(--sp-3); }
             #fl-table { font-size: 0.85rem; }
             #fl-table th, #fl-table td { padding: var(--sp-2) var(--sp-1); }
             #fl-table th { white-space: normal; }
             #fl-table th:nth-child(2), #fl-table td:nth-child(2) { display: none; }   /* 모든 줄이 같은 값이고 위 선택 칸에 보입니다. */
-            #view-futures-link .controls { display: grid; grid-template-columns: 1fr 1fr; }
-            #view-futures-link .controls select { display: block; width: 100%; margin: var(--sp-1) 0 0; }
         }
         @media (max-width: 400px) { #fl-table th:nth-child(4), #fl-table td:nth-child(4) { display: none; } }   /* 선수 수는 위 칸에 보입니다. */
         .interactive-intro { color: var(--text-secondary); font-size: 0.92rem; margin-bottom: var(--sp-6); }
@@ -233,7 +262,7 @@
                     <img class="ac-thumb" src="../assets/article/thumb_futures_link.svg" alt="" width="800" height="450">
                     <div class="ac-body">
                         <div class="ac-title">퓨처스 기록과 이듬해 1군 성적의 관계</div>
-                        <div class="ac-desc">퓨처스에서 잘한 선수가 이듬해 1군에서도 잘하는지 16년 치 시즌 기록으로 확인했습니다. 지표마다 얼마나 이어지는지 비교하고, 최소 타석과 이닝을 바꿔 가며 직접 볼 수 있습니다.</div>
+                        <div class="ac-desc">퓨처스에서 잘한 선수가 이듬해 1군에서도 잘하는지 16년 치 시즌 기록으로 확인했습니다. 1군에서 기준을 채운 비율과 기록 변화, 지표마다 이어지는 정도를 차트로 정리했습니다. 지표와 최소 기준을 바꿔 가며 직접 볼 수도 있습니다.</div>
                         <div class="ac-tags"><span>퓨처스</span><span>상관계수</span><span>육성</span></div>
                     </div>
                 </a>
@@ -620,34 +649,62 @@
             </div>
             <div id="fl-text"><article class="article">
                 <h1>퓨처스 기록과 이듬해 1군 성적의 관계</h1>
-                <p>퓨처스에서 잘한 선수가 이듬해 1군에서도 잘할까요. <span data-fact="first">2010</span>년부터 <span data-fact="last">2025</span>년까지의 퓨처스 시즌 기록을 이듬해 1군 기록과 선수별로 이어 확인했습니다. 삼진과 볼넷, 장타력은 어느 정도 이어졌지만 평균자책점은 거의 이어지지 않았습니다.</p>
+                <p>퓨처스에서 잘한 선수는 이듬해 1군에서도 잘할까요. <span data-fact="first">2010</span>년부터 <span data-fact="last">2025</span>년까지의 퓨처스 시즌 기록을 이듬해 1군 기록과 선수별로 이어 확인했습니다.</p>
+                <p>퓨처스 OPS가 높은 타자일수록 이듬해 1군에서 <span data-fact="bat.min">100</span>타석을 채우는 비율이 높았습니다. 하지만 1군에서 낸 OPS는 퓨처스 OPS와 약하게만 이어졌습니다. 가장 잘 이어진 기록은 타자의 삼진 <span class="fl-nb">비율(K%)이었습니다</span>.</p>
+                <h2>한 선수의 두 시즌을 잇는 방법</h2>
+                <p>퓨처스 시즌과 바로 다음 해 1군 시즌을 한 쌍으로 묶었습니다. 타자는 양쪽에서 모두 <span data-fact="bat.min">100</span>타석 이상 나온 경우만, 투수는 모두 <span data-fact="pit.min">30</span>이닝 이상 던진 경우만 셌습니다. 이렇게 타자 <span data-fact="bat.pairs">446</span>쌍과 투수 <span data-fact="pit.pairs">361</span>쌍을 모았습니다.</p>
+                <div class="chart-card"><h3>한 쌍을 만드는 기준</h3><div class="subtitle">타자를 예로 든 설명 그림입니다. 세 선수와 타석 수는 지어낸 값입니다.</div><div id="fl-link"></div></div>
+                <p>리그 전체의 삼진과 홈런은 해마다 늘거나 줄어듭니다. 그래서 상관계수를 구할 때는 기록을 그대로 쓰지 않고 그해 리그 평균과의 차이로 바꿨습니다.</p>
+                <h2>이듬해 1군에서 기준을 채운 <span data-fact="bat.reach">16</span>%</h2>
+                <p>퓨처스에서 <span data-fact="bat.min">100</span>타석 이상 나온 타자 시즌은 <span data-fact="bat.eligible">2,787</span>건입니다. 이 가운데 이듬해 1군에서도 <span data-fact="bat.min">100</span>타석을 채운 경우는 <span data-fact="bat.reach">16</span>%입니다. 투수는 <span data-fact="pit.min">30</span>이닝 기준으로 <span data-fact="pit.reach">18</span>%입니다.</p>
+                <div class="chart-card"><h3>퓨처스 시즌 100건 가운데 이듬해 1군 기준을 채운 수</h3><div class="subtitle">점 하나가 퓨처스 시즌 한 건입니다. 타자는 <span data-fact="bat.min">100</span>타석, 투수는 <span data-fact="pit.min">30</span>이닝이 기준입니다.</div><div class="fl-key"><span><i class="ka"></i>이듬해 1군에서도 기준을 채움</span><span><i class="kn"></i>채우지 못함</span></div><div id="fl-hundred"></div></div>
+                <p>이 비율은 퓨처스 성적에 따라 크게 달랐습니다. 타자 시즌을 OPS 순서로 다섯 묶음으로 나누면 맨 위 묶음은 <span data-fact="bat.top">30</span>%, 맨 아래 묶음은 <span data-fact="bat.bottom">8</span>%가 기준을 채웠습니다.</p>
+                <div class="chart-card"><h3>퓨처스 OPS 순위별 이듬해 1군 기준 충족 비율</h3><div class="subtitle">퓨처스 <span data-fact="bat.min">100</span>타석 이상 타자 시즌 <span data-fact="bat.eligible">2,787</span>건을 그해 리그 평균과의 OPS 차이로 다섯 등분했습니다. 이듬해 1군 <span data-fact="bat.min">100</span>타석이 기준입니다.</div><div id="fl-groups"></div></div>
+                <p>투수를 평균자책점 순서로 나눠도 <span data-fact="pit.top">27</span>%와 <span class="fl-nb"><span data-fact="pit.bottom">8</span>%로</span> 비슷한 차이가 났습니다. 다만 1군에 빈자리가 있었는지, 수비나 구위를 어떻게 평가받았는지는 이 자료로 알 수 없습니다.</p>
+                <h2>1군에서 달라지는 기록</h2>
+                <p>기준을 채운 선수도 1군에서는 대체로 퓨처스보다 못한 기록을 냈습니다. 타자의 삼진 비율은 평균 <span data-fact="bat.k.f">15.0</span>%에서 <span data-fact="bat.k.m">21.0</span>%로 올랐고, 볼넷 비율(BB%)은 <span data-fact="bat.bb.f">11.6</span>%에서 <span data-fact="bat.bb.m">8.6</span>%로 내려갔습니다. OPS는 <span data-fact="bat.ops.f">0.830</span>에서 <span data-fact="bat.ops.m">0.687</span>로 낮아졌습니다. <span data-fact="bat.pairs">446</span>쌍 가운데 <span data-fact="bat.ops.lower">85</span>%에서 OPS가 떨어졌습니다.</p>
+                <div class="chart-card"><h3>같은 선수의 퓨처스 기록과 이듬해 1군 기록</h3><div class="subtitle">타석당 비율(%)의 평균입니다. 타자 <span data-fact="bat.pairs">446</span>쌍, 투수 <span data-fact="pit.rated">358</span>쌍입니다.</div><div class="fl-key"><span><i class="ka"></i>퓨처스</span><span><i class="kb"></i>이듬해 1군</span></div><div id="fl-change"></div></div>
+                <p>투수는 삼진이 줄고 볼넷이 늘었습니다. 평균자책점은 <span data-fact="pit.era.f">4.31</span>에서 <span data-fact="pit.era.m">4.96</span>으로 올랐습니다.</p>
+                <p>이 차이를 두 리그의 수준 차이로 그대로 읽으면 안 됩니다. 퓨처스에서 유난히 잘한 다음 해에 1군 기회를 얻은 선수가 섞여 있기 때문입니다. 이런 선수는 같은 리그에서 뛰어도 이듬해 기록이 평소 수준으로 내려오기 쉽습니다.</p>
                 <h2>지표마다 다른 상관계수</h2>
-                <div class="chart-card"><h3>이듬해 1군 기록과의 상관계수</h3><div class="subtitle">타자 <span data-fact="bat.pairs">446</span>쌍(양쪽 <span data-fact="bat.min">100</span>타석 이상), 투수 <span data-fact="pit.pairs">361</span>쌍(양쪽 <span data-fact="pit.min">30</span>이닝 이상). 1에 가까울수록 그대로 이어집니다. 가로선은 95% 구간입니다.</div>
+                <p>상관계수는 두 기록이 얼마나 나란히 움직이는지 나타냅니다. 1에 가까우면 퓨처스에서 기록이 높았던 선수가 이듬해 1군에서도 높고, 0에 가까우면 관계가 거의 없습니다.</p>
+                <div class="chart-card"><h3>이듬해 1군 기록과의 상관계수</h3><div class="subtitle">타자 <span data-fact="bat.pairs">446</span>쌍(양쪽 <span data-fact="bat.min">100</span>타석 이상), 투수 <span data-fact="pit.pairs">361</span>쌍(양쪽 <span data-fact="pit.min">30</span>이닝 이상). 가로선은 95% 구간입니다.</div>
                     <div class="fl-key"><span><i class="ka"></i>퓨처스 → 이듬해 1군</span><span><i class="kb"></i>비교: 1군 → 이듬해 1군</span></div><div id="fl-forest"></div></div>
-                <p>1군 기록끼리 이어 봐도 상관계수는 1에 한참 못 미칩니다. 그래서 퓨처스 기록은 이 값과 견줘 읽어야 합니다. 타자 삼진 비율은 <span data-fact="bat.k">0.58</span>로 가장 높지만, 1군끼리 이은 <span data-fact="bat.k.base">0.75</span>보다는 낮습니다. 투수 평균자책점은 1군끼리 이어도 <span data-fact="pit.era.base">0.26</span>이고 퓨처스에서는 <span data-fact="pit.era">0.11</span>입니다.</p>
+                <p>타자 삼진 비율이 <span data-fact="bat.k">0.58</span>로 가장 높았습니다. 장타율에서 타율을 뺀 순수 장타율(ISO)은 <span data-fact="bat.iso">0.50</span>, OPS는 <span data-fact="bat.ops">0.30</span>입니다. 투수는 볼넷 비율이 <span data-fact="pit.bb">0.46</span>, 삼진 비율이 <span data-fact="pit.k">0.40</span>입니다. 평균자책점은 <span data-fact="pit.era">0.11</span>로 거의 이어지지 않았습니다.</p>
+                <p>1군 기록끼리 이어 봐도 1에는 한참 못 미칩니다. 타자 삼진 비율은 <span data-fact="bat.k.base">0.75</span>이고 투수 평균자책점은 <span data-fact="pit.era.base">0.26</span>입니다. 평균자책점은 1군에서도 해마다 크게 바뀌는 기록이라, 퓨처스 기록과의 상관계수가 낮게 나온 이유를 퓨처스에서만 찾을 수는 없습니다.</p>
                 <h2>가장 잘 이어지는 타자 삼진 비율</h2>
-                <div class="chart-card"><h3>타자 삼진 비율, 퓨처스와 이듬해 1군</h3><div class="subtitle">점 하나가 한 선수의 한 시즌입니다. 두 축 모두 그해 리그 평균과의 차이(%p)입니다.</div><div id="fl-scatter"></div></div>
+                <div class="chart-card"><h3>타자 삼진 비율(K%), 퓨처스와 이듬해 1군</h3><div class="subtitle">점 하나가 한 선수의 한 시즌입니다. 두 축 모두 그해 리그 평균과의 차이(%p)입니다.</div><div id="fl-scatter"></div></div>
                 <p>퓨처스 삼진 비율이 10%p 더 높은 타자는 이듬해 1군 삼진 비율도 약 <b><span data-fact="bat.tenk">6.7</span>%p</b> 더 높은 경향이 있습니다. 다만 같은 퓨처스 기록에서도 1군 결과는 넓게 퍼집니다.</p>
+                <p>삼진 비율이 이어진다고 해서 타격 성적까지 짐작할 수 있는 것은 아닙니다. 퓨처스 삼진 비율과 이듬해 1군 OPS의 상관계수는 <span data-fact="bat.kops">−0.03</span>으로, 관계가 거의 없었습니다.</p>
                 <h2>읽을 때 주의할 점</h2>
                 <ul>
-                    <li><b>1군에 올라간 선수만 봅니다.</b> 퓨처스에서 <span data-fact="bat.min">100</span>타석 이상 나온 타자 가운데 이듬해 1군에서도 <span data-fact="bat.min">100</span>타석 이상 나온 경우는 <span data-fact="bat.reach">16</span>%입니다. 투수는 <span data-fact="pit.min">30</span>이닝 기준으로 <span data-fact="pit.reach">18</span>%입니다.</li>
-                    <li><b>퓨처스에는 타석별 공개 기록이 없습니다.</b> 시즌 합계만으로 계산했습니다. 구속이나 타구 질은 볼 수 없습니다.</li>
-                    <li><b>투수 볼넷·삼진 비율은 실제 상대 타자 수로 나눴습니다.</b> 이 값이 빈 <span data-fact="pit.blank">3</span>쌍은 두 지표에서만 뺐습니다. 이닝으로 어림하면(3 × 이닝 + 피안타 + 볼넷 + 사구) 상대 타자 수가 평균 <span data-fact="tbf.over">2.7</span>% 많게, 삼진 비율은 <span data-fact="tbf.k">0.44</span>%p 낮게 나옵니다.</li>
+                    <li><b>기록 변화와 상관계수는 1군에서 기준을 채운 선수만으로 계산했습니다.</b> 나머지 선수가 1군에서 어떤 기록을 냈을지는 알 수 없습니다.</li>
+                    <li><b>퓨처스에는 타석별 공개 기록이 없습니다.</b> 시즌 합계만으로 계산해 구속이나 타구 질은 볼 수 없습니다.</li>
+                    <li><b>투수 볼넷·삼진 비율은 실제 상대 타자 수로 나눴습니다.</b> 이 값이 빈 <span data-fact="pit.blank">3</span>쌍은 두 지표에서만 뺐습니다.</li>
                     <li><b>구장과 남부·북부 리그 차이는 보정하지 않았습니다.</b></li>
                 </ul>
+                <p>퓨처스 성적이 좋은 선수는 이듬해 1군에서 기준을 채우는 비율이 높았습니다. 1군 기록과는 OPS나 평균자책점보다 삼진과 볼넷, 장타력이 더 잘 이어졌습니다. 퓨처스 기록으로는 1군에서 얼마나 잘할지보다 어떤 유형의 선수일지를 더 잘 짐작할 수 있습니다.</p>
+                <p class="gl-src">자료: 2010~2025년 퓨처스 시즌 기록, 2011~2026년 1군 공식 기록.</p>
             </article></div>
             <div id="fl-check" class="hidden">
                 <p class="interactive-intro">지표와 최소 기준을 바꿔 가며 퓨처스 기록과 이듬해 1군 기록의 관계를 확인합니다.</p>
-                <div class="controls">
-                    <label>구분<select class="season-select" id="fl-role"><option value="bat">타자</option><option value="pit">투수</option></select></label>
-                    <label>지표<select class="season-select" id="fl-metric"></select></label>
-                    <label>퓨처스 최소<select class="season-select" id="fl-min-f"></select></label>
-                    <label>1군 최소<select class="season-select" id="fl-min-m"></select></label>
+                <div class="fl-pick">
+                    <div class="fl-top">
+                        <div class="fl-seg" role="radiogroup" aria-label="구분">
+                            <label><input type="radio" name="fl-role" value="bat" checked><span>타자</span></label>
+                            <label><input type="radio" name="fl-role" value="pit"><span>투수</span></label>
+                        </div>
+                        <div class="fl-min">
+                            <label><span>퓨처스 최소</span><select id="fl-min-f"></select></label>
+                            <label><span>1군 최소</span><select id="fl-min-m"></select></label>
+                        </div>
+                    </div>
+                    <div class="fl-tabs" id="fl-metric" role="radiogroup" aria-label="지표"></div>
+                    <div class="kpi-grid" id="fl-kpi"></div>
                 </div>
-                <div class="kpi-grid" id="fl-kpi"></div>
                 <div class="chart-card"><h3 id="fl-check-title"></h3><div class="subtitle" id="fl-check-sub"></div><div id="fl-check-scatter"></div></div>
                 <div class="chart-card"><h3>최소 기준에 따른 변화</h3><div class="subtitle">기준을 높이면 기록은 안정되지만 표본이 줄어듭니다.</div><div class="table-wrap"><table class="wrc-table" id="fl-table"></table></div></div>
-                <div class="article"><p class="gl-src">두 값 모두 그해 리그 평균과의 차이로 계산했습니다. 95% 구간은 선수 단위로 400번 다시 뽑아 구했습니다. 선수는 이름이 아니라 KBO 선수 번호로 이었습니다. 자료: 2010~2025년 퓨처스 시즌 기록, 2011~2026년 1군 공식 기록.</p></div>
+                <div class="article"><p class="gl-src">두 값 모두 그해 리그 평균과의 차이로 계산했습니다. 95% 구간은 선수 단위로 400번 다시 뽑아 구했습니다. 자료: 2010~2025년 퓨처스 시즌 기록, 2011~2026년 1군 공식 기록.</p></div>
             </div>
         </section>
 
