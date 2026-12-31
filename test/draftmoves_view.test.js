@@ -49,13 +49,32 @@ test('지명 성과: 정렬해도 순위 번호는 값이 높은 순서이고, �
   assert.deepEqual(body(draft.html(both(), st({ sort: 'net', dir: 'asc' }))).map((r) => r[1]), ['LG', 'KT']);
 });
 
-test('이적 손익: 종류마다 건수와 손익을 세고 모든 구단의 합은 0 입니다', () => {
+test('이적 손익: 트레이드와 2차 드래프트만 세고, FA 는 넣지 않으며, 모든 구단의 합은 0 입니다', () => {
   const rows = body(draft.html(both(), st()), 2);
   assert.deepEqual(rows, [
-    ['1', 'KT', '+11.8', '1', '+6.3', '0', '0.0', '1', '+5.5'],
-    ['2', 'NC', '-5.0', '0', '0.0', '1', '+0.5', '1', '-5.5'],
-    ['3', 'LG', '-6.8', '1', '-6.3', '1', '-0.5', '0', '0.0']]);
+    ['1', 'KT', '+6.3', '1', '+6.3', '0', '0.0'],
+    ['2', 'NC', '+0.5', '0', '0.0', '1', '+0.5'],
+    ['3', 'LG', '-6.8', '1', '-6.3', '1', '-0.5']]);
   assert.ok(Math.abs(deals.byTeam(moves()).reduce((a, r) => a + r.net, 0)) < 1e-9);
+});
+
+test('FA: 영입한 선수와 보상선수가 새 구단에서 낸 WAR 만 적고, 내준 구단을 깎지 않습니다', () => {
+  const h = draft.html(both(), st());
+  assert.deepEqual(body(h, 3), [['KT', '1명', '8.0', '0명', '-'], ['NC', '0명', '-', '1명', '2.5']]);
+  assert.deepEqual(body(h, 4), [
+    ['라선수', 'FA', 'NC → KT', '2020.12.10', '8.0', '40억 원', '기사'], ['마선수', '보상선수', 'KT → NC', '2020.12.20', '2.5', '-', '기사']]);
+  assert.deepEqual(body(draft.html(both(), st({ sort: 'comp', dir: 'desc' })), 3).map((r) => r[0]), ['NC', 'KT']);
+  // 구단을 고르면 그 구단이 받은 선수만 봅니다.
+  assert.deepEqual(body(draft.html(both(), st({ team: 'NC' })), 4).map((r) => r[0]), ['마선수']);
+  assert.match(draft.html(both(), st({ team: 'LG' })), /이 구단이 받은 FA나 보상선수가 없습니다/);
+  assert.doesNotMatch(h.split('FA와 보상선수의 WAR')[1], /sc-pos|sc-neg|손익 합계/);
+});
+
+test('FA: 첫 시즌이 끝나지 않은 계약은 세지 않습니다', () => {
+  const c = both();
+  c.deals.data.deals.push(X('FA', '2026-12-05', [I('LG', 'KT', '사선수', null, { role: 'FA', amount: 100000 })], null, { season: 2027, played: false }));
+  assert.deepEqual(body(draft.html(c, st()), 3)[0], ['KT', '1명', '8.0', '0명', '-']);
+  assert.match(text(timeline.html(c, st())), /사선수 LG → KT총액 10억 원 · 2027시즌부터 적용 · 아직 기록 없음/);
 });
 
 const boxes = (h) => h.split('<div class="dm-deal">').slice(1).map((x) => text(x.split('<p class="sc-note">')[0]));
@@ -63,9 +82,9 @@ test('거래 상자: 손익이 큰 순서이고, 종류와 구단으로 좁힙�
   const all = boxes(draft.html(both(), st()));
   assert.deepEqual(all, [
     'KT +6.3가선수(내야수) 7.0 / 2022년 3라운드 지명권 → 박지명 1.2트레이드 /  2021.05.12 /  기사LG -6.3나선수(내야수) 1.9 / 현금 1억 원',
-    'KT +5.5라선수(내야수) 8.0 · 총액 40억 원FA /  2020.12.10 /  기사NC -5.5보상선수 마선수(내야수) 2.5 / 보상금 2억 3000만 원',
     'NC +0.5양도금 3억 원2차 드래프트 /  2019.11.20 /  기사LG -0.5다선수(내야수) -0.5']);
-  assert.equal(boxes(draft.html(both(), st({ mk: 'fa' }))).length, 1);
+  // 연표에서 쓰는 종류(FA)가 주소에 남아 있으면 전체를 봅니다.
+  assert.equal(boxes(draft.html(both(), st({ mk: 'fa' }))).length, 2);
   assert.equal(boxes(draft.html(both(), st({ team: 'LG' }))).length, 2);
   assert.match(draft.html(both(), st({ mk: 'second', team: 'KT' })), /조건에 맞는 거래가 없습니다/);
 });
@@ -105,8 +124,8 @@ test('연표: 새로운 일부터, 보상선수는 발표한 날에 따로 적�
   assert.deepEqual(l.map((x) => x.slice(0, 5)), ['12.21', '09.21', '05.12', '12.20', '12.10', '11.20', '08.26', '07.01', '09.10']);
   assert.equal(l[0], '12.21트레이드바선수 LG → NC2027시즌부터 적용 · 아직 기록 없음 · 기사');
   assert.equal(l[2], '05.12트레이드가선수·2022년 3라운드 지명권(박지명)(LG) ↔ 나선수·현금 1억 원(KT)손익 KT +6.3 · LG -6.3 · 기사');
-  assert.equal(l[3], '12.20보상선수마선수 KT → NC라선수 FA 보상 · 기사');
-  assert.equal(l[4], '12.10FA라선수 NC → KT총액 40억 원 · 보상금 2억 3000만 원 · 손익 KT +5.5 · NC -5.5 · 기사');
+  assert.equal(l[3], '12.20보상선수마선수 KT → NC라선수 FA 보상 · 새 구단에서 WAR 2.5 · 기사');
+  assert.equal(l[4], '12.10FA라선수 NC → KT총액 40억 원 · 보상금 2억 3000만 원 · 새 구단에서 WAR 8.0 · 기사');
   assert.match(l[6], /2020년 신인 2차 지명 3명/);
   assert.match(l[6], /통산 WAR 상위: 김하나\(LG\) 6\.0$/);
 });

@@ -39,6 +39,9 @@
     return `손익 ${list.map(t => `${team ? '' : `${esc(t)} `}<span class="${D.tone(x.net[t])}">${D.n1(x.net[t], true)}</span>`).join(' · ')}`;
   }
 
+  /** FA 와 보상선수는 손익 없이 새 구단에서 낸 WAR 만 적습니다. */
+  const warText = (x, i) => (x.played ? `새 구단에서 WAR ${TS.draft.n1(i.war || 0)}` : `${x.season}시즌부터 적용 · 아직 기록 없음`);
+
   /** 트레이드에서 오간 것입니다. 두 구단이면 '가(LG) ↔ 나(KT)', 셋이면 하나씩 어디서 어디로 갔는지 적습니다. */
   function tradeText(x) {
     const text = i => TS.deals.itemText(x, i, false), from = groupBy(x.items, i => i.from);
@@ -58,10 +61,10 @@
       const fa = x.items.find(i => i.role === 'FA'), money = x.items.find(i => i.item === '돈');
       out.push({
         date: x.announced, type: 'FA', kind: 'fa', main: move(fa),
-        small: [x.note === '퓨처스 FA' && '퓨처스 FA', fa.amount !== null && `총액 ${W(fa.amount)}`, money && money.amount !== null && `보상금 ${W(money.amount)}`, netText(x, team), source(x.source_url)],
+        small: [x.note === '퓨처스 FA' && '퓨처스 FA', fa.amount !== null && `총액 ${W(fa.amount)}`, money && money.amount !== null && `보상금 ${W(money.amount)}`, warText(x, fa), source(x.source_url)],
       });
       x.items.filter(i => i.role === '보상선수').forEach(i => out.push({
-        date: i.announced, type: '보상선수', kind: 'fa', main: move(i), small: [`${esc(fa.name)} FA 보상`, source(i.source_url || x.source_url)],
+        date: i.announced, type: '보상선수', kind: 'fa', main: move(i), small: [`${esc(fa.name)} FA 보상`, warText(x, i), source(i.source_url || x.source_url)],
       }));
     });
     groupBy(deals.filter(x => x.kind === '2차드래프트'), x => x.announced).forEach(function (list, date) {
@@ -91,9 +94,9 @@
     const rows = [...(c.draft.ok ? draftRows(c.draft.data, st.team) : []), ...(c.deals.ok ? dealRows(c.deals.data, st.team) : [])];
     return `<p class="ts-lead">최근 날짜부터 차례로 보여 줍니다. 신인지명과 2차 드래프트를 누르면 명단이 열립니다.</p>${years(rows.filter(e => !st.mk || e.kind === st.mk), st.all)}`;
   }
-  const moves = (d, team, all) => `<p class="ts-lead">받은 것의 WAR에서 보낸 것의 WAR을 뺀 값이 손익입니다.</p>${years(dealRows(d, team), all)}`;
+  const moves = (d, team, all) => `<p class="ts-lead">받은 것의 WAR에서 보낸 것의 WAR을 뺀 값이 손익입니다. FA와 보상선수는 새 구단에서 낸 WAR만 적습니다.</p>${years(dealRows(d, team), all)}`;
 
-  const api = { html, moves, draftRows, dealRows };
+  const api = { html, moves, draftRows, dealRows, source };
   TS.timeline = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

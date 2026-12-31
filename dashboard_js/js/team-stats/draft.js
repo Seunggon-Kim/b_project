@@ -32,9 +32,16 @@
     deals: ['이적 손익을 계산하는 방법', [
       '받은 것의 WAR에서 보낸 것의 WAR을 뺍니다. 선수는 받은 구단에서 떠날 때까지 낸 WAR을 셉니다. 두 구단의 거래라면 한쪽이 얻은 만큼 다른 쪽이 잃습니다.',
       '지명권은 그 지명권으로 뽑은 선수가 받은 구단에서 낸 WAR로 셉니다.',
-      'FA로 선수를 내준 구단은 그 선수가 새 구단에서 낸 WAR을 빼고, 받은 보상선수가 낸 WAR을 더합니다.',
-      '현금, 보상금, 양도금은 손익에 넣지 않습니다.',
+      'FA와 보상선수는 손익에 넣지 않습니다. FA는 선수가 구단을 고르는 계약이라 내준 구단의 손해로 보지 않습니다.',
+      '현금과 양도금은 손익에 넣지 않습니다.',
       '첫 시즌이 아직 끝나지 않은 거래는 손익과 건수에서 뺍니다.',
+      'WAR에는 수비가 들어 있지 않습니다.',
+    ]],
+    fa: ['FA와 보상선수를 세는 방법', [
+      '구단을 옮긴 FA 계약만 셉니다. 원래 구단에 남은 계약은 들어 있지 않습니다.',
+      '선수가 새 구단에 온 시즌부터 떠날 때까지 낸 WAR을 더합니다.',
+      '선수를 내준 구단의 WAR에서는 아무것도 빼지 않습니다.',
+      '첫 시즌이 아직 끝나지 않은 계약은 세지 않습니다.',
       'WAR에는 수비가 들어 있지 않습니다.',
     ]],
   };
@@ -42,11 +49,12 @@
   const TIPS = {
     draft: helpHtml(HELP.draft),
     deals: helpHtml(HELP.deals),
+    fa: helpHtml(HELP.fa),
     war: { label: '통산 WAR', desc: '지명된 선수가 지금까지 1군에서 낸 WAR의 합입니다. 옮긴 뒤의 WAR도 들어갑니다.' },
     own: { label: '지명 구단 WAR', desc: '지명한 구단을 떠날 때까지 낸 WAR의 합입니다.' },
     five: { label: 'WAR 5 이상', desc: '통산 WAR이 5 이상인 지명자 수입니다.' },
     played: { label: '1군 출전', desc: '지명 뒤 1군 기록이 한 번이라도 있는 선수 수입니다.' },
-    net: { label: '손익 합계', desc: '트레이드, 2차 드래프트, FA의 손익을 더한 값입니다. 모든 구단을 더하면 0입니다.' },
+    net: { label: '손익 합계', desc: '트레이드와 2차 드래프트의 손익을 더한 값입니다. 모든 구단을 더하면 0입니다.' },
   };
   const CAVEAT = '지명과 이적은 2018년 신인지명과 2018시즌에 적용된 이적부터 언론 기사로 하나씩 확인해 넣었습니다. 외국인 선수의 계약과 방출은 넣지 않았습니다. WAR은 수비를 뺀 값이고 정규시즌 기록만 셉니다.';
 
@@ -158,7 +166,7 @@
       return (pick.ok ? teamCard(pick.data, deal.ok ? D.netOf(deal.data, team) : null, team) : no(`${esc(team)} 신인지명`, 'draft', '신인지명'))
         + (deal.ok ? card(`${esc(team)} 이적`, 'deals', TS.timeline.moves(deal.data, team, st.all)) : no(`${esc(team)} 이적`, 'deals', '이적'));
     }
-    return (pick.ok ? draftCard(pick.data, st) : no('신인지명 성과', 'draft', '신인지명')) + (deal.ok ? D.html(deal.data, st) : no('이적 손익', 'deals', '이적'));
+    return (pick.ok ? draftCard(pick.data, st) : no('신인지명 성과', 'draft', '신인지명')) + (deal.ok ? D.html(deal.data, st) + D.faHtml(deal.data, st) : no('이적 손익', 'deals', '이적'));
   }
 
   async function get(f, url, shape) {
