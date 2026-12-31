@@ -22,6 +22,7 @@ const Types = require(path.join(root, 'lib/constants/types.js'));
 const TYPES = {
   pitch_type: Types.VAR_STRING, pitch_result: Types.VAR_STRING, game_date: Types.LONG,
   bat_side: Types.VAR_STRING, balls: Types.LONG, strikes: Types.LONG, is_hit: Types.LONGLONG,
+  catcher: Types.VAR_STRING,
 };
 const FIELDS = ARSENAL_COLUMNS.map((name) => ({
   name, orgName: '', orgTable: '', columnType: TYPES[name] || Types.DOUBLE,
@@ -31,11 +32,11 @@ const FIELDS = ARSENAL_COLUMNS.map((name) => ({
 
 // 같은 공 두 개를 글자 프로토콜 칸과 MySQL 의 JSON_ARRAY 글자로 적습니다.
 const TEXT_ROWS = [
-  ['직구', '0.433', '1.79', '144', '스트라이크', '-5.485', '11.636', '20190323', '-1.8', '5.965', '3.491', '1.711', 'R', '0', '0', '0'],
-  ['투심', '-0.203', '3.571', '144', '타격', '-9.1', '7.25', '20190323', '-1.795', '5.9', '3.4', '1.6', null, '2', '1', '1'],
+  ['직구', '0.433', '1.79', '144', '스트라이크', '-5.485', '11.636', '20190323', '-1.8', '5.965', '3.491', '1.711', 'R', '0', '0', '0', '양의지'],
+  ['투심', '-0.203', '3.571', '144', '타격', '-9.1', '7.25', '20190323', '-1.795', '5.9', '3.4', '1.6', null, '2', '1', '1', null],
 ];
-const JSON_TEXT = '["직구", 0.433, 1.79, 144.0, "스트라이크", -5.485, 11.636, 20190323, -1.8, 5.965, 3.491, 1.711, "R", 0, 0, 0],'
-  + '["투심", -0.203, 3.571, 144.0, "타격", -9.1, 7.25, 20190323, -1.795, 5.9, 3.4, 1.6, null, 2, 1, 1]';
+const JSON_TEXT = '["직구", 0.433, 1.79, 144.0, "스트라이크", -5.485, 11.636, 20190323, -1.8, 5.965, 3.491, 1.711, "R", 0, 0, 0, "양의지"],'
+  + '["투심", -0.203, 3.571, 144.0, "타격", -9.1, 7.25, 20190323, -1.795, 5.9, 3.4, 1.6, null, 2, 1, 1, null]';
 
 function viaMysql2(data) {
   const cell = (s) => {
@@ -77,7 +78,7 @@ test('arsenalJsonSql 은 길이 한도를 늘리고 pbp_id 순서로 잇습니�
   const sql = arsenalJsonSql();
   assert.match(sql, new RegExp(`SET_VAR\\(group_concat_max_len = ${ARSENAL_JSON_MAX}\\)`));
   assert.match(sql, /COUNT\(\*\) AS n/);
-  assert.match(sql, /GROUP_CONCAT\(JSON_ARRAY\(pbp\.pitch_type, pbp\.px, .*pbp\.sz_bot, CASE pbp\.stands .*, pbp\.balls, pbp\.strikes, CASE WHEN pbp\.pa_result IN .* END\) ORDER BY pbp\.pbp_id SEPARATOR ','\) AS j/);
+  assert.match(sql, /GROUP_CONCAT\(JSON_ARRAY\(pbp\.pitch_type, pbp\.px, .*pbp\.sz_bot, CASE pbp\.stands .*, pbp\.balls, pbp\.strikes, CASE WHEN pbp\.pa_result IN .* END, pbp\.pos_2\) ORDER BY pbp\.pbp_id SEPARATOR ','\) AS j/);
   assert.match(sql, /pbp\.gameID NOT LIKE '3333%'/);
 });
 
@@ -140,7 +141,7 @@ test('더한 넷: 타자 손은 양타면 투수 반대, 안타는 팀 기록과
   for (const h of ['안타', '내야안타', '번트 안타', '2루타', '3루타', '홈런']) {
     assert.ok(sql.includes(`'${h}'`), h);
   }
-  assert.deepEqual(ARSENAL_COLUMNS.slice(-4), ['bat_side', 'balls', 'strikes', 'is_hit']);
+  assert.deepEqual(ARSENAL_COLUMNS.slice(12), ['bat_side', 'balls', 'strikes', 'is_hit', 'catcher']);
   // 기존 12개 키의 순서는 그대로입니다.
   assert.deepEqual(ARSENAL_COLUMNS.slice(0, 12), [
     'pitch_type', 'px', 'pz', 'speed', 'pitch_result',
@@ -166,4 +167,5 @@ test('보통 질의로 물러설 때도 같은 넷을 같은 이름으로 읽습
   assert.match(plainSql, /END AS bat_side/);
   assert.match(plainSql, /pbp\.balls, pbp\.strikes/);
   assert.match(plainSql, /END AS is_hit/);
+  assert.match(plainSql, /pbp\.pos_2 AS catcher/);
 });

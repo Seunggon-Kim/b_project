@@ -244,6 +244,15 @@
     return o.concat([['iz', '존 안'], ['ooz', '존 밖'], ['heart', 'Heart'], ['shadow', 'Shadow'], ['chase', 'Chase'], ['waste', 'Waste']]);
   }
 
+  /** 이 시즌 공을 받은 포수 목록입니다([이름, 공 수], 많이 받은 순). 응답에 포수가 없으면(API 배포 전) 빈 배열. */
+  function catcherOptions(rows) {
+    const by = new Map();
+    groups(rows).forEach(function (g) {
+      g.pitches.forEach(function (p) { if (p.catcher) by.set(p.catcher, (by.get(p.catcher) || 0) + 1); });
+    });
+    return Array.from(by).sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); });
+  }
+
   function pickOk(p, pick) {
     switch (pick) {
       case 'swing': return p.pitch_result === '헛스윙' || p.pitch_result === '번트헛스윙';
@@ -264,13 +273,13 @@
     if (zone === 'ooz') return z >= 11;
     return z === Number(zone);
   }
-  /** 공 고르기(pick)와 존 고르기(zone)를 함께 적용합니다. 빈 값은 거르지 않음. */
-  function filterPitches(rows, pick, zone) {
-    return (rows || []).filter(function (p) { return pickOk(p, pick) && zoneOk(p, zone); });
+  /** 공 고르기(pick)·존 고르기(zone)·포수 고르기(catcher)를 함께 적용합니다. 빈 값은 거르지 않음. */
+  function filterPitches(rows, pick, zone, catcher) {
+    return (rows || []).filter(function (p) { return pickOk(p, pick) && zoneOk(p, zone) && (!catcher || p.catcher === catcher); });
   }
 
   const api = { groups, zone, toXY, scale, cardSvg, titleHtml, contours, densityData, MIN_CONTOUR_N,
-    gameZone, attackZone, countGroup, pickOptions, zoneOptions, filterPitches };
+    gameZone, attackZone, countGroup, pickOptions, zoneOptions, catcherOptions, filterPitches };
   PA.arsenal = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -275,12 +275,14 @@ export function latestTeam(batterRows, pitcherRows) {
  *   bat_side  'L'·'R'. 양타는 투수 손 반대(usage 와 같은 규칙), 모르면 null
  *   balls·strikes  던지기 전 카운트(play_by_play 그대로)
  *   is_hit    타석 결과가 안타 여섯 가지(teamrange.js TR_HIT)면 1, 아니면 0
+ *   catcher   그 공을 받은 포수 이름(pos_2). "포수 고르기"용입니다(2026-12-31).
+ *             한 투수의 한 시즌 안에 이름이 같은 다른 포수는 없었습니다(2016~2026).
  * 계산은 MySQL 이 합니다. Worker 는 칸을 옮기기만 합니다(CPU 10ms).
  */
 export const ARSENAL_COLUMNS = [
   'pitch_type', 'px', 'pz', 'speed', 'pitch_result',
   'pfx_x', 'pfx_z', 'game_date', 'x0', 'z0', 'sz_top', 'sz_bot',
-  'bat_side', 'balls', 'strikes', 'is_hit',
+  'bat_side', 'balls', 'strikes', 'is_hit', 'catcher',
 ];
 
 const HIT_SQL = [...TR_HIT].map((h) => `'${h}'`).join(', ');
@@ -290,6 +292,7 @@ const ARSENAL_EXPR = {
   bat_side: "CASE pbp.stands WHEN '좌' THEN 'L' WHEN '우' THEN 'R' "
     + "WHEN '양' THEN (CASE pbp.throws WHEN '우' THEN 'L' WHEN '좌' THEN 'R' END) END",
   is_hit: `CASE WHEN pbp.pa_result IN (${HIT_SQL}) THEN 1 ELSE 0 END`,
+  catcher: 'pbp.pos_2',
 };
 
 const exprOf = (c) => ARSENAL_EXPR[c] || `pbp.${c}`;
@@ -381,6 +384,7 @@ export function arsenalFromJson(row) {
       balls: a[13],
       strikes: a[14],
       is_hit: a[15],
+      catcher: a[16],
     };
   }
   return out;
