@@ -208,11 +208,11 @@
 /* 켜고 끄는 스위치입니다. 꺼지면 머리줄만 남깁니다(기본은 꺼짐, evan 26-12-30). */
 .pa-zc-off .pa-card-tabs { border-bottom: 0; }
 .pa-zc-off .pa-card-body, .pa-zc-off .pa-mv-ctrl, .pa-zc-off .pa-mv-view, .pa-card--zc .pa-mv-ctrl.hidden, .pa-card--zc .pa-mv-view.hidden { display: none; }
-/* 궤적이 있는 투수: 제목·스위치 대신 탭을 보이고, 고른 탭의 고르기와 본문만 보입니다. */
+/* 궤적이 있는 투수: 제목 대신 탭을 보이고, 고른 탭의 고르기와 본문만 보입니다. */
 .pa-zc-tabs button.pa-card-tab { border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-secondary); font-family: inherit; cursor: pointer; }
 .pa-zc-tabs button.pa-card-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
 .pa-zc-tabs button.pa-card-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 6px; }
-.pa-card--zc:not(.pa-has-tn) .pa-zc-tabs, .pa-has-tn #pa-zc-title, .pa-has-tn #pa-zc-switch { display: none; }
+.pa-card--zc:not(.pa-has-tn) .pa-zc-tabs, .pa-has-tn #pa-zc-title { display: none; }
 .pa-card--zc:not(.pa-show-tn) #pa-tn-ctrl, .pa-card--zc:not(.pa-show-tn) #pa-tn-content { display: none; }
 .pa-show-tn #pa-zc-help, .pa-show-tn #pa-zc-ctrl, .pa-show-tn #pa-zc-view, .pa-show-tn #pa-zc-body { display: none; }
 .pa-zc-switch { display: inline-flex; align-items: center; gap: var(--sp-2); margin-left: var(--sp-2); padding: var(--sp-2); border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 0.85rem; cursor: pointer; }

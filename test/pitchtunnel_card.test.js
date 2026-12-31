@@ -149,3 +149,12 @@ test('존별 성적 카드에 탭으로 들어 있고, 탭 순서는 궤적이 �
   assert.ok(page.indexOf('player-analytics/scene.js') < page.indexOf('player-analytics/tunnel.js') && page.includes('player-analytics/scene.js'));
   assert.ok(!page.includes('pa-tn-section'));
 });
+
+test('궤적이 있는 투수도 카드는 닫힌 채로 시작합니다', () => {
+  const page = readFileSync(new URL('../dashboard_js/pages/player-analytics.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../dashboard_js/css/player-analytics.css', import.meta.url), 'utf8');
+  const at = page.indexOf('async function setupTunnelCard('), setup = page.slice(at, page.indexOf('// ---- 퓨처스', at));
+  assert.ok(at > 0 && !setup.includes('showZoneTab('));   // showZoneTab 은 카드를 엽니다
+  assert.match(setup, /switchZoneCard\(seeing\)/);         // 먼저 켜 둔 때만 열린 채로 둡니다
+  assert.ok(!/\.pa-has-tn #pa-zc-switch/.test(css));       // 스위치를 감추지 않습니다
+});

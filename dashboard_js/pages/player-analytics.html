@@ -132,7 +132,7 @@
 
                 <!-- 존별 성적 카드입니다(Savant Zone Charts 모양, 2026-12-30). 2016년 이후 1군 기록이 있는 선수만 보입니다(setupZoneCard).
                      처음에는 꺼 두고, 스위치를 켤 때 값을 부릅니다(evan 26-12-30).
-                     궤적 값이 있는 투수는 스위치 대신 '궤적 | 존별 성적' 탭이 나오고, 궤적이 먼저 열립니다(evan 26-12-31). -->
+                     궤적 값이 있는 투수는 제목 대신 '궤적 | 존별 성적' 탭이 나옵니다. 이때도 닫힌 채로 시작하고, 스위치를 켜면 궤적이 먼저 나옵니다(evan 26-12-31). -->
                 <div class="pa-card pa-card--zc pa-zc-off hidden" id="pa-zc-card">
                     <div class="pa-card-tabs"><span class="pa-card-tabs-left"><span class="pa-card-tab" id="pa-zc-title">존별 성적</span>
                         <span class="pa-zc-tabs" id="pa-zc-tabs" role="tablist" aria-label="궤적과 존별 성적"><button type="button" class="pa-card-tab" role="tab" data-tab="tn" aria-controls="pa-tn-content">궤적</button><button type="button" class="pa-card-tab" role="tab" data-tab="zc" aria-controls="pa-zc-body">존별 성적</button></span>
@@ -1096,9 +1096,15 @@
             document.getElementById('pa-zc-body').innerHTML = '';
             switchZoneCard(false);
         }
+        /** 카드를 열거나 닫습니다. 닫혀 있으면 어느 탭도 고른 표시를 하지 않습니다. */
         function switchZoneCard(on) {
-            document.getElementById('pa-zc-card').classList.toggle('pa-zc-off', !on);
+            const card = document.getElementById('pa-zc-card'), tab = card.classList.contains('pa-show-tn') ? 'tn' : 'zc';
+            card.classList.toggle('pa-zc-off', !on);
             document.getElementById('pa-zc-switch').setAttribute('aria-checked', String(on));
+            document.querySelectorAll('#pa-zc-tabs button').forEach(b => {
+                b.classList.toggle('active', on && b.dataset.tab === tab);
+                b.setAttribute('aria-selected', String(on && b.dataset.tab === tab));
+            });
         }
         function setZoneHelp(isPitcher) {
             const help = window.PlayerAnalytics.zonechart.helpText(isPitcher, zcView);
@@ -1117,8 +1123,9 @@
             };
             document.getElementById('pa-zc-switch').onclick = e => {
                 const on = e.currentTarget.getAttribute('aria-checked') !== 'true';
-                switchZoneCard(on);
-                if (on) zcOpen();
+                if (on) { showZoneTab(document.getElementById('pa-zc-card').classList.contains('pa-show-tn') ? 'tn' : 'zc'); return; }
+                switchZoneCard(false);
+                if (tnPause) tnPause();
             };
             document.getElementById('pa-zc-card').classList.remove('hidden');
         }
@@ -1183,16 +1190,13 @@
             if (tnPause) tnPause();
             tnPause = null;
             document.getElementById('pa-zc-card').classList.remove('pa-has-tn', 'pa-show-tn');
+            document.getElementById('pa-zc-switch').setAttribute('aria-label', '존별 성적 보기');
             document.getElementById('pa-tn-content').innerHTML = '';
         }
-        /** 탭을 바꿉니다. 존별 성적은 처음 열 때 값을 부릅니다. */
+        /** 탭을 바꾸고 카드를 엽니다. 존별 성적은 처음 열 때 값을 부릅니다. */
         function showZoneTab(tab) {
             const tn = tab === 'tn';
             document.getElementById('pa-zc-card').classList.toggle('pa-show-tn', tn);
-            document.querySelectorAll('#pa-zc-tabs button').forEach(b => {
-                b.classList.toggle('active', b.dataset.tab === tab);
-                b.setAttribute('aria-selected', String(b.dataset.tab === tab));
-            });
             switchZoneCard(true);
             if (tn) return;
             if (tnPause) tnPause();
@@ -1213,8 +1217,10 @@
             // 값이 오기 전에 존별 성적을 켰으면 보던 화면을 그대로 둡니다.
             const seeing = !card.classList.contains('pa-zc-off');
             card.classList.add('pa-has-tn');
+            id('pa-zc-switch').setAttribute('aria-label', '궤적과 존별 성적 보기');
+            card.classList.toggle('pa-show-tn', !seeing);   // 닫혀 있으면 궤적을 골라만 두고 열지 않습니다.
             card.classList.remove('hidden');
-            showZoneTab(seeing ? 'zc' : 'tn');
+            switchZoneCard(seeing);
         }
 
         // ---- 퓨처스(2군) 보기(2026-12-24) ----
