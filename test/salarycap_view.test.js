@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 // 브라우저 스크립트라 window 대신 빈 문맥에 차례로 싣습니다(페이지와 같은 순서).
 const ctx = vm.createContext({ console, URLSearchParams });
-for (const f of ['stats/table.js', 'team-stats/cap.js', 'team-stats/page.js']) {
+for (const f of ['stats/table.js', 'team-stats/logo.js', 'team-stats/cap.js', 'team-stats/page.js']) {
   vm.runInContext(readFileSync(`dashboard_js/js/${f}`, 'utf8'), ctx);
 }
 const K = ctx.TeamStats.cap;
@@ -212,4 +212,33 @@ test('옵션 범위: 옵션을 더해 상위 선수를 다시 고르고, 예외 
   const old = K.model(DATA, 2026);
   assert.equal(old.teams[0].estMax, null);
   assert.doesNotMatch(K.openCard(old, 'SSG'), /옵션을 모두 받으면/);
+});
+
+test('좁은 화면 막대(2026-12-31): 발표 합계, 추정, 상한·하한을 모두 그리고 누르면 구단 카드가 열립니다', () => {
+  const D = JSON.parse(JSON.stringify(DATA));
+  D.estimate.teams[0].total = 1300000;
+  const s = K.narrowBars(K.model(D, 2026), 'SSG'), row = s.split('<button').find((x) => x.includes('data-open="SSG"'));
+  assert.match(row, /sc-row-on" data-open="SSG" aria-expanded="true"/);
+  assert.match(row, /123\.7억 · <span>여유/);
+  assert.match(row, /background:#bfdbfe.*background:#3b82f6|background:#3b82f6.*background:#bfdbfe/);
+  assert.match(row, /class="sc-more"/);
+  assert.equal((row.match(/class="sc-line/g) || []).length, 3);      // 2026 상한, 2027 상한, 2027 하한
+  assert.equal((row.match(/sc-dash/g) || []).length, 2);
+  assert.doesNotMatch(s, /width:-|NaN|undefined/);
+  assert.doesNotMatch(K.narrowBars(K.model(DATA, 2025), ''), /sc-more|#bfdbfe/);
+});
+
+test('색: 여유는 색이 없고 상한을 넘은 값만 빨강입니다(evan 26-12-31)', () => {
+  const D = JSON.parse(JSON.stringify(DATA));
+  assert.doesNotMatch(K.allHtml(K.model(D, 2026), 'SSG'), /sc-pos|sc-neg|sc-exceed|059669/);
+  D.seasons.find((x) => x.season === 2026).cap = 1000000;
+  const m = K.model(D, 2026), h = K.allHtml(m, 'SSG');
+  assert.match(K.chartSvg(m), /<tspan fill="var\(--over\)"[^>]*>초과 23\.7억/);
+  assert.match(K.narrowBars(m, ''), /<span class="sc-exceed">초과 23\.7억/);
+  assert.match(h, /<td class="sc-exceed">-23억 6,846만/);
+  assert.match(h, /<b class="sc-exceed">-23억 6,846만/);
+});
+
+test("계약 유형: 자료의 '다년'은 '비FA 다년 계약'으로 적습니다(evan 26-12-31)", () => {
+  assert.deepEqual(['FA', '다년', '<b>'].map(K.typeText), ['FA', '비FA 다년 계약', '&lt;b&gt;']);
 });

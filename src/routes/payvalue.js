@@ -44,7 +44,7 @@ export function averagePay(c) {
 const day = (v) => String(v || '').slice(0, 10);
 
 /**
- * 계약의 앞날에 적는 구단입니다. 이미 시작한 계약은 이적을 반영한 지금 구단입니다. 다음 시즌에 시작하는 계약은 계약한 구단이고,
+ * 남은 계약 평가에 적는 구단입니다. 이미 시작한 계약은 이적을 반영한 지금 구단입니다. 다음 시즌에 시작하는 계약은 계약한 구단이고,
  * 계약한 날이나 그 뒤에 옮겼으면(사인 앤드 트레이드) 옮긴 구단입니다. capcontracts.js 의 '2027 계약'과 같은 기준입니다.
  */
 function teamOf(c, p, moves, season, starts) {
@@ -98,7 +98,7 @@ export function evaluate({ season, players, war, contracts }) {
 }
 
 /**
- * 계약의 앞날입니다(순수 함수, 반올림하지 않음). price 는 다년 계약 선수의 1승 값입니다.
+ * 남은 계약 평가입니다(순수 함수, 반올림하지 않음). price 는 다년 계약 선수의 1승 값입니다.
  * 예측이 있는 해와 계약 기간이 겹치는 해만 봅니다. 군 복무로 빠지는 해는 보수와 WAR 을 모두 뺍니다.
  */
 export function outlook({ season, price, players, contracts, forecast, moves }) {

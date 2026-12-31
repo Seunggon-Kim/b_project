@@ -1,9 +1,9 @@
 /*
  * 팀 통계 '연봉 효율' 탭입니다(2026-12-26). 자료 받기와 HTML 문자열 만들기만 합니다.
- * 상태·이벤트는 page.js 가 맡습니다. table.js 가 먼저 로드되어야 합니다.
+ * 상태·이벤트는 page.js 가 맡습니다. table.js, logo.js 가 먼저 로드되어야 합니다.
  *
  * 자료는 GET /stats/pay_value 한 번입니다. 금액은 모두 만원입니다.
- *   teams·players: 지난 시즌 평가,  next: 계약의 앞날(예측을 못 읽으면 null)
+ *   teams·players: 지난 시즌 평가,  next: 남은 계약 평가(예측을 못 읽으면 null)
  */
 (function (root) {
   'use strict';
@@ -21,7 +21,7 @@
   const won = v => (v === null || v === undefined ? '-' : `${eok(v)} 원`);
 
   const HELP = [
-    '금액 차이 = WAR × 1승 값 − 최저 연봉을 넘는 보수입니다. 1승 값은 국내 선수 전체의 \'최저를 넘는 보수\' 합을 WAR 합으로 나눈 값입니다. 금액 차이를 모두 더하면 0이라, 0은 리그 평균만큼 썼다는 뜻입니다. 계약의 앞날에서는 다년 계약 선수만으로 계산한 1승 값을 씁니다.',
+    '금액 차이 = WAR × 1승 값 − (보수 − 최저 연봉)입니다. 최저 연봉은 어떤 선수를 써도 드는 돈이라 뺍니다. 1승 값은 국내 선수 전체의 (보수 − 최저 연봉) 합을 WAR 합으로 나눈 값입니다. 금액 차이를 모두 더하면 0이라, 0은 리그 평균만큼 썼다는 뜻입니다. 남은 계약 평가에서는 다년 계약 선수만으로 계산한 1승 값을 씁니다.',
     'WAR에는 수비가 들어 있지 않습니다. 수비로 기여하는 선수는 실제보다 낮게 나옵니다.',
     '다년 계약 선수는 대부분 마이너스로 나옵니다. FA 시장에서는 1승을 더 비싸게 사기 때문입니다. 다년 계약끼리 견주려면 \'다년 계약\'을 고르세요.',
     '샐러리캡 탭과 보수가 다릅니다. 여기서는 다년 계약 선수의 보수를 계약 평균((계약금 + 연봉 총액) ÷ 보장 기간)으로 계산하고, 상위 40명이 아니라 국내 선수 전체를 넣습니다.',
@@ -32,9 +32,9 @@
     rank: { label: '순위', desc: '정렬한 지표가 높은 순서로 매긴 전체 순위입니다. 구단이나 조건을 골라 표를 좁혀도 바뀌지 않습니다.' },
     pay: { label: '연봉+계약금', desc: '이 탭에서 말하는 보수입니다. 다년 계약 선수는 계약금과 연봉 총액을 더해 보장 기간으로 나눈 한 해 평균이고, 그 밖의 선수는 시즌 연봉입니다. 옵션은 뺐습니다.' },
     war: { label: 'WAR', desc: '수비를 뺀 WAR입니다. 타자와 투수 기록이 모두 있으면 더합니다.' },
-    diff: { label: '금액 차이', desc: 'WAR에 1승 값을 곱한 금액에서 최저 연봉을 넘는 보수를 뺀 값입니다. 플러스면 받은 돈에 비해 WAR이 높습니다.' },
+    diff: { label: '금액 차이', desc: 'WAR에 1승 값을 곱한 금액에서 (보수 − 최저 연봉)을 뺀 값입니다. 플러스면 받은 돈에 비해 WAR이 높습니다.' },
     nwar: { label: '예측 WAR', desc: '해마다 예측 WAR에 1군에서 뛸 가능성을 곱해 더한 값입니다.' },
-    ndiff: { label: '금액 차이', desc: '예측 WAR에 다년 계약 선수의 1승 값을 곱한 금액에서, 견주는 해의 최저 연봉을 넘는 보수를 뺀 값입니다. 작은 글씨는 모든 해가 예측 범위의 낮은 쪽, 높은 쪽으로 나왔을 때입니다.' },
+    ndiff: { label: '금액 차이', desc: '예측 WAR에 다년 계약 선수의 1승 값을 곱한 금액에서 (보수 − 견주는 해의 최저 연봉)을 뺀 값입니다. 작은 글씨는 모든 해가 예측 범위의 낮은 쪽, 높은 쪽으로 나왔을 때입니다.' },
   };
   const CAVEAT = '보수는 선수 표의 연봉 칸(네이버 스포츠 선수 정보)과 기사·구단 발표로 공개된 FA·다년 계약으로 계산합니다. 외국인 선수는 연봉이 달러이고 시장이 달라 뺐습니다. 1군 기록이 없는 선수는 WAR을 0으로 둡니다.';
 
@@ -51,7 +51,7 @@
   }
   const small = t => `<small class="pv-sub">${esc(t)}</small>`;
   const nameCell = p => `<td class="ts-name"><a class="player-link" href="player-analytics?id=${encodeURIComponent(p.player_id)}">${esc(p.name)}</a>`
-    + `${p.multi ? '<span class="sc-tag">다년</span>' : ''}<small class="pv-sub pv-team">${esc(p.team)}${p.multi ? ' · 다년' : ''}</small></td><td class="ts-pteam">${esc(p.team)}</td>`;
+    + `${p.multi ? '<span class="sc-tag">다년 계약</span>' : ''}<small class="pv-sub pv-team">${esc(p.team)}${p.multi ? ' · 다년 계약' : ''}</small></td><td class="ts-pteam">${TS.logo(p.team)}${esc(p.team)}</td>`;
   function diffCell(v, extra, more) {
     const cls = [more, v === null || Math.abs(v) < 500 ? '' : v > 0 ? 'sc-pos' : 'sc-neg'].filter(Boolean).join(' ');
     return `<td${cls ? ` class="${cls}"` : ''}>${v === null ? '' : eok(v, true)}${extra || ''}</td>`;
@@ -66,7 +66,11 @@
         && (st.view !== 'last' || !st.term || r.multi === (st.term === 'multi')));
   }
 
-  function table(rows, st, heads, cells) {
+  /** cols 는 [{ key, head, cell(줄) }] 입니다. 휴대폰에서는 정렬한 칸을 이름 바로 다음으로 옮깁니다. */
+  function table(rows, st, cols) {
+    const at = st.phone && st.view !== 'last' ? cols.findIndex(c => c.key === sortOf(st).key) : -1;
+    const order = at > 0 ? [cols[at], ...cols.slice(0, at), ...cols.slice(at + 1)] : cols;
+    const heads = order.map(c => c.head).join(''), cells = r => order.map(c => c.cell(r)).join('');
     if (!rows.length) return '<p class="text-muted">조건에 맞는 선수가 없습니다.</p>';
     const shown = st.all ? rows : rows.slice(0, FIRST), part = st.team || st.kind || (st.view === 'last' && st.term);
     let h = `<div class="table-container ts-wrap"><table class="table ts-table pv-table${part ? ' pv-part' : ''}"><thead><tr><th class="ts-rank"><span class="ts-term" data-tip="rank">${part ? '<span class="pv-all">전체 </span>' : ''}순위</span></th><th class="ts-name">선수</th><th class="ts-pteam">구단</th>${heads}</tr></thead><tbody>`;
@@ -85,9 +89,9 @@
     return { a, b, ticks };
   }
 
-  const SIZE = { wide: { w: 900, h: 360, left: 40, fs: 13, r: 7 }, narrow: { w: 290, h: 340, left: 26, fs: 11, r: 5.5 } };
+  const SIZE = { wide: { w: 1286, h: 400, left: 40, fs: 13, r: 7 }, narrow: { w: 330, h: 360, left: 28, fs: 12, r: 6 } };
   /**
-   * 구단 점 그림입니다. 가로는 최저를 넘는 구단 보수, 세로는 WAR, 점선은 리그 평균(보수 ÷ 1승 값)입니다.
+   * 구단 점 그림입니다. 가로는 선수마다 최저 연봉을 뺀 보수의 구단 합계, 세로는 WAR, 점선은 리그 평균(보수 ÷ 1승 값)입니다.
    * 이름표는 점 둘레의 자리 가운데 다른 점·이름표·점선과 덜 겹치고 점에서 가까운 곳에 둡니다.
    */
   function dotSvg(d, team, size) {
@@ -99,7 +103,7 @@
     const s = [`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${d.season} 구단별 보수와 WAR" class="pv-dots pv-${size}">`];
     ys.ticks.forEach(v => s.push(`<line x1="${left}" x2="${w - right}" y1="${n1(Y(v))}" y2="${n1(Y(v))}" stroke="var(--plot-grid)"/>`, text(left - 6, Y(v) + fs / 3, Number(n1(v)), 'end')));
     xs.ticks.forEach(v => s.push(text(X(v), h - bottom + fs + 3, `${Number(n1(v))}억`, 'middle')));
-    s.push(text(w - right, h - 4, '최저 연봉을 넘는 보수', 'end'), text(2, fs, 'WAR', 'start'));
+    s.push(text(w - right, h - 4, '최저 연봉을 뺀 보수 합계', 'end'), text(2, fs, 'WAR', 'start'));
     const path = [];
     if (d.price) {
       // 점선이 그림 밖으로 나가지 않게 가로 범위를 세로 범위에 맞춰 자릅니다.
@@ -144,28 +148,32 @@
   function lastHtml(d, st) {
     const rows = pick(d.players, st);
     const lead = `<p class="ts-lead">1승 값은 ${won(d.price)}입니다. 다년 계약 선수끼리는 ${won(d.price_multi)}, 그 밖의 선수끼리는 ${won(d.price_single)}입니다. 표와 그림은 모두 ${won(d.price)}으로 계산합니다.</p>`;
-    const dots = '<p class="ts-lead">점이 점선(리그 평균)보다 위에 있으면 쓴 돈에 비해 WAR이 높습니다. 구단을 누르면 아래 표가 그 구단으로 좁혀집니다.</p>';
-    const heads = head(st, 'pay', '연봉+<wbr>계약금', 'pay') + head(st, 'war', 'WAR', 'war') + head(st, 'diff', '금액 차이', 'diff');
-    const t = table(rows, st, heads, p => `<td>${eok(p.pay)}${p.avg_unknown ? small('계약 평균을 알 수 없음') : ''}</td>`
-      + `<td>${p.war.toFixed(1)}${p.played ? '' : small('1군 기록 없음')}</td>${diffCell(p.diff)}`);
+    const dots = `<p class="ts-lead">가로는 선수마다 보수에서 최저 연봉 ${d.min_salary.toLocaleString('ko-KR')}만 원을 뺀 뒤 구단별로 더한 금액입니다. 점이 점선(리그 평균)보다 위에 있으면 쓴 돈에 비해 WAR이 높습니다. 구단을 누르면 아래 표가 그 구단으로 좁혀집니다.</p>`;
+    const t = table(rows, st, [
+      { key: 'pay', head: head(st, 'pay', '연봉+<wbr>계약금', 'pay'), cell: p => `<td>${eok(p.pay)}${p.avg_unknown ? small('계약 평균을 알 수 없음') : ''}</td>` },
+      { key: 'war', head: head(st, 'war', 'WAR', 'war'), cell: p => `<td>${p.war.toFixed(1)}${p.played ? '' : small('1군 기록 없음')}</td>` },
+      { key: 'diff', head: head(st, 'diff', '금액 차이', 'diff'), cell: p => diffCell(p.diff) },
+    ]);
     return card(`${d.season}년 연봉 효율`, lead + dots + dotSvg(d, st.team, 'wide') + dotSvg(d, st.team, 'narrow') + t);
   }
 
   function nextHtml(d, st) {
     const n = d.next;
-    if (!n) return card('계약의 앞날', '<p class="text-muted">예측 자료를 불러오지 못했습니다.</p>');
+    if (!n) return card('남은 계약 평가', '<p class="text-muted">예측 자료를 불러오지 못했습니다.</p>');
     const end = n.seasons[n.seasons.length - 1];
     const lead = `<p class="ts-lead">다년 계약의 남은 보수를 예측 WAR과 견줍니다. 1승 값은 다년 계약 선수의 평균 ${won(d.price_multi)}입니다. 예측이 ${end}년까지 있으므로, 그 뒤까지 이어지는 계약은 ${end}년까지만 계산합니다. 총액에는 옵션이 들어 있고, 한 해 보수에서는 옵션을 뺐습니다.</p>`;
     // 휴대폰에서는 옆으로 밀지 않아도 보이게 금액 차이를 이름 바로 다음에 둡니다. 두 칸 가운데 하나만 보입니다(stats.css).
     const diffHead = cls => head(st, 'diff', '금액 차이', 'ndiff', cls);
     const diff = (c, cls) => diffCell(c.diff, small(c.diff === null ? c.why || '-' : `${eok(c.diff_lo, true)} ~ ${eok(c.diff_hi, true)}`), cls);
-    const heads = `${diffHead('pv-phone')}<th class="sc-left">계약</th>${head(st, 'pay', '한 해 연봉+<wbr>계약금', 'pay')}<th>견주는 해</th>${head(st, 'war', '예측 WAR', 'nwar')}${diffHead('pv-wide-col')}`;
     const span = (a, b) => (a === null ? '-' : a === b ? `${a}` : `${a}~${b}`);
-    return card(`다년 계약의 ${span(n.seasons[0], end)}년`, lead + table(pick(n.contracts, st), st, heads, c =>
-      `${diff(c, 'pv-phone')}<td class="sc-left">${span(c.first, c.last)}${c.total === null ? '' : small(`총액 ${eok(c.total).replace('.0억', '억')}`)}</td><td>${eok(c.pay_year)}</td>`
-      + `<td>${span(c.from, c.to)}${c.away.length && c.why !== '군 복무' ? small(`${c.away.join('·')}년 군 복무 제외`) : ''}</td>`
-      + `<td>${c.war === null ? '-' : c.war.toFixed(1)}</td>`
-      + diff(c, 'pv-wide-col')));
+    return card(`다년 계약의 ${span(n.seasons[0], end)}년`, lead + table(pick(n.contracts, st), st, [
+      { key: 'diff', head: diffHead('pv-phone'), cell: c => diff(c, 'pv-phone') },
+      { head: '<th class="sc-left">계약</th>', cell: c => `<td class="sc-left">${span(c.first, c.last)}${c.total === null ? '' : small(`총액 ${eok(c.total).replace('.0억', '억')}`)}</td>` },
+      { key: 'pay', head: head(st, 'pay', '한 해 연봉+<wbr>계약금', 'pay'), cell: c => `<td>${eok(c.pay_year)}</td>` },
+      { head: '<th>견주는 해</th>', cell: c => `<td>${span(c.from, c.to)}${c.away.length && c.why !== '군 복무' ? small(`${c.away.join('·')}년 군 복무 제외`) : ''}</td>` },
+      { key: 'war', head: head(st, 'war', '예측 WAR', 'nwar'), cell: c => `<td>${c.war === null ? '-' : c.war.toFixed(1)}</td>` },
+      { key: 'diff', head: diffHead('pv-wide-col'), cell: c => diff(c, 'pv-wide-col') },
+    ]));
   }
 
   function html(d, st) { return st.view === 'next' ? nextHtml(d, st) : lastHtml(d, st); }

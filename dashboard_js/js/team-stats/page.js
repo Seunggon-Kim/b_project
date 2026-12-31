@@ -15,6 +15,16 @@
   const NO_GROUP = ['rec', 'cap', 'pay', 'depth', 'draft'];
   // 자료와 시즌을 따로 갖고 자기 자리(ts-cap·ts-pay·ts-depth·ts-draft)에 그리는 탭입니다. 기간은 고르지 않습니다.
   const OWN = ['cap', 'pay', 'depth', 'draft'];
+  // 페이지 제목 아래의 설명입니다. 지금 탭의 설명만 보입니다.
+  const INTRO = {
+    bat: '구단별 타격 기록입니다. 지표 이름에 마우스를 올리면 뜻이 나오고 누르면 정렬됩니다.',
+    pit: '구단별 투구 기록입니다. 지표 이름에 마우스를 올리면 뜻이 나오고 누르면 정렬됩니다.',
+    rec: '구단별 승패와 득실, 상대 전적, 월별 승률입니다.',
+    cap: '구단별 연봉 상위 40명 합계를 상한액과 견줍니다. 구단을 누르면 선수별 연봉이 열립니다.',
+    pay: '선수가 받은 돈에 비해 WAR을 얼마나 냈는지 봅니다.',
+    depth: '구단마다 어느 포지션을 누가 맡는지 봅니다.',
+    draft: '신인지명과 트레이드, 2차 드래프트, FA로 얻은 WAR을 구단끼리 견줍니다.',
+  };
   // 시즌을 고르지 않는 탭입니다.
   const NO_SEASON = ['pay', 'depth', 'draft'];
   const GROUP_KEYS = ['dash', 'std', 'adv', 'custom'];
@@ -144,6 +154,20 @@
     return { start: start, end: end };
   }
 
+  /** 기간 단추의 글자입니다. 표가 시즌 누적인지 고른 기간인지 늘 적어 둡니다. 기간은 한 시즌 안이라 해는 적지 않습니다. */
+  function rangeLabel(st, open) {
+    const md = d => d.split('-').slice(1).map(Number).join('/');
+    if (st.start && st.end) return `기간: ${md(st.start)}~${md(st.end)}`;
+    return open ? '기간 닫기' : '기간: 시즌 전체';
+  }
+
+  /** 정렬한 칸을 굵게 표시합니다. phone 이면 그 칸을 맨 앞(팀 이름 바로 옆)으로 옮깁니다. 칸 정의는 바꾸지 않습니다. */
+  function sortedCols(cols, key, phone) {
+    const out = cols.map(c => (c.key === key ? Object.assign({}, c, { cls: [c.cls, 'ts-sorted'].filter(Boolean).join(' ') }) : c));
+    if (!phone) return out;
+    return out.filter(c => c.key === key).concat(out.filter(c => c.key !== key));
+  }
+
   // ===== 화면(브라우저에서만) =====
 
   const SEASON_CAVEAT = '출처: 네이버 스포츠 선수 기록을 팀별로 합산해 계산합니다. 비율 지표는 성분에서 다시 계산합니다. 시즌 중 트레이드된 선수는 그 시즌 기록 전체가 한 팀으로 잡혀 팀 합산이 조금 어긋날 수 있습니다.';
@@ -158,7 +182,7 @@
   const S = {
     st: null, seasons: [], refs: { errors: [] },
     season: {}, games: {}, range: {}, standings: null,
-    custom: { bat: null, pit: null }, panelOpen: false,
+    custom: { bat: null, pit: null }, panelOpen: false, rangeOpen: false,
     // pbpMax: 기록이 있는 가장 최근 시즌(시즌 목록 맨 앞). '기록 있음' 판단에만 씁니다.
     // kst: 한국 시각 오늘. state: 시즌 → season.js loadSeasonState 결과(진행 중 판단·기간 기본값).
     seasonErrors: [], seq: 0, last: null, pbpMax: 0, cap: null, capContracts: null, pay: null, payForecast: null, depth: null, draft: null,
@@ -168,6 +192,11 @@
   let tipHide = function () {};
 
   function $(id) { return document.getElementById(id); }
+  const PHONE = typeof root.matchMedia === 'function' ? root.matchMedia('(max-width: 640px)') : { matches: false };
+  /** 고르기의 '전체'입니다. 휴대폰에서는 이름표를 숨기므로 '팀 전체'처럼 적습니다. */
+  function allText(what) { return PHONE.matches ? `${what} 전체` : '전체'; }
+  /** 화면을 그리는 상태입니다. phone 이면 지명 성과·남은 계약 평가·연봉 예상도 정렬한 칸을 이름 옆에 둡니다. 주소에는 남기지 않습니다. */
+  function viewState() { return Object.assign({}, S.st, { phone: PHONE.matches }); }
   function mode() { return !OWN.includes(S.st.tab) && S.st.start && S.st.end ? 'range' : 'season'; }
   function ymd(d) { return Number(String(d).replace(/-/g, '')); }
   function fmtYmd(n) {
@@ -327,7 +356,7 @@
     const el = $('team-select');
     const list = [...new Set(names.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
     if (S.st.team && !list.includes(S.st.team)) S.st.team = '';
-    el.innerHTML = '<option value="">전체</option>'
+    el.innerHTML = `<option value="">${allText('팀')}</option>`
       + list.map(t => `<option value="${TS.table.esc(t)}">${TS.table.esc(t)}</option>`).join('');
     el.value = S.st.team;
   }
@@ -345,8 +374,14 @@
     const own = OWN.includes(st.tab), pay = st.tab === 'pay', depth = st.tab === 'depth', draft = st.tab === 'draft';
     $('ts-groups').hidden = NO_GROUP.includes(st.tab);
     $('ts-rec-extra').hidden = st.tab !== 'rec';
-    $('ts-range-ctrl').hidden = own;
-    $('ts-range-div').hidden = own;
+    $('ts-intro').textContent = INTRO[st.tab];
+    [['draft-kind', '종류'], ['pay-kind', '선수'], ['pay-term', '계약']].forEach(([id, what]) => { $(id).options[0].textContent = allText(what); });
+    const range = $('ts-range-btn');
+    range.hidden = $('team-record-link').hidden = own;
+    range.textContent = rangeLabel(st, S.rangeOpen);
+    range.setAttribute('aria-expanded', String(S.rangeOpen));
+    $('ts-range-ctrl').hidden = own || !S.rangeOpen;
+    $('range-note').hidden = own || !(S.rangeOpen || mode() === 'range');
     $('ts-main-card').hidden = own;
     $('ts-cap').hidden = st.tab !== 'cap';
     $('ts-pay').hidden = $('ts-pay-view').hidden = $('ts-pay-kind').hidden = !pay;
@@ -522,8 +557,12 @@
       rankOf = r => rankMap[r.team];
     }
     S.last = { cols: cols, rows: shown, league: league, sort: sort, rankOf: rankOf };
+    const teamCell = function (r) {
+      const href = teamHref(r.team), name = T.esc(r.team);
+      return TS.logo(r.team) + (href ? `<a class="player-link" href="${T.esc(href)}">${name}</a>` : name);
+    };
     $('ts-table').innerHTML = shown.length
-      ? T.renderTable({ cols: cols, rows: shown, league: league, sort: sort, teamHref: teamHref, rankOf: rankOf })
+      ? T.renderTable({ cols: sortedCols(cols, sort.key, PHONE.matches), idCols: [{ key: 'team', label: '팀', cls: 'ts-team', html: teamCell }], rows: shown, league: league, sort: sort, rankOf: rankOf })
       : createEmptyState(m === 'range' ? '해당 기간 기록이 없습니다.' : '해당 시즌 기록이 없습니다.');
 
     if (st.tab === 'rec') {
@@ -605,7 +644,7 @@
     fillTeams(c.data.players.map(p => p.team));
     // 표를 옆으로 민 자리는 다시 그려도 그대로 둡니다(휴대폰에서 정렬할 때).
     const old = box.querySelector('.ts-wrap'), left = old ? old.scrollLeft : 0;
-    box.innerHTML = V.html(c.data, st);
+    box.innerHTML = V.html(c.data, viewState());
     const now = box.querySelector('.ts-wrap');
     if (now) now.scrollLeft = left;
   }
@@ -645,7 +684,8 @@
     if (!c.draft.ok && !c.deals.ok) { box.innerHTML = createErrorMessage('지명·이적 자료를 불러오지 못했습니다.'); return; }
     if (years.length) {
       const sel = $('draft-year');
-      sel.innerHTML = `<option value="">${years[0]}~${years[years.length - 1]}</option>` + years.slice().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+      const unit = PHONE.matches ? '년 지명' : '';
+      sel.innerHTML = `<option value="">${years[0]}~${years[years.length - 1]}${unit}</option>` + years.slice().reverse().map(y => `<option value="${y}">${y}${unit}</option>`).join('');
       sel.value = st.year ? String(st.year) : '';
     }
     fillTeams(D.teams(c));
@@ -654,7 +694,7 @@
       $('team-select').value = D.teamOf(c, st);
     }
     const left = [...box.querySelectorAll('.ts-wrap')].map(x => x.scrollLeft);
-    box.innerHTML = D.html(c, st);
+    box.innerHTML = D.html(c, viewState());
     // 정렬할 때 표를 옆으로 민 자리를 그대로 둡니다(휴대폰).
     box.querySelectorAll('.ts-wrap').forEach((x, i) => { x.scrollLeft = left[i] || 0; });
   }
@@ -756,6 +796,17 @@
       writeUrl();
       render();
     });
+    $('ts-range-btn').addEventListener('click', function () {
+      S.rangeOpen = !S.rangeOpen;
+      syncTabs();
+    });
+    // 기간을 고르거나 지우면 날짜 칸을 닫습니다. 고른 기간은 단추에 적힙니다.
+    function rangeDone() {
+      S.rangeOpen = false;
+      syncRange();
+      refresh();
+      $('ts-range-btn').focus();
+    }
     $('range-go').addEventListener('click', function () {
       const a = $('range-start').value, b = $('range-end').value;
       if (!a || !b) return;
@@ -768,14 +819,12 @@
       S.st.end = a <= b ? b : a;
       S.st.sort = '';
       S.st.dir = '';
-      syncRange();
-      refresh();
+      rangeDone();
     });
     $('range-clear').addEventListener('click', function () {
       S.st.start = '';
       S.st.end = '';
-      syncRange();
-      refresh();
+      rangeDone();
     });
     $('link-btn').addEventListener('click', copyLink);
     // 연봉 효율 탭: 보기 단추, 고르기, 구단 점, 정렬, 모두 보기입니다. 받은 자료로 다시 그리고, 고른 보기의 자료가 없으면 받습니다.
@@ -893,6 +942,8 @@
       syncRange();
       refresh({ noUrl: true });
     });
+    // 휴대폰을 돌리거나 창 너비를 바꾸면 칸 순서와 고르기 글자를 다시 맞춥니다.
+    if (PHONE.addEventListener) PHONE.addEventListener('change', function () { syncTabs(); render(); });
     bindTips();
   }
 
@@ -924,7 +975,7 @@
     }
   }
 
-  const api = { parseState, toSearch, visibleKeys, defaultSort, pickSort, dataReady, payFailed, rangeDefault, aheadCap };
+  const api = { parseState, toSearch, visibleKeys, defaultSort, pickSort, dataReady, payFailed, rangeDefault, aheadCap, rangeLabel, sortedCols, INTRO, TABS };
   TS.page = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (typeof document !== 'undefined' && document.getElementById('ts-table')) {

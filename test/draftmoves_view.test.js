@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ctx = vm.createContext({ console });
-for (const f of ['stats/table.js', 'team-stats/draft.js', 'team-stats/deals.js', 'team-stats/timeline.js']) {
+for (const f of ['stats/table.js', 'team-stats/logo.js', 'team-stats/draft.js', 'team-stats/deals.js', 'team-stats/timeline.js']) {
   vm.runInContext(readFileSync(`dashboard_js/js/${f}`, 'utf8'), ctx);
 }
 const { draft, deals, timeline } = ctx.TeamStats;
@@ -101,8 +101,8 @@ test('거래 상자: 세 구단 거래, 다시 넘긴 지명권, 받은 것이 �
 test('구단별 이력: 요약, 지명 순서, 지명권·입단·1군 기록 표시', () => {
   const h = draft.html(both(), st({ dview: 'team', team: 'LG' }));
   assert.deepEqual([...h.matchAll(/<div class="sc-kpi">(.*?)<\/div>/g)].map((m) => text(m[1])), ['지명 통산 WAR4.5', '지명 구단 WAR6.5', 'WAR 5 이상1명', '이적 손익-6.8']);
-  assert.deepEqual(body(h).map((r) => [r[0], r[1], r[4], r[5], r[6]]), [
-    ['1차', '김세찌', '-', '-', '-'], ['1R 5순위', '김두리', '-1.5', '0.5', 'KT'], ['2R 11순위', '김하나', '6.0', '6.0', 'LG']]);
+  assert.deepEqual(body(h).map((r) => [r[0], r[1], ...r.slice(4)]), [
+    ['1차', '김세찌', '-', '-'], ['1R 5순위', '김두리', '-1.5', '0.5'], ['2R 11순위', '김하나', '6.0', '6.0']]);
   assert.ok(!/href[^>]*>김세찌/.test(h) && /href="player-analytics\?id=7">김하나/.test(h));
   const kt = draft.html(both(), st({ dview: 'team', team: 'KT' }));
   assert.match(text(kt), /2027년 신인지명아직 1군 기록 없음/);
@@ -174,4 +174,11 @@ test('금액과 도움말', () => {
   for (const [k, t] of Object.entries(draft.TIPS)) assert.ok(t.html || (t.label && t.desc), k);
   const used = new Set([...`${draft.html(both(), st())}`.matchAll(/data-tip="(\w+)"/g)].map((m) => m[1]));
   for (const k of used) assert.ok(draft.TIPS[k], k);
+});
+
+test('휴대폰: 지명 성과에서 정렬한 칸이 구단 옆으로 옵니다', () => {
+  const keys = (x) => [...draft.html(both(), st(x)).split('</thead>')[0].matchAll(/data-key="(\w+)"/g)].map((m) => m[1]).join();
+  assert.equal(keys({ sort: 'played' }), 'war,own,five,played');
+  assert.equal(keys({ sort: 'played', phone: true }), 'played,war,own,five');
+  assert.deepEqual(body(draft.html(both(), st({ sort: 'played', phone: true })))[0].slice(0, 4), ['1', 'LG', '2명', '4.5']);
 });

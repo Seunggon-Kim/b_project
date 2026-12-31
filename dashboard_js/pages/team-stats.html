@@ -21,6 +21,7 @@
     <!-- Styles -->
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/stats.css">
+    <link rel="stylesheet" href="../css/team-stats.css">
     <script src="../js/config.js"></script>
     <script src="../js/theme-toggle.js"></script>
     <script src="../js/nav.js"></script>
@@ -50,7 +51,7 @@
 
     <main class="container">
         <h1 class="fade-in">팀 통계</h1>
-        <p class="text-secondary mb-3">KBO 팀별 기록입니다. 묶음 탭으로 지표 묶음을 바꿉니다. 샐러리캡 탭에서는 구단별 연봉 상위 40명 합계와 상한액을, 연봉 효율 탭에서는 보수와 WAR을 견줍니다. 뎁스차트 탭에서는 구단마다 어느 포지션을 누가 맡는지 봅니다. 지명·이적 탭에서는 신인지명과 트레이드, 2차 드래프트, FA로 얻은 WAR을 구단끼리 견줍니다. <span class="ts-term">점선 밑줄</span>이 있는 지표에 마우스를 올리면 뜻과 계산식이 나오고, 누르면 정렬됩니다.</p>
+        <p class="ts-intro" id="ts-intro">구단별 타격 기록입니다. 지표 이름에 마우스를 올리면 뜻이 나오고 누르면 정렬됩니다.</p>
 
         <div class="fs-tabs" id="ts-tabs">
             <button type="button" class="fs-tab active" data-tab="bat">타격</button>
@@ -62,96 +63,98 @@
             <button type="button" class="fs-tab" data-tab="draft">지명·이적</button>
         </div>
 
-        <div class="ts-groups" id="ts-groups">
-            <button type="button" class="tabbtn active" data-group="dash">대시보드</button>
-            <button type="button" class="tabbtn" data-group="std">표준</button>
-            <button type="button" class="tabbtn" data-group="adv">고급</button>
-            <button type="button" class="tabbtn" data-group="custom">사용자 지정</button>
-        </div>
+        <div class="ts-bar">
+            <div class="ts-groups" id="ts-groups">
+                <button type="button" class="tabbtn active" data-group="dash">대시보드</button>
+                <button type="button" class="tabbtn" data-group="std">표준</button>
+                <button type="button" class="tabbtn" data-group="adv">고급</button>
+                <button type="button" class="tabbtn" data-group="custom">사용자 지정</button>
+            </div>
 
-        <div class="ts-groups" id="ts-pay-view" hidden>
-            <button type="button" class="tabbtn active" data-view="last">지난 시즌 평가</button>
-            <button type="button" class="tabbtn" data-view="next">계약의 앞날</button>
-            <button type="button" class="tabbtn" data-view="expect">연봉 예상</button>
-        </div>
+            <div class="ts-groups" id="ts-pay-view" hidden>
+                <button type="button" class="tabbtn active" data-view="last">지난 시즌 평가</button>
+                <button type="button" class="tabbtn" data-view="next">남은 계약 평가</button>
+                <button type="button" class="tabbtn" data-view="expect">연봉 예상</button>
+            </div>
 
-        <div class="ts-groups" id="ts-depth-view" hidden>
-            <button type="button" class="tabbtn active" data-view="next">다음 시즌 예상</button>
-            <button type="button" class="tabbtn" data-view="last">지난 시즌 실제 기용</button>
-        </div>
+            <div class="ts-groups" id="ts-depth-view" hidden>
+                <button type="button" class="tabbtn active" data-view="next">다음 시즌 예상</button>
+                <button type="button" class="tabbtn" data-view="last">지난 시즌 실제 기용</button>
+            </div>
 
-        <div class="ts-groups" id="ts-draft-view" hidden>
-            <button type="button" class="tabbtn active" data-view="cmp">결과 비교</button>
-            <button type="button" class="tabbtn" data-view="team">구단별 이력</button>
-            <button type="button" class="tabbtn" data-view="line">연표</button>
-        </div>
+            <div class="ts-groups" id="ts-draft-view" hidden>
+                <button type="button" class="tabbtn active" data-view="cmp">결과 비교</button>
+                <button type="button" class="tabbtn" data-view="team">구단별 이력</button>
+                <button type="button" class="tabbtn" data-view="line">연표</button>
+            </div>
 
-        <div class="card ctrl-card">
-            <div class="card-body ctrl-bar">
-                <div class="ctrl-group" id="ts-season-ctrl">
-                    <label for="season-select"><strong>시즌</strong></label>
-                    <select id="season-select" class="input" style="max-width:126px;">
-                        <option value="">불러오는 중…</option>
-                    </select>
+            <div class="ctrl-group" id="ts-season-ctrl">
+                <label for="season-select"><strong>시즌</strong></label>
+                <select id="season-select" class="input" style="max-width:126px;">
+                    <option value="">불러오는 중…</option>
+                </select>
+            </div>
+            <div class="ctrl-group" id="ts-draft-year" hidden>
+                <label for="draft-year"><strong>지명 연도</strong></label>
+                <select id="draft-year" class="input" style="max-width:180px;"></select>
+            </div>
+            <div class="ctrl-group">
+                <label for="team-select"><strong>팀</strong></label>
+                <select id="team-select" class="input" style="max-width:120px;">
+                    <option value="">전체</option>
+                </select>
+            </div>
+            <div class="ctrl-group" id="ts-draft-kind" hidden>
+                <label for="draft-kind"><strong>종류</strong></label>
+                <select id="draft-kind" class="input" style="max-width:170px;">
+                    <option value="">전체</option>
+                    <option value="draft">신인지명</option>
+                    <option value="trade">트레이드</option>
+                    <option value="second">2차 드래프트</option>
+                    <option value="fa">FA·보상선수</option>
+                </select>
+            </div>
+            <div class="ctrl-group" id="ts-pay-kind" hidden>
+                <label for="pay-kind"><strong>선수</strong></label>
+                <select id="pay-kind" class="input" style="max-width:120px;">
+                    <option value="">전체</option>
+                    <option value="bat">타자</option>
+                    <option value="pit">투수</option>
+                </select>
+            </div>
+            <div class="ctrl-group" id="ts-pay-term" hidden>
+                <label for="pay-term"><strong>계약</strong></label>
+                <select id="pay-term" class="input" style="max-width:130px;">
+                    <option value="">전체</option>
+                    <option value="multi">다년 계약</option>
+                    <option value="single">그 밖</option>
+                </select>
+            </div>
+            <button type="button" id="ts-range-btn" class="tabbtn ts-range" aria-controls="ts-range-ctrl" aria-expanded="false">기간: 시즌 전체</button>
+            <div class="ctrl-group" id="ts-range-ctrl" hidden>
+                <label for="range-start"><strong>기간</strong></label>
+                <input type="date" id="range-start" class="input" style="max-width:185px;">
+                <span class="text-muted">~</span>
+                <input type="date" id="range-end" class="input" style="max-width:185px;">
+                <button type="button" id="range-go" class="tabbtn active">조회</button>
+                <button type="button" id="range-clear" class="tabbtn" hidden>시즌 전체</button>
+            </div>
+            <div class="ts-links">
+                <button type="button" id="link-btn" title="지금 보는 화면 그대로 열리는 주소를 복사합니다.">링크 복사</button>
+                <a id="team-record-link" href="team-record">기록실</a>
+            </div>
+            <span class="text-muted ctrl-note" id="range-note"></span>
+            <div id="col-panel" class="col-panel hidden">
+                <div class="col-panel-head">
+                    <strong>보일 칸</strong>
+                    <span class="text-muted" id="col-count"></span>
+                    <span class="col-panel-btns">
+                        <button type="button" data-col-preset="basic" class="tabbtn">대시보드와 같게</button>
+                        <button type="button" data-col-preset="all" class="tabbtn">전체</button>
+                        <button type="button" id="col-close" class="tabbtn">닫기</button>
+                    </span>
                 </div>
-                <div class="ctrl-group" id="ts-draft-year" hidden>
-                    <label for="draft-year"><strong>지명 연도</strong></label>
-                    <select id="draft-year" class="input" style="max-width:150px;"></select>
-                </div>
-                <div class="ctrl-group">
-                    <label for="team-select"><strong>팀</strong></label>
-                    <select id="team-select" class="input" style="max-width:120px;">
-                        <option value="">전체</option>
-                    </select>
-                </div>
-                <div class="ctrl-group" id="ts-draft-kind" hidden>
-                    <label for="draft-kind"><strong>종류</strong></label>
-                    <select id="draft-kind" class="input" style="max-width:170px;">
-                        <option value="">전체</option>
-                        <option value="draft">신인지명</option>
-                        <option value="trade">트레이드</option>
-                        <option value="second">2차 드래프트</option>
-                        <option value="fa">FA·보상선수</option>
-                    </select>
-                </div>
-                <div class="ctrl-group" id="ts-pay-kind" hidden>
-                    <label for="pay-kind"><strong>선수</strong></label>
-                    <select id="pay-kind" class="input" style="max-width:120px;">
-                        <option value="">전체</option>
-                        <option value="bat">타자</option>
-                        <option value="pit">투수</option>
-                    </select>
-                </div>
-                <div class="ctrl-group" id="ts-pay-term" hidden>
-                    <label for="pay-term"><strong>계약</strong></label>
-                    <select id="pay-term" class="input" style="max-width:130px;">
-                        <option value="">전체</option>
-                        <option value="multi">다년 계약</option>
-                        <option value="single">그 밖</option>
-                    </select>
-                </div>
-                <div class="ctrl-divider" id="ts-range-div" aria-hidden="true"></div>
-                <div class="ctrl-group" id="ts-range-ctrl">
-                    <label for="range-start"><strong>기간</strong></label>
-                    <input type="date" id="range-start" class="input" style="max-width:185px;">
-                    <span class="text-muted">~</span>
-                    <input type="date" id="range-end" class="input" style="max-width:185px;">
-                    <button type="button" id="range-go" class="tabbtn active">조회</button>
-                    <button type="button" id="range-clear" class="tabbtn" hidden>시즌 전체</button>
-                </div>
-                <span class="text-muted ctrl-note" id="range-note"></span>
-                <div id="col-panel" class="col-panel hidden">
-                    <div class="col-panel-head">
-                        <strong>보일 칸</strong>
-                        <span class="text-muted" id="col-count"></span>
-                        <span class="col-panel-btns">
-                            <button type="button" data-col-preset="basic" class="tabbtn">대시보드와 같게</button>
-                            <button type="button" data-col-preset="all" class="tabbtn">전체</button>
-                            <button type="button" id="col-close" class="tabbtn">닫기</button>
-                        </span>
-                    </div>
-                    <div id="col-list" class="col-list"></div>
-                </div>
+                <div id="col-list" class="col-list"></div>
             </div>
         </div>
 
@@ -166,10 +169,6 @@
             <div class="card ts-card" id="ts-main-card">
                 <div class="card-header">
                     <h3 class="card-title" id="ts-title">팀 타격</h3>
-                    <div class="ts-actions">
-                        <button type="button" id="link-btn" class="tabbtn" title="지금 보는 화면 그대로 열리는 주소를 복사합니다.">링크 복사</button>
-                        <a id="team-record-link" class="tabbtn" href="team-record">기록실</a>
-                    </div>
                 </div>
                 <div class="card-body">
                     <div id="ts-table"></div>
@@ -196,12 +195,7 @@
                 </div>
             </div>
 
-            <div class="card mt-3"
-                style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);">
-                <div class="card-body">
-                    <p class="text-muted" style="font-size:0.85rem;margin:0;" id="caveat-note"></p>
-                </div>
-            </div>
+            <p class="ts-foot" id="caveat-note"></p>
         </section>
     </main>
 
@@ -212,6 +206,7 @@
     <script src="../js/stats/data.js"></script>
     <script src="../js/stats/season.js"></script>
     <script src="../js/stats/table.js"></script>
+    <script src="../js/team-stats/logo.js"></script>
     <script src="../js/team-stats/record.js"></script>
     <script src="../js/team-stats/cap.js"></script>
     <script src="../js/team-stats/capcontracts.js"></script>

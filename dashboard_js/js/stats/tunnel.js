@@ -11,6 +11,10 @@
   // 표 위 한 줄입니다. 순위가 투수의 성적으로 읽히지 않게 합니다(2026-12-31).
   const LEAD = '리그 대비가 높을수록 두 구종을 리그 평균보다 구분하기 어렵다는 뜻입니다. 성적이 좋다는 뜻은 아닙니다.';
 
+  // 용어 설명과 근거입니다. 선수 분석의 궤적 카드도 같은 문장을 씁니다. 링크는 터널링 아티클과 같습니다(2026-12-31).
+  const TERM = '피치 터널링은 서로 다른 구종을 비슷한 궤적으로 던지는 것을 말합니다. <a href="article#tunneling">아티클에서 자세히 보기</a>';
+  const CUTOFF = '결정 시점은 포심이 홈에 닿기 <a href="https://tangotiger.com/index.php/site/comments/statcast-lab-markov-sequences-4-seamers-on-0-1-counts" target="_blank" rel="noopener">0.167초</a> 전입니다';
+
   const nameOf = c => TS.arsenal.NAMES[c] || c;
   const pairLabel = key => key.split('-').map(nameOf).join(' vs ');
 
@@ -59,7 +63,7 @@
       });
   }
 
-  const api = { LEAGUE_MIN, FIRST_SEASON, LEAD, pairLabel, shade, parse, league, options, rows };
+  const api = { LEAGUE_MIN, FIRST_SEASON, LEAD, TERM, CUTOFF, pairLabel, shade, parse, league, options, rows };
   TS.tunnel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

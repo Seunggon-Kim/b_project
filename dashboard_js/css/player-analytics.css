@@ -442,6 +442,7 @@
 #pa-tn-content { word-break: keep-all; }
 .pa-tn-sub { margin: 0 0 var(--sp-1); font-size: 0.78rem; color: var(--text-muted); }
 .pa-tn-notes { margin: var(--sp-3) 0 0; padding-left: var(--sp-4); list-style: disc; font-size: 0.78rem; line-height: 1.5; color: var(--text-muted); }
+.pa-tn-notes a { color: var(--primary); }
 .pa-tn-notes li + li { margin-top: var(--sp-1); }
 .pa-tn-leg { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1) var(--sp-4); padding-top: var(--sp-2); font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
 .pa-tn-leg i, .pa-tn-res i { display: inline-block; width: 14px; height: 4px; margin-right: var(--sp-2); border-radius: 2px; vertical-align: middle; }

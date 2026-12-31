@@ -1,6 +1,6 @@
 /*
  * 팀 통계 '지명·이적' 탭입니다(2026-12-30). 자료 받기, 지명 성과 카드, 구단별 이력의 지명 명단을 맡고 세 보기를 조립합니다.
- * 이적은 deals.js, 연표는 timeline.js 가 합니다. 상태와 이벤트는 page.js 가 맡습니다. table.js 가 먼저 로드되어야 합니다.
+ * 이적은 deals.js, 연표는 timeline.js 가 합니다. 상태와 이벤트는 page.js 가 맡습니다. table.js, logo.js 가 먼저 로드되어야 합니다.
  *
  * 자료는 GET /stats/draft 와 /stats/roster_deals 입니다. 한쪽을 못 받으면 그 카드에만 적습니다.
  *   상태: dview(cmp·team·line), team, year(지명 연도), mk(이동 종류), sort·dir, all(연표 모두 보기)
@@ -18,7 +18,7 @@
   const tone = v => (n1(v) === '0.0' ? '' : v > 0 ? 'sc-pos' : 'sc-neg');
   const sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0);
   const link = (id, name) => (id ? `<a class="player-link" href="player-analytics?id=${encodeURIComponent(id)}">${esc(name)}</a>` : esc(name));
-  const teamBtn = t => `<button type="button" class="dm-team" data-team="${esc(t)}">${esc(t)}</button>`;
+  const teamBtn = t => `<button type="button" class="dm-team" data-team="${esc(t)}">${TS.logo(t)}${esc(t)}</button>`;
 
   const HELP = {
     draft: ['지명 성과를 계산하는 방법', [
@@ -101,13 +101,19 @@
   function draftCard(d, st) {
     const cur = sortOf(st, KEYS), rows = ranked(byTeam(d, st.year), cur), max = Math.max(...rows.map(x => x.r.war), 0.1);
     const span = st.year ? `${st.year}` : `${d.years[0]}~${d.years[d.years.length - 1]}`, on = t => (t === st.team ? ' class="dm-on"' : '');
+    // 휴대폰에서는 정렬한 칸을 구단 바로 다음에 둡니다.
+    const cols = [
+      { key: 'war', head: `${th(cur, 'war', '통산 WAR', 'war')}<th class="dm-bar"></th>`, cell: r => `<td><b>${n1(r.war)}</b></td><td class="dm-bar"><i style="width:${(Math.max(r.war, 0) / max * 100).toFixed(1)}%"></i></td>` },
+      { key: 'own', head: th(cur, 'own', '지명 구단 WAR', 'own'), cell: r => `<td>${n1(r.own)}</td>` },
+      { key: 'five', head: th(cur, 'five', 'WAR 5 이상', 'five'), cell: r => `<td>${r.five}명</td>` },
+      { key: 'played', head: th(cur, 'played', '1군 출전', 'played'), cell: r => `<td>${r.played}명</td>` },
+    ];
+    if (st.phone) cols.sort((a, b) => (b.key === cur.key) - (a.key === cur.key));
     let h = `<p class="ts-lead">${span}년 지명자가 지금까지 1군에서 낸 WAR의 합입니다. 구단을 누르면 지명 명단이 열립니다.</p>`
-      + `<div class="table-container ts-wrap"><table class="table ts-table dm-table"><thead><tr><th class="ts-rank">#</th><th class="ts-team">구단</th>${th(cur, 'war', '통산 WAR', 'war')}<th class="dm-bar"></th>`
-      + `${th(cur, 'own', '지명 구단 WAR', 'own')}${th(cur, 'five', 'WAR 5 이상', 'five')}${th(cur, 'played', '1군 출전', 'played')}<th class="sc-left">가장 높은 선수</th></tr></thead><tbody>`;
+      + `<div class="table-container ts-wrap"><table class="table ts-table dm-table"><thead><tr><th class="ts-rank">#</th><th class="ts-team">구단</th>${cols.map(c => c.head).join('')}<th class="sc-left">가장 높은 선수</th></tr></thead><tbody>`;
     rows.forEach(function ({ r, no }) {
       const b = r.best;
-      h += `<tr${on(r.team)}><td class="ts-rank">${no}</td><td class="ts-team">${teamBtn(r.team)}</td><td><b>${n1(r.war)}</b></td>`
-        + `<td class="dm-bar"><i style="width:${(Math.max(r.war, 0) / max * 100).toFixed(1)}%"></i></td><td>${n1(r.own)}</td><td>${r.five}명</td><td>${r.played}명</td>`
+      h += `<tr${on(r.team)}><td class="ts-rank">${no}</td><td class="ts-team">${teamBtn(r.team)}</td>${cols.map(c => c.cell(r)).join('')}`
         + `<td class="sc-left">${b ? `${link(b.player_id, b.name)} ${n1(b.war)} <span class="text-muted">(${b.year} ${pickName(b)})</span>` : '-'}</td></tr>`;
     });
     h += '</tbody></table></div><h4 class="dm-sub">지명 연도별 통산 WAR</h4>'
@@ -126,13 +132,13 @@
   }
 
   const COLS = '<thead><tr><th class="sc-left">지명</th><th class="sc-left">선수</th><th class="sc-left dm-wide">포지션</th><th class="sc-left dm-wide">학교</th>'
-    + '<th>통산 WAR</th><th>지명 구단 WAR</th><th class="sc-left">마지막 1군 구단</th></tr></thead>';
+    + '<th>통산 WAR</th><th>지명 구단 WAR</th></tr></thead>';
   /** 한 구단의 한 해 지명 명단입니다. */
   function pickTable(rows) {
     const tag = p => (p.from_team ? `<span class="sc-tag">${esc(p.from_team)} 지명권</span>` : '') + (p.signed ? '' : '<span class="sc-tag">입단하지 않음</span>');
     return `<div class="table-container ts-wrap"><table class="table ts-table dm-table dm-picks">${COLS}<tbody>${rows.slice().sort(order).map(p => `<tr><td class="sc-left">${pickName(p)}</td>`
       + `<td class="sc-left">${link(p.player_id, p.name)}${tag(p)}</td><td class="sc-left dm-wide">${esc(p.position || '-')}</td><td class="sc-left dm-wide">${esc(p.school || '-')}</td>`
-      + (p.last_team ? `<td><b>${n1(p.war)}</b></td><td>${n1(p.war_team)}</td><td class="sc-left">${esc(p.last_team)}</td>` : '<td>-</td><td>-</td><td class="sc-left">-</td>') + '</tr>').join('')}</tbody></table></div>`;
+      + (p.last_team ? `<td><b>${n1(p.war)}</b></td><td>${n1(p.war_team)}</td>` : '<td>-</td><td>-</td>') + '</tr>').join('')}</tbody></table></div>`;
   }
 
   function teamCard(d, net, team) {

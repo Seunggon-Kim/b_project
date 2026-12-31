@@ -15,11 +15,16 @@
     <link rel="icon" type="image/svg+xml" href="../assets/favicon/diamond.svg">
     <link rel="apple-touch-icon" href="../assets/favicon/diamond-180.png">
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/player-analytics.css">
     <script src="../js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="../js/chart-tip.js"></script>
     <script src="../js/article/good-location.js"></script>
     <script src="../js/article/futures-link.js"></script>
+    <script src="../js/stats/arsenal.js"></script>
+    <script src="../js/player-analytics/scene.js"></script>
+    <script src="../js/player-analytics/tunnel.js"></script>
+    <script src="../js/article/tunneling.js"></script>
     <style>
         .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-6); }
         /* 색은 테마 변수를 씁니다(다크 모드에서 흰 카드에 밝은 글자가 겹쳐 안 보이던 문제, 2026-12-21). */
@@ -51,7 +56,7 @@
         .hidden { display: none !important; }
 
         /* ===== 아티클 뷰 (가운데 정렬) ===== */
-        #view-article, #view-good-location, #view-mitt-distance, #view-mitt-draft, #view-futures-link { max-width: 860px; margin: 0 auto; }
+        #view-article, #view-good-location, #view-mitt-distance, #view-mitt-draft, #view-futures-link, #view-tunneling { max-width: 860px; margin: 0 auto; }
 
         /* 글 목록: 썸네일, 설명, 태그 카드를 두 칸으로 놓습니다(evan 26-12-30). 그림은 assets/article/thumb_*.svg 입니다. */
         #view-list { max-width: 1040px; margin: 0 auto; }
@@ -226,6 +231,29 @@
             #fl-table th:nth-child(2), #fl-table td:nth-child(2) { display: none; }   /* 모든 줄이 같은 값이고 위 선택 칸에 보입니다. */
         }
         @media (max-width: 400px) { #fl-table th:nth-child(4), #fl-table td:nth-child(4) { display: none; } }   /* 선수 수는 위 칸에 보입니다. */
+        /* 피치 터널링 글의 그림입니다(2026-12-31). 야구장 그림의 색은 css/player-analytics.css 를 씁니다. */
+        #view-tunneling { --tn-a: #257de0; word-break: keep-all; }
+        [data-theme="dark"] #view-tunneling { --tn-a: #338ced; }
+        #view-tunneling .article p a, #view-tunneling .article li a { color: var(--primary); }
+        #view-tunneling svg { width: 100%; height: auto; display: block; }
+        .tn-chart svg text, .tn-gap text { font-size: 12.5px; fill: var(--text-secondary); }
+        .tn-chart svg .tn-val { font-weight: 600; fill: var(--text-primary); paint-order: stroke; stroke: var(--bg-secondary); stroke-width: 3px; stroke-linejoin: round; }
+        .tn-gap .tn-num { font-size: 17px; font-weight: 700; fill: var(--text-primary); }
+        .tn-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+        .tn-pair figure { display: grid; gap: var(--sp-2); margin: 0; }
+        .tn-pair figcaption { display: flex; justify-content: space-between; font-size: 0.95rem; color: var(--text-primary); }
+        .tn-n { font-size: 0.83rem; text-align: center; color: var(--text-muted); }
+        .tn-grid { stroke: var(--plot-grid); } .tn-zero { stroke: var(--plot-axes); }
+        .tn-ref { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 6 4; }
+        .tn-dot, .tn-bar { fill: var(--tn-a); } .tn-dot { stroke: var(--bg-secondary); stroke-width: 2; }
+        .tn-ci { stroke: var(--text-primary); stroke-width: 1.5; opacity: 0.55; }
+        .tn-pt { fill: var(--tn-a); fill-opacity: 0.45; stroke: var(--bg-secondary); stroke-width: 0.8; }
+        .tn-fit { stroke: var(--text-primary); stroke-width: 2; pointer-events: none; }
+        @media (max-width: 440px) { .tn-gap text { font-size: 16px; } .tn-gap .tn-num { font-size: 21px; } }
+        @media (max-width: 640px) {
+            .tn-pair { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+            #view-tunneling .chart-card { padding: var(--sp-4) var(--sp-3); }
+        }
         .interactive-intro { color: var(--text-secondary); font-size: 0.92rem; margin-bottom: var(--sp-6); }
     </style>
     <script src="../js/theme-toggle.js"></script>
@@ -258,6 +286,14 @@
             <h1>아티클</h1>
             <p class="list-sub">데이터와 방법론을 글로 풀어낸 분석 노트입니다. 카드를 누르면 글이 열립니다.</p>
             <div class="article-list">
+                <a class="article-card" href="#tunneling">
+                    <img class="ac-thumb" src="../assets/article/thumb_tunneling.svg" alt="" width="800" height="450">
+                    <div class="ac-body">
+                        <div class="ac-title">피치 터널링, 타자에게 얼마나 통할까</div>
+                        <div class="ac-desc">서로 다른 구종을 비슷한 궤적으로 던지면 타자가 유인구에 더 스윙하는지 KBO 투구로 확인했습니다. 타자 눈에서 본 두 투수의 궤적을 비교하고, 투수 성적과의 관계도 살펴봅니다.</div>
+                        <div class="ac-tags"><span>터널링</span><span>구종</span><span>유인구</span></div>
+                    </div>
+                </a>
                 <a class="article-card" href="#futures-link">
                     <img class="ac-thumb" src="../assets/article/thumb_futures_link.svg" alt="" width="800" height="450">
                     <div class="ac-body">
@@ -708,17 +744,60 @@
             </div>
         </section>
 
+        <!-- ===== 아티클: 피치 터널링 ===== -->
+        <section id="view-tunneling" class="hidden">
+            <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
+            <article class="article fade-in">
+                <h1>피치 터널링, 타자에게 얼마나 통할까</h1>
+                <p>직구인 줄 알고 방망이를 냈는데 공은 이미 아래로 떨어져 있습니다. 중계에서는 이런 공을 두고 "터널링이 좋다"고 말합니다. 타자는 정말 더 속을까요. 2021년부터 2026년까지 KBO 정규시즌 투구로 확인했습니다. 두 공이 가까울수록 유인구 스윙은 조금 늘었습니다. 하지만 터널링만으로 투수의 성적을 알 수는 없었습니다.</p>
+                <h2>피치 터널링이란</h2>
+                <p>투수가 공을 놓은 뒤 타자가 구종을 알아보기까지의 구간을 <a href="https://v.daum.net/v/20201014060144296" target="_blank" rel="noopener">피치 터널</a>이라고 합니다. <a href="https://www.baseballprospectus.com/news/article/31030/prospectus-feature-introducing-pitch-tunnels/" target="_blank" rel="noopener">피치 터널링</a>은 서로 다른 구종을 이 구간에서 비슷한 궤적으로 던지는 것을 말합니다.</p>
+                <p>타자는 공이 홈에 닿기 전에 스윙을 정해야 합니다. 이 글에서는 포심이 홈에 닿기 <a href="https://tangotiger.com/index.php/site/comments/statcast-lab-markov-sequences-4-seamers-on-0-1-counts" target="_blank" rel="noopener">0.167초</a> 전을 <a href="https://baseballsavant.mlb.com/visuals/pitch3d?player_id=477132#v=1&amp;mainView=tracking&amp;pov=umpire&amp;hitterSide=all&amp;marks=reaction&amp;plays1=all&amp;plays2=all&amp;pitchColors=pitch_type&amp;dualActive=false&amp;summaryViewActive=false" target="_blank" rel="noopener">결정 시점</a>으로 잡았습니다. 그리고 세 가지를 계산했습니다. 모두 필자가 계산한 값입니다.</p>
+                <ul>
+                    <li><b>오답률:</b> 결정 시점까지의 궤적만 보고 두 구종을 가를 때 틀리는 비율입니다. 50%면 동전 던지기와 같고, 0%면 항상 맞힙니다.</li>
+                    <li><b>결정 시점 간격:</b> 결정 시점에 두 구종의 평균 위치가 떨어진 거리입니다.</li>
+                    <li><b>홈 간격:</b> 홈에 도착했을 때 두 구종의 평균 위치가 떨어진 거리입니다.</li>
+                </ul>
+                <p>오답률이 높다고 좋은 투수인 것은 아닙니다. 두 구종을 구분하기 어렵다는 뜻입니다.</p>
+                <h2>같은 포심과 슬라이더, 다른 터널링</h2>
+                <div class="chart-card"><h3>타자 눈에서 본 포심과 슬라이더</h3><div class="subtitle">2026년 정규시즌 우타자 상대 평균 궤적입니다. 야구장 그림의 공은 결정 시점의 위치이고, 그 뒤 궤적은 흐리게 그렸습니다. 아래 그림은 포수 쪽에서 본 두 공의 위치입니다.<div class="fl-key tn-key"><span><i style="background:#D22D49"></i>포심</span><span><i style="background:#EEE716"></i>슬라이더</span></div></div><div id="tn-pitchers" class="tn-pair"></div></div>
+                <p>KIA 김태형과 올러는 유형이 비슷한 우투수입니다. 우타자를 상대로 던진 포심의 평균 구속은 김태형이 <span data-fact="a.ff">147.7</span>km/h, 올러가 <span data-fact="b.ff">149.5</span>km/h입니다. 홈에서 약 17m 떨어진 곳에서 잰 포심 위치도 높이는 <span data-fact="rel.up">5</span>cm, 옆으로는 <span data-fact="rel.side">8</span>cm만 달랐습니다. 이렇게 비슷한 투수 가운데 두 구종의 오답률이 크게 다른 두 명을 골랐습니다.</p>
+                <p>결정 시점에 김태형의 포심과 슬라이더는 <span data-fact="a.dec">5.0</span>cm 떨어져 있었습니다. 공 지름인 7.3cm보다 가깝습니다. 올러는 <span data-fact="b.dec">26.4</span>cm였습니다. 홈 간격은 김태형 <span data-fact="a.home">21.6</span>cm, 올러 <span data-fact="b.home">27.2</span>cm로 차이가 훨씬 작았습니다. 김태형의 두 공은 결정 시점이 지난 뒤에 벌어졌고, 올러의 두 공은 그 전에 이미 벌어져 있었습니다. 오답률은 김태형 <span data-fact="a.err">43.5</span>%, 올러 <span data-fact="b.err">9.2</span>%로 리그 평균 <span data-fact="slider.r">34.3</span>%의 위아래로 갈렸습니다.</p>
+                <p>차이는 출발할 때부터 있었습니다. 홈에서 약 17m 떨어진 곳에서 김태형의 두 공은 <span data-fact="a.start">3</span>cm, 올러는 <span data-fact="b.start">22</span>cm 떨어져 있었습니다. 포심과 슬라이더의 구속 차이도 김태형은 <span data-fact="a.speed">10</span>km/h, 올러는 <span data-fact="b.speed">15</span>km/h였습니다. 다른 투수의 그림은 <a href="player-analytics?id=55610">선수 분석의 궤적 탭</a>에서 볼 수 있습니다.</p>
+                <h2>비교 구종마다 다른 터널링</h2>
+                <div class="chart-card"><h3>포심과 비교한 일곱 구종</h3><div class="subtitle">2026년 정규시즌 리그 평균입니다. 이름 옆 숫자는 오답률입니다. 점선보다 위에 있으면 결정 시점보다 홈에서 더 벌어지는 구종입니다.</div><div id="tn-league" class="tn-chart"></div></div>
+                <p>포심과 어떤 구종을 비교하느냐에 따라 간격과 오답률이 크게 다릅니다. 스플리터는 결정 시점에 포심과 <span data-fact="FS.dec">7.5</span>cm 떨어져 있다가 홈에서는 <span data-fact="FS.home">28.0</span>cm까지 벌어집니다. 직구처럼 오다가 떨어진다는 설명과 맞습니다. 커브는 결정 시점에 이미 <span data-fact="CU.dec">34.6</span>cm 떨어져 있습니다. 오답률은 스플리터가 <span data-fact="FS.err">36.6</span>%, 커브가 <span data-fact="CU.err">13.0</span>%입니다.</p>
+                <p>오답률이 가장 높은 구종은 싱커(<span data-fact="SI.err">42.4</span>%)입니다. 싱커는 포심과 같은 패스트볼이고 평균 구속 차이도 1km/h가 안 됩니다. 다만 홈에서도 포심과 <span data-fact="SI.home">15.6</span>cm만 떨어져 있습니다. 그래서 투수끼리 견줄 때는 비교 구종이 같은 리그 평균을 기준으로 삼아야 합니다. 투수별 순위는 <a href="player-stats?tab=pit&amp;group=pitch&amp;view=tunnel&amp;season=2026">선수 통계의 구종 구분 표</a>에 있습니다.</p>
+                <h2>유인구 스윙은 조금 늘었다</h2>
+                <div class="chart-card"><h3>앞 공과의 간격별 유인구 스윙 차이</h3><div class="subtitle">간격이 60cm를 넘은 유인구와 견준 스윙 비율 차이입니다. 2025~2026년 정규시즌, 구종과 구속, 위치, 볼카운트 같은 조건을 맞췄습니다. 세로선은 95% 구간입니다.</div><div id="tn-chase" class="tn-chart"></div></div>
+                <p>이번에는 같은 타석에서 서로 다른 구종으로 이어 던진 두 공을 보았습니다. 두 공의 간격은 결정 시점에 잰 거리입니다. 앞에서 본 평균 위치 간격과는 재는 법이 다릅니다.</p>
+                <p>2025년과 2026년의 유인구 <span data-fact="chase.total">9만 3,707</span>개를 구종과 구속, 도착한 위치, 볼카운트 같은 조건을 맞춰 비교했습니다. 앞 공과의 간격이 10cm 이하면 60cm를 넘을 때보다 스윙이 <span data-fact="chase.diff">3.2</span>%p 많았습니다. 이 유인구들의 평균 스윙 비율은 <span data-fact="chase.base">28.9</span>%입니다. 존 안에 들어온 공에서는 뚜렷한 차이가 없었습니다.</p>
+                <h2>터널링만으로는 성적을 알 수 없다</h2>
+                <div class="chart-card"><h3>두 공이 가까웠던 정도와 이듬해 헛스윙 비율</h3><div class="subtitle">점 하나가 한 투수의 한 시즌입니다. 2021~2025년 투수 145명, 295쌍이고 두 축 모두 같은 해 투수들의 평균과의 차이입니다.</div><div id="tn-next" class="tn-chart"></div></div>
+                <p>투수마다 이어 던진 두 공이, 구종과 홈 간격이 비슷한 리그의 두 공보다 결정 시점에 얼마나 더 가까웠는지도 계산했습니다. 이 값은 이듬해에도 어느 정도 이어졌습니다. 상관계수가 <span data-fact="next.repeat">0.59</span>로, 투수의 특성이라고 볼 만합니다.</p>
+                <p>하지만 이듬해 헛스윙 비율과의 상관계수는 <span data-fact="next.whiff">0.17</span>에 그쳤습니다. 구속의 영향을 빼면 <span data-fact="next.nospeed">0.09</span>로 줄어 우연과 구분하기 어려웠습니다. 올해 헛스윙 비율과 구속만 알아도 이듬해 헛스윙 비율 차이의 <span data-fact="next.r2">38</span>%가 설명됩니다. 여기에 터널링을 더해도 <span data-fact="next.r2after">38</span>% 그대로였습니다. 이듬해 공 하나당 득점 가치와도 뚜렷한 관계가 없었습니다.</p>
+                <h2>읽을 때 주의할 점</h2>
+                <ul>
+                    <li><b>타자의 눈 위치는 가정했습니다.</b> 높이는 160cm, 홈 가운데에서 옆으로 90cm, 앞으로 43cm로 잡았습니다. 눈으로 볼 때의 오차는 0.3도로 두었습니다.</li>
+                    <li><b>결정 시점은 연구마다 다릅니다.</b> 홈에 닿기 <a href="https://www.baseballprospectus.com/news/article/37436/prospectus-feature-updating-pitch-tunnels/" target="_blank" rel="noopener">0.150초</a> 전으로 잡는 곳도 있습니다. 이 기준을 바꾸면 값도 달라집니다.</li>
+                    <li><b>궤적만 보았습니다.</b> 공의 회전과 투수의 손 모양은 넣지 않았습니다. 실제 타자에게는 이런 단서도 보일 수 있습니다.</li>
+                </ul>
+                <p>"터널링이 좋다"는 말은 두 구종을 구분하기 어렵다는 뜻입니다. 그런 공에 타자가 유인구 스윙을 조금 더 하는 경향은 있었습니다. 하지만 좋은 투수인지는 다른 기록으로 확인해야 합니다.</p>
+                <p class="gl-src">출처: 용어는 Baseball Prospectus(<a href="https://www.baseballprospectus.com/news/article/31030/prospectus-feature-introducing-pitch-tunnels/">2017</a>, <a href="https://www.baseballprospectus.com/news/article/37436/prospectus-feature-updating-pitch-tunnels/">2018</a>), <a href="https://tht.fangraphs.com/pitch-tunneling-is-it-real-and-how-do-pitchers-actually-pitch/">The Hardball Times(FanGraphs, 2017)</a>, <a href="https://sabr.org/latest/arthur-how-pitchers-are-using-tunneling-to-fight-back-against-home-runs/">The Athletic(2018, SABR 발췌문)</a>, <a href="https://v.daum.net/v/20201014060144296">일간스포츠 선동열 칼럼(2020)</a>을 참고했습니다. 결정 시점 0.167초는 <a href="https://tangotiger.com/index.php/site/comments/statcast-lab-markov-sequences-4-seamers-on-0-1-counts">Tom Tango 블로그(2021)</a>와 <a href="https://baseballsavant.mlb.com/visuals/pitch3d?player_id=477132#v=1&amp;mainView=tracking&amp;pov=umpire&amp;hitterSide=all&amp;marks=reaction&amp;plays1=all&amp;plays2=all&amp;pitchColors=pitch_type&amp;dualActive=false&amp;summaryViewActive=false">Baseball Savant의 3D 투구 화면</a>을 따랐습니다. 계산은 필자가 KBO 투구 추적 기록으로 했습니다.</p>
+            </article>
+        </section>
+
     </main>
 
     <script>
     // 주소는 js/config.js 가 정합니다.
     const API = window.KBO_API_BASE;
     let stadiumChart = null, distChart = null;
-    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft', 'futures-link'];
+    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft', 'futures-link', 'tunneling'];
     // 글마다 화면 구역입니다. 탭이 있는 글은 wRC+ 와 퓨처스 글이고, 퓨처스 글의 탭은 js/article/futures-link.js 가 맡습니다.
     const ARTICLE_VIEWS = { 'wrc-plus': 'view-article', 'good-location': 'view-good-location',
         'mitt-distance': 'view-mitt-distance', 'mitt-draft': 'view-mitt-draft',
-        'futures-link': 'view-futures-link' };
+        'futures-link': 'view-futures-link', 'tunneling': 'view-tunneling' };
     let interactiveInited = false;
 
     async function fetchJSON(path) {
@@ -951,6 +1030,7 @@
         Object.keys(ARTICLE_VIEWS).forEach(k => document.getElementById(ARTICLE_VIEWS[k]).classList.toggle('hidden', k !== id));
         if (id === 'good-location') window.GoodLocationArticle.draw();
         else if (id === 'futures-link') window.FuturesLinkArticle.open();
+        else if (id === 'tunneling') window.TunnelingArticle.open();
         else if (id === 'wrc-plus') switchTab('text');
         window.scrollTo(0, 0);
     }

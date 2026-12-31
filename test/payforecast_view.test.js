@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ctx = vm.createContext({ console, URLSearchParams });
-for (const f of ['stats/table.js', 'team-stats/cap.js', 'team-stats/pay.js', 'team-stats/payforecast.js', 'team-stats/page.js']) {
+for (const f of ['stats/table.js', 'team-stats/logo.js', 'team-stats/cap.js', 'team-stats/pay.js', 'team-stats/payforecast.js', 'team-stats/page.js']) {
   vm.runInContext(readFileSync(`dashboard_js/js/${f}`, 'utf8'), ctx);
 }
 const V = ctx.TeamStats.payForecast;

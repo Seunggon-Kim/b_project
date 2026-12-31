@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ctx = vm.createContext({ console, URLSearchParams });
-for (const f of ['stats/table.js', 'team-stats/cap.js', 'team-stats/pay.js', 'team-stats/page.js']) {
+for (const f of ['stats/table.js', 'team-stats/logo.js', 'team-stats/cap.js', 'team-stats/pay.js', 'team-stats/page.js']) {
   vm.runInContext(readFileSync(`dashboard_js/js/${f}`, 'utf8'), ctx);
 }
 const V = ctx.TeamStats.pay;
@@ -72,7 +72,7 @@ test('처음에는 50명만 보이고 단추로 모두 봅니다', () => {
   assert.equal(names(V.html(many, st({ all: true }))).length, 60);
 });
 
-test('계약의 앞날: 기간, 범위, 빈 까닭, 군 복무로 뺀 해', () => {
+test('남은 계약 평가: 기간, 범위, 빈 까닭, 군 복무로 뺀 해', () => {
   const h = V.html(DATA, st({ view: 'next', term: 'single' }));
   assert.deepEqual(names(h), [1, 3]);
   assert.match(h, /2026~2031/);
@@ -86,7 +86,7 @@ test('계약의 앞날: 기간, 범위, 빈 까닭, 군 복무로 뺀 해', () =
   assert.match(V.html({ ...DATA, next: null }, st({ view: 'next' })), /예측 자료를 불러오지 못했습니다/);
 });
 
-test('계약의 앞날: 휴대폰용 금액 차이 칸이 구단 바로 다음에 하나 더 있습니다', () => {
+test('남은 계약 평가: 휴대폰용 금액 차이 칸이 구단 바로 다음에 하나 더 있습니다', () => {
   const h = V.html(DATA, st({ view: 'next' }));
   const heads = [...h.slice(h.indexOf('<thead>'), h.indexOf('</thead>')).matchAll(/<th class="([^"]*)"/g)].map((m) => m[1]);
   const at = heads.findIndex((c) => c.includes('ts-pteam'));
@@ -115,6 +115,13 @@ test('점 그림: 구단마다 점 하나, 고른 구단 표시, 글자끼리 �
   }
 });
 
+test('점 그림: 가로축이 무엇인지 최저 연봉 금액과 함께 적습니다', () => {
+  const h = V.html(DATA, st());
+  assert.match(h, /선수마다 보수에서 최저 연봉 3,000만 원을 뺀 뒤 구단별로 더한 금액입니다/);
+  assert.equal(h.split('>최저 연봉을 뺀 보수 합계</text>').length - 1, 2);      // 넓은 그림과 좁은 그림
+  assert.doesNotMatch(h + V.TIPS.help.html + V.TIPS.diff.desc + V.TIPS.ndiff.desc, /넘는 보수/);
+});
+
 test('주소: 고른 상태를 남기고, 다른 탭 주소는 그대로입니다', () => {
   const q = '?tab=pay&team=KT&view=next&kind=bat&sort=war&dir=asc&all=1';
   assert.equal(page.toSearch(page.parseState(q)), q);
@@ -136,4 +143,20 @@ test('도움말: 다섯 가지를 모두 적습니다', () => {
   const t = V.TIPS.help.html;
   for (const w of ['1승 값', '수비', '마이너스', '샐러리캡', '옵션']) assert.ok(t.includes(w), w);
   assert.equal((t.match(/<li>/g) || []).length, 5);
+});
+
+test("여러 해 계약 선수에는 '다년 계약'을 붙이고, 구단에는 로고를 답니다(evan 26-12-31)", () => {
+  const h = V.html(DATA, st());
+  assert.equal((h.match(/<span class="sc-tag">다년 계약<\/span>/g) || []).length, 1);
+  assert.match(h, /LG · 다년 계약<\/small>/);
+  assert.match(h, /<td class="ts-pteam"><img class="ts-logo" src="\.\.\/assets\/logos\/KT\.png" alt="">KT</);
+});
+
+test('휴대폰: 남은 계약 평가에서 정렬한 칸이 이름 옆으로 옵니다', () => {
+  const keys = (x) => { const h = V.html(DATA, st({ view: 'next', ...x })); return [...h.slice(h.indexOf('<thead>'), h.indexOf('</thead>')).matchAll(/data-key="(\w+)"/g)].map((m) => m[1]).join(); };
+  assert.equal(keys({ sort: 'war' }), 'diff,pay,war,diff');
+  assert.equal(keys({ sort: 'war', phone: true }), 'war,diff,pay,diff');
+  assert.equal(keys({ phone: true }), 'diff,pay,war,diff');
+  const row = body(V.html(DATA, st({ view: 'next', sort: 'war', phone: true }))).split('</tr>')[0];
+  assert.match(row, /ts-pteam">.*?<\/td><td>8\.3<\/td><td class="pv-phone/);
 });
