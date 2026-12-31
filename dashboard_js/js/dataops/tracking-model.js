@@ -9,9 +9,9 @@
   // limit 은 화면에 보이는 값(소수 한 자리)에 대는 표시 기준입니다.
   // 1.5인치(3.81cm)로 가르면 3.8 로 보이는데 표시가 없는 칸이 생깁니다.
   const METRICS = {
-    x: { name: '가로 무브먼트', unit: 'cm', scale: 2.54, limit: 3.8, plus: '1루 쪽', minus: '3루 쪽', full: 9, shift: 1.5 },
-    z: { name: '세로 무브먼트', unit: 'cm', scale: 2.54, limit: 3.8, plus: '더 솟음', minus: '더 가라앉음', full: 9, shift: 1.5 },
-    v: { name: '구속', unit: 'km/h', scale: 1, limit: 1, plus: '빠름', minus: '느림', full: 2.4, shift: 1.5 },
+    x: { name: '수평 무브먼트', unit: 'cm', scale: 2.54, limit: 3.8, plus: '1루 쪽', minus: '3루 쪽', full: 9, shift: 1.5, note: '' },
+    z: { name: '수직 무브먼트', unit: 'cm', scale: 2.54, limit: 3.8, plus: '더 솟음', minus: '더 가라앉음', full: 9, shift: 1.5, note: '' },
+    v: { name: '구속', unit: 'km/h', scale: 1, limit: 1, plus: '빠름', minus: '느림', full: 2.4, shift: 1.5, note: '구속에는 그 구장에서 던진 투수들의 컨디션도 일부 섞입니다.' },
   };
   const STADIUMS = ['잠실', '고척', '문학', '수원', '대전', '대구', '광주', '사직', '창원'];
   const LOGO = { SSG: 'SK', SK: 'SK', KIA: 'HT', 두산: 'OB', LG: 'LG', 롯데: 'LT', 삼성: 'SS', 한화: 'HH', NC: 'NC', KT: 'KT', 키움: 'WO', 넥센: 'WO' };
@@ -119,7 +119,9 @@
     return m ? { tab: 'tracking', season: m[1] ? Number(m[1]) : null } : { tab: 'storage', season: null };
   }
 
+  const pitchersNote = (season, eligible, n) => '최근 3경기 평균이 그 앞 경기의 평균에서 크게 벗어난 투수입니다. ' + season + '년 대상 ' + eligible + '명 가운데 ' + n
+    + '명입니다. 구장의 공통 차이는 먼저 뺐습니다. 구속은 투수의 컨디션이나 피로에 따라서도 달라지므로 측정 오류로 단정할 수 없습니다.';
   const tabHash = (tab, season) => '#' + tab + (tab === 'tracking' && season ? '-' + season : '');
 
-  D.tracking = { METRICS, recs, over, text, day, num, periods, biasGrid, lastMonth, missingTotal, missingGrid, typeNote, flaggedPitchers, tiles, pitcherRows, spark, parseHash, tabHash };
+  D.tracking = { METRICS, recs, over, text, day, num, periods, biasGrid, lastMonth, missingTotal, missingGrid, typeNote, flaggedPitchers, tiles, pitcherRows, spark, parseHash, tabHash, pitchersNote };
 })(typeof window !== 'undefined' ? window : globalThis);

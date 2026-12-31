@@ -88,7 +88,7 @@ test('이탈 투수는 기준에 견줘 많이 벗어난 순서이고, 경기별
     rows: [[1, '가', 'LG', 'v', '직구', 20261018, 140, 141.6, 1.6, [140, 140, 141, 142, 142]], [2, '나', '넥센', 'z', '직구', 20260528, 12, 14, 2, [12, 12, 14, 14, 14]]] };
   const p = plain(T.pitcherRows(t));
   assert.deepEqual(p.map((r) => [r.name, r.metric, r.base, r.recent, r.diff, r.last, r.logo]),
-    [['나', '세로 무브먼트', '30.5', '35.6', '+5.1cm', '5월 28일', 'WO'], ['가', '구속', '140.0', '141.6', '+1.6km/h', '10월 18일', 'LG']]);
+    [['나', '수직 무브먼트', '30.5', '35.6', '+5.1cm', '5월 28일', 'WO'], ['가', '구속', '140.0', '141.6', '+1.6km/h', '10월 18일', 'LG']]);
   const s = T.spark([140, 140, 141, 142, 142], 140, 220, 36);
   assert.deepEqual(plain(s.dots.map((d) => d.recent)), [false, false, true, true, true]);
   assert.ok(s.dots.every((d) => d.y >= 4 && d.y <= 32) && s.base > s.dots[4].y);
@@ -114,4 +114,12 @@ test('다른 탭에 다녀와도 보던 시즌의 주소로 돌아갑니다', ()
   assert.equal(T.tabHash('tracking', 2024), '#tracking-2024');
   assert.equal(T.tabHash('tracking', null), '#tracking');
   assert.equal(T.tabHash('storage', 2024), '#storage');
+});
+
+test('구속에는 투수 컨디션이 섞인다고 알려 줍니다', () => {
+  assert.match(T.METRICS.v.note, /컨디션/);
+  assert.equal(T.METRICS.x.note + T.METRICS.z.note, '');
+  const text = T.pitchersNote(2026, 70, 12);
+  assert.match(text, /2026년 대상 70명 가운데 12명입니다\. 구장의 공통 차이는 먼저 뺐습니다\./);
+  assert.match(text, /컨디션이나 피로에 따라서도 달라지므로 측정 오류로 단정할 수 없습니다\.$/);
 });

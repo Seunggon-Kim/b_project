@@ -40,6 +40,7 @@
         return '<td class="' + (c.over ? 'hit' : '') + cut + '" style="background:rgba(var(--tk-' + (c.value > 0 ? 'plus' : 'minus') + '),' + a + ')"'
           + tip([r.stadium + ' ' + g.cols[i].name, m.name + ' ' + c.text + m.unit, c.games + '경기 평균']) + '>' + c.text + '</td>';
       }).join('') + '</tr>').join('') + '</tbody>';
+    $('tk-bias-note').textContent = m.note;
     $('tk-bias-unit').textContent = '단위 ' + m.unit + (metric === 'v' ? '' : ', 포수 시점') + '. 표시 기준을 넘은 칸 ' + g.flagged + '개 / ' + g.cells + '개';
     $('tk-bias-key').innerHTML = '<span><i style="background:rgba(var(--tk-plus),.5)"></i>' + m.plus + '(+)</span><span><i style="background:rgba(var(--tk-minus),.5)"></i>'
       + m.minus + '(−)</span><span><i class="box"></i>' + m.limit.toFixed(1) + m.unit + ' 이상</span>'
@@ -48,8 +49,7 @@
   }
   function renderPitchers() {
     const W = 220, H = 36, rows = T.pitcherRows(data.pitchers), n = T.flaggedPitchers(data.pitchers);
-    $('tk-pitchers-sub').textContent = '최근 3경기 평균이 그 앞 경기의 평균에서 크게 벗어난 투수입니다. ' + data.season + '년 대상 ' + data.pitchers.eligible + '명 가운데 ' + n
-      + '명입니다. 원인이 투수인지 측정인지는 이 표만으로 알 수 없습니다.';
+    $('tk-pitchers-sub').textContent = T.pitchersNote(data.season, data.pitchers.eligible, n);
     $('tk-pitchers').innerHTML = '<thead><tr><th class="l">투수</th><th class="l c-type">구종</th><th class="l">항목</th><th class="c-base">기준선</th><th class="c-recent">최근 3경기</th><th>차이</th>'
       + '<th class="c-last">마지막 경기</th><th><span class="wide">경기별 </span>흐름</th></tr></thead><tbody>' + rows.map(function (r) {
         const s = T.spark(r.series, r.baseValue, W, H);
