@@ -49,7 +49,7 @@
   function renderPitchers() {
     const W = 220, H = 36, rows = T.pitcherRows(data.pitchers), n = T.flaggedPitchers(data.pitchers);
     $('tk-pitchers-sub').textContent = '최근 3경기 평균이 그 앞 경기의 평균에서 크게 벗어난 투수입니다. ' + data.season + '년 대상 ' + data.pitchers.eligible + '명 가운데 ' + n
-      + '명이고, 원인이 투수인지 측정인지는 이 표만으로 알 수 없습니다.';
+      + '명입니다. 원인이 투수인지 측정인지는 이 표만으로 알 수 없습니다.';
     $('tk-pitchers').innerHTML = '<thead><tr><th class="l">투수</th><th class="l c-type">구종</th><th class="l">항목</th><th class="c-base">기준선</th><th class="c-recent">최근 3경기</th><th>차이</th>'
       + '<th class="c-last">마지막 경기</th><th><span class="wide">경기별 </span>흐름</th></tr></thead><tbody>' + rows.map(function (r) {
         const s = T.spark(r.series, r.baseValue, W, H);
