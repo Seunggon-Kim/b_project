@@ -178,8 +178,8 @@ h4 {
     white-space: nowrap;
 }
 
-/* 메뉴가 8개라 노트북 폭(769~1280px)에서는 간격을 줄여 한 줄에 둡니다. 768px 이하는 햄버거 메뉴입니다. */
-@media (min-width: 769px) and (max-width: 1280px) {
+/* 메뉴가 9개라 노트북 폭(921~1400px)에서는 간격을 줄여 한 줄에 둡니다. 920px 이하는 햄버거 메뉴입니다(js/nav.js 와 같은 폭). */
+@media (min-width: 921px) and (max-width: 1400px) {
     .header-content {
         padding: 0 var(--sp-6);
     }
@@ -193,7 +193,7 @@ h4 {
     }
 }
 
-@media (min-width: 769px) and (max-width: 1060px) {
+@media (min-width: 921px) and (max-width: 1060px) {
     .nav-link {
         padding: var(--sp-2) var(--sp-2);
         font-size: 0.92rem;
@@ -2119,7 +2119,7 @@ h2 .material-symbols-outlined,
     font-size: 1.6rem;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 920px) {
     /* JS 활성 시: nav를 햄버거 드롭다운으로 접음
        (no-JS는 위쪽 기존 768px 블록의 줄바꿈 nav가 폴백으로 유지됨) */
     .nav-js .header-content {

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>상대 전적 - Bstats</title>
+    <meta name="description" content="KBO 타자와 투수의 맞대결 기록(2008년 이후 정규시즌). 연도별·월별·경기별 성적과 투구 위치, 무브먼트">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+
+    <!-- Favicon (다이아몬드) -->
+    <link rel="icon" href="../assets/favicon/diamond.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon/diamond.svg">
+    <link rel="apple-touch-icon" href="../assets/favicon/diamond-180.png">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/player-analytics.css">
+    <link rel="stylesheet" href="../css/matchup.css">
+    <script src="../js/config.js"></script>
+    <script src="../js/theme-toggle.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/chart-tip.js"></script>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="../" class="logo">
+                <img src="../assets/favicon/diamond.svg" alt="" class="logo-icon" width="26" height="26">
+                <span>Bstats</span>
+            </a>
+            <nav class="nav">
+                <a href="../" class="nav-link">홈</a>
+                <a href="team-stats" class="nav-link">팀 통계</a>
+                <a href="player-stats" class="nav-link">선수 통계</a>
+                <a href="player-analytics" class="nav-link">선수 분석</a>
+                <a href="matchup" class="nav-link active">상대 전적</a>
+                <a href="article" class="nav-link">아티클</a>
+                <a href="factor-stats" class="nav-link">요인 통계</a>
+                <a href="database-explorer" class="nav-link">데이터 탐색</a>
+                <a href="data-ops" class="nav-link">데이터 관리</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="fade-in">상대 전적</h1>
+        <p class="text-secondary mb-3">타자와 투수를 고르면 두 선수의 맞대결 기록을 보여 줍니다</p>
+
+        <section class="mu-pick">
+            <div class="mu-f"><label for="q-b">타자</label><div class="mu-in" id="in-b"></div><div class="mu-ls hidden" id="ls-b"></div></div>
+            <div class="mu-f"><label for="q-p">투수</label><div class="mu-in" id="in-p"></div><div class="mu-ls hidden" id="ls-p"></div></div>
+            <div class="mu-f"><label for="yr">시즌</label><select class="mu-in" id="yr"></select></div>
+        </section>
+        <div id="app"></div>
+    </main>
+
+    <script src="../js/player-analytics/movement.js"></script>
+    <script src="../js/matchup/view.js"></script>
+    <script src="../js/matchup/page.js"></script>
+</body>
+
+</html>

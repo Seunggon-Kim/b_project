@@ -390,6 +390,10 @@
   },
   {
    "from": "table:kbo_official_batter_stats",
+   "to": "page:pages/matchup.html"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
    "to": "page:pages/player-analytics.html"
   },
   {
@@ -462,6 +466,10 @@
   },
   {
    "from": "table:kbo_official_pitcher_stats",
+   "to": "page:pages/matchup.html"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
    "to": "page:pages/player-analytics.html"
   },
   {
@@ -515,6 +523,10 @@
   {
    "from": "table:kbo_roster",
    "to": "table:players"
+  },
+  {
+   "from": "table:kbo_woba_weights_by_season",
+   "to": "page:pages/matchup.html"
   },
   {
    "from": "table:kbo_woba_weights_by_season",
@@ -627,6 +639,10 @@
   {
    "from": "table:play_by_play",
    "to": "page:pages/article.html"
+  },
+  {
+   "from": "table:play_by_play",
+   "to": "page:pages/matchup.html"
   },
   {
    "from": "table:play_by_play",
@@ -790,6 +806,10 @@
   },
   {
    "from": "table:player_moves",
+   "to": "page:pages/matchup.html"
+  },
+  {
+   "from": "table:player_moves",
    "to": "page:pages/player-analytics.html"
   },
   {
@@ -831,6 +851,10 @@
   {
    "from": "table:players",
    "to": "page:index.html"
+  },
+  {
+   "from": "table:players",
+   "to": "page:pages/matchup.html"
   },
   {
    "from": "table:players",
@@ -1502,6 +1526,18 @@
   },
   {
    "explorer": false,
+   "path": "pages/matchup.html",
+   "routes": [
+    "/db/table/:name",
+    "/matchup",
+    "/players/:id",
+    "/players/:id/opponents",
+    "/players/search"
+   ],
+   "title": "상대 전적 - Bstats"
+  },
+  {
+   "explorer": false,
    "path": "pages/player-analytics.html",
    "routes": [
     "/db/table/:name",
@@ -1608,6 +1644,7 @@
    "pages": [
     "pages/database-explorer.html",
     "pages/factor-stats.html",
+    "pages/matchup.html",
     "pages/player-analytics.html",
     "pages/player-stats.html",
     "pages/team-stats.html"
@@ -1899,6 +1936,20 @@
    ]
   },
   {
+   "file": "src/routes/matchup.js",
+   "live": false,
+   "pages": [
+    "pages/matchup.html"
+   ],
+   "path": "/matchup",
+   "reads_all_tables": false,
+   "tables": [
+    "kbo_woba_weights_by_season",
+    "play_by_play",
+    "players"
+   ]
+  },
+  {
    "file": "src/routes/ops.js",
    "live": false,
    "pages": [
@@ -1924,6 +1975,7 @@
    "file": "src/routes/players.js",
    "live": false,
    "pages": [
+    "pages/matchup.html",
     "pages/player-analytics.html"
    ],
    "path": "/players/:id",
@@ -1990,6 +2042,20 @@
    "reads_all_tables": false,
    "tables": [
     "futures_season_stats"
+   ]
+  },
+  {
+   "file": "src/routes/matchup.js",
+   "live": false,
+   "pages": [
+    "pages/matchup.html"
+   ],
+   "path": "/players/:id/opponents",
+   "reads_all_tables": false,
+   "tables": [
+    "kbo_woba_weights_by_season",
+    "play_by_play",
+    "players"
    ]
   },
   {
@@ -2085,6 +2151,7 @@
    "live": false,
    "pages": [
     "index.html",
+    "pages/matchup.html",
     "pages/player-analytics.html"
    ],
    "path": "/players/search",
@@ -3868,6 +3935,7 @@
    "pages": [
     "index.html",
     "pages/article.html",
+    "pages/matchup.html",
     "pages/player-analytics.html",
     "pages/player-stats.html",
     "pages/team-record.html",
@@ -3919,6 +3987,7 @@
    "name": "kbo_official_pitcher_stats",
    "pages": [
     "index.html",
+    "pages/matchup.html",
     "pages/player-analytics.html",
     "pages/player-stats.html",
     "pages/team-record.html",
@@ -4010,11 +4079,15 @@
    "manual_note": null,
    "name": "kbo_woba_weights_by_season",
    "pages": [
+    "pages/matchup.html",
     "pages/player-analytics.html",
     "pages/player-stats.html",
     "pages/team-stats.html"
    ],
-   "routes": [],
+   "routes": [
+    "/matchup",
+    "/players/:id/opponents"
+   ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "written_by": [
@@ -4256,12 +4329,15 @@
    "pages": [
     "index.html",
     "pages/article.html",
+    "pages/matchup.html",
     "pages/player-analytics.html",
     "pages/team-stats.html"
    ],
    "routes": [
+    "/matchup",
     "/players/:id",
     "/players/:id/arsenal",
+    "/players/:id/opponents",
     "/players/:id/pa_log",
     "/players/:id/pitch_trend",
     "/players/:id/usage",
@@ -4316,6 +4392,7 @@
    "name": "player_moves",
    "pages": [
     "index.html",
+    "pages/matchup.html",
     "pages/player-analytics.html",
     "pages/team-stats.html"
    ],
@@ -4408,6 +4485,7 @@
    "name": "players",
    "pages": [
     "index.html",
+    "pages/matchup.html",
     "pages/player-analytics.html",
     "pages/player-stats.html",
     "pages/team-record.html",
@@ -4416,9 +4494,11 @@
    "routes": [
     "/dashboard/stats",
     "/leaders",
+    "/matchup",
     "/players/:id",
     "/players/:id/arsenal",
     "/players/:id/forecast",
+    "/players/:id/opponents",
     "/players/:id/usage",
     "/players/:id/war-forecast",
     "/players/search",

@@ -62,7 +62,7 @@
         });
 
         // 데스크톱 폭으로 넓어지면 열림 상태 초기화
-        const wide = window.matchMedia('(min-width: 769px)');
+        const wide = window.matchMedia('(min-width: 921px)');
         const onWide = () => { if (wide.matches) setOpen(false); };
         if (wide.addEventListener) wide.addEventListener('change', onWide);
         else if (wide.addListener) wide.addListener(onWide);
