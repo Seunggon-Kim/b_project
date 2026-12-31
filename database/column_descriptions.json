@@ -19,8 +19,6 @@
         "kbo_official_pitcher_stats",
         "futures_season_stats",
         "team_season_rank",
-        "salary_cap_season",
-        "salary_cap_team",
         "player_salary_season",
         "salary_forecast",
         "player_salary_news",
@@ -42,12 +40,10 @@
         "run_expectancy",
         "pitch_run_value",
         "pitch_arsenal_season",
-        "pitch_run_value_zone",
         "plate_discipline_league",
         "batter_run_value",
         "batter_season_extra",
         "batter_pitch_run_value",
-        "batter_pitch_run_value_zone",
         "rolling_leaderboard",
         "swing_take",
         "zone_run_value",
@@ -74,8 +70,6 @@
         "team_stadium_by_season",
         "franchises",
         "futures_teams",
-        "korean_series_champion",
-        "team_logos",
         "player_photos",
         "team_seasons",
         "player_moves",
@@ -83,14 +77,6 @@
         "draft_picks",
         "roster_deals",
         "roster_deal_items"
-      ]
-    },
-    {
-      "key": "external",
-      "label": "외부 참고 (Statiz)",
-      "tables": [
-        "statiz_park_factor",
-        "statiz_yearly_constants"
       ]
     }
   ],
@@ -413,51 +399,9 @@
         "note": "비고(통칭·공동 사용 등 부가 설명, 예: 잠실, 잠실 LG/두산 공동 사용)"
       }
     },
-    "statiz_park_factor": {
-      "category": "외부 참고 (Statiz)",
-      "table_desc": "Statiz 수집 KBO 구장별·시즌별 파크팩터(PF) 지표, 중립=1000 기준 득점 및 타구유형별 구장 영향도",
-      "update_freq": "갱신하지 않음(2026-05-07에 받은 외부 참고값)",
-      "columns": {
-        "season": "시즌 연도(PK)",
-        "stadium": "구장명(PK), 예: 서울종합운동장 야구장·목동야구장",
-        "games": "해당 시즌·구장 PF 산출 표본 경기 수",
-        "run_pf": "득점 파크팩터(run PF), 중립 1000 기준 구장의 득점 증감 지수(>1000 타자친화·<1000 투수친화)",
-        "single_pf": "1루타 파크팩터(single PF), 중립 1000 기준 구장의 1루타 발생 지수",
-        "double_pf": "2루타 파크팩터(double PF), 중립 1000 기준 구장의 2루타 발생 지수",
-        "triple_pf": "3루타 파크팩터(triple PF), 중립 1000 기준 구장의 3루타 발생 지수(외야 넓이·펜스 거리 등 구장 특성 반영)",
-        "hr_pf": "홈런 파크팩터(HR PF), 중립 1000 기준 구장의 홈런 발생 지수",
-        "slg_pf": "장타율 파크팩터(SLG PF), 중립 1000 기준 구장의 장타 생산 지수",
-        "source": "데이터 출처(예: Statiz)",
-        "captured_at": "데이터 수집 시각 타임스탬프(YYYY-MM-DD HH:MM:SS)"
-      }
-    },
-    "statiz_yearly_constants": {
-      "category": "외부 참고 (Statiz)",
-      "table_desc": "Statiz(스탯티즈) 출처 KBO 시즌별 세이버메트릭스 상수(wOBA 가중치·wOBA 스케일·도루 득점가치·FIP 상수·득점/승리 환산계수) 룩업 테이블",
-      "update_freq": "갱신하지 않음(2026-05-07에 받은 외부 참고값)",
-      "columns": {
-        "season": "시즌 연도(KBO 리그 연도, PK)",
-        "woba": "리그 평균 가중출루율(league wOBA), 해당 시즌 리그 기준 wOBA 값",
-        "woba_scale": "wOBA 스케일(wOBA Scale), wOBA를 출루율(OBP) 척도로 환산하는 배율 상수",
-        "ebb": "볼넷 wOBA 가중치(wBB), 고의사구 제외 볼넷(BB)·사구(HBP)의 wOBA 득점가치 가중치",
-        "single_w": "1루타 wOBA 가중치(w1B), 단타의 wOBA 득점가치",
-        "double_w": "2루타 wOBA 가중치(w2B), 2루타의 wOBA 득점가치",
-        "triple_w": "3루타 wOBA 가중치(w3B), 3루타의 wOBA 득점가치",
-        "hr_w": "홈런 wOBA 가중치(wHR), 홈런의 wOBA 득점가치",
-        "sb2": "2루 도루 득점가치(runSB, 2루행), 2루 도루(SB) 성공의 양(+) 득점가치",
-        "sb3": "3루 도루 득점가치(runSB, 3루행), 3루 도루(SB) 성공의 양(+) 득점가치(초기 시즌 미산출 시 NULL)",
-        "cs2": "2루 도루실패 득점가치(runCS, 2루행), 2루 도루자(CS)의 음(-) 득점가치",
-        "cs3": "3루 도루실패 득점가치(runCS, 3루행), 3루 도루자(CS)의 음(-) 득점가치(초기 시즌 미산출 시 NULL)",
-        "r_per_epa": "타석당 득점 baseline 오프셋(runs per PA), wOBA 환산 시 평범한 아웃을 0 부근으로 맞추는 음(-)의 소수 보정상수",
-        "rpw": "승리당 득점(runs per win, RPW), 득점을 승리로 환산하는 환산계수",
-        "cfip": "FIP 상수(FIP constant, cFIP), 수비무관평균자책(FIP)을 리그 평균자책(ERA) 척도에 맞추는 보정 상수",
-        "source": "상수 출처(Statiz, 스탯티즈)",
-        "captured_at": "데이터 수집·적재 일시(타임스탬프)"
-      }
-    },
     "teams": {
       "category": "선수·팀·구장 마스터",
-      "table_desc": "KBO 10개 구단 기본 정보(팀ID·명칭·연고지·홈구장) 마스터 테이블",
+      "table_desc": "지금 KBO 10개 구단과 옛 이름 4개(SK·넥센·우리·히어로즈)의 기본 정보(팀ID·명칭·연고지·홈구장)입니다.",
       "update_freq": "수동(거의 바뀌지 않음)",
       "columns": {
         "team_id": "팀 식별자(PK), 구단 약어 코드(예: LG, KT, SSG)",
@@ -553,31 +497,6 @@
     "kbo_roster_moves": {
       "category": "수집 데이터",
       "table_desc": "날짜별 1군 등록·말소 기록(일자·구분·팀·이름·포지션·선수 ID)으로, 2026-08-28부터 쌓습니다."
-    },
-    "korean_series_champion": {
-      "category": "선수·팀·구장 마스터",
-      "table_desc": "한국시리즈 우승 구단(시즌·팀 이름·비고)입니다. 1982~2025년이 들어 있고, 2026년은 아직 넣지 않았습니다.",
-      "update_freq": "수동(한국시리즈가 끝난 뒤)",
-      "columns": {
-        "season": "시즌(PK)",
-        "team_name": "그 시즌 구단 이름(예: OB, 해태)",
-        "note": "한국시리즈가 열리지 않은 해의 메모(1985년)"
-      }
-    },
-    "team_logos": {
-      "category": "선수·팀·구장 마스터",
-      "table_desc": "팀 로고 이미지(팀 코드·이름·리그·형식·출처·이미지 바이트)를 담아 API가 팀 코드로 로고를 내줍니다.",
-      "update_freq": "수동",
-      "columns": {
-        "code": "팀 코드(PK)",
-        "name": "팀 이름",
-        "league": "리그 구분",
-        "mime": "이미지 형식",
-        "source": "이미지를 가져온 곳",
-        "image": "이미지 바이트",
-        "byte_size": "이미지 크기(바이트)",
-        "updated_at": "넣은 시각"
-      }
     },
     "player_photos": {
       "category": "선수·팀·구장 마스터",
@@ -682,17 +601,6 @@
         "o_sw": "존 밖 공에 스윙한 수(Chase% 분자)"
       }
     },
-    "pitch_run_value_zone": {
-      "category": "세이버메트릭스 분석",
-      "table_desc": "투수가 던진 공을 위치에 따라 Heart(한가운데)·Shadow(존 가장자리)·Chase(존 바로 밖)·Waste(크게 벗어남) 넷으로 나눠, 공마다 실점을 얼마나 막았는지(구종 가치와 같은 값)를 더한 표로, 2016년부터 정규시즌만 셉니다.",
-      "columns": {
-        "season": "시즌 연도",
-        "pitcher_ID": "투수 고유 ID",
-        "zone": "공격 존(heart·shadow·chase·waste), 공 위치가 없으면 넣지 않음",
-        "n": "공 수",
-        "rv": "가치 합(점, +면 실점을 막음)"
-      }
-    },
     "plate_discipline_league": {
       "category": "세이버메트릭스 분석",
       "table_desc": "KBO 리그 전체의 시즌별 선구(Plate Discipline) 개수(스윙·헛스윙·컨택·존 안팎·엣지·초구·한가운데)를 모은 표로, 화면이 비율(스윙%·체이스% 등)을 계산합니다. 2016년부터 정규시즌만 셉니다.",
@@ -762,17 +670,6 @@
         "rv": "가치 합(점, 득점을 만들면 +)"
       }
     },
-    "batter_pitch_run_value_zone": {
-      "category": "세이버메트릭스 분석",
-      "table_desc": "타자·시즌·공격 존(heart·shadow·chase·waste)마다 구종 가치 합입니다(2016~, 위치 없는 공 제외). 선수 분석 타자 'Batting Run Value (존별)'가 읽습니다.",
-      "columns": {
-        "season": "시즌 연도",
-        "batter_ID": "타자 선수 ID",
-        "zone": "공격 존(heart·shadow·chase·waste)",
-        "n": "가치를 잰 공 수",
-        "rv": "가치 합(점, 득점을 만들면 +)"
-      }
-    },
     "rolling_leaderboard": {
       "category": "세이버메트릭스 분석",
       "table_desc": "선수마다 정규시즌 타석 순서대로 시즌 마지막 50·100·250타석(NOW, 투수는 상대한 타자)과 그 바로 앞 같은 수의 타석(THEN), 시즌 전체의 wOBA·타율·장타율입니다(2016~). 선수 통계 '롤링' 묶음이 읽습니다.",
@@ -797,7 +694,7 @@
     },
     "swing_take": {
       "category": "세이버메트릭스 분석",
-      "table_desc": "시즌 × 역할(타자·투수) × 선수 × 구종 × 공격 존마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 통계 'Swing/Take' 묶음이 읽습니다.",
+      "table_desc": "시즌 × 역할(타자·투수) × 선수 × 구종 × 공격 존마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 통계 'Swing/Take' 묶음과 선수 분석의 존별 Run Value가 읽습니다.",
       "columns": {
         "season": "시즌 연도",
         "role": "B 타자, P 투수",
@@ -969,34 +866,6 @@
         "m_ridge": "릿지 회귀로 구한 WAR",
         "m_similar": "비슷했던 투수 50명으로 구한 WAR",
         "comps": "가장 비슷했던 투수 5명의 [선수 ID, 시즌](JSON)"
-      }
-    },
-    "salary_cap_season": {
-      "category": "공식 통계",
-      "table_desc": "경쟁균형세(샐러리캡) 시즌별 상한액·하한액(만원)과 비고·출처입니다. KBO 보도자료의 숫자를 사람이 옮겨 넣으며 자동 수집은 없습니다. 2028년 하한은 발표 전이라 2027년의 105%로 계산한 값입니다(floor_estimated=1).",
-      "update_freq": "수동(KBO 발표 뒤)",
-      "columns": {
-        "season": "시즌 연도(PK)",
-        "cap_manwon": "상한액(만원). 구단별 연봉 상위 40명 합계가 이 금액을 넘으면 제재금을 냅니다",
-        "floor_manwon": "하한액(만원). 2027년부터 있고 그 전은 NULL",
-        "floor_estimated": "하한액이 발표 값이 아니라 계산한 값이면 1",
-        "note": "그 시즌 상한·하한이 정해진 방식",
-        "source_title": "값을 옮겨 온 KBO 보도자료 제목",
-        "source_date": "보도자료 날짜(YYYY-MM-DD)",
-        "source_url": "보도자료 주소(koreabaseball.com 공지, bdSe 번호)"
-      }
-    },
-    "salary_cap_team": {
-      "category": "공식 통계",
-      "table_desc": "KBO가 시즌마다 발표하는 구단별 연봉 상위 40명 합계(만원)입니다. 외국인·신인을 빼고 연봉, 옵션 실지급액, FA 계약금 연평균을 더한 값입니다. 보도자료의 숫자를 사람이 옮겨 넣습니다(2023~2026).",
-      "update_freq": "수동(KBO 발표 뒤)",
-      "columns": {
-        "season": "시즌 연도(PK)",
-        "team_id": "구단 이름(PK, players.team_id와 같은 표기 예: SSG, 키움)",
-        "top40_total_manwon": "구단별 연봉 상위 40명 합계(만원)",
-        "source_title": "값을 옮겨 온 KBO 보도자료 제목",
-        "source_date": "보도자료 날짜(YYYY-MM-DD)",
-        "source_url": "보도자료 주소(koreabaseball.com 공지, bdSe 번호)"
       }
     },
     "player_salary_season": {

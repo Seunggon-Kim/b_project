@@ -7,8 +7,8 @@
 //         teams: [{ season, team, total, source }],
 //         estimate: { season, as_of, teams: [{ team, total, bonus_total, counted, eligible, foreign, rookie, players(tenure 포함), contracts }] } | null }
 //
-// 금액은 모두 만원입니다. seasons·teams 는 KBO 보도자료의 숫자를 사람이 넣은 표
-// (salary_cap_season·salary_cap_team, migration/mysql/salary_cap.sql)입니다.
+// 금액은 모두 만원입니다. seasons·teams 는 KBO 보도자료의 숫자를 사람이 옮긴 파일
+// (database/salary_cap.json)입니다. 새 시즌 발표가 나오면 파일에 더하고 Worker 를 배포합니다(2026-12-31 까지는 표였습니다).
 //
 // estimate 는 players 표의 연봉으로 공식 기록이 있는 가장 최근 시즌(currentSeason)만 셉니다.
 // KBO 산식(외국인·신인을 뺀 상위 40명)을 따릅니다. FA·비FA 다년 계약금은 fa_contracts(기사·구단
@@ -17,16 +17,13 @@
 // 않고, 계약금이 공개되지 않은 계약도 더하지 않습니다. 계약 표를 못 읽으면 계약 없이 셉니다.
 import { json, dbError } from '../lib/respond.js';
 import { currentSeason } from './players.js';
+import CAP from '../../database/salary_cap.json' with { type: 'json' };
 
 export const TOP_N = 40;
 // players.salary 는 국내 선수는 원, 외국인 선수는 달러로 들어 있습니다. 국내 최저 연봉
 // (3,000만 원)보다 한참 작은 값은 달러로 보고 외국인으로 셉니다.
 export const FOREIGN_BELOW = 10000000;
 
-const SQL_SEASONS = `SELECT season, cap_manwon, floor_manwon, floor_estimated, note, source_title, source_date, source_url
-  FROM salary_cap_season ORDER BY season`;
-const SQL_TEAMS = `SELECT season, team_id, top40_total_manwon, source_title, source_date, source_url
-  FROM salary_cap_team ORDER BY season, top40_total_manwon DESC`;
 const SQL_PLAYERS = `SELECT player_id, player_name, team_id, position, draft_year, salary, updated_at
   FROM players WHERE salary > 0 AND team_id IS NOT NULL`;
 export const SQL_CONTRACTS = `SELECT contract_id, player_id, player_name, contract_type, signed_team, first_season, last_season, years,
@@ -139,13 +136,11 @@ export function estimateTop40(players, season, contracts, tenure) {
 export async function salaryCap(request, env) {
   try {
     const db = env.MYSQL;
-    const [s, t, p, cur] = await Promise.all([
-      db.prepare(SQL_SEASONS).all(),
-      db.prepare(SQL_TEAMS).all(),
+    const [p, cur] = await Promise.all([
       db.prepare(SQL_PLAYERS).all(),
       currentSeason(db),
     ]);
-    const seasons = (s.results || []).map((r) => ({
+    const seasons = CAP.seasons.map((r) => ({
       season: Number(r.season),
       cap: num(r.cap_manwon),
       floor: num(r.floor_manwon),
@@ -153,7 +148,7 @@ export async function salaryCap(request, env) {
       note: r.note || '',
       source: source(r),
     }));
-    const teams = (t.results || []).map((r) => ({
+    const teams = CAP.teams.map((r) => ({
       season: Number(r.season), team: r.team_id, total: num(r.top40_total_manwon), source: source(r),
     }));
     const rows = p.results || [];

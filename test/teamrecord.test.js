@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  inningsExpr, careerOf, championsOf, mergeSeasons,
+  inningsExpr, careerOf, championsOf, titlesOf, mergeSeasons,
   scopeOf, scopeSeasons,
 } from '../src/routes/teamrecord.js';
 
@@ -154,4 +154,11 @@ test('championsOf 는 준 시즌 안에서만 셉니다', () => {
   assert.equal(championsOf(rows).count, 4, '계보 전체');
   assert.equal(championsOf(rows, [1985, 1986, 1987]).count, 0, '청보 때');
   assert.equal(championsOf(rows, [1998, 1999, 2000]).count, 2);
+});
+
+test('titlesOf 는 그해 표기명이 같은 우승만 고릅니다', () => {
+  const names = [{ season: 1982, team_name: 'OB' }, { season: 2001, team_name: '두산' }, { season: 2002, team_name: '두산' }];
+  const all = [{ season: 1982, team_name: 'OB', note: '' }, { season: 2001, team_name: '두산', note: '' }, { season: 2002, team_name: '삼성', note: '' }];
+  assert.deepEqual(titlesOf(names, all).map((r) => r.season), [1982, 2001]);
+  assert.deepEqual(titlesOf(null, all), []);
 });

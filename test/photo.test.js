@@ -48,9 +48,8 @@ test('PLAYER_PHOTOS=off 면 DB 를 읽지 않고 404', async () => {
   assert.equal((await photo(req, env, {}, { id: '55268' })).status, 404);
 });
 
-test('/photo/ 는 로고처럼 7일 캐시', () => {
+test('/photo/ 는 7일 캐시', () => {
   assert.equal(cacheControlFor('/photo/55268'), 'public, max-age=604800');
-  assert.equal(cacheControlFor('/logo/OB'), 'public, max-age=604800');
 });
 
 test('데이터 탐색: player_photos 는 목록에서 빠집니다(표 보기도 같은 목록으로 404)', async () => {

@@ -203,8 +203,11 @@
       const f = node.ref;
       title += '<span class="lin-kind">JSON 파일</span>';
       body += `<p class="lin-desc">${esc(f.desc)}</p><dl class="lin-dl">`;
-      body += `<dt>만든 스크립트</dt><dd>${esc(f.made_by)}</dd>`;
-      body += '<dt>갱신</dt><dd>자료가 고정이라 표와 API를 만들지 않았습니다. 다시 만들면 화면을 배포해야 바뀝니다.</dd>';
+      body += `<dt>만든 방법</dt><dd>${esc(f.made_by)}</dd>`;
+      const viaApi = (f.routes || []).length > 0;
+      body += `<dt>갱신</dt><dd>${viaApi ? '1년에 한 번쯤 바뀌어 표로 두지 않았습니다. 파일을 고친 뒤 API를 배포해야 바뀝니다.'
+        : '자료가 고정이라 표와 API를 만들지 않았습니다. 다시 만들면 화면을 배포해야 바뀝니다.'}</dd>`;
+      if (viaApi) body += `<dt>읽는 API 주소</dt><dd>${listOrDash(f.routes.map(r => `<li><code>${esc(r)}</code></li>`))}</dd>`;
       body += `<dt>재료 표</dt><dd>${listOrDash((f.reads || []).map(x => `<li><code>${esc(x)}</code></li>`))}</dd>`;
       body += `<dt>쓰는 화면</dt><dd>${listOrDash((f.pages || []).map(p => pageLink('page:' + p)).filter(Boolean))}</dd>`;
       body += '</dl>';

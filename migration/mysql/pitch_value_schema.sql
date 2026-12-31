@@ -22,16 +22,6 @@ CREATE TABLE IF NOT EXISTS `pitch_run_value` (
   PRIMARY KEY (`season`, `pitcher_ID`, `pitch_type`, `stands`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- 공격 존(heart·shadow·chase·waste)별 투수 가치(2026-10-06). 위치 없는 공은 넣지 않습니다.
-CREATE TABLE IF NOT EXISTS `pitch_run_value_zone` (
-  `season` SMALLINT NOT NULL,
-  `pitcher_ID` INT NOT NULL,
-  `zone` VARCHAR(8) NOT NULL,
-  `n` INT NOT NULL,
-  `rv` DOUBLE NOT NULL,
-  PRIMARY KEY (`season`, `pitcher_ID`, `zone`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
 -- 리그 선구(Plate Discipline) 시즌 합계(2026-10-06). pitch_trend 와 같은 분류.
 CREATE TABLE IF NOT EXISTS `plate_discipline_league` (
   `season` SMALLINT NOT NULL,

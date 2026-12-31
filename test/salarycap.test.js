@@ -3,15 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import CAP from '../database/salary_cap.json' with { type: 'json' };
 import { salaryCap, estimateTop40, isRookie, TOP_N, SQL_CONTRACTS, tenureMap } from '../src/routes/salaryCap.js';
 
 function db(tables, seen = []) {
   return {
     prepare(sql) {
       seen.push(sql);
-      const key = /FROM salary_cap_season/.test(sql) ? 'season'
-        : /FROM salary_cap_team/.test(sql) ? 'team'
-          : /kbo_official_batter_stats/.test(sql) ? 'tenure'
+      const key = /kbo_official_batter_stats/.test(sql) ? 'tenure'
             : /FROM players/.test(sql) ? 'players'
               : /FROM fa_contracts/.test(sql) ? 'contracts' : 'cur';
       return {
@@ -67,26 +66,26 @@ test('응답: 시즌·구단 합계·추정을 한 번에 줍니다', async () =
   const seen = [];
   const res = await salaryCap(req(), {
     MYSQL: db({
-      season: [{ season: 2027, cap_manwon: '1511709', floor_manwon: 606538, floor_estimated: 0, note: 'n', source_title: 'T', source_date: '2026-12-15', source_url: 'https://u' },
-        { season: 2028, cap_manwon: 1587294, floor_manwon: 636865, floor_estimated: 1, note: '', source_title: null, source_date: null, source_url: null }],
-      team: [{ season: 2026, team_id: 'SSG', top40_total_manwon: 1236846, source_title: 'T', source_date: 'd', source_url: 'https://u' }],
       players: [P(1, 'SSG', 300000000)],
       cur: { s: 2026 },
     }, seen),
   });
   assert.equal(res.status, 200);
   const b = await res.json();
-  assert.deepEqual(b.seasons[0], { season: 2027, cap: 1511709, floor: 606538, floor_estimated: false, note: 'n', source: { title: 'T', date: '2026-12-15', url: 'https://u' } });
-  assert.equal(b.seasons[1].floor_estimated, true);
-  assert.equal(b.seasons[1].source, null);
-  assert.deepEqual(b.teams[0], { season: 2026, team: 'SSG', total: 1236846, source: { title: 'T', date: 'd', url: 'https://u' } });
+  const of = (y) => b.seasons.find((r) => r.season === y);
+  const src = { title: 'KBO, 2026년 구단별 연봉 상위 40명 합계 금액 발표', date: '2026-12-15', url: 'https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=12273' };
+  assert.deepEqual(of(2027), { season: 2027, cap: 1511709, floor: 606538, floor_estimated: false, note: '2026년의 105%. 하한 도입(2023·2024년 최하위 구단 합계 평균)', source: src });
+  assert.equal(of(2028).floor_estimated, true);
+  assert.equal(of(2023).floor, null);
+  assert.deepEqual(b.teams[0], { season: 2023, team: '두산', total: 1118175, source: { title: 'KBO, 2023년 구단별 연봉 상위 40명 합계 금액 발표', date: '2023-12-20', url: 'https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=9920' } });
+  assert.ok(!seen.some((q) => /salary_cap_/.test(q)), '파일로 옮긴 표는 읽지 않습니다');
   assert.equal(b.estimate.season, 2026);
   assert.equal(b.estimate.teams[0].total, 30000);
   assert.ok(seen.some(s => /FROM players WHERE salary > 0/.test(s)));
 });
 
 test('선수 연봉이 없으면 추정은 null', async () => {
-  const res = await salaryCap(req(), { MYSQL: db({ season: [], team: [], players: [], cur: { s: 2026 } }) });
+  const res = await salaryCap(req(), { MYSQL: db({ players: [], cur: { s: 2026 } }) });
   assert.equal((await res.json()).estimate, null);
 });
 
@@ -96,23 +95,12 @@ test('DB 오류는 오류 응답', async () => {
   assert.ok(res.status >= 500);
 });
 
-test('읽는 칸은 표 DDL 에 있습니다', () => {
-  const ddl = readFileSync(new URL('../migration/mysql/salary_cap.sql', import.meta.url), 'utf8');
-  for (const c of ['season', 'cap_manwon', 'floor_manwon', 'floor_estimated', 'note', 'team_id', 'top40_total_manwon', 'source_title', 'source_date', 'source_url']) {
-    assert.match(ddl, new RegExp('`' + c + '`'), c);
-  }
-  const schema = readFileSync(new URL('../migration/mysql/schema.sql', import.meta.url), 'utf8');
-  assert.match(schema, /CREATE TABLE `salary_cap_season`/);
-  assert.match(schema, /CREATE TABLE `salary_cap_team`/);
-});
-
-test('넣는 구단 합계는 시즌마다 10개 구단입니다', () => {
-  const ddl = readFileSync(new URL('../migration/mysql/salary_cap.sql', import.meta.url), 'utf8');
-  const rows = [...ddl.matchAll(/^\s+\((\d{4}), '([^']+)', (\d+), /gm)];
+test('파일: 시즌이 이어지고, 합계는 시즌마다 10개 구단이며, 출처가 있습니다', () => {
+  assert.deepEqual(CAP.seasons.map((r) => r.season), CAP.seasons.map((r, i) => 2023 + i));
   const by = {};
-  rows.forEach(m => { (by[m[1]] = by[m[1]] || new Set()).add(m[2]); });
-  assert.deepEqual(Object.keys(by), ['2023', '2024', '2025', '2026']);
-  Object.values(by).forEach(s => assert.equal(s.size, 10));
+  CAP.teams.forEach((r) => { (by[r.season] = by[r.season] || new Set()).add(r.team_id); assert.ok(r.top40_total_manwon > 0 && r.source_url); });
+  assert.deepEqual(Object.keys(by).map(Number), CAP.seasons.map((r) => r.season).slice(0, Object.keys(by).length));
+  Object.values(by).forEach((x) => assert.equal(x.size, 10));
 });
 
 // FA·다년 계약금 연평균(2026-12-21): 그 시즌에 걸린 계약의 계약금 ÷ 보장 기간을 연봉에 더합니다.
@@ -153,7 +141,7 @@ test('추정: 계약금 연평균을 더하고, 더한 값으로 40명을 고릅
 });
 
 test('응답: 계약 표를 못 읽어도(표 없음) 추정은 계약 없이 나옵니다', async () => {
-  const tables = { season: [], team: [], players: [P(1, 'SSG', 300000000)], cur: { s: 2026 } };
+  const tables = { players: [P(1, 'SSG', 300000000)], cur: { s: 2026 } };
   const base = db(tables);
   const env = { MYSQL: { prepare(sql) {
     if (/FROM fa_contracts/.test(sql)) return { bind() { return this; }, async all() { throw new Error("Table 'fa_contracts' doesn't exist"); } };

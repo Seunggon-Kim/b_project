@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""타자 쪽 구종 가치(batter_pitch_run_value·_zone, 2026-12-20)."""
+"""타자 쪽 구종 가치(batter_pitch_run_value, 2026-12-20)."""
 import re as regex
 from pathlib import Path
 
@@ -44,16 +44,14 @@ def test_존별은_위치_있는_공만():
     assert len(z) == 2
 
 
-def test_줄_모양과_존_순서():
+def test_줄_모양():
     vals = {(7, "커브", "R"): [1, 0.41234567], (7, "직구", "L"): [2, 0.1]}
     assert m.value_rows(2024, vals) == [(2024, 7, "직구", "L", 2, 0.1), (2024, 7, "커브", "R", 1, 0.4123)]
-    zr = m.zone_rows(2024, {(7, "waste"): [1, 0.4], (7, "heart"): [1, 0.1], (3, "chase"): [2, -0.2]})
-    assert [r[1:3] for r in zr] == [(3, "chase"), (7, "heart"), (7, "waste")]
 
 
-def test_ddl_두_표():
+def test_ddl():
     ddl = (ROOT / "migration/mysql/batter_pitch_run_value.sql").read_text(encoding="utf-8")
     tables = regex.findall(r"CREATE TABLE `(\w+)`", ddl)
-    assert tables == ["batter_pitch_run_value", "batter_pitch_run_value_zone"]
-    for c in ("season", "batter_ID", "pitch_type", "throws", "zone", "n", "rv"):
+    assert tables == ["batter_pitch_run_value"]
+    for c in ("season", "batter_ID", "pitch_type", "throws", "n", "rv"):
         assert "`%s`" % c in ddl

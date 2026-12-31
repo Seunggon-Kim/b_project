@@ -428,7 +428,6 @@
       "writes": [
         "pitch_run_value",
         "run_expectancy",
-        "pitch_run_value_zone",
         "plate_discipline_league",
         "batter_run_value"
       ],
@@ -439,7 +438,7 @@
         "daily": "pitch_values"
       },
       "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
-      "desc": "올 시즌 정규시즌 PBP로 기대 득점 표(주자·아웃·볼카운트 288가지)를 만들고, 공 하나마다 기대 득점이 얼마나 바뀌었는지로 투수·구종·타자 손별 구종 가치와 공격 존(Heart·Shadow·Chase·Waste)별 가치, 리그 선구(Plate Discipline) 시즌 합계, 타자별 시즌 가치(Batting Run Value)·선구 개수를 계산해 MySQL에 넣습니다. 2016~2025는 처음 만들 때(구종 가치 2026-10-04, 타자 표 2026-10-11) 한 번 채운 값입니다."
+      "desc": "올 시즌 정규시즌 PBP로 기대 득점 표(주자·아웃·볼카운트 288가지)를 만들고, 공 하나마다 기대 득점이 얼마나 바뀌었는지로 투수·구종·타자 손별 구종 가치, 리그 선구(Plate Discipline) 시즌 합계, 타자별 시즌 가치(Batting Run Value)·선구 개수를 계산해 MySQL에 넣습니다. 2016~2025는 처음 만들 때(구종 가치 2026-10-04, 타자 표 2026-10-11) 한 번 채운 값입니다."
     },
     "data_collection/pitch_arsenal_season.py": {
       "sources": [],
@@ -527,8 +526,7 @@
     "data_collection/batter_pitch_run_value.py": {
       "sources": [],
       "writes": [
-        "batter_pitch_run_value",
-        "batter_pitch_run_value_zone"
+        "batter_pitch_run_value"
       ],
       "reads": [
         "play_by_play"
@@ -537,7 +535,7 @@
         "daily": "batter_values_pitch"
       },
       "note": "MySQL에만 있는 계산 표입니다. 시즌 단위로 지우고 다시 넣습니다.",
-      "desc": "올 시즌 정규시즌 PBP로 공마다 구종 가치를 매겨(pitch_run_value.py와 같은 계산) 타자 x 구종 x 상대 투수 손, 타자 x 공격 존으로 묶어 MySQL에 넣습니다. 선수 분석 타자 구종별·존별 Run Value가 씁니다. 2016~2026은 처음 만들 때(2026-12-20) 한 번 채웠습니다."
+      "desc": "올 시즌 정규시즌 PBP로 공마다 구종 가치를 매겨(pitch_run_value.py와 같은 계산) 타자 x 구종 x 상대 투수 손으로 묶어 MySQL에 넣습니다. 선수 분석 타자 구종별 Run Value가 씁니다. 2016~2026은 처음 만들 때(2026-12-20) 한 번 채웠습니다."
     },
     "data_collection/rolling_leaderboard.py": {
       "sources": [],
@@ -602,17 +600,11 @@
     "salary_forecast": "다음 시즌 연봉 예상입니다. forecast/build_salary_forecast.py를 겨울에 한 번 손으로 돌려 넣습니다. 이미 넣은 시즌은 다시 쓰지 않고, 정기 작업은 없습니다.",
     "player_salary_news": "기사나 구단 발표로 알려진 다음 시즌 연봉입니다. 기사를 사람이 확인해 migration/mysql/salary_forecast.sql로 세 명을 넣었습니다. 새 연봉이 발표되면 같은 방식으로 한 줄씩 더합니다.",
     "franchises": "구단 계보표입니다. migration/build_franchises.py가 KBO 기록실 팀 드롭다운을 읽어 로컬 DB에 한 번 만들었고, 정기 작업은 없습니다.",
-    "teams": "현재 10팀 목록입니다. database/schema.sql의 INSERT OR IGNORE 시드로 채웠고, 정기 작업은 없습니다.",
+    "teams": "지금 10개 구단과 옛 이름 4개입니다. database/schema.sql의 INSERT OR IGNORE 시드로 채웠고, 정기 작업은 없습니다.",
     "futures_teams": "퓨처스 팀 목록입니다. data_collection/futures_schedule.py의 시드값(INSERT OR REPLACE)으로 한 번 채웠고, 정기 작업은 없습니다.",
     "stadium_dim": "구장 정보입니다. migration/restore_derived.py가 한 번 복원해 채웠고, 정기 작업은 없습니다.",
     "team_stadium_by_season": "시즌별 홈구장입니다. 2026-06-05 백업 덤프에서 한 번 복원했습니다. park_factors/build_wrc_plus.py가 올 시즌 행을 로컬에서 채우지만 MySQL에는 올리지 않습니다.",
-    "team_logos": "팀 로고 이미지입니다. data_collection/team_logos.py로 로컬 PNG와 생성 배지를 한 번 넣었고, 정기 작업은 없습니다.",
     "player_photos": "선수 사진입니다. data_collection/naver_player_photos.py를 손으로 돌려 네이버 스포츠 사진을 받아 둡니다(빠진 선수만, --refresh 면 바뀐 것만). 예약 작업은 없습니다(2026-12-18).",
-    "statiz_park_factor": "STATIZ 파크팩터 참고값입니다. migration/restore_derived.py가 다른 DB에서 한 번 복원했고, 정기 작업은 없습니다.",
-    "statiz_yearly_constants": "STATIZ 연도별 상수 참고값입니다. migration/restore_derived.py가 다른 DB에서 한 번 복원했고, 정기 작업은 없습니다.",
-    "korean_series_champion": "한국시리즈 우승 기록입니다. data_collection/korean_series.py에 적은 1982~2007년 값과 경기 결과로 계산한 2008~2025년 값을 넣었습니다. 정기 작업은 없고, 2026년 우승 구단은 아직 넣지 않았습니다.",
-    "salary_cap_season": "경쟁균형세 상한·하한입니다. KBO 보도자료(2023-12-20 bdSe=9920, 2024-12-18 bdSe=10338, 2025-12-18 bdSe=11791, 2026-12-15 bdSe=12273)의 숫자를 사람이 읽어 migration/mysql/salary_cap.sql로 넣었고, 정기 작업은 없습니다.",
-    "salary_cap_team": "구단별 연봉 상위 40명 합계입니다. salary_cap_season과 같은 KBO 보도자료 4건의 붙임 숫자를 사람이 옮겨 migration/mysql/salary_cap.sql로 넣었습니다. 새 시즌 발표가 나오면 같은 방식으로 10줄을 더합니다.",
     "player_salary_season": "국내 선수의 시즌 연봉입니다. players의 연봉을 시즌마다 한 번 migration/mysql/player_salary_season.sql로 옮깁니다. 새 시즌 연봉을 받기 전에 지난 시즌이 들어 있는지 먼저 확인합니다.",
     "fa_contracts": "FA·비FA 다년 계약입니다. 기사·구단 보도자료의 숫자를 사람이 확인해 넣습니다. 처음에는 migration/mysql/fa_contracts.sql과 fa_contracts_2027.sql로 넣었고, 그 뒤 발표된 계약은 scripts/contracts로 검사한 다음 한 줄씩 더합니다.",
     "player_moves": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 넣습니다. 처음에는 migration/mysql/player_moves.sql로 넣었고, 그 뒤 발표된 이적은 scripts/contracts로 검사한 다음 한 줄씩 더합니다.",
@@ -665,6 +657,25 @@
         "pitch_tunnel_type",
         "pitch_tunnel_pair",
         "play_by_play"
+      ]
+    },
+    "salary_cap.json": {
+      "desc": "경쟁균형세 상한·하한과 구단별 연봉 상위 40명 합계입니다(2023~2026, 상한은 2028년까지).",
+      "made_by": "사람이 KBO 보도자료 4건을 보고 입력",
+      "reads": [],
+      "routes": [
+        "/stats/cap_contracts",
+        "/stats/salary_cap"
+      ]
+    },
+    "korean_series_champion.json": {
+      "desc": "한국시리즈 우승 구단입니다(1982~2025). 2026년은 아직 넣지 않았습니다.",
+      "made_by": "사람이 입력(2008년부터는 data_collection/korean_series.py로 경기 기록과 대조)",
+      "reads": [
+        "games"
+      ],
+      "routes": [
+        "/teams/:id"
       ]
     }
   },

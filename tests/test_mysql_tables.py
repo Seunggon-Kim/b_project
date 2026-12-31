@@ -9,7 +9,7 @@ def test_skips_internal_and_backup_tables():
 
 def test_keeps_real_tables():
     for name in ["players", "kbo_roster_moves", "meta_table_counts",
-                 "meta_backfill", "team_logos"]:
+                 "meta_job_runs", "team_seasons"]:
         assert is_migrated(name), name
 
 

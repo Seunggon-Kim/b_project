@@ -1,19 +1,20 @@
 # -*- coding: utf-8 -*-
 """한국시리즈 우승 이력입니다.
 
-## 왜 표로 들고 있는가
+## 왜 파일로 들고 있는가
 
 KBO 사이트에는 한국시리즈 우승 이력을 주는 페이지가 없습니다.
 `History/Champion/*`, `Record/Post/*`, `Schedule/*` 를 모두 두드려 봤지만
 전부 404 였습니다. 우리 `games` 표에도 2008년부터만 있습니다.
 
-그래서 두 갈래로 나눕니다.
+그래서 `database/korean_series_champion.json` 에 적어 두고 Worker(`src/routes/teamrecord.js`)가
+읽습니다. 새 우승 구단은 파일에 한 줄 더하고 Worker 를 배포합니다. 값의 근거는 두 갈래입니다.
 
-    1982~2007   여기 적힌 표 (26회)
+    1982~2007   사람이 적은 값 (26회)
     2008~       `games` 의 `7777` 경기에서 계산 (4승 먼저 한 팀)
 
 2008년 이후를 굳이 계산하는 이유는 **손으로 적은 값을 기계가 검산**
-하도록 두기 위해서입니다. 표에 오타가 나면 `verify()` 가 잡습니다.
+하도록 두기 위해서입니다. 파일에 오타가 나면 `verify()` 가 잡습니다.
 
 ## 1985년
 
@@ -23,65 +24,17 @@ KBO 사이트에는 한국시리즈 우승 이력을 주는 페이지가 없습�
 
 ## 계보
 
-여기에는 **그 시즌 표기명**만 적습니다. 'OB' 이지 '두산' 이 아닙니다.
+파일에는 **그 시즌 표기명**만 적습니다. 'OB' 이지 '두산' 이 아닙니다.
 프랜차이즈로 묶는 일은 `team_seasons` 가 합니다. 계보 판단이 두 곳에
 있으면 언젠가 어긋납니다.
 """
 
-# 1982~2007 우승 구단입니다. 그 시즌 표기명입니다.
-EARLY = [
-    (1982, 'OB', ''),
-    (1983, '해태', ''),
-    (1984, '롯데', ''),
-    (1985, '삼성', '전·후기 통합우승으로 한국시리즈가 열리지 않았습니다'),
-    (1986, '해태', ''),
-    (1987, '해태', ''),
-    (1988, '해태', ''),
-    (1989, '해태', ''),
-    (1990, 'LG', ''),
-    (1991, '해태', ''),
-    (1992, '롯데', ''),
-    (1993, '해태', ''),
-    (1994, 'LG', ''),
-    (1995, 'OB', ''),
-    (1996, '해태', ''),
-    (1997, '해태', ''),
-    (1998, '현대', ''),
-    (1999, '한화', ''),
-    (2000, '현대', ''),
-    (2001, '두산', ''),
-    (2002, '삼성', ''),
-    (2003, '현대', ''),
-    (2004, '현대', ''),
-    (2005, '삼성', ''),
-    (2006, '삼성', ''),
-    (2007, 'SK', ''),
-]
+import json
+from pathlib import Path
 
-# 2008년 이후입니다. `games` 에서 계산한 값과 같아야 합니다.
-# `verify()` 가 그것을 확인합니다.
-LATE = [
-    (2008, 'SK', ''),
-    (2009, 'KIA', ''),
-    (2010, 'SK', ''),
-    (2011, '삼성', ''),
-    (2012, '삼성', ''),
-    (2013, '삼성', ''),
-    (2014, '삼성', ''),
-    (2015, '두산', ''),
-    (2016, '두산', ''),
-    (2017, 'KIA', ''),
-    (2018, 'SK', ''),
-    (2019, '두산', ''),
-    (2020, 'NC', ''),
-    (2021, 'KT', ''),
-    (2022, 'SSG', ''),
-    (2023, 'LG', ''),
-    (2024, 'KIA', ''),
-    (2025, 'LG', ''),
-]
-
-CHAMPIONS = EARLY + LATE
+PATH = Path(__file__).resolve().parent.parent / 'database' / 'korean_series_champion.json'
+CHAMPIONS = [(c['season'], c['team_name'], c['note'])
+             for c in json.loads(PATH.read_text(encoding='utf-8'))['champions']]
 
 # `games` 에서 한국시리즈 경기를 가리키는 접두입니다.
 KS_PREFIX = '7777'
@@ -122,38 +75,3 @@ def verify(computed):
         if table.get(season) != team:
             bad.append((season, table.get(season), team))
     return bad
-
-
-def sql_literal(value):
-    """작은따옴표를 두 번 써서 감쌉니다."""
-    return "'" + str(value).replace("'", "''") + "'"
-
-
-def to_sql():
-    """적재용 SQL 입니다. 표를 통째로 다시 씁니다.
-
-    45행짜리 표라 지우고 다시 넣는 편이 낫습니다. 어느 해가 바뀌었는지
-    따지는 코드가 필요 없습니다.
-    """
-    lines = [
-        'CREATE TABLE IF NOT EXISTS korean_series_champion (',
-        '    season INTEGER PRIMARY KEY,',
-        '    team_name TEXT NOT NULL,',
-        '    note TEXT NOT NULL DEFAULT %s' % sql_literal(''),
-        ');',
-        'DELETE FROM korean_series_champion;',
-    ]
-    for season, team, note in CHAMPIONS:
-        lines.append(
-            'INSERT INTO korean_series_champion (season, team_name, note) '
-            'VALUES (%d, %s, %s);'
-            % (season, sql_literal(team), sql_literal(note)))
-    return '\n'.join(lines) + '\n'
-
-
-if __name__ == '__main__':
-    import sys
-    out = sys.argv[1] if len(sys.argv) > 1 else 'migration/out/korean_series.sql'
-    with open(out, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(to_sql())
-    print('%s (%d시즌)' % (out, len(CHAMPIONS)))

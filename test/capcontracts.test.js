@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { averageOf, capContracts, capContractsRoute } from '../src/routes/capcontracts.js';
+import CAP from '../database/salary_cap.json' with { type: 'json' };
+import { averageOf, capContracts, capData, capContractsRoute } from '../src/routes/capcontracts.js';
 
 const C = (id, first, last, extra = {}) => ({
   contract_id: id, player_id: id, player_name: `선수${id}`, contract_type: 'FA', signed_team: 'LG', announced: '2025-12-01',
@@ -79,7 +80,7 @@ function db(t, seen = []) {
   return {
     prepare(sql) {
       seen.push(sql);
-      const key = /FROM salary_cap_season/.test(sql) ? 'caps' : /FROM salary_cap_team/.test(sql) ? 'totals' : /FROM players/.test(sql) ? 'players'
+      const key = /FROM players/.test(sql) ? 'players'
         : /FROM fa_contracts/.test(sql) ? 'contracts' : /FROM player_moves/.test(sql) ? 'moves' : /FROM depth_roster/.test(sql) ? 'fa' : 'last';
       return {
         async all() { if (t[key] instanceof Error) throw t[key]; return { results: t[key] }; },
@@ -100,4 +101,12 @@ test('주소: 표를 읽어 답하고, 못 읽으면 오류이며 병역 표는 
   assert.equal((await get({ ...tables(), contracts: new Error('no column') })).status >= 500, true);
   assert.doesNotMatch(readFileSync(new URL('../src/routes/capcontracts.js', import.meta.url), 'utf8'), /player_military/);
   assert.match(readFileSync(new URL('../src/index.js', import.meta.url), 'utf8'), /'\/stats\/cap_contracts', capContractsRoute/);
+});
+
+test('파일: 합계가 발표된 가장 최근 시즌의 10개 구단과 다음 시즌 상한액을 고릅니다', () => {
+  const { caps, totals } = capData(CAP);
+  const last = Math.max(...CAP.teams.map((t) => t.season));
+  assert.equal(totals.length, 10);
+  assert.ok(totals.every((t) => t.season === last));
+  assert.ok(caps.some((c) => c.season === last + 1));
 });

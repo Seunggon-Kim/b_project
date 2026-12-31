@@ -268,7 +268,13 @@ def test_화면이_읽는_JSON_파일이_계보에_다_있습니다():
     own = {"source_history.json", "table_lineage.json"}
     real = {p.name for p in (ROOT / "dashboard_js" / "data").glob("*.json")} - own
     files = {f["name"]: f for f in bl.build(ROOT)["files"]}
-    assert set(files) == real
+    assert {n for n, f in files.items() if not f["routes"]} == real
+    # Worker 가 묶어 배포하는 파일(database/)은 그 파일을 import 하는 라우트의 주소와 맞아야 합니다.
+    used = {}
+    for r in bl.build(ROOT)["routes"]:
+        for n in re.findall(r"from '\.\./\.\./database/([\w-]+\.json)'", (ROOT / r["file"]).read_text(encoding="utf-8")):
+            used.setdefault(n, set()).add(r["path"])
+    assert {n: set(f["routes"]) for n, f in files.items() if f["routes"]} == used
     assert not [n for n, f in files.items() if not f["pages"]], "어느 화면도 읽지 않는 파일입니다"
     assert not [n for n, f in files.items() if set(f["reads"]) - set(KNOWN)]
 

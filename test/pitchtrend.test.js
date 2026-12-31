@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   pitchTrend, PITCH_TREND_SQL, PITCH_TREND_JSON_SQL, PITCH_TREND_VALUES_SQL, TREND_KEYS,
   PITCH_TREND_COUNT_SQL, PITCH_TREND_COUNT_JSON_SQL, TREND_COUNT_KEYS,
-  PITCH_TREND_ZONES_SQL, shapeTrendZones,
+  PITCH_TREND_ZONES_SQL, BATTER_TREND_ZONES_SQL, shapeTrendZones,
   shapeTrendRows, shapeTrendValues, trendFromJson,
   PITCH_TREND_MONTH_SQL, PITCH_TREND_MONTH_JSON_SQL, TREND_MONTH_KEYS,
   PITCH_TREND_GAME_SQL, PITCH_TREND_GAME_JSON_SQL, TREND_GAME_KEYS, trendArrayText,
@@ -105,6 +105,7 @@ test('응답: 2016 부터 올해(KST)까지 묶고, rows·values 를 줍니다',
   const db = fakeDb((sql) => {
     if (sql.includes('FROM players')) return [PLAYER];
     if (sql.includes('FROM pitch_run_value')) return [{ season: 2026, pitch_type: '직구', stands: 'R', n: 2, rv: 0.5 }];
+    if (sql === PITCH_TREND_ZONES_SQL) return [];
     if (sql.includes('GROUP_CONCAT')) return [{ n: 1, j: JSON.stringify(TREND_KEYS.map((k) => OBJ[k])) }];
     throw new Error(`예상 밖 질의: ${sql}`);
   });
@@ -274,8 +275,8 @@ test('?by=count 는 bc 질의를 쓰고, 다른 by 값은 400 입니다', async 
 // --- 공격 존별 가치(zones, 2026-10-06) ---
 
 test('zones 는 존 표에서 그 투수의 모든 시즌을 읽습니다', () => {
-  assert.match(PITCH_TREND_ZONES_SQL, /FROM pitch_run_value_zone/);
-  assert.match(PITCH_TREND_ZONES_SQL, /WHERE pitcher_ID = \?/);
+  assert.match(PITCH_TREND_ZONES_SQL, /SUM\(n_sw \+ n_tk\) AS n[\s\S]*FROM swing_take\s+WHERE role = 'P' AND player_id = \?\s+GROUP BY season, zone/);
+  assert.match(BATTER_TREND_ZONES_SQL, /FROM swing_take\s+WHERE role = 'B' AND player_id = \?/);
 });
 
 test('zones 는 시즌, heart·shadow·chase·waste 순이고 rv 는 소수 첫째 자리', () => {
@@ -295,7 +296,7 @@ test('zones 는 시즌, heart·shadow·chase·waste 순이고 rv 는 소수 첫�
 test('기본·by=count 응답 모두 zones 를 싣습니다', async () => {
   const db = fakeDb((sql) => {
     if (sql.includes('FROM players')) return [PLAYER];
-    if (sql.includes('FROM pitch_run_value_zone')) return [{ season: 2026, zone: 'heart', n: 2, rv: 0.5 }];
+    if (sql === PITCH_TREND_ZONES_SQL) return [{ season: 2026, zone: 'heart', n: 2, rv: 0.5 }];
     if (sql.includes('GROUP_CONCAT')) return [{ n: 0, j: null }];
     return [];
   });
@@ -442,7 +443,7 @@ test('VAA 는 직구·투심·싱커만, vaa 칸(MySQL 생성 칸)이 있는 공
 test('?role=batter: 그 타자가 상대한 공, bat_side 칸은 상대 투수 손, 유리·불리는 타자 기준', async () => {
   const db = fakeDb((sql) => {
     if (sql.includes('FROM players')) return [PLAYER];
-    if (sql.includes('FROM batter_pitch_run_value_zone')) return [{ season: 2026, zone: 'heart', n: 10, rv: 1.26 }];
+    if (sql === BATTER_TREND_ZONES_SQL) return [{ season: 2026, zone: 'heart', n: 10, rv: 1.26 }];
     if (sql.includes('FROM batter_pitch_run_value')) return [{ season: 2026, pitch_type: '직구', stands: 'L', n: 4, rv: 0.52 }];
     if (sql.includes('FROM pitch_run_value')) throw new Error('타자 응답은 투수 구종 가치 표를 읽지 않습니다');
     if (sql.includes('GROUP_CONCAT')) return [{ n: 1, j: JSON.stringify(TREND_KEYS.map((k) => OBJ[k])) }];

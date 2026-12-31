@@ -1,4 +1,5 @@
 import { json } from '../lib/respond.js';
+import KS from '../../database/korean_series_champion.json' with { type: 'json' };
 
 // 팀 기록실입니다. 프랜차이즈 하나를 통째로 돌려줍니다.
 //
@@ -72,6 +73,12 @@ export function championsOf(rows, seasons) {
   const list = kept.map((r) => r.season).sort((a, b) => a - b);
   const noSeries = kept.filter((r) => r.note).map((r) => r.season);
   return { count: list.length, seasons: list, no_series: noSeries };
+}
+
+/** 우승 목록에서 이 구단(시즌·그해 표기명)의 것만 고릅니다. names 는 team_seasons 행입니다. */
+export function titlesOf(names, champions) {
+  const mine = new Set((names || []).map((r) => `${r.season} ${r.team_name}`));
+  return champions.filter((c) => mine.has(`${c.season} ${c.team_name}`));
 }
 
 /**
@@ -272,27 +279,16 @@ export async function teamRecord(request, env, ctx, params) {
     // 표가 없는 환경입니다.
   }
 
-  // 한국시리즈 우승입니다.
+  // 한국시리즈 우승입니다(database/korean_series_champion.json).
   //
-  // 우승 표에는 **그 시즌 표기명**이 들어 있습니다('OB' 이지 '두산' 이
-  // 아닙니다). 프랜차이즈로 묶으려면 `team_seasons` 를 거쳐야 합니다.
+  // 우승 파일에는 **그 시즌 표기명**이 들어 있습니다('OB' 이지 '두산' 이
+  // 아닙니다). 프랜차이즈로 묶으려면 `team_seasons`(위의 names)를 거쳐야 합니다.
   // 계보 판단이 한 곳에만 있도록 하기 위해서입니다.
   const scope = scopeOf(seasons, picked);
   const scoped = scopeSeasons(seasons, picked);
   const scopedYears = picked ? scoped.map((r) => r.season) : null;
 
-  let champions = { count: 0, seasons: [], no_series: [] };
-  try {
-    const { results } = await db.prepare(
-      'SELECT c.season, c.note FROM korean_series_champion c '
-      + 'JOIN team_seasons t ON t.season = c.season '
-      + ' AND t.team_name = c.team_name '
-      + 'WHERE t.franchise_id = ? ORDER BY c.season, c.team_name',
-    ).bind(id).all();
-    champions = championsOf(results, scopedYears);
-  } catch {
-    // 표가 아직 없는 환경입니다. 0회로 둡니다.
-  }
+  const champions = championsOf(titlesOf(names, KS.champions), scopedYears);
 
   // 통산 성적은 고른 이름일 때만 셉니다. 이름이 없으면 계보 전체입니다.
   const career = careerOf(scoped);

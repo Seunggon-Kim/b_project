@@ -651,7 +651,7 @@
     $('col-count').textContent = `${defs.filter(d => on.has(d.key)).length}개 / ${defs.length}개`;
   }
 
-  // 팀 이름 → 로고 코드(/logo/:code, team_logos)입니다. 옛 이름은 지금 구단 로고로 잇습니다.
+  // 팀 이름 → 로고 파일 이름(assets/logos)입니다. 옛 이름은 지금 구단 로고로 잇습니다.
   const TEAM_LOGO = { '한화': 'HH', 'KIA': 'HT', 'KT': 'KT', 'LG': 'LG', '롯데': 'LT', 'NC': 'NC', '두산': 'OB',
     'SSG': 'SK', 'SK': 'SK', '삼성': 'SS', '키움': 'WO', '넥센': 'WO' };
 
@@ -676,7 +676,7 @@
     const team = {
       key: 'team', label: '팀', cls: 'ts-pteam',
       html: r => '<span class="ts-tm">'
-        + (TEAM_LOGO[r.team] ? `<img class="ts-logo" src="${esc(base)}/logo/${TEAM_LOGO[r.team]}" alt="" loading="lazy">` : '<span class="ts-logo"></span>')
+        + (TEAM_LOGO[r.team] ? `<img class="ts-logo" src="../assets/logos/${TEAM_LOGO[r.team]}.png" alt="" loading="lazy">` : '<span class="ts-logo"></span>')
         + `${esc(r.team)}</span>`,
     };
     return [name, team];
@@ -898,10 +898,10 @@
     errAlerts(alerts, (res && res.errors) || []);
     const wins = B.byWin(res ? res.values : null);
     const shown = filterRows(tbl.rows, Object.assign({}, st, { min: 'all' }), qualOf);
-    const name = idCols(false)[0], base = root.KBO_API_BASE;
+    const name = idCols(false)[0];
     // Savant 처럼 팀 로고 · 얼굴 · 이름 순입니다(로고가 없는 옛 팀은 빈 자리).
     const who = r => '<span class="rl-tm">'
-      + (TEAM_LOGO[r.team] ? `<img class="ts-logo" src="${esc(base)}/logo/${TEAM_LOGO[r.team]}" alt="${esc(r.team)}" title="${esc(r.team)}" loading="lazy">` : '')
+      + (TEAM_LOGO[r.team] ? `<img class="ts-logo" src="../assets/logos/${TEAM_LOGO[r.team]}.png" alt="${esc(r.team)}" title="${esc(r.team)}" loading="lazy">` : '')
       + '</span>' + name.html(r);
     S.last = null;
     const parts = [String(st.season)];

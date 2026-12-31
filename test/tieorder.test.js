@@ -32,7 +32,6 @@ const GUARDS = [
   ['teamrecord.js', 'ORDER BY r.season DESC, r.league, r.team_name`'],
   ['teamrecord.js', "ORDER BY season, team_name'"],
   ['teamrecord.js', "ORDER BY s.season, s.stadium'"],
-  ['teamrecord.js', "ORDER BY c.season, c.team_name'"],
   ['teams.js', "'SELECT * FROM teams ORDER BY team_name, team_id'"],
   ['teams.js', 'ORDER BY ts.team_name, ts.franchise_id'],
   ['wrc.js', 'ORDER BY mean_half DESC, wpf.home_stadium, sd.primary_team'],

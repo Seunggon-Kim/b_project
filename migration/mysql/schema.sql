@@ -249,21 +249,6 @@ CREATE TABLE `kbo_woba_weights_by_season` (
   PRIMARY KEY (`season`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `korean_series_champion` (
-  `season` INT NOT NULL AUTO_INCREMENT,
-  `team_name` VARCHAR(16) NOT NULL,
-  `note` VARCHAR(64) NOT NULL DEFAULT '',
-  PRIMARY KEY (`season`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `meta_backfill` (
-  `name` VARCHAR(32) NOT NULL,
-  `last_date` INT NOT NULL,
-  `rows_loaded` INT NOT NULL DEFAULT 0,
-  `updated_at` DATETIME,
-  PRIMARY KEY (`name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
 CREATE TABLE `meta_job_runs` (
   `job` VARCHAR(32) NOT NULL,
   `last_run_at` VARCHAR(32) NOT NULL,
@@ -437,54 +422,6 @@ CREATE TABLE `stadium_dim` (
   PRIMARY KEY (`stadium_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `statiz_park_factor` (
-  `season` INT NOT NULL,
-  `stadium` VARCHAR(32) NOT NULL,
-  `games` INT,
-  `run_pf` INT,
-  `single_pf` INT,
-  `double_pf` INT,
-  `triple_pf` INT,
-  `hr_pf` INT,
-  `slg_pf` INT,
-  `source` VARCHAR(16) DEFAULT 'Statiz',
-  `captured_at` DATETIME,
-  PRIMARY KEY (`season`, `stadium`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `statiz_yearly_constants` (
-  `season` INT NOT NULL AUTO_INCREMENT,
-  `woba` DOUBLE,
-  `woba_scale` DOUBLE,
-  `ebb` DOUBLE,
-  `single_w` DOUBLE,
-  `double_w` DOUBLE,
-  `triple_w` DOUBLE,
-  `hr_w` DOUBLE,
-  `sb2` DOUBLE,
-  `sb3` DOUBLE,
-  `cs2` DOUBLE,
-  `cs3` DOUBLE,
-  `r_per_epa` DOUBLE,
-  `rpw` DOUBLE,
-  `cfip` DOUBLE,
-  `source` VARCHAR(16) DEFAULT 'Statiz',
-  `captured_at` DATETIME,
-  PRIMARY KEY (`season`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `team_logos` (
-  `code` VARCHAR(16) NOT NULL,
-  `name` VARCHAR(16),
-  `league` VARCHAR(16) DEFAULT 'futures',
-  `mime` VARCHAR(32) NOT NULL,
-  `source` VARCHAR(32),
-  `image` MEDIUMBLOB NOT NULL,
-  `byte_size` INT,
-  `updated_at` VARCHAR(64),
-  PRIMARY KEY (`code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
 -- 선수 사진(2026-12-18, migration/mysql/player_photos.sql). Worker GET /photo/:id 가 읽습니다.
 CREATE TABLE `player_photos` (
   `player_id` INT UNSIGNED NOT NULL,
@@ -627,14 +564,6 @@ CREATE TABLE `pitch_arsenal_season` (
   `updated_at` VARCHAR(32),
   PRIMARY KEY (`season`, `pitcher_ID`, `pitch_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-CREATE TABLE `pitch_run_value_zone` (
-  `season` SMALLINT NOT NULL,
-  `pitcher_ID` INT NOT NULL,
-  `zone` VARCHAR(8) NOT NULL,
-  `n` INT NOT NULL,
-  `rv` DOUBLE NOT NULL,
-  PRIMARY KEY (`season`, `pitcher_ID`, `zone`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE `plate_discipline_league` (
   `season` SMALLINT NOT NULL,
   `n` INT NOT NULL,
@@ -696,16 +625,6 @@ CREATE TABLE `batter_pitch_run_value` (
   `n` INT NOT NULL,
   `rv` DOUBLE NOT NULL,
   PRIMARY KEY (`season`, `batter_ID`, `pitch_type`, `throws`),
-  KEY `idx_batter` (`batter_ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `batter_pitch_run_value_zone` (
-  `season` SMALLINT NOT NULL,
-  `batter_ID` INT NOT NULL,
-  `zone` VARCHAR(8) NOT NULL,
-  `n` INT NOT NULL,
-  `rv` DOUBLE NOT NULL,
-  PRIMARY KEY (`season`, `batter_ID`, `zone`),
   KEY `idx_batter` (`batter_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -894,29 +813,6 @@ CREATE TABLE `pitcher_war_forecast` (
   `m_similar` DOUBLE NOT NULL,
   `comps` VARCHAR(255) NOT NULL,
   PRIMARY KEY (`season`, `player_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- 경쟁균형세(샐러리캡) 상한·하한과 구단별 상위 40명 합계(2026-12-21, migration/mysql/salary_cap.sql).
-CREATE TABLE `salary_cap_season` (
-  `season` SMALLINT NOT NULL,
-  `cap_manwon` INT NOT NULL,
-  `floor_manwon` INT,
-  `floor_estimated` TINYINT NOT NULL DEFAULT 0,
-  `note` VARCHAR(255),
-  `source_title` VARCHAR(255),
-  `source_date` VARCHAR(10),
-  `source_url` VARCHAR(255),
-  PRIMARY KEY (`season`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `salary_cap_team` (
-  `season` SMALLINT NOT NULL,
-  `team_id` VARCHAR(16) NOT NULL,
-  `top40_total_manwon` INT NOT NULL,
-  `source_title` VARCHAR(255),
-  `source_date` VARCHAR(10),
-  `source_url` VARCHAR(255),
-  PRIMARY KEY (`season`, `team_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 시즌 연봉(2026-12-26, migration/mysql/player_salary_season.sql).

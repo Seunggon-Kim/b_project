@@ -30,7 +30,6 @@ import { games } from './routes/games.js';
 import { roster, rosterMoves } from './routes/roster.js';
 import { futuresStandings, futuresLeaders } from './routes/futuresrecord.js';
 import { futuresPlayer, futuresSearch } from './routes/futuresplayer.js';
-import { logo } from './routes/logo.js';
 import { photo } from './routes/photo.js';
 import { statsTeamRange } from './routes/teamrange.js';
 import { movementAvg } from './routes/movementAvg.js';
@@ -159,7 +158,6 @@ router.add('GET', '/roster', roster);
 router.add('GET', '/roster/moves', rosterMoves);
 router.add('GET', '/db/table/:name', dbTable);
 router.add('GET', '/db/table/:name/csv', dbTableCsv);
-router.add('GET', '/logo/:code', logo);
 router.add('GET', '/photo/:id', photo);
 
 router.add('GET', '/wrc/seasons', wrcSeasons);

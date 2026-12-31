@@ -260,13 +260,14 @@ export const PITCH_TREND_VALUES_SQL = `
   ORDER BY season, pitch_type, stands
 `;
 
-// 공격 존별 투수 가치입니다(2026-10-06). pitch_run_value.py 가 매일 같은 공
-// 가치로 계산해 둡니다. 위치 없는 공은 어느 존에도 없어 네 존 합이 values(All)와
+// 공격 존별 투수 가치입니다(2026-10-06). 같은 공 가치를 스윙·테이크로 나눠 둔 swing_take 를
+// 합칩니다(2026-12-31, 따로 두던 존 표와 공 수가 같고 가치는 0.0004점 안에서 같음). 위치 없는 공은 어느 존에도 없어 네 존 합이 values(All)와
 // 조금 다를 수 있습니다.
 export const PITCH_TREND_ZONES_SQL = `
-  SELECT season, zone, n, rv
-  FROM pitch_run_value_zone
-  WHERE pitcher_ID = ?
+  SELECT season, zone, SUM(n_sw + n_tk) AS n, SUM(rv_sw + rv_tk) AS rv
+  FROM swing_take
+  WHERE role = 'P' AND player_id = ?
+  GROUP BY season, zone
 `;
 
 // 타자 화면(?role=batter)의 구종·존 가치입니다(2026-12-20, batter_pitch_run_value.py 가 매일 계산).
@@ -280,9 +281,10 @@ export const BATTER_TREND_VALUES_SQL = `
 `;
 
 export const BATTER_TREND_ZONES_SQL = `
-  SELECT season, zone, n, rv
-  FROM batter_pitch_run_value_zone
-  WHERE batter_ID = ?
+  SELECT season, zone, SUM(n_sw + n_tk) AS n, SUM(rv_sw + rv_tk) AS rv
+  FROM swing_take
+  WHERE role = 'B' AND player_id = ?
+  GROUP BY season, zone
 `;
 
 const ZONE_ORDER = { heart: 0, shadow: 1, chase: 2, waste: 3 };
@@ -398,7 +400,7 @@ export async function pitchTrend(request, env, ctx, params) {
     return json({ detail: "by 는 'count'·'month'·'game' 만 받습니다" }, 400);
   }
   // ?role=batter 는 타자가 상대한 공입니다(bat_side 칸 = 상대 투수 손, 유리·불리 = 타자 기준).
-  // 타자 응답의 values·zones 는 타자 쪽 구종 가치 표(batter_pitch_run_value·_zone)입니다(2026-12-20).
+  // 타자 응답의 values·zones 는 타자 쪽 구종 가치 표(batter_pitch_run_value)와 swing_take 합입니다(2026-12-20).
   const role = q.get('role');
   if (role !== null && role !== 'batter') return json({ detail: "role 은 'batter' 만 받습니다" }, 400);
   const mode = by || 'season';

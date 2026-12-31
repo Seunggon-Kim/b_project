@@ -13,6 +13,18 @@
    "to": "page:pages/article.html"
   },
   {
+   "from": "file:korean_series_champion.json",
+   "to": "page:pages/team-record.html"
+  },
+  {
+   "from": "file:salary_cap.json",
+   "to": "page:pages/team-record.html"
+  },
+  {
+   "from": "file:salary_cap.json",
+   "to": "page:pages/team-stats.html"
+  },
+  {
    "from": "file:tracking_check.json",
    "to": "page:pages/data-ops.html"
   },
@@ -23,10 +35,6 @@
   {
    "from": "job:daily",
    "to": "table:batter_pitch_run_value"
-  },
-  {
-   "from": "job:daily",
-   "to": "table:batter_pitch_run_value_zone"
   },
   {
    "from": "job:daily",
@@ -55,10 +63,6 @@
   {
    "from": "job:daily",
    "to": "table:pitch_run_value"
-  },
-  {
-   "from": "job:daily",
-   "to": "table:pitch_run_value_zone"
   },
   {
    "from": "job:daily",
@@ -186,10 +190,6 @@
   },
   {
    "from": "table:batter_pitch_run_value",
-   "to": "page:pages/player-analytics.html"
-  },
-  {
-   "from": "table:batter_pitch_run_value_zone",
    "to": "page:pages/player-analytics.html"
   },
   {
@@ -331,6 +331,10 @@
   {
    "from": "table:futures_season_stats",
    "to": "table:pitcher_war_forecast"
+  },
+  {
+   "from": "table:games",
+   "to": "file:korean_series_champion.json"
   },
   {
    "from": "table:games",
@@ -625,10 +629,6 @@
    "to": "table:wrc_plus_comparison"
   },
   {
-   "from": "table:korean_series_champion",
-   "to": "page:pages/team-record.html"
-  },
-  {
    "from": "table:pitch_arsenal_season",
    "to": "page:pages/player-analytics.html"
   },
@@ -638,10 +638,6 @@
   },
   {
    "from": "table:pitch_run_value",
-   "to": "page:pages/player-analytics.html"
-  },
-  {
-   "from": "table:pitch_run_value_zone",
    "to": "page:pages/player-analytics.html"
   },
   {
@@ -746,10 +742,6 @@
   },
   {
    "from": "table:play_by_play",
-   "to": "table:batter_pitch_run_value_zone"
-  },
-  {
-   "from": "table:play_by_play",
    "to": "table:batter_run_value"
   },
   {
@@ -795,10 +787,6 @@
   {
    "from": "table:play_by_play",
    "to": "table:pitch_run_value"
-  },
-  {
-   "from": "table:play_by_play",
-   "to": "table:pitch_run_value_zone"
   },
   {
    "from": "table:play_by_play",
@@ -1037,22 +1025,6 @@
    "to": "page:pages/team-stats.html"
   },
   {
-   "from": "table:salary_cap_season",
-   "to": "page:pages/team-record.html"
-  },
-  {
-   "from": "table:salary_cap_season",
-   "to": "page:pages/team-stats.html"
-  },
-  {
-   "from": "table:salary_cap_team",
-   "to": "page:pages/team-record.html"
-  },
-  {
-   "from": "table:salary_cap_team",
-   "to": "page:pages/team-stats.html"
-  },
-  {
    "from": "table:salary_forecast",
    "to": "page:pages/team-stats.html"
   },
@@ -1094,10 +1066,10 @@
   },
   {
    "from": "table:swing_take",
-   "to": "page:pages/player-stats.html"
+   "to": "page:pages/player-analytics.html"
   },
   {
-   "from": "table:team_logos",
+   "from": "table:swing_take",
    "to": "page:pages/player-stats.html"
   },
   {
@@ -1268,7 +1240,8 @@
    "reads": [
     "futures_season_stats",
     "kbo_official_batter_stats"
-   ]
+   ],
+   "routes": []
   },
   {
    "desc": "같은 아티클의 투수 산점도 자료입니다. 퓨처스 시즌과 이듬해 1군 시즌을 짝지었습니다.",
@@ -1280,7 +1253,8 @@
    "reads": [
     "futures_season_stats",
     "kbo_official_pitcher_stats"
-   ]
+   ],
+   "routes": []
   },
   {
    "desc": "아티클 '퓨처스 기록과 이듬해 1군 성적의 관계'에 나오는 요약 숫자입니다.",
@@ -1293,6 +1267,35 @@
     "futures_season_stats",
     "kbo_official_batter_stats",
     "kbo_official_pitcher_stats"
+   ],
+   "routes": []
+  },
+  {
+   "desc": "한국시리즈 우승 구단입니다(1982~2025). 2026년은 아직 넣지 않았습니다.",
+   "made_by": "사람이 입력(2008년부터는 data_collection/korean_series.py로 경기 기록과 대조)",
+   "name": "korean_series_champion.json",
+   "pages": [
+    "pages/team-record.html"
+   ],
+   "reads": [
+    "games"
+   ],
+   "routes": [
+    "/teams/:id"
+   ]
+  },
+  {
+   "desc": "경쟁균형세 상한·하한과 구단별 연봉 상위 40명 합계입니다(2023~2026, 상한은 2028년까지).",
+   "made_by": "사람이 KBO 보도자료 4건을 보고 입력",
+   "name": "salary_cap.json",
+   "pages": [
+    "pages/team-record.html",
+    "pages/team-stats.html"
+   ],
+   "reads": [],
+   "routes": [
+    "/stats/cap_contracts",
+    "/stats/salary_cap"
    ]
   },
   {
@@ -1304,7 +1307,8 @@
    ],
    "reads": [
     "play_by_play"
-   ]
+   ],
+   "routes": []
   },
   {
    "desc": "피치 터널링 아티클의 그림 자료입니다. 2026년 기록으로 한 번 만들었습니다.",
@@ -1317,7 +1321,8 @@
     "pitch_tunnel_pair",
     "pitch_tunnel_type",
     "play_by_play"
-   ]
+   ],
+   "routes": []
   }
  ],
  "jobs": [
@@ -1764,7 +1769,6 @@
    "routes": [
     "/db/table/:name",
     "/games",
-    "/logo/:code",
     "/photo/:id",
     "/standings",
     "/stats/batter_values",
@@ -1847,7 +1851,6 @@
    "reads_all_tables": true,
    "tables": [
     "batter_pitch_run_value",
-    "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
     "batter_war_forecast",
@@ -1870,10 +1873,8 @@
     "kbo_roster_moves",
     "kbo_run_values_by_season",
     "kbo_woba_weights_by_season",
-    "korean_series_champion",
     "pitch_arsenal_season",
     "pitch_run_value",
-    "pitch_run_value_zone",
     "pitch_tunnel_pair",
     "pitch_tunnel_type",
     "pitcher_war_forecast",
@@ -1892,15 +1893,10 @@
     "roster_deal_items",
     "roster_deals",
     "run_expectancy",
-    "salary_cap_season",
-    "salary_cap_team",
     "salary_forecast",
     "self_park_factor",
     "stadium_dim",
-    "statiz_park_factor",
-    "statiz_yearly_constants",
     "swing_take",
-    "team_logos",
     "team_season_rank",
     "team_seasons",
     "team_stadium_by_season",
@@ -1919,7 +1915,6 @@
    "reads_all_tables": true,
    "tables": [
     "batter_pitch_run_value",
-    "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
     "batter_war_forecast",
@@ -1942,10 +1937,8 @@
     "kbo_roster_moves",
     "kbo_run_values_by_season",
     "kbo_woba_weights_by_season",
-    "korean_series_champion",
     "pitch_arsenal_season",
     "pitch_run_value",
-    "pitch_run_value_zone",
     "pitch_tunnel_pair",
     "pitch_tunnel_type",
     "pitcher_war_forecast",
@@ -1964,15 +1957,10 @@
     "roster_deal_items",
     "roster_deals",
     "run_expectancy",
-    "salary_cap_season",
-    "salary_cap_team",
     "salary_forecast",
     "self_park_factor",
     "stadium_dim",
-    "statiz_park_factor",
-    "statiz_yearly_constants",
     "swing_take",
-    "team_logos",
     "team_season_rank",
     "team_seasons",
     "team_stadium_by_season",
@@ -1993,7 +1981,6 @@
    "reads_all_tables": true,
    "tables": [
     "batter_pitch_run_value",
-    "batter_pitch_run_value_zone",
     "batter_run_value",
     "batter_season_extra",
     "batter_war_forecast",
@@ -2016,10 +2003,8 @@
     "kbo_roster_moves",
     "kbo_run_values_by_season",
     "kbo_woba_weights_by_season",
-    "korean_series_champion",
     "pitch_arsenal_season",
     "pitch_run_value",
-    "pitch_run_value_zone",
     "pitch_tunnel_pair",
     "pitch_tunnel_type",
     "pitcher_war_forecast",
@@ -2038,15 +2023,10 @@
     "roster_deal_items",
     "roster_deals",
     "run_expectancy",
-    "salary_cap_season",
-    "salary_cap_team",
     "salary_forecast",
     "self_park_factor",
     "stadium_dim",
-    "statiz_park_factor",
-    "statiz_yearly_constants",
     "swing_take",
-    "team_logos",
     "team_season_rank",
     "team_seasons",
     "team_stadium_by_season",
@@ -2129,18 +2109,6 @@
     "kbo_official_pitcher_stats",
     "players",
     "wrc_plus_comparison"
-   ]
-  },
-  {
-   "file": "src/routes/logo.js",
-   "live": false,
-   "pages": [
-    "pages/player-stats.html"
-   ],
-   "path": "/logo/:code",
-   "reads_all_tables": false,
-   "tables": [
-    "team_logos"
    ]
   },
   {
@@ -2293,11 +2261,10 @@
    "reads_all_tables": false,
    "tables": [
     "batter_pitch_run_value",
-    "batter_pitch_run_value_zone",
     "pitch_run_value",
-    "pitch_run_value_zone",
     "play_by_play",
-    "players"
+    "players",
+    "swing_take"
    ]
   },
   {
@@ -2487,9 +2454,7 @@
     "kbo_official_batter_stats",
     "kbo_official_pitcher_stats",
     "player_moves",
-    "players",
-    "salary_cap_season",
-    "salary_cap_team"
+    "players"
    ]
   },
   {
@@ -2705,9 +2670,7 @@
     "fa_contracts",
     "kbo_official_batter_stats",
     "kbo_official_pitcher_stats",
-    "players",
-    "salary_cap_season",
-    "salary_cap_team"
+    "players"
    ]
   },
   {
@@ -2832,7 +2795,6 @@
     "franchises",
     "kbo_official_batter_stats",
     "kbo_official_pitcher_stats",
-    "korean_series_champion",
     "team_season_rank",
     "team_seasons",
     "team_stadium_by_season"
@@ -2978,7 +2940,7 @@
    ]
   },
   {
-   "desc": "올 시즌 정규시즌 PBP로 공마다 구종 가치를 매겨(pitch_run_value.py와 같은 계산) 타자 x 구종 x 상대 투수 손, 타자 x 공격 존으로 묶어 MySQL에 넣습니다. 선수 분석 타자 구종별·존별 Run Value가 씁니다. 2016~2026은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
+   "desc": "올 시즌 정규시즌 PBP로 공마다 구종 가치를 매겨(pitch_run_value.py와 같은 계산) 타자 x 구종 x 상대 투수 손으로 묶어 MySQL에 넣습니다. 선수 분석 타자 구종별 Run Value가 씁니다. 2016~2026은 처음 만들 때(2026-12-20) 한 번 채웠습니다.",
    "jobs": [
     "daily"
    ],
@@ -2994,8 +2956,7 @@
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
    "writes": [
-    "batter_pitch_run_value",
-    "batter_pitch_run_value_zone"
+    "batter_pitch_run_value"
    ]
   },
   {
@@ -3236,7 +3197,7 @@
    ]
   },
   {
-   "desc": "올 시즌 정규시즌 PBP로 기대 득점 표(주자·아웃·볼카운트 288가지)를 만들고, 공 하나마다 기대 득점이 얼마나 바뀌었는지로 투수·구종·타자 손별 구종 가치와 공격 존(Heart·Shadow·Chase·Waste)별 가치, 리그 선구(Plate Discipline) 시즌 합계, 타자별 시즌 가치(Batting Run Value)·선구 개수를 계산해 MySQL에 넣습니다. 2016~2025는 처음 만들 때(구종 가치 2026-10-04, 타자 표 2026-10-11) 한 번 채운 값입니다.",
+   "desc": "올 시즌 정규시즌 PBP로 기대 득점 표(주자·아웃·볼카운트 288가지)를 만들고, 공 하나마다 기대 득점이 얼마나 바뀌었는지로 투수·구종·타자 손별 구종 가치, 리그 선구(Plate Discipline) 시즌 합계, 타자별 시즌 가치(Batting Run Value)·선구 개수를 계산해 MySQL에 넣습니다. 2016~2025는 처음 만들 때(구종 가치 2026-10-04, 타자 표 2026-10-11) 한 번 채운 값입니다.",
    "jobs": [
     "daily"
    ],
@@ -3254,7 +3215,6 @@
    "writes": [
     "batter_run_value",
     "pitch_run_value",
-    "pitch_run_value_zone",
     "plate_discipline_league",
     "run_expectancy"
    ]
@@ -3822,27 +3782,6 @@
    "derived_from": [
     "play_by_play"
    ],
-   "desc": "타자·시즌·공격 존(heart·shadow·chase·waste)마다 구종 가치 합입니다(2016~, 위치 없는 공 제외). 선수 분석 타자 'Batting Run Value (존별)'가 읽습니다.",
-   "kind": "derived",
-   "manual_note": null,
-   "name": "batter_pitch_run_value_zone",
-   "pages": [
-    "pages/player-analytics.html"
-   ],
-   "routes": [
-    "/players/:id/pitch_trend"
-   ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
-   "stopped": true,
-   "written_by": [
-    "data_collection/batter_pitch_run_value.py"
-   ]
-  },
-  {
-   "category": "세이버메트릭스 분석",
-   "derived_from": [
-    "play_by_play"
-   ],
    "desc": "타자별로 그 시즌 받은 공의 가치(공 하나마다 기대 득점 변화 + 그 공의 득점, 구종 가치와 같은 값의 반대 부호)와 선구(Plate Discipline) 개수를 더한 표입니다. 2016년부터 정규시즌만 셉니다. 타자를 알 수 없는 공(2017·2019·2022 일부)은 빠집니다.",
    "kind": "derived",
    "manual_note": null,
@@ -4393,36 +4332,6 @@
    ]
   },
   {
-   "category": "선수·팀·구장 마스터",
-   "derived_from": [],
-   "desc": "한국시리즈 우승 구단(시즌·팀 이름·비고)입니다. 1982~2025년이 들어 있고, 2026년은 아직 넣지 않았습니다.",
-   "kind": "manual",
-   "manual_note": "한국시리즈 우승 기록입니다. data_collection/korean_series.py에 적은 1982~2007년 값과 경기 결과로 계산한 2008~2025년 값을 넣었습니다. 정기 작업은 없고, 2026년 우승 구단은 아직 넣지 않았습니다.",
-   "name": "korean_series_champion",
-   "pages": [
-    "pages/team-record.html"
-   ],
-   "routes": [
-    "/teams/:id"
-   ],
-   "stop_reason": null,
-   "stopped": false,
-   "written_by": []
-  },
-  {
-   "category": null,
-   "derived_from": [],
-   "desc": null,
-   "kind": "meta",
-   "manual_note": null,
-   "name": "meta_backfill",
-   "pages": [],
-   "routes": [],
-   "stop_reason": null,
-   "stopped": false,
-   "written_by": []
-  },
-  {
    "category": null,
    "derived_from": [],
    "desc": null,
@@ -4500,27 +4409,6 @@
    "routes": [
     "/players/:id/pitch_trend",
     "/players/:id/pitch_values"
-   ],
-   "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
-   "stopped": true,
-   "written_by": [
-    "data_collection/pitch_run_value.py"
-   ]
-  },
-  {
-   "category": "세이버메트릭스 분석",
-   "derived_from": [
-    "play_by_play"
-   ],
-   "desc": "투수가 던진 공을 위치에 따라 Heart(한가운데)·Shadow(존 가장자리)·Chase(존 바로 밖)·Waste(크게 벗어남) 넷으로 나눠, 공마다 실점을 얼마나 막았는지(구종 가치와 같은 값)를 더한 표로, 2016년부터 정규시즌만 셉니다.",
-   "kind": "derived",
-   "manual_note": null,
-   "name": "pitch_run_value_zone",
-   "pages": [
-    "pages/player-analytics.html"
-   ],
-   "routes": [
-    "/players/:id/pitch_trend"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
    "stopped": true,
@@ -5010,44 +4898,6 @@
   {
    "category": "공식 통계",
    "derived_from": [],
-   "desc": "경쟁균형세(샐러리캡) 시즌별 상한액·하한액(만원)과 비고·출처입니다. KBO 보도자료의 숫자를 사람이 옮겨 넣으며 자동 수집은 없습니다. 2028년 하한은 발표 전이라 2027년의 105%로 계산한 값입니다(floor_estimated=1).",
-   "kind": "manual",
-   "manual_note": "경쟁균형세 상한·하한입니다. KBO 보도자료(2023-12-20 bdSe=9920, 2024-12-18 bdSe=10338, 2025-12-18 bdSe=11791, 2026-12-15 bdSe=12273)의 숫자를 사람이 읽어 migration/mysql/salary_cap.sql로 넣었고, 정기 작업은 없습니다.",
-   "name": "salary_cap_season",
-   "pages": [
-    "pages/team-record.html",
-    "pages/team-stats.html"
-   ],
-   "routes": [
-    "/stats/cap_contracts",
-    "/stats/salary_cap"
-   ],
-   "stop_reason": null,
-   "stopped": false,
-   "written_by": []
-  },
-  {
-   "category": "공식 통계",
-   "derived_from": [],
-   "desc": "KBO가 시즌마다 발표하는 구단별 연봉 상위 40명 합계(만원)입니다. 외국인·신인을 빼고 연봉, 옵션 실지급액, FA 계약금 연평균을 더한 값입니다. 보도자료의 숫자를 사람이 옮겨 넣습니다(2023~2026).",
-   "kind": "manual",
-   "manual_note": "구단별 연봉 상위 40명 합계입니다. salary_cap_season과 같은 KBO 보도자료 4건의 붙임 숫자를 사람이 옮겨 migration/mysql/salary_cap.sql로 넣었습니다. 새 시즌 발표가 나오면 같은 방식으로 10줄을 더합니다.",
-   "name": "salary_cap_team",
-   "pages": [
-    "pages/team-record.html",
-    "pages/team-stats.html"
-   ],
-   "routes": [
-    "/stats/cap_contracts",
-    "/stats/salary_cap"
-   ],
-   "stop_reason": null,
-   "stopped": false,
-   "written_by": []
-  },
-  {
-   "category": "공식 통계",
-   "derived_from": [],
    "desc": "다년 계약이 없는 국내 선수의 다음 시즌 연봉 예상(만원)입니다. 지난 연봉과 최근 두 시즌 기록으로 bstats가 계산한 값이며 구단 발표가 아닙니다. 겨울에 한 번 넣고, 연봉이 발표돼도 고치지 않습니다. 팀 통계 '연봉 효율' 탭의 '연봉 예상'이 씁니다.",
    "kind": "manual",
    "manual_note": "다음 시즌 연봉 예상입니다. forecast/build_salary_forecast.py를 겨울에 한 번 손으로 돌려 넣습니다. 이미 넣은 시즌은 다시 쓰지 않고, 정기 작업은 없습니다.",
@@ -5109,44 +4959,20 @@
    "written_by": []
   },
   {
-   "category": "외부 참고 (Statiz)",
-   "derived_from": [],
-   "desc": "Statiz 수집 KBO 구장별·시즌별 파크팩터(PF) 지표, 중립=1000 기준 득점 및 타구유형별 구장 영향도",
-   "kind": "manual",
-   "manual_note": "STATIZ 파크팩터 참고값입니다. migration/restore_derived.py가 다른 DB에서 한 번 복원했고, 정기 작업은 없습니다.",
-   "name": "statiz_park_factor",
-   "pages": [],
-   "routes": [],
-   "stop_reason": null,
-   "stopped": false,
-   "written_by": []
-  },
-  {
-   "category": "외부 참고 (Statiz)",
-   "derived_from": [],
-   "desc": "Statiz(스탯티즈) 출처 KBO 시즌별 세이버메트릭스 상수(wOBA 가중치·wOBA 스케일·도루 득점가치·FIP 상수·득점/승리 환산계수) 룩업 테이블",
-   "kind": "manual",
-   "manual_note": "STATIZ 연도별 상수 참고값입니다. migration/restore_derived.py가 다른 DB에서 한 번 복원했고, 정기 작업은 없습니다.",
-   "name": "statiz_yearly_constants",
-   "pages": [],
-   "routes": [],
-   "stop_reason": null,
-   "stopped": false,
-   "written_by": []
-  },
-  {
    "category": "세이버메트릭스 분석",
    "derived_from": [
     "play_by_play"
    ],
-   "desc": "시즌 × 역할(타자·투수) × 선수 × 구종 × 공격 존마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 통계 'Swing/Take' 묶음이 읽습니다.",
+   "desc": "시즌 × 역할(타자·투수) × 선수 × 구종 × 공격 존마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 통계 'Swing/Take' 묶음과 선수 분석의 존별 Run Value가 읽습니다.",
    "kind": "derived",
    "manual_note": null,
    "name": "swing_take",
    "pages": [
+    "pages/player-analytics.html",
     "pages/player-stats.html"
    ],
    "routes": [
+    "/players/:id/pitch_trend",
     "/stats/swing_take"
    ],
    "stop_reason": "출처인 네이버 스포츠가 응답하지 않고 robots.txt도 자동 수집을 허용하지 않아, 2026-12-13에 daily·weekly 예약 실행을 껐습니다. 표에는 2026-10-20 경기까지의 값이 남아 있습니다.",
@@ -5154,23 +4980,6 @@
    "written_by": [
     "data_collection/swing_take.py"
    ]
-  },
-  {
-   "category": "선수·팀·구장 마스터",
-   "derived_from": [],
-   "desc": "팀 로고 이미지(팀 코드·이름·리그·형식·출처·이미지 바이트)를 담아 API가 팀 코드로 로고를 내줍니다.",
-   "kind": "manual",
-   "manual_note": "팀 로고 이미지입니다. data_collection/team_logos.py로 로컬 PNG와 생성 배지를 한 번 넣었고, 정기 작업은 없습니다.",
-   "name": "team_logos",
-   "pages": [
-    "pages/player-stats.html"
-   ],
-   "routes": [
-    "/logo/:code"
-   ],
-   "stop_reason": null,
-   "stopped": false,
-   "written_by": []
   },
   {
    "category": "공식 통계",
@@ -5241,9 +5050,9 @@
   {
    "category": "선수·팀·구장 마스터",
    "derived_from": [],
-   "desc": "KBO 10개 구단 기본 정보(팀ID·명칭·연고지·홈구장) 마스터 테이블",
+   "desc": "지금 KBO 10개 구단과 옛 이름 4개(SK·넥센·우리·히어로즈)의 기본 정보(팀ID·명칭·연고지·홈구장)입니다.",
    "kind": "manual",
-   "manual_note": "현재 10팀 목록입니다. database/schema.sql의 INSERT OR IGNORE 시드로 채웠고, 정기 작업은 없습니다.",
+   "manual_note": "지금 10개 구단과 옛 이름 4개입니다. database/schema.sql의 INSERT OR IGNORE 시드로 채웠고, 정기 작업은 없습니다.",
    "name": "teams",
    "pages": [
     "pages/factor-stats.html",

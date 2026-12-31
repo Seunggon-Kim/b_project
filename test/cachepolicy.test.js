@@ -20,8 +20,8 @@ test('하위 경로도 같은 정책을 따릅니다', () => {
   assert.match(cacheControlFor('/leaders/x'), /max-age=600\b/);
 });
 
-test('로고는 길게 잡습니다', () => {
-  assert.match(cacheControlFor('/logo/LG'), /max-age=604800/);
+test('선수 사진은 길게 잡습니다', () => {
+  assert.match(cacheControlFor('/photo/55268'), /max-age=604800/);
 });
 
 test('나머지는 엣지 한 시간, 브라우저 1분입니다', () => {
@@ -61,11 +61,11 @@ test('200 이면 붙입니다', () => {
 });
 
 test('이미 정해 둔 값이 있으면 건드리지 않습니다', () => {
-  // logo.js 처럼 라우트가 자체 정책을 가진 경우입니다.
+  // photo.js 처럼 라우트가 자체 정책을 가진 경우입니다.
   const res = withCache(new Response('x', {
     status: 200,
     headers: { 'cache-control': 'public, max-age=86400' },
-  }), '/logo/LG');
+  }), '/photo/55268');
   assert.equal(res.headers.get('cache-control'), 'public, max-age=86400');
 });
 

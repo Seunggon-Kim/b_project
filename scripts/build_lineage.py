@@ -170,14 +170,20 @@ def build(root=ROOT):
             "stopped": t_stopped, "stop_reason": stop_reason(writers) if t_stopped else None,
         })
 
-    # 표 없이 화면이 바로 읽는 JSON 파일입니다. 자료가 고정이거나 작아 표와 API 를 만들지
+    # 표 없이 화면이나 API 가 바로 읽는 JSON 파일입니다. 자료가 고정이거나 작아 표와 API 를 만들지
     # 않은 것들입니다. 어느 화면이 읽는지는 화면 글자에서 파일 이름으로 찾습니다.
     # 이름을 조립해 부르는 파일은 손 파일의 match 에 화면에 있는 글자를 적습니다.
     data_files = []
     for name, f in sorted(hand.get("data_files", {}).items()):
-        users = sorted(rel for rel, text in page_files.items() if f.get("match", name) in text and rel != EXPLORER_PAGE)
+        # routes 가 있으면 Worker 가 묶어 배포하는 파일(database/)이라, 그 API 를 부르는 화면을 씁니다.
+        if f.get("routes"):
+            users = sorted({p for r in routes if r["path"] in f["routes"] for p in r["pages"]} - {EXPLORER_PAGE})
+        else:
+            users = sorted(rel for rel, text in page_files.items()
+                           if f.get("match", name) in text and rel != EXPLORER_PAGE)
         data_files.append({"name": name, "desc": f["desc"], "made_by": f["made_by"],
-                           "reads": sorted(f.get("reads", [])), "pages": users})
+                           "reads": sorted(f.get("reads", [])), "routes": sorted(f.get("routes", [])),
+                           "pages": users})
 
     # 그림의 선(4칸). KBO 이용약관으로 멈춘 작업은 선을 긋지 않습니다(더는 받지 않습니다).
     # 예약만 끈 작업은 표가 어떻게 만들어졌는지 보이도록 선을 남깁니다.

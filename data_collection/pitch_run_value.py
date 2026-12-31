@@ -65,12 +65,6 @@ def value_rows(season, vals):
     return [(season, k[0], k[1], k[2], v[0], v[1]) for k, v in sorted(vals.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2]))]
 
 
-def zone_rows(season, zvals):
-    order = {z: i for i, z in enumerate(pv.ZONES)}
-    return [(season, k[0], k[1], v[0], v[1])
-            for k, v in sorted(zvals.items(), key=lambda kv: (kv[0][0], order[kv[0][1]]))]
-
-
 def discipline_row(season, d):
     return (season,) + tuple(d[k] for k in pv.DISCIPLINE_KEYS)
 
@@ -79,22 +73,18 @@ def batter_rows(season, bvals):
     return [(season, b) + tuple(v[k] for k in pv.BATTER_KEYS) for b, v in sorted(bvals.items())]
 
 
-def write_season(con, season, re_list, value_list, zone_list=(), discipline=None, batter_list=()):
+def write_season(con, season, re_list, value_list, discipline=None, batter_list=()):
     cur = con.cursor()
     try:
         con.begin()
         cur.execute("DELETE FROM run_expectancy WHERE season = %s", (season,))
         cur.execute("DELETE FROM pitch_run_value WHERE season = %s", (season,))
-        cur.execute("DELETE FROM pitch_run_value_zone WHERE season = %s", (season,))
         cur.execute("DELETE FROM plate_discipline_league WHERE season = %s", (season,))
         cur.execute("DELETE FROM batter_run_value WHERE season = %s", (season,))
         cur.executemany("INSERT INTO run_expectancy (season, bases, outs, balls, strikes, re, n) "
                         "VALUES (%s, %s, %s, %s, %s, %s, %s)", re_list)
         cur.executemany("INSERT INTO pitch_run_value (season, pitcher_ID, pitch_type, stands, n, rv) "
                         "VALUES (%s, %s, %s, %s, %s, %s)", value_list)
-        # 공격 존(heart·shadow·chase·waste)별 투수 가치입니다(2026-10-06).
-        cur.executemany("INSERT INTO pitch_run_value_zone (season, pitcher_ID, zone, n, rv) "
-                        "VALUES (%s, %s, %s, %s, %s)", zone_list)
         # 리그 선구 시즌 합계 한 줄입니다(/stats/plate_discipline).
         if discipline is not None:
             cols = ", ".join(("season",) + pv.DISCIPLINE_KEYS)
@@ -104,7 +94,7 @@ def write_season(con, season, re_list, value_list, zone_list=(), discipline=None
         cols = ", ".join(("season", "batter_ID") + pv.BATTER_KEYS)
         marks = ", ".join(["%s"] * (2 + len(pv.BATTER_KEYS)))
         cur.executemany("INSERT INTO batter_run_value (%s) VALUES (%s)" % (cols, marks), batter_list)
-        refresh_counts(cur, ("run_expectancy", "pitch_run_value", "pitch_run_value_zone",
+        refresh_counts(cur, ("run_expectancy", "pitch_run_value",
                              "plate_discipline_league", "batter_run_value"))
         con.commit()
     except Exception:
@@ -119,10 +109,9 @@ def compute(con, season):
     halves = pv.split_halves(rows)
     re, n = pv.expectancy_table(halves)
     vals = pv.pitch_values(halves, re)
-    zvals = pv.zone_values(halves, re)
     disc = pv.discipline_counts(rows)
     bvals = pv.batter_values(rows, halves, re)
-    return rows, re, n, vals, zvals, disc, bvals
+    return rows, re, n, vals, disc, bvals
 
 
 def main(argv=None):
@@ -140,19 +129,19 @@ def main(argv=None):
     try:
         for season in seasons:
             t = time.time()
-            rows, re, n, vals, zvals, disc, bvals = compute(con, season)
+            rows, re, n, vals, disc, bvals = compute(con, season)
             if not rows:
                 print("%d: 정규시즌 PBP 가 없어 건너뜁니다" % season)
                 continue
             total = sum(v[1] for v in vals.values())
             btotal = sum(v["rv"] for v in bvals.values())
-            print("%d: PBP %d행, 상태 %d칸(최소 %d공), 가치 %d줄, 존 %d줄, 리그 합 %+.1f점, "
+            print("%d: PBP %d행, 상태 %d칸(최소 %d공), 가치 %d줄, 리그 합 %+.1f점, "
                   "타자 %d명 합 %+.1f점, %.1f초"
-                  % (season, len(rows), len(re), min(n.values()), len(vals), len(zvals), total,
+                  % (season, len(rows), len(re), min(n.values()), len(vals), total,
                      len(bvals), btotal, time.time() - t))
             if not args.dry_run:
                 write_season(con, season, re_rows(season, re, n), value_rows(season, vals),
-                             zone_rows(season, zvals), discipline_row(season, disc),
+                             discipline_row(season, disc),
                              batter_rows(season, bvals))
                 print("%d: 썼습니다" % season)
     finally:

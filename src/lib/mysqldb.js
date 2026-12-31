@@ -267,7 +267,7 @@ export class MysqlDb {
       } else if (v instanceof Uint8Array) {
         // BLOB 입니다. mysql2 는 Buffer 로 주고 D1 은 숫자 배열로 줍니다.
         // Buffer 를 그대로 두면 JSON 이 {type,data} 가 되고 CSV 칸이 깨진
-        // 글자가 됩니다(/db/table/team_logos). D1 처럼 숫자 배열로 바꿉니다.
+        // 글자가 됩니다(선수 사진 표 등). D1 처럼 숫자 배열로 바꿉니다.
         if (out === row) out = { ...row };
         out[k] = Array.from(v);
       }

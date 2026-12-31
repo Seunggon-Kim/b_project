@@ -9,9 +9,14 @@
 import { json, dbError } from '../lib/respond.js';
 import { applyMove, currentSeason } from './players.js';
 import { contractsIn } from './salaryCap.js';
+import CAP from '../../database/salary_cap.json' with { type: 'json' };
 
-const SQL_CAPS = 'SELECT season, cap_manwon, floor_manwon, floor_estimated FROM salary_cap_season';
-const SQL_TOTALS = 'SELECT season, team_id FROM salary_cap_team WHERE season = (SELECT MAX(season) FROM salary_cap_team)';
+/** 샐러리캡 파일에서 상한액과, 합계가 발표된 가장 최근 시즌의 구단 줄을 고릅니다. */
+export function capData(cap) {
+  const last = Math.max(...cap.teams.map((t) => t.season));
+  return { caps: cap.seasons, totals: cap.teams.filter((t) => t.season === last) };
+}
+
 const SQL_CONTRACTS = `SELECT contract_id, player_id, player_name, contract_type, signed_team, announced, first_season, last_season, years,
   total_manwon, bonus_manwon, salary_manwon, option_max_manwon, option_years, salary_years, guaranteed_manwon,
   source_title, source_date, source_url FROM fa_contracts WHERE voided = 0`;
@@ -89,10 +94,10 @@ export function capContracts({ caps, totals, contracts, moves, players, fa, last
 export async function capContractsRoute(request, env) {
   try {
     const db = env.MYSQL, all = async (sql) => (await db.prepare(sql).all()).results || [];
-    const [caps, totals, contracts, moves, players, fa, last] = await Promise.all([
-      all(SQL_CAPS), all(SQL_TOTALS), all(SQL_CONTRACTS), all(SQL_MOVES), all(SQL_PLAYERS), all(SQL_FA), currentSeason(db),
+    const [contracts, moves, players, fa, last] = await Promise.all([
+      all(SQL_CONTRACTS), all(SQL_MOVES), all(SQL_PLAYERS), all(SQL_FA), currentSeason(db),
     ]);
-    return json(capContracts({ caps, totals, contracts, moves, players, fa, last }));
+    return json(capContracts({ ...capData(CAP), contracts, moves, players, fa, last }));
   } catch (err) {
     return dbError(err);
   }

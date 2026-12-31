@@ -5,7 +5,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from data_collection.korean_series import (
-    CHAMPIONS, FIRST_COMPUTABLE, to_sql, verify, winner_from_games)
+    CHAMPIONS, FIRST_COMPUTABLE, verify, winner_from_games)
 
 
 def test_seasons_are_continuous():
@@ -83,10 +83,7 @@ def test_verify_matches_games_derived_winners():
     assert verify(winner_from_games(rows)) == []
 
 
-def test_sql_rewrites_the_whole_table():
-    sql = to_sql()
-    assert 'DELETE FROM korean_series_champion;' in sql
-    assert sql.count('INSERT INTO korean_series_champion') == len(CHAMPIONS)
-    # 그 시즌 표기명이어야 합니다. 1982년은 '두산' 이 아니라 'OB' 입니다.
-    assert "VALUES (1982, 'OB'" in sql
-    assert "VALUES (2001, '두산'" in sql
+def test_그_시즌_표기명으로_적습니다():
+    """1982년은 '두산' 이 아니라 'OB' 입니다."""
+    name = {s: t for s, t, _ in CHAMPIONS}
+    assert (name[1982], name[2001]) == ('OB', '두산')

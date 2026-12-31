@@ -62,7 +62,7 @@ test('정렬한 칸: 휴대폰에서만 맨 앞으로 옮기고, 원래 칸 정�
 test('이름·팀 칸: 넓은 화면은 로고 다음에 팀 이름, 휴대폰은 이름 아래에 팀 이름', () => {
   const r = { id: 7, name: '홍<길동', team: '넥센', note: 'x' };
   const [name, team] = page.idCols(false);
-  assert.match(team.html(r), /<img class="ts-logo" src="https:\/\/api\/logo\/WO"[^>]*>넥센<\/span>/, '옛 이름은 지금 구단 로고로 잇습니다');
+  assert.match(team.html(r), /<img class="ts-logo" src="\.\.\/assets\/logos\/WO\.png"[^>]*>넥센<\/span>/, '옛 이름은 지금 구단 로고로 잇습니다');
   assert.match(team.html({ team: '현대' }), /<span class="ts-logo"><\/span>현대/);
   assert.doesNotMatch(name.html(r), /넥센/);
   const phone = page.idCols(true, () => '<i>표시</i>');
