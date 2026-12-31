@@ -414,6 +414,12 @@
     return !(st.tab === 'rec' && y >= PBP_MIN && !store.games[y]);
   }
 
+  /** 연봉 효율 탭에서 지금 보기의 자료를 받지 못했는지입니다. 다시 고르면 다시 받습니다. */
+  function payFailed(st, store) {
+    const got = st.view === 'expect' ? store.payForecast : store.pay;
+    return st.tab === 'pay' && !!got && !got.ok;
+  }
+
   /** 받은 데이터로 지금 탭을 그립니다. 서버를 부르지 않습니다. 데이터가 아직이면 그리지 않습니다(받는 중인 refresh 가 그립니다). */
   function render() {
     if (!dataReady(S.st, S)) return;
@@ -775,8 +781,7 @@
     // 연봉 효율 탭: 보기 단추, 고르기, 구단 점, 정렬, 모두 보기입니다. 받은 자료로 다시 그리고, 고른 보기의 자료가 없으면 받습니다.
     function payChange(change) {
       Object.assign(S.st, change);
-      const st = S.st, failed = st.tab === 'pay' && st.view === 'expect' && S.payForecast && !S.payForecast.ok;
-      if (failed || !dataReady(st, S)) { refresh(); return; }
+      if (payFailed(S.st, S) || !dataReady(S.st, S)) { refresh(); return; }
       writeUrl();
       render();
     }
@@ -919,7 +924,7 @@
     }
   }
 
-  const api = { parseState, toSearch, visibleKeys, defaultSort, pickSort, dataReady, rangeDefault, aheadCap };
+  const api = { parseState, toSearch, visibleKeys, defaultSort, pickSort, dataReady, payFailed, rangeDefault, aheadCap };
   TS.page = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (typeof document !== 'undefined' && document.getElementById('ts-table')) {

@@ -29,13 +29,14 @@ const byId = (rows) => new Map(rows.map((r) => [Number(r.player_id), r]));
 /** 표에서 읽은 줄로 응답을 만듭니다(순수 함수). */
 export function shape({ season, base, rows, war, contracts, official, news, moves }) {
   const wars = new Map(), signed = byId(contracts), paid = byId(official), told = byId(news);
+  const until = moves.filter((m) => Number(m.season) <= season);
   for (const r of war) {
     const id = Number(r.player_id);
     wars.set(id, { war: (wars.get(id)?.war || 0) + Number(r.war || 0), kind: r.kind });
   }
   const players = [];
   for (const r of rows) {
-    const id = Number(r.player_id), got = applyMove({ player_id: id }, moves, base);
+    const id = Number(r.player_id), got = applyMove({ player_id: id }, until, base);
     if (signed.has(id) || (got.move && !got.is_active)) continue;
     const away = isAway({ ...r, season }), article = told.get(id), found = paid.get(id) || article;
     const actual = found ? Number(found.salary_manwon) : null;

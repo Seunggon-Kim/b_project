@@ -54,6 +54,9 @@ test('뒤늦게 다년 계약을 맺은 선수와 은퇴·해외는 빠지고, �
   const r = make({ contracts: [{ player_id: 1 }], moves: [move(2, '은퇴'), move(3, 'NC')] });
   assert.deepEqual(r.players.map((p) => [p.player_id, p.team]), [[3, 'NC']]);
   assert.equal(by(make({ moves: [move(1, 'KT', 2026)] }))[1].team, 'LG');
+  // 예상한 시즌보다 뒤의 이적은 이 예상에 섞지 않습니다.
+  const later = by(make({ moves: [move(1, 'KT', 2028), move(2, '은퇴', 2028)] }));
+  assert.deepEqual([later[1].team, Boolean(later[2])], ['LG', true]);
 });
 
 function db(t, seen = []) {

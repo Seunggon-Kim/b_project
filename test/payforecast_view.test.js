@@ -26,8 +26,8 @@ const st = (x = {}) => ({ view: 'expect', team: '', kind: '', term: '', sort: ''
 const body = (h) => h.slice(h.indexOf('<tbody>'));
 const names = (h) => [...body(h).matchAll(/player-analytics\?id=(\d+)/g)].map((m) => Number(m[1]));
 
-test('금액: 1억 미만은 만 단위, 그 이상은 억 단위', () => {
-  assert.deepEqual([3300, 9999, 10000, 59400, 100000, null].map(V.money), ['3,300만', '9,999만', '1억', '5.9억', '10억', '-']);
+test('금액: 1억 미만은 만 단위, 그 이상은 반올림하지 않은 억 단위', () => {
+  assert.deepEqual([3300, 9999, 10000, 14400, 14500, 30500, 59400, 100000, null].map(V.money), ['3,300만', '9,999만', '1억', '1.44억', '1.45억', '3.05억', '5.94억', '10억', '-']);
 });
 
 test('처음에는 올해 연봉이 높은 순서이고, 예상으로 정렬하면 빈 값이 맨 아래입니다', () => {
@@ -42,7 +42,7 @@ test('처음에는 올해 연봉이 높은 순서이고, 예상으로 정렬하�
 
 test('예상 칸: 범위, 가운데 값, 군 복무', () => {
   const h = body(V.html(DATA, st()));
-  assert.match(h, /<b>4\.5억~9\.1억<\/b><small class="pv-sub">가운데 5\.9억<\/small>/);
+  assert.match(h, /<b>4\.53억~9\.1억<\/b><small class="pv-sub">가운데 5\.94억<\/small>/);
   assert.match(h, /9,900만~1\.5억/);
   assert.match(h, /-<small class="pv-sub">군 복무<\/small>/);
   assert.match(h, /&lt;b&gt;가&lt;\/b&gt;/);
@@ -57,7 +57,7 @@ test('발표된 연봉: 범위 밖이면 알리고, 기사가 있으면 링크�
 });
 
 test('표 위의 글: 발표된 선수가 없으면 그 줄을 뺍니다', () => {
-  assert.match(V.html(DATA, st()), /발표된 선수는 3명이고, 그중 1명이 예상 범위에 들었습니다/);
+  assert.match(V.html(DATA, st()), /발표된 선수는 3명이고 그중 1명이 예상 범위에 들었습니다/);
   assert.doesNotMatch(V.html({ ...DATA, known: { count: 0, inside: 0 } }, st()), /발표된 선수는/);
 });
 
@@ -82,6 +82,9 @@ test('주소와 자료: 이 보기는 자기 자료만 있으면 그립니다', 
   assert.equal(page.toSearch(page.parseState(q)), q);
   assert.equal(page.dataReady({ tab: 'pay', view: 'expect' }, { pay: { ok: true }, payForecast: null }), false);
   assert.equal(page.dataReady({ tab: 'pay', view: 'expect' }, { pay: null, payForecast: { ok: false } }), true);
+  assert.deepEqual([{ ok: true }, { ok: false }, null].map((x) => page.payFailed({ tab: 'pay', view: 'expect' }, { pay: { ok: false }, payForecast: x })), [false, true, false]);
+  assert.equal(page.payFailed({ tab: 'pay', view: 'last' }, { pay: { ok: false }, payForecast: { ok: true } }), true);
+  assert.equal(page.payFailed({ tab: 'draft', view: 'last' }, { pay: { ok: false }, payForecast: null }), false);
   assert.equal(page.dataReady({ tab: 'pay', view: 'next' }, { pay: null, payForecast: { ok: true } }), false);
 });
 
