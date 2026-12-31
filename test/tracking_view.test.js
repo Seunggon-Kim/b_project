@@ -123,3 +123,12 @@ test('구속에는 투수 컨디션이 섞인다고 알려 줍니다', () => {
   assert.match(text, /2026년 대상 70명 가운데 12명입니다\. 구장의 공통 차이는 먼저 뺐습니다\./);
   assert.match(text, /컨디션이나 피로에 따라서도 달라지므로 측정 오류로 단정할 수 없습니다\.$/);
 });
+
+test('파일 하나에서 고른 시즌을 꺼내고, 시즌이 없으면 가장 최근 것입니다', () => {
+  const file = JSON.parse(readFileSync('dashboard_js/data/tracking_check.json', 'utf8'));
+  const latest = plain(T.pick(file, null));
+  assert.deepEqual([latest.season, latest.change_date, latest.games.rows.length], [2026, 20260716, 6]);
+  assert.deepEqual(plain(T.tiles(latest)).map((t) => t.value), ['0.04', '1', '12', '7월 16일']);
+  assert.equal(T.pick(file, 2024).season, 2024);
+  assert.equal(T.pick(file, 2016), null);
+});

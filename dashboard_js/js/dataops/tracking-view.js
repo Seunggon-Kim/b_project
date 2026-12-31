@@ -1,6 +1,6 @@
 /*
  * '측정 점검' 탭 그리기와 탭 전환입니다. 계산은 dataops/tracking-model.js 에 있습니다.
- * 탭을 처음 열 때 자료를 받습니다. 말풍선은 dataops/view.js 의 data-tip 을 같이 씁니다.
+ * 탭을 처음 열 때 ../data/tracking_check.json(data_collection/tracking_check.py 가 만듦)을 받습니다. 말풍선은 dataops/view.js 의 data-tip 을 같이 씁니다.
  * 주소: data-ops#tracking, data-ops#tracking-2024
  */
 (function () {
@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tip = lines => ' data-tip="' + esc(lines.join('\n')) + '"';
-  let data = null, metric = 'x', wanted = 0;
+  let file = null, data = null, metric = 'x', wanted = 0;
 
   function renderTiles() {
     $('tk-tiles').innerHTML = T.tiles(data).map(t => '<div class="ops-tile"><div class="k">' + esc(t.name) + '</div><div class="v">' + esc(t.value)
@@ -62,11 +62,12 @@
 
   function load(season) {
     const turn = ++wanted;
-    fetch(window.KBO_API_BASE + '/stats/tracking_check' + (season ? '?season=' + season : ''))
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) {
+    file = file || fetch('../data/tracking_check.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch(function (e) { file = null; throw e; });        // 다음에 열 때 다시 받습니다.
+    file.then(function (all) {
         if (turn !== wanted) return;            // 그사이 다른 시즌을 골랐습니다.
-        if (!d.missing.rows.some(r => r[0] === d.season)) throw new Error('empty');
+        const d = T.pick(all, season);
+        if (!d) throw new Error('empty');
         data = d;
         renderTiles(); renderMissing(); renderBias(); renderPitchers();
         $('tk-msg').hidden = true;

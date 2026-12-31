@@ -1,6 +1,6 @@
 /*
  * '측정 점검' 탭 계산입니다. 화면(DOM)에는 손대지 않습니다.
- * 자료는 GET /stats/tracking_check 이고 무브먼트는 인치로 옵니다. 화면에서는 cm 로 보여 줍니다.
+ * 자료는 ../data/tracking_check.json 이고 무브먼트는 인치로 옵니다. 화면에서는 cm 로 보여 줍니다.
  * 설계: docs/superpowers/specs/2026-12-31-tracking-check-futures-link-design.md
  */
 (function (root) {
@@ -121,7 +121,12 @@
 
   const pitchersNote = (season, eligible, n) => '최근 3경기 평균이 그 앞 경기의 평균에서 크게 벗어난 투수입니다. ' + season + '년 대상 ' + eligible + '명 가운데 ' + n
     + '명입니다. 구장의 공통 차이는 먼저 뺐습니다. 구속은 투수의 컨디션이나 피로에 따라서도 달라지므로 측정 오류로 단정할 수 없습니다.';
+  /** 파일(data/tracking_check.json)에서 시즌 하나를 꺼냅니다. 시즌을 비우면 가장 최근 것이고, 없는 시즌은 null 입니다. */
+  function pick(file, season) {
+    const y = season || Math.max(...Object.keys(file.seasons).map(Number)), one = file.seasons[y];
+    return one ? Object.assign({ season: y, missing: file.missing }, one) : null;
+  }
   const tabHash = (tab, season) => '#' + tab + (tab === 'tracking' && season ? '-' + season : '');
 
-  D.tracking = { METRICS, recs, over, text, day, num, periods, biasGrid, lastMonth, missingTotal, missingGrid, typeNote, flaggedPitchers, tiles, pitcherRows, spark, parseHash, tabHash, pitchersNote };
+  D.tracking = { METRICS, recs, over, text, day, num, periods, biasGrid, lastMonth, missingTotal, missingGrid, typeNote, flaggedPitchers, tiles, pitcherRows, spark, parseHash, tabHash, pitchersNote, pick };
 })(typeof window !== 'undefined' ? window : globalThis);

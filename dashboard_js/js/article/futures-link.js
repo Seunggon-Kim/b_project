@@ -1,7 +1,7 @@
 /*
  * 아티클 '퓨처스 기록과 이듬해 1군 성적의 관계'의 계산과 그림입니다(2026-12-31). 글은 pages/article.html 에 있습니다.
  * 상관계수 그림은 ../data/futures_link_summary.json(data_collection/futures_link.py 가 만듦), 산점도와 '확인하기'는
- * GET /stats/futures_link 를 씁니다. 값은 모두 그해 리그 평균과의 차이입니다.
+ * ../data/futures_link_bat.json, _pit.json 을 씁니다. 값은 모두 그해 리그 평균과의 차이입니다.
  */
 (function (root) {
   'use strict';
@@ -134,7 +134,7 @@
     cache[url] = cache[url] || fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete cache[url]; throw e; });
     return cache[url];
   }
-  const pairs = role => get(root.KBO_API_BASE + '/stats/futures_link?role=' + role);
+  const pairs = role => get('../data/futures_link_' + role + '.json');
   const width = el => Math.max(280, Math.round(el.clientWidth));
   const failed = el => () => { el.innerHTML = '<p class="fl-msg">자료를 불러오지 못했습니다.</p>'; };
 

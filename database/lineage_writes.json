@@ -622,11 +622,7 @@
     "good_location_season": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
     "draft_picks": "2018년 지명부터의 신인 드래프트 결과입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
     "roster_deals": "2018년 시즌부터의 트레이드, 2차 드래프트, 구단을 옮긴 FA 입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
-    "roster_deal_items": "거래마다 오간 선수, 지명권, 돈입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
-    "tracking_missing_game": "경기마다 던진 공 수와 측정값이 빠진 공 수를 센 표입니다(2017~2026). play_by_play를 읽어 data_collection/tracking_check.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
-    "tracking_stadium_bias": "투수와 구종 차이를 뺀 뒤 남는 구장별 측정 차이를 달마다 센 표입니다(2017~2026). play_by_play를 읽어 data_collection/tracking_check.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
-    "tracking_pitcher_shift": "투수마다 최근 3경기와 그 앞 경기의 구속·무브먼트를 비교한 표입니다(2017~2026). play_by_play를 읽어 data_collection/tracking_check.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
-    "futures_link_season": "퓨처스 시즌과 이듬해 1군 시즌을 선수 ID로 이은 표입니다. futures_season_stats와 1군 공식 기록을 읽어 data_collection/futures_link.py를 손으로 돌려 채우고, 예약 작업은 없습니다."
+    "roster_deal_items": "거래마다 오간 선수, 지명권, 돈입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다."
   },
   "no_status_ok": {},
   "job_keys_without_tables": {},

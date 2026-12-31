@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """측정 점검(누락, 구장 치우침, 투수 이탈) 계산입니다(2026-12-31). 투구는 지어낸 것입니다."""
+import json
 import sqlite3
 
 import pytest
@@ -171,19 +172,43 @@ def test_투구_묶음_질의는_구종과_구속이_있는_공만_평균_냅니
     assert run(db, tr.PITCH_SQL, 2026) == [("g1", 20260401, "잠실", 1, "직구", 2, 1, 149.0, -5.0, 12.0)]
 
 
-def test_표_줄은_칸_차례와_맞습니다():
-    miss = tr.missing_rows(2018, [("g1", 20180401, "마산", "LG", "NC", 300, 3, 2, 1)])
-    assert miss == [(2018, "g1", 20180401, "창원", "LG", "NC", 300, 3, 2, 1)]
-    assert len(miss[0]) == len(tr.TABLES["tracking_missing_game"])
-    rows = starts(BASE + [147.0] * 3)
-    bias = tr.bias_rows(2025, flat())
-    assert len(bias) == 3 * 18 and len(bias[0]) == len(tr.TABLES["tracking_stadium_bias"])
-    shift = tr.shift_rows(2025, tc.pitcher_shifts(rows, flat()))
-    assert [r[2] for r in shift] == ["v", "x", "z"]
-    assert len(shift[0]) == len(tr.TABLES["tracking_pitcher_shift"])
-    assert shift[0][-1] == "[145.0,145.2,144.8,145.1,144.9,147.0,147.0,147.0]"
+def rec(part):
+    return [dict(zip(part["cols"], r)) for r in part["rows"]]
 
 
-def test_2016년은_만들지_않습니다():
-    with pytest.raises(SystemExit):
-        tr.main(["--season", "2016", "--dry-run"])
+def test_누락은_구장마다_더하고_경기는_비율이_높은_것부터_여섯을_고릅니다():
+    game = lambda i, st, n, loc: ("g%d" % i, 20180400 + i, st, "LG", "NC", n, loc, 1, 0)  # noqa: E731
+    raw = [game(1, "마산", 300, 3), game(2, "마산", 200, 4), game(3, "잠실", 300, 0)] + [game(i, "잠실", 300, 1) for i in range(4, 10)]
+    miss = tr.missing_rows(2018, raw)
+    assert miss == [[2018, "잠실", 7, 1, 2100, 6, 7, 0], [2018, "창원", 2, 0, 500, 7, 2, 0]]
+    worst = tr.worst_games(raw)
+    assert [g[0] for g in worst] == [20180402, 20180401, 20180404, 20180405, 20180406, 20180407]
+    assert worst[0] == [20180402, "창원", "LG", "NC", 200, 4]
+
+
+def test_파일은_화면이_읽는_모양입니다(monkeypatch):
+    shifts = tc.pitcher_shifts(starts(BASE + [147.0] * 3), flat())
+    monkeypatch.setattr(tc, "season_bias", lambda rows, m: flat()[m])
+    monkeypatch.setattr(tc, "pitcher_shifts", lambda rows, bias: shifts)
+    out = tr.build({2025: ([("g1", 20250401, "잠실", "LG", "NC", 300, 3, 0, 0)], [], [(7, "가나다", "LG")])})
+    assert out["missing"]["rows"] == [[2025, "잠실", 1, 0, 300, 3, 0, 0]]
+    y = out["seasons"]["2025"]
+    assert y["change_date"] is None and len(y["bias"]["rows"]) == 3 * 18 and y["pitchers"]["eligible"] == 1
+    p, = rec(y["pitchers"])                       # 벗어난 항목만 넣습니다
+    assert (p["player_id"], p["name"], p["team"], p["metric"]) == (7, "가나다", "LG", "v")
+    assert p["series"] == [145.0, 145.2, 144.8, 145.1, 144.9, 147.0, 147.0, 147.0]
+
+
+def test_투수_이름이_없어도_파일을_만듭니다():
+    shifts = tc.pitcher_shifts(starts(BASE + [147.0] * 3), flat())
+    assert tr.pitcher_part(shifts, [])["rows"][0][:3] == [7, None, None]
+
+
+def test_저장된_파일에는_열_시즌이_있고_2026년만_측정_기준이_바뀝니다():
+    d = json.loads(tr.FILE.read_text(encoding="utf-8"))
+    assert list(d["seasons"]) == [str(y) for y in range(2017, 2027)]
+    assert [y for y, v in d["seasons"].items() if v["change_date"]] == ["2026"]
+    r = [x for x in rec(d["missing"]) if x["season"] == 2026]
+    assert (sum(x["no_loc"] for x in r), sum(x["n"] for x in r), sum(x["games"] for x in r)) == (87, 222758, 724)
+    p = d["seasons"]["2026"]["pitchers"]
+    assert (len({x["player_id"] for x in rec(p)}), p["eligible"]) == (12, 70)

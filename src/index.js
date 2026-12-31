@@ -50,8 +50,6 @@ import { war } from './routes/war.js';
 import { forecastList, playerForecast } from './routes/forecast.js';
 import { warForecastList, playerWarForecast } from './routes/warforecast.js';
 import { goodLocation } from './routes/goodLocation.js';
-import { trackingCheck } from './routes/trackingCheck.js';
-import { futuresLink } from './routes/futuresLink.js';
 import {
   wrcSeasons, wrcByStadium, wrcLeaderboard,
   wrcTopChanges, wrcBatter, wrcBatterSearch, wrcDistribution,
@@ -151,9 +149,6 @@ router.add('GET', '/stats/forecast', forecastList);
 router.add('GET', '/stats/war-forecast', warForecastList);
 // GoodLOC%(좋은 위치 비율). 미리 세어 둔 표를 시즌 하나씩 줍니다.
 router.add('GET', '/stats/good_location', goodLocation);
-// 측정 점검(데이터 관리)과 퓨처스 연결(아티클). 미리 계산한 표를 읽습니다.
-router.add('GET', '/stats/tracking_check', trackingCheck);
-router.add('GET', '/stats/futures_link', futuresLink);
 router.add('GET', '/stats/batters', statsBatters);
 router.add('GET', '/stats/pitchers', statsPitchers);
 router.add('GET', '/stats/pitch_arsenal', pitchArsenal);

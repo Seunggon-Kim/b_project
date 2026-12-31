@@ -120,13 +120,15 @@ def test_질의가_읽는_칸이_표에_있습니다():
             assert "`%s`" % c in body, (table, c)
 
 
-def test_표_줄은_칸_차례와_맞고_넷째_자리까지만_둡니다():
-    rows = fl.table_rows("bat", fc.pairs("bat", [bat(1, 2020), bat(2, 2020, so=50)], [bat(1, 2021), bat(2, 2021, so=77)], 50, 50))
-    assert len(rows[0]) == len(fl.COLS) and rows[0][:5] == ("bat", 1, 2020, 200, 200)
-    rec = dict(zip(fl.COLS, rows[0]))
-    assert rec["era_f"] is None and rec["k_f"] == -2.5 and rec["iso_f"] == 0
-    p = dict(zip(fl.COLS, fl.table_rows("pit", fc.pairs("pit", [pit(1, 2020)], [pit(1, 2021)], 20, 20))[0]))
-    assert p["iso_f"] is None and p["era_f"] == 0 and p["size_f"] == 150
+def test_파일은_구분마다_필요한_칸만_넷째_자리까지_둡니다():
+    names = [(1, "옛이름"), (2, "나"), (1, "새이름"), (9, "다른선수")]
+    b = fl.pair_file("bat", fc.pairs("bat", [bat(2, 2020, so=50), bat(1, 2020)], [bat(1, 2021), bat(2, 2021, so=77)], 50, 50), names)
+    assert b["cols"] == ["player_id", "season", "size_f", "size_m", "k_f", "k_m", "bb_f", "bb_m", "iso_f", "iso_m", "ops_f", "ops_m"]
+    assert b["rows"][0][:5] == [1, 2020, 200, 200, -2.5] and b["rows"][1][0] == 2
+    assert b["names"] == {"1": "새이름", "2": "나"}
+    p = fl.pair_file("pit", fc.pairs("pit", [pit(1, 2020, tbf=None)], [pit(1, 2021)], 20, 20), [])
+    r = dict(zip(p["cols"], p["rows"][0]))
+    assert r["k_f"] is None and r["era_f"] == 0 and r["size_f"] == 150 and "iso_f" not in r
 
 
 def test_글의_요약_파일이_같은_모양입니다():

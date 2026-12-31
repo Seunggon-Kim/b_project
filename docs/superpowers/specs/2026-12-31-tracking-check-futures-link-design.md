@@ -7,13 +7,13 @@
 | 질문 | 결정 |
 |---|---|
 | 자리 | 측정 점검은 데이터 관리의 새 탭(`#tracking`, 시즌은 `#tracking-2024`), 퓨처스는 아티클 새 글(`#futures-link`, 글 / 확인하기) |
-| 계산 | 손으로 한 번 돌려 표에 넣고 API 는 읽기만 함. 예약 작업은 없음 |
+| 계산 | 손으로 한 번 돌려 JSON 파일로 만들고 화면이 바로 읽음. 표, API, 예약 작업은 없음 |
 | 치우침 표시 기준 | 화면에 보이는 값(소수 한 자리)이 무브먼트 3.8cm, 구속 1.0km/h 이상이면 표시. 1.5인치(3.81cm)로 가르면 3.8 로 보이는 칸에 표시가 없는 일이 생김 |
 | 이탈 기준 | 1.5인치, 1.5km/h 그대로. 표시된 투수만 보여 주므로 어긋나 보이는 줄이 없음 |
 | 네 번째 타일 | 2026 은 '측정 기준 변경', 다른 시즌은 '누락 없는 경기' |
 | 두 번째 타일 | '○월에 치우친 구장'. 구장 5곳 이상을 비교할 수 있는 마지막 달을 씀 |
-| 선수 이름 | 표에는 넣지 않고 API 가 공식 기록 표에서 붙임. 공개 여부는 배포 전에 evan 이 정함 |
-| 데이터 탐색 | `futures_link_season` 은 KBO 약관 목록에, `tracking_pitcher_shift` 는 이름 공개를 정할 때까지 탐색에서만 뺌 |
+| 선수 이름 | 파일을 만들 때 공식 기록 표에서 붙임. 공개 여부는 배포 전에 evan 이 정함 |
+| 데이터 탐색 | 표가 없으므로 나오지 않음 |
 
 ## 2. 측정 점검 계산 (`data_collection/tracking_check_calc.py`)
 
@@ -35,21 +35,18 @@
 - 글의 숫자는 `dashboard_js/data/futures_link_summary.json` 한 곳에 두고, 계산 스크립트가 이 파일을 만듭니다. 글의 문장 속 숫자는
   시험(`test/futures_link_article.test.js`)이 이 파일과 맞는지 봅니다.
 
-## 4. 표 (`migration/mysql/tracking_check.sql`, `futures_link.sql`)
+## 4. 자료 파일
 
-| 표 | 한 줄 | 대략 줄 수 |
+처음에는 표 네 개와 API 두 개로 만들었다가 JSON 파일로 바꿨습니다(2026-12-31, evan 결정). 자료가 2026-10-20 경기까지로
+고정돼 있고 크기가 작아, 표를 늘리고 운영 DB 를 읽을 까닭이 없습니다. 수집을 다시 시작해 자주 갱신하면 표로 옮깁니다.
+
+| 파일(`dashboard_js/data/`) | 내용 | 만드는 스크립트 |
 |---|---|---|
-| `tracking_missing_game` | 경기 하나의 투구 수와 누락 수 | 7,200 |
-| `tracking_stadium_bias` | 시즌 × 항목 × 구장 × 달 | 2,000 |
-| `tracking_pitcher_shift` | 시즌 × 투수 × 항목(대상 투수 모두, 경기별 값은 최근 20경기) | 4,200 |
-| `futures_link_season` | 퓨처스 시즌과 이듬해 1군 시즌 한 쌍(타자 50타석, 투수 20이닝 이상) | 2,000 |
+| `tracking_check.json` | `{ missing, seasons: { 2026: { change_date, games, bias, pitchers } } }` | `data_collection/tracking_check.py` |
+| `futures_link_bat.json`, `futures_link_pit.json` | `{ role, cols, rows, names }`, 타자 50타석·투수 20이닝 이상 | `data_collection/futures_link.py` |
+| `futures_link_summary.json` | 글에 쓰는 요약 | 같음 |
 
-단위는 DB 인치와 km/h 이고 화면이 cm 로 바꿉니다.
-
-## 5. API
-
-- `GET /stats/tracking_check?season=2026` → `{ season, change_date, missing, games, bias, pitchers: { eligible, rows } }`
-- `GET /stats/futures_link?role=bat|pit` → `{ role, cols, rows, names }`
+두 스크립트는 DB 를 읽기만 합니다. `--dry-run` 은 저장된 파일과 다르면 1 로 끝납니다. 단위는 인치와 km/h 이고 화면이 cm 로 바꿉니다.
 
 ## 6. 하지 않는 것
 
@@ -57,5 +54,5 @@
 
 ## 7. 구현 순서
 
-1. 계산 함수와 시험(pytest) → 2. 표 SQL, 등록 파일 → 3. API 와 시험(node) → 4. 화면 모델과 시험, 화면 → 5. 빅쿼리 사본으로 검증
+1. 계산 함수와 시험(pytest) → 2. 자료 파일 → 3. 파일을 읽는 시험(node) → 4. 화면 모델과 시험, 화면 → 5. 빅쿼리 사본으로 검증
 숫자 대조 → 6. 로컬 미리보기(127.0.0.2, 읽기 전용)와 캡처. push, 배포, 운영 DB 쓰기는 evan 허락 뒤에만 합니다.

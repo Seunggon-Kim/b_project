@@ -85,3 +85,21 @@ test('좁은 화면에서 상관계수 글자가 겹치지 않습니다', () => 
     }
   }
 });
+
+test('산점도 파일에서 다시 센 값이 요약과 같습니다', () => {
+  for (const role of ['bat', 'pit']) {
+    const d = JSON.parse(readFileSync(`dashboard_js/data/futures_link_${role}.json`, 'utf8'));
+    for (const [key, m] of Object.entries(S[role].metrics)) {
+      const p = F.points(d, key, ...S[role].min), r = F.regression(plain(p).map((x) => [x.x, x.y]));
+      assert.equal(r.n, m.n, `${role} ${key}`);
+      assert.ok(Math.abs(r.r - m.r) < 0.001, `${role} ${key}`);
+      assert.ok(plain(p).every((x) => x.name !== '이름 없음'), role);
+    }
+  }
+});
+
+test('두 화면은 새 API 를 부르지 않습니다', () => {
+  for (const f of ['article/futures-link.js', 'dataops/tracking-view.js']) {
+    assert.doesNotMatch(readFileSync(`dashboard_js/js/${f}`, 'utf8'), /KBO_API_BASE/, f);
+  }
+});
