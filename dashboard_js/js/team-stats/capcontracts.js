@@ -102,7 +102,7 @@
       const salary = c.salary === null && c.guaranteed !== null ? `<span class="text-muted">보장액 ${eok(c.guaranteed)}</span>` : money(c.salary);
       const src = c.source ? `<a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.date || '기사')}</a>` : '-';
       h += `<tr><td class="sc-left sc-name">${esc(c.name)}${tags}</td><td><strong>${money(c.average)}</strong></td><td class="sc-left">${esc(c.type)}</td>`
-        + `<td class="sc-left">${c.first}~${c.last} (${c.years}년)</td><td>${money(c.total)}</td><td>${money(c.bonus)}</td><td>${salary}</td><td>${money(c.option_max)}</td><td class="sc-left">${src}</td></tr>`;
+        + `<td class="sc-left">${c.first}~${c.last} (${c.years}년)</td><td>${money(c.total)}</td><td>${money(c.bonus)}</td><td>${salary}</td><td>${c.option_max === 0 ? '없음' : money(c.option_max)}</td><td class="sc-left">${src}</td></tr>`;
     });
     return h + '</tbody></table></div>';
   }

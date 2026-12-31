@@ -101,6 +101,20 @@ test('소속: 다음 시즌에 시작하면 계약한 구단, 아니면 이적�
   assert.deepEqual(Object.fromEntries(r.contracts.map((c) => [c.player_id, c.team])), { 1: '두산', 3: 'NC', 4: 'KT' });
 });
 
+test('소속: 새 계약을 맺은 날이나 그 뒤에 옮겼으면 옮긴 구단, 계약하기 전의 이적이나 은퇴는 계약한 구단입니다', async () => {
+  const move = (id, to, announced) => ({ move_id: id, player_id: id, season: 2027, from_team: 'KT', to_team: to, announced });
+  const deals = [1, 2, 3, 4].map((id) => C(id, 2027, 2028, 0, 80000, { signed_team: 'KT', announced: '2026-12-21' }));
+  const moves = [move(1, '두산', '2026-12-21'), move(2, 'NC', '2027-01-05'), move(3, 'SSG', '2026-11-30'), move(4, '은퇴', '2027-01-05')];
+  const teams = (b) => Object.fromEntries(b.contracts.map((c) => [c.player_id, c.team]));
+  const want = { 1: '두산', 2: 'NC', 3: 'KT', 4: 'KT' };
+  assert.deepEqual(teams(next(deals, [], moves)), want);
+  // 계약 발표일을 표에서 읽어야 견줄 수 있습니다.
+  const seen = [];
+  const res = await payValue(new Request('https://x.test/stats/pay_value'), { MYSQL: db({ ...TABLES, contracts: deals, moves }, seen) });
+  assert.deepEqual(teams((await res.json()).next), want);
+  assert.match(seen.find((s) => /FROM fa_contracts/.test(s)), /\bannounced\b/);
+});
+
 function db(t, seen = []) {
   return {
     prepare(sql) {
