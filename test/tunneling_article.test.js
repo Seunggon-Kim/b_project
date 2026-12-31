@@ -33,6 +33,7 @@ test('글의 주장이 계산 값과 맞습니다', () => {
   assert.ok(a.e > D.rhb_slider && b.e < D.rhb_slider, '리그 평균의 위아래');
   assert.ok(Math.min(a.na, a.nb, b.na, b.nb) >= 150, '구종마다 150구 이상');
   assert.equal(top[0], 'SI', '싱커의 오답률이 가장 높습니다');
+  assert.ok(Math.abs(D.sinker_speed_gap) < 1 && view.includes('평균 구속 차이도 1km/h가 안 됩니다'), '포심과 싱커의 구속 차이');
   assert.ok(D.chase.diff.every((x, i, v) => !i || x <= v[i - 1]), '가까울수록 유인구 스윙이 많습니다');
   assert.ok(D.chase.lo[0] > 0 && D.chase.zone_lo < 0 && D.chase.zone_hi > 0, '유인구는 차이가 있고 존 안은 뚜렷하지 않습니다');
   assert.ok(D.next.whiff_ci[0] > 0 && D.next.no_speed_ci[0] < 0 && D.next.no_speed_ci[1] > 0, '구속을 빼면 0이 구간에 듭니다');
