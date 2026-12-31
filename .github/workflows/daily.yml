@@ -230,15 +230,15 @@ jobs:
           python data_collection/record_job_run.py --job zone_run_value \
             --status ${{ steps.zone_run_value.outcome == 'success' && 'ok' || (steps.zone_run_value.outcome == 'skipped' && 'skip' || 'fail') }}
 
-      # --- 2-10. 궤적·비교 구종 오답률 ----------------------------------
+      # --- 2-10. 궤적·구종 구분 ----------------------------------
       # 추적값으로 평균 궤적과, 결정 시점까지 두 구종을 구분할 때 틀릴 확률을 셉니다(MySQL pitch_tunnel_*,
       # 시즌 단위로 지우고 넣음). 선수 분석 '궤적' 카드와 선수 통계 '구종 구분' 보기가 읽습니다(2026-12-30).
-      - name: 궤적·비교 구종 오답률 계산
+      - name: 궤적·구종 구분 계산
         id: pitch_tunnel
         continue-on-error: true
         run: python data_collection/pitch_tunnel.py --current
 
-      - name: 궤적·비교 구종 오답률 결과 기록
+      - name: 궤적·구종 구분 결과 기록
         if: always()
         continue-on-error: true
         run: |

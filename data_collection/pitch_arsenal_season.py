@@ -34,6 +34,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from data_collection import pitch_value_calc as pv  # noqa: E402
+from data_collection.mysql_sink import refresh_counts  # noqa: E402
 from data_collection.pitch_run_value import NON_REGULAR, seasons_from_args  # noqa: E402
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -217,6 +218,7 @@ def write_season(con, season, out):
         cur.execute("DELETE FROM pitch_arsenal_season WHERE season = %s", (season,))
         cur.executemany("INSERT INTO pitch_arsenal_season (%s) VALUES (%s)"
                         % (", ".join(COLS), ", ".join(["%s"] * len(COLS))), insert_rows(out))
+        refresh_counts(cur, ("pitch_arsenal_season",))
         con.commit()
     except Exception:
         con.rollback()

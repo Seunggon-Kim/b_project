@@ -104,7 +104,7 @@ def build(root=ROOT):
             all_routes.add(path)
             route_tables[path] = set(visible)
         else:
-            route_tables[path] = lx.sql_tables(_read(root, f), visible)
+            route_tables[path] = lx.route_tables(root / f, visible)
         if f in live_files:
             live_routes.add(path)
 
@@ -114,11 +114,13 @@ def build(root=ROOT):
     # (API.getGames, TS.data.loadRefs …)의 글자만 셉니다(lx.page_texts).
     page_list = _pages(root)
     texts = lx.page_texts(page_list, always={root / "dashboard_js" / "js" / "api.js"})
-    pages, page_routes, page_db = [], {}, {}
+    pages, page_routes, page_db, page_files = [], {}, {}, {}
     for p in page_list:
         html = p.read_text(encoding="utf-8")
         text = texts[p]
         rel = p.relative_to(root / "dashboard_js").as_posix()
+        page_files[rel] = "\n".join([html] + [
+            s.read_text(encoding="utf-8") for s in lx.page_sources(p, html)])
         routes = lx.source_routes(text, patterns)
         page_routes[rel] = routes
         if "/db/table/:name" in routes and rel != EXPLORER_PAGE:
@@ -168,6 +170,15 @@ def build(root=ROOT):
             "stopped": t_stopped, "stop_reason": stop_reason(writers) if t_stopped else None,
         })
 
+    # 표 없이 화면이 바로 읽는 JSON 파일입니다. 자료가 고정이거나 작아 표와 API 를 만들지
+    # 않은 것들입니다. 어느 화면이 읽는지는 화면 글자에서 파일 이름으로 찾습니다.
+    # 이름을 조립해 부르는 파일은 손 파일의 match 에 화면에 있는 글자를 적습니다.
+    data_files = []
+    for name, f in sorted(hand.get("data_files", {}).items()):
+        users = sorted(rel for rel, text in page_files.items() if f.get("match", name) in text and rel != EXPLORER_PAGE)
+        data_files.append({"name": name, "desc": f["desc"], "made_by": f["made_by"],
+                           "reads": sorted(f.get("reads", [])), "pages": users})
+
     # 그림의 선(4칸). KBO 이용약관으로 멈춘 작업은 선을 긋지 않습니다(더는 받지 않습니다).
     # 예약만 끈 작업은 표가 어떻게 만들어졌는지 보이도록 선을 남깁니다.
     edges = set()
@@ -190,6 +201,11 @@ def build(root=ROOT):
                 edges.add(("table:" + src, "table:" + t["name"]))
         for p in t["pages"]:
             edges.add(("table:" + t["name"], "page:" + p))
+    for f in data_files:
+        for t in f["reads"]:
+            edges.add(("table:" + t, "file:" + f["name"]))
+        for p in f["pages"]:
+            edges.add(("file:" + f["name"], "page:" + p))
     for r in routes:
         if r["live"]:
             for p in r["pages"]:
@@ -205,6 +221,7 @@ def build(root=ROOT):
         "jobs": sorted(jobs, key=lambda j: j["id"]),
         "scripts": scripts,
         "tables": tables,
+        "files": data_files,
         "routes": routes,
         "pages": sorted(pages, key=lambda p: p["path"]),
         "edges": [{"from": a, "to": b} for a, b in sorted(edges)],

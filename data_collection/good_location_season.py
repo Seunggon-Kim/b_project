@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
 
 from data_collection import good_location_calc as gl  # noqa: E402
 from data_collection import location_value as lv  # noqa: E402
+from data_collection.mysql_sink import refresh_counts  # noqa: E402
 from data_collection.pitch_run_value import NON_REGULAR, seasons_from_args  # noqa: E402
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -53,6 +54,7 @@ def write_season(con, season, rows):
         cur.execute("DELETE FROM good_location_season WHERE season = %s", (season,))
         cur.executemany("INSERT INTO good_location_season (%s) VALUES (%s)"
                         % (", ".join(COLS), ", ".join(["%s"] * len(COLS))), rows)
+        refresh_counts(cur, ("good_location_season",))
         con.commit()
     except Exception:
         con.rollback()

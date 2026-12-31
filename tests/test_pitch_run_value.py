@@ -89,7 +89,7 @@ def test_시즌을_지우고_넣고_커밋합니다():
                      ("executemany", "INSERT", "run_expectancy"), ("executemany", "INSERT", "pitch_run_value"),
                      ("executemany", "INSERT", "pitch_run_value_zone"),
                      ("execute", "INSERT", "plate_discipline_league"),
-                     ("executemany", "INSERT", "batter_run_value")]
+                     ("executemany", "INSERT", "batter_run_value")] + [("execute", "INSERT", "meta_table_counts")] * 5
     assert con.committed and not con.rolled
 
 

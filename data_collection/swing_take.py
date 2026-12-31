@@ -25,6 +25,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from data_collection import pitch_value_calc as pv  # noqa: E402
+from data_collection.mysql_sink import refresh_counts  # noqa: E402
 from data_collection.pitch_arsenal_season import code_of  # noqa: E402
 from data_collection.pitch_run_value import COLS as PBP_COLS, fetch_sql, seasons_from_args  # noqa: E402
 
@@ -76,6 +77,7 @@ def write_season(con, season, out):
         cur.execute("DELETE FROM swing_take WHERE season = %s", (season,))
         cur.executemany("INSERT INTO swing_take (%s) VALUES (%s)" % (", ".join(COLS), ", ".join(["%s"] * len(COLS))),
                         [tuple(r[c] for c in COLS) for r in out])
+        refresh_counts(cur, ("swing_take",))
         con.commit()
     except Exception:
         con.rollback()

@@ -231,6 +231,56 @@ def test_표마다_설명이_있습니다():
     assert not missing, "database/column_descriptions.json 에 table_desc 가 없는 표: %s" % missing
 
 
+COLDICT = json.loads((ROOT / "database" / "column_descriptions.json").read_text(encoding="utf-8"))
+SCHEMA_SQL = (ROOT / "migration" / "mysql" / "schema.sql").read_text(encoding="utf-8")
+
+
+def test_설명_사전에_없어진_표가_없습니다():
+    # 이력·별칭·백업 표처럼 MySQL 로 옮기며 없앤 표의 설명이 남아 있었습니다(2026-12-31).
+    named = set(COLDICT["tables"]) | {t for c in COLDICT["categories"] for t in c["tables"]}
+    assert not sorted(named - set(KNOWN)), "schema.sql 에 없는 표의 설명입니다"
+
+
+def test_데이터_탐색에_보이는_표는_열_설명이_다_있습니다():
+    tos = (ROOT / "src" / "lib" / "tos.js").read_text(encoding="utf-8")
+    hidden = set(re.findall(r"'([a-z_]+)'", tos.split("KBO_TOS_HIDDEN_TABLES = ")[1].split("]")[0]))
+    missing = {}
+    for name, body in re.findall(r"CREATE TABLE `(\w+)` \((.*?)\n\)", SCHEMA_SQL, re.S):
+        if name.startswith("meta_") or name in hidden:
+            continue
+        have = COLDICT["tables"].get(name, {}).get("columns", {})
+        left = [c for c in re.findall(r"^  `(\w+)`", body, re.M) if not have.get(c)]
+        if left:
+            missing[name] = left
+    assert hidden and not missing, missing
+
+
+def test_갱신_주기는_손으로_넣는_표에만_적습니다():
+    # 작업이 쓰는 표는 화면이 계보의 작업으로 주기를 만듭니다. 예약을 끈 뒤에도
+    # '매일 03:33' 이 남아 있던 일을 막습니다(2026-12-31).
+    d = bl.build(ROOT)
+    freq = {t for t, v in COLDICT["tables"].items() if v.get("update_freq")}
+    assert freq == {t["name"] for t in d["tables"] if t["kind"] == "manual"}
+
+
+def test_화면이_읽는_JSON_파일이_계보에_다_있습니다():
+    # source_history·table_lineage 는 이 화면을 설명하는 파일이라 자료가 아닙니다.
+    own = {"source_history.json", "table_lineage.json"}
+    real = {p.name for p in (ROOT / "dashboard_js" / "data").glob("*.json")} - own
+    files = {f["name"]: f for f in bl.build(ROOT)["files"]}
+    assert set(files) == real
+    assert not [n for n, f in files.items() if not f["pages"]], "어느 화면도 읽지 않는 파일입니다"
+    assert not [n for n, f in files.items() if set(f["reads"]) - set(KNOWN)]
+
+
+def test_계산_표를_쓰는_스크립트는_행_수를_맞춥니다():
+    # 빠지면 데이터 관리 화면에서 그 표의 행 수가 비고 빅쿼리 사본과 견주지 못합니다.
+    bad = [p for p, s in HAND["scripts"].items()
+           if p.startswith("data_collection/") and s.get("writes") and "daily" in s.get("status_keys", {})
+           and "refresh_count" not in (ROOT / p).read_text(encoding="utf-8")]
+    assert not bad, bad
+
+
 def test_표_항목에_update_freq_를_두지_않습니다():
     # 일정은 jobs[].schedule_kst 하나로 봅니다(손으로 적은 주기 글자와 어긋나지 않게).
     assert not [t["name"] for t in bl.build(ROOT)["tables"] if "update_freq" in t]
@@ -259,7 +309,8 @@ def integrity_problems(d):
         out += ["표 %s 의 derived_from %s 가 tables 에 없습니다" % (t["name"], s)
                 for s in t["derived_from"] if s not in tables]
     ids = ({"source:" + s["id"] for s in d["sources"]} | {"job:" + j["id"] for j in d["jobs"]}
-           | {"table:" + t for t in tables} | {"page:" + p for p in pages})
+           | {"table:" + t for t in tables} | {"page:" + p for p in pages}
+           | {"file:" + f["name"] for f in d["files"]})
     out += ["선의 끝 %s 가 없습니다" % x for e in d["edges"] for x in (e["from"], e["to"])
             if x not in ids]
     return out

@@ -35,7 +35,7 @@
       (r.category || '분류 없음') + ' · MySQL ' + num(r.rows) + '행 · 빅쿼리 ' + (r.bq ? num(r.bq.rows) + '행' : '-'),
       'MySQL 용량 ' + M.fmtBytes(r.bytes) + ' = 데이터 ' + M.fmtBytes(r.data_bytes) + ' + 인덱스 ' + M.fmtBytes(r.index_bytes),
       '행 수 갱신 ' + (r.rows_updated_at || '-') + ' · 빅쿼리 마지막 성공 ' + ((r.bq && r.bq.last_ok_at) || '-'),
-      '차이 = MySQL 행 수 − 빅쿼리 행 수. 빅쿼리는 주 1회 사본입니다.');
+      '차이 = MySQL 행 수 − 빅쿼리 행 수. 빅쿼리는 마지막으로 복사한 때의 값입니다.');
     const w = Math.max(r.bytes / (maxBytes || 1) * 100, 0.6).toFixed(1);
     return '<tr' + t + (folded ? ' class="fold"' : '') + '><th scope="row"><code>' + esc(r.name) + '</code></th>'
       + '<td class="cat">' + esc(r.category || '-') + '</td><td>' + num(r.rows) + '</td>'

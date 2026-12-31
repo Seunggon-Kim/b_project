@@ -36,7 +36,6 @@
         "wrc_plus_comparison",
         "weighted_pf_by_batter_season",
         "self_park_factor",
-        "pitcher_fip",
         "kbo_woba_weights_by_season",
         "kbo_run_values_by_season",
         "re24_matrix_by_season",
@@ -71,11 +70,7 @@
       "tables": [
         "teams",
         "players",
-        "player_history",
-        "player_moves_raw",
         "stadium_dim",
-        "stadium_alias",
-        "stadium_team_history",
         "team_stadium_by_season",
         "franchises",
         "futures_teams",
@@ -97,22 +92,12 @@
         "statiz_park_factor",
         "statiz_yearly_constants"
       ]
-    },
-    {
-      "key": "backup",
-      "label": "백업",
-      "tables": [
-        "wrc_plus_comparison_bak",
-        "weighted_pf_by_batter_season_bak",
-        "team_stadium_by_season_bak"
-      ]
     }
   ],
   "tables": {
     "games": {
       "category": "수집 데이터",
       "table_desc": "KBO 경기별 기본 메타정보(일자·시즌·경기유형·홈/원정팀·최종 스코어·구장·관중·소요시간·날씨)",
-      "update_freq": "매일 자동 (KST 03:30, PBP 수집 시 함께)",
       "columns": {
         "game_id": "경기 고유 식별자(PK), 일자+원정팀코드+홈팀코드+더블헤더회차+시즌 조합(예: 20250322HHKT02025=2025-03-22 한화@KT 0차전)",
         "game_date": "경기 일자(YYYYMMDD 정수 형식)",
@@ -131,8 +116,7 @@
     },
     "kbo_official_batter_stats": {
       "category": "공식 통계",
-      "table_desc": "KBO 공식 홈페이지 수집 타자 시즌 통계(선수x시즌, 카운팅·비율·세이버 지표 포함)",
-      "update_freq": "매일 03:33 (daily)",
+      "table_desc": "타자 시즌 기록(선수 × 시즌, 개수·비율 지표)입니다. 네이버 스포츠 기록과 문자중계로 만들었고 2008년부터 있습니다.",
       "columns": {
         "player_id": "선수 고유 ID(TEXT, 복합 PK)",
         "season": "시즌 연도(복합 PK)",
@@ -180,8 +164,7 @@
     },
     "kbo_official_pitcher_stats": {
       "category": "공식 통계",
-      "table_desc": "KBO 공식 기록 시즌별 투수 성적 및 파생 지표(피출루율·BABIP·K%·BB% 등) 테이블",
-      "update_freq": "매일 03:33 (daily)",
+      "table_desc": "투수 시즌 기록(선수 × 시즌)과 비율 지표(피출루율·BABIP·K%·BB% 등)입니다. 네이버 스포츠 기록과 문자중계로 만들었고 2008년부터 있습니다.",
       "columns": {
         "player_id": "선수 고유 ID(기본키)",
         "season": "시즌 연도(기본키)",
@@ -245,7 +228,6 @@
     "kbo_run_values_by_season": {
       "category": "세이버메트릭스 분석",
       "table_desc": "KBO 시즌별 타격이벤트 유형별 평균 득점가치(run value/RV) 테이블(RE24 기반 선형가중치·wOBA 가중치 산출 원천)",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "시즌 연도(복합PK)",
         "event_type": "타격이벤트 유형 코드(1B 1루타·2B 2루타·3B 3루타·HR 홈런·BB 볼넷·HBP 사구·아웃 등, 복합PK)",
@@ -256,7 +238,6 @@
     "kbo_woba_weights_by_season": {
       "category": "세이버메트릭스 분석",
       "table_desc": "KBO 시즌별 wOBA 가중치(FanGraphs 방식)와 산출 근거인 리그 집계·이벤트별 득점가치(run value)·스케일 계수 테이블",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "시즌 연도(기본키)",
         "PA": "리그 전체 타석(plate appearances, PA)",
@@ -283,39 +264,13 @@
         "fg_wHBP": "FanGraphs 방식 사구(HBP) wOBA 가중치 ((raw_RV_HBP - avg_out_RV) x wOBA_scale)"
       }
     },
-    "pitcher_fip": {
-      "category": "세이버메트릭스 분석",
-      "table_desc": "투수별·시즌별 수비무관 평균자책(FIP) 및 산출 구성요소·보조지표 집계 테이블",
-      "update_freq": "수동/배치 재계산 (자동 스케줄 없음)",
-      "columns": {
-        "pitcher_ID": "투수 고유 ID(PK)",
-        "season": "시즌 연도(PK)",
-        "BF": "상대 타자 수(batters faced, BF)",
-        "IP": "투구 이닝(innings pitched, IP)",
-        "HR": "피홈런 수(home runs allowed, HR)",
-        "BB": "피볼넷 수(walks, BB, 고의사구 IBB 포함)",
-        "HBP": "피사구 수(hit by pitch, HBP)",
-        "SO": "탈삼진 수(strikeouts, SO/K)",
-        "uBB": "고의사구 제외 볼넷 수(unintentional walks, uBB=BB-IBB)",
-        "IBB": "고의사구 수(intentional walks, IBB)",
-        "runs_allowed": "허용 총득점(실점, runs allowed, 자책·비자책 포함)",
-        "K_pct": "탈삼진 비율(K%, SO/BF 백분율)",
-        "BB_pct": "볼넷 비율(BB%, BB/BF 백분율)",
-        "HR_pct": "피홈런 비율(HR%, HR/BF 백분율)",
-        "FIP": "수비무관 평균자책(FIP, (13·HR+3·(BB+HBP)-2·SO)/IP+FIP 상수)",
-        "FIP_minus": "리그·파크 조정 FIP(FIP-, 리그평균=100·100 미만 우수·낮을수록 우수)",
-        "lg_ERA_proxy": "FIP- 정규화 기준 리그 평균자책 근사값(league ERA proxy, PBP 기반 산출로 값 팽창)",
-        "fip_constant": "FIP 상수(리그 FIP 코어를 리그 평균자책 근사값과 일치시키는 보정 상수, FIP constant)"
-      }
-    },
     "players": {
       "category": "선수·팀·구장 마스터",
-      "table_desc": "KBO 선수 기본 신상·신체·계약·드래프트 정보 마스터 테이블",
-      "update_freq": "매일 자동 (KST 05:40 레지스트리 동기화: 신규 영입·이적·등번호 / KST 04:00 변경 감지) + 매월 1일 전체 갱신 (KST 13:00)",
+      "table_desc": "선수 기본 정보(이름·소속·생년월일·투타·키·몸무게·드래프트·연봉)입니다. 새 선수와 소속은 네이버 스포츠 선수 정보로 맞췄고, 드래프트·연봉은 2026년 10월까지 KBO 사이트에서 받은 값입니다.",
       "columns": {
         "player_id": "선수 고유 ID(PK), KBO 선수 식별 코드(문자열, 예: 50030)",
         "player_name": "선수 이름(한글)",
-        "team_id": "소속 팀 ID(영문 약칭과 한글 구단명 혼재, 예: KT·키움·LG)",
+        "team_id": "소속 구단(예: KT, 키움, LG)",
         "back_number": "등번호(정수)",
         "position": "포지션(투수·내야수·외야수·포수 등)",
         "throw": "투구 손(R=우투, L=좌투)",
@@ -328,48 +283,14 @@
         "draft_order": "드래프트 지명 형태(1차 지명 또는 라운드·순번, 예: 20 KT 1차·3라운드 22순위)",
         "signing_bonus": "입단 계약금(원)",
         "salary": "연봉(원)",
-        "image_url": "선수 프로필 이미지 URL(Naver Cloud edge 호스팅 KBO 이미지)",
+        "image_url": "선수 사진 주소(네이버). 화면은 이 주소 대신 저장해 둔 사진을 씁니다",
         "created_at": "레코드 생성 시각",
         "updated_at": "레코드 최종 수정 시각"
-      }
-    },
-    "player_history": {
-      "category": "선수·팀·구장 마스터",
-      "table_desc": "선수 속성(소속팀·등번호·포지션·신체 등) 변경 이력을 시점별로 보관하는 SCD Type 2 이력 테이블",
-      "update_freq": "매일 자동 (KST 04:00 변경 감지 / KST 05:40 레지스트리 동기화, 선수 이력 변동 시)",
-      "columns": {
-        "hist_id": "이력 레코드 고유 식별자(PK, 정수)",
-        "player_id": "선수 식별자(player 테이블 참조 키, 문자열 코드 예: 50030)",
-        "valid_from": "해당 속성값 유효 시작일(DATE)",
-        "valid_to": "해당 속성값 유효 종료일, 현재 유효 시 NULL(DATE)",
-        "team_id": "소속 구단 식별자(KT·키움·LG 등 약칭 문자열)",
-        "back_number": "등번호(정수)",
-        "position": "포지션(투수·내야수·외야수·포수 등)",
-        "throw": "투구 손(R=우투·L=좌투·S=양투)",
-        "bat": "타격 손(R=우타·L=좌타·S=양타/스위치)",
-        "height": "신장(cm, 정수)",
-        "weight": "체중(kg, 정수)",
-        "detected_at": "이력 변경 감지·적재 시각(TIMESTAMP)",
-        "detection_src": "이력 생성 출처(init=초기 적재, registry_stats·registry_pbp·registry_roster=레지스트리 동기화, trade:항목명=이동 공시, register_all=1군 등록 현황, KBO_team=공식 스탯 팀 변경 감지)"
-      }
-    },
-    "player_moves_raw": {
-      "category": "선수·팀·구장 마스터",
-      "table_desc": "KBO 공식 '선수 이동 현황' 공시(트레이드·등번호 변경·FA·추가 등록·부상자 명단 등) 원본을 멱등 적재한 감사 추적 테이블 — 레지스트리 동기화가 변경 트리거로 사용",
-      "update_freq": "매일 자동 (KST 05:40, player_registry_sync)",
-      "columns": {
-        "move_date": "공시 일자(YYYY-MM-DD 문자열, PK 일부)",
-        "section": "공시 항목(트레이드, 등번호 변경, FA 계약, 소속선수 추가 등록, 부상자 명단 등)",
-        "team": "공시 구단(KT·키움·LG 등 약칭)",
-        "player_text": "선수 표기 원문(예: 정은원(내야수))",
-        "note": "비고(상대 구단·기간 등 부가 정보, 없으면 빈 문자열)",
-        "fetched_at": "수집 시각(TIMESTAMP)"
       }
     },
     "play_by_play": {
       "category": "수집 데이터",
       "table_desc": "KBO 투구 단위 플레이바이플레이 원천 기록(투구 트래킹·카운트·주자·수비배치·타석 결과)",
-      "update_freq": "매일 03:33 (daily)",
       "columns": {
         "pbp_id": "투구 단위 행 고유 식별자(PK, 자동증가)",
         "pitch_type": "구종(직구·체인지업·슬라이더 등)",
@@ -451,7 +372,6 @@
     "re24_matrix_by_season": {
       "category": "세이버메트릭스 분석",
       "table_desc": "시즌별 24개 베이스-아웃 상황의 득점기대값(RE24) 매트릭스, 해당 상황 이후 이닝 종료까지의 평균 기대득점",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "시즌 연도, KBO 정규시즌 (복합 PK)",
         "outs_before": "플레이 시작 시점 아웃 카운트 0/1/2 (복합 PK)",
@@ -463,7 +383,6 @@
     "self_park_factor": {
       "category": "세이버메트릭스 분석",
       "table_desc": "구장·시즌별 자체 산출 파크팩터(PF) 테이블(득점·단타·2루타·3루타·홈런·장타율, 1000=리그평균 지수, 자체 PBP 다년 윈도우 기반)",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "기준 시즌(연도), stadium과 함께 복합 PK",
         "stadium": "홈구장명, season과 함께 복합 PK",
@@ -480,19 +399,10 @@
         "window": "PF 산출에 포함된 실제 시즌 목록(콤마 구분, 다년 평활화 구간)"
       }
     },
-    "stadium_alias": {
-      "category": "선수·팀·구장 마스터",
-      "table_desc": "KBO 구장 약칭(잠실·사직 등)을 구장 ID(stadium_id)에 매핑하는 별칭 매핑 테이블",
-      "update_freq": "고정 마스터 (수동)",
-      "columns": {
-        "short_name": "구장 약칭(예: 잠실/사직/광주), 매핑 기본키(PK), TEXT",
-        "stadium_id": "구장 식별자(stadium ID), 구장 마스터 참조 정수 키(INTEGER)"
-      }
-    },
     "stadium_dim": {
       "category": "선수·팀·구장 마스터",
       "table_desc": "KBO 홈구장(경기장) 차원 테이블, 구장별 식별자·연고팀·운영 기간·임시구장 여부 메타데이터",
-      "update_freq": "고정 마스터 (수동)",
+      "update_freq": "수동(거의 바뀌지 않음)",
       "columns": {
         "stadium_id": "구장 고유 식별자(PK), 정수 키",
         "full_name": "구장 정식 명칭(예: 서울종합운동장 야구장, 광주-KIA 챔피언스 필드)",
@@ -503,22 +413,10 @@
         "note": "비고(통칭·공동 사용 등 부가 설명, 예: 잠실, 잠실 LG/두산 공동 사용)"
       }
     },
-    "stadium_team_history": {
-      "category": "선수·팀·구장 마스터",
-      "table_desc": "시즌×팀별 홈구장 사용 이력 및 홈경기 수 (파크팩터 산출용 구장-팀 매핑)",
-      "update_freq": "시즌 단위 (수동/파이프라인 carry)",
-      "columns": {
-        "season": "시즌 연도(복합 PK)",
-        "team": "홈팀 구단 약칭(예: KIA·KT·LG, 복합 PK)",
-        "stadium_id": "홈구장 식별자 정수 ID(복합 PK)",
-        "stadium_full": "홈구장 정식 명칭(예: 광주-KIA 챔피언스 필드)",
-        "n_home_games": "해당 시즌·해당 구장 홈경기 수(파크팩터 가중치용)"
-      }
-    },
     "statiz_park_factor": {
       "category": "외부 참고 (Statiz)",
       "table_desc": "Statiz 수집 KBO 구장별·시즌별 파크팩터(PF) 지표, 중립=1000 기준 득점 및 타구유형별 구장 영향도",
-      "update_freq": "정적 — 외부(Statiz) 참고 스냅샷, 자동 갱신 안 함",
+      "update_freq": "갱신하지 않음(2026-05-07에 받은 외부 참고값)",
       "columns": {
         "season": "시즌 연도(PK)",
         "stadium": "구장명(PK), 예: 서울종합운동장 야구장·목동야구장",
@@ -536,7 +434,7 @@
     "statiz_yearly_constants": {
       "category": "외부 참고 (Statiz)",
       "table_desc": "Statiz(스탯티즈) 출처 KBO 시즌별 세이버메트릭스 상수(wOBA 가중치·wOBA 스케일·도루 득점가치·FIP 상수·득점/승리 환산계수) 룩업 테이블",
-      "update_freq": "정적 — 외부(Statiz) 참고 스냅샷, 자동 갱신 안 함",
+      "update_freq": "갱신하지 않음(2026-05-07에 받은 외부 참고값)",
       "columns": {
         "season": "시즌 연도(KBO 리그 연도, PK)",
         "woba": "리그 평균 가중출루율(league wOBA), 해당 시즌 리그 기준 wOBA 값",
@@ -560,7 +458,7 @@
     "teams": {
       "category": "선수·팀·구장 마스터",
       "table_desc": "KBO 10개 구단 기본 정보(팀ID·명칭·연고지·홈구장) 마스터 테이블",
-      "update_freq": "고정 마스터 (수동, 거의 불변)",
+      "update_freq": "수동(거의 바뀌지 않음)",
       "columns": {
         "team_id": "팀 식별자(PK), 구단 약어 코드(예: LG, KT, SSG)",
         "team_name": "한글 구단명(예: LG 트윈스, KT 위즈)",
@@ -573,7 +471,7 @@
     "team_stadium_by_season": {
       "category": "선수·팀·구장 마스터",
       "table_desc": "시즌별 팀-홈구장 매핑 기준표(파크팩터(PF) 산출용 팀·시즌·구장 대응표)",
-      "update_freq": "손 작업",
+      "update_freq": "수동(시즌마다 한 번)",
       "columns": {
         "player_team": "팀 코드(예: LG), 컬럼명과 달리 선수 아닌 팀 식별자, season과 복합 PK",
         "season": "시즌 연도(예: 2015), player_team과 복합 PK",
@@ -583,7 +481,6 @@
     "weighted_pf_by_batter_season": {
       "category": "세이버메트릭스 분석",
       "table_desc": "타자별·시즌별 출전 구장 타석(PA) 가중 파크팩터(득점·홈런·장타) 및 홈구장 대비 편차 집계 (1000 기준, Statiz식)",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "batter_ID": "타자 고유 ID (복합 PK, play_by_play.batter_ID 참조)",
         "season": "시즌 연도 (복합 PK)",
@@ -605,7 +502,6 @@
     "wrc_plus_comparison": {
       "category": "세이버메트릭스 분석",
       "table_desc": "타자×시즌 단위로 wOBA·wRAA(FanGraphs 방식)·득점 파크팩터(PF)를 산출하고, PF 적용 방식(홈구장 단독/홈-원정 절반/PA가중)별 조정득점생산(wRC+) 결과를 비교하는 세이버메트릭스 분석 테이블",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "batter_ID": "타자 고유 ID (기본키)",
         "season": "시즌 연도 (기본키)",
@@ -627,7 +523,15 @@
     },
     "franchises": {
       "category": "선수·팀·구장 마스터",
-      "table_desc": "구단(프랜차이즈) 정체성 표로, 프랜차이즈 ID·현재 이름·첫 시즌·마지막 시즌을 담습니다."
+      "table_desc": "구단(프랜차이즈) 정체성 표로, 프랜차이즈 ID·현재 이름·첫 시즌·마지막 시즌을 담습니다.",
+      "update_freq": "수동(구단이 바뀔 때)",
+      "columns": {
+        "franchise_id": "구단 ID(PK). 이름이 바뀌어도 그대로인 코드(예: HT, HH)",
+        "current_name": "지금 구단 이름. 없어진 구단은 NULL",
+        "first_season": "첫 시즌",
+        "last_season": "마지막 시즌. 지금 있는 구단은 NULL",
+        "note": "창단·해체 같은 메모"
+      }
     },
     "futures_games": {
       "category": "수집 데이터",
@@ -639,7 +543,8 @@
     },
     "futures_teams": {
       "category": "선수·팀·구장 마스터",
-      "table_desc": "퓨처스(2군) 팀 목록으로, 팀 코드·표기명·엠블럼 코드·디비전·팀 유형을 담습니다."
+      "table_desc": "퓨처스(2군) 팀 목록으로, 팀 코드·표기명·엠블럼 코드·디비전·팀 유형을 담습니다.",
+      "update_freq": "수동"
     },
     "kbo_roster": {
       "category": "수집 데이터",
@@ -651,84 +556,72 @@
     },
     "korean_series_champion": {
       "category": "선수·팀·구장 마스터",
-      "table_desc": "1982~2007 한국시리즈 우승 구단(시즌·팀 이름·비고)을 적은 표로, 2008년 이후는 games에서 계산합니다."
+      "table_desc": "한국시리즈 우승 구단(시즌·팀 이름·비고)입니다. 1982~2025년이 들어 있고, 2026년은 아직 넣지 않았습니다.",
+      "update_freq": "수동(한국시리즈가 끝난 뒤)",
+      "columns": {
+        "season": "시즌(PK)",
+        "team_name": "그 시즌 구단 이름(예: OB, 해태)",
+        "note": "한국시리즈가 열리지 않은 해의 메모(1985년)"
+      }
     },
     "team_logos": {
       "category": "선수·팀·구장 마스터",
-      "table_desc": "팀 로고 이미지(팀 코드·이름·리그·형식·출처·이미지 바이트)를 담아 API가 팀 코드로 로고를 내줍니다."
+      "table_desc": "팀 로고 이미지(팀 코드·이름·리그·형식·출처·이미지 바이트)를 담아 API가 팀 코드로 로고를 내줍니다.",
+      "update_freq": "수동",
+      "columns": {
+        "code": "팀 코드(PK)",
+        "name": "팀 이름",
+        "league": "리그 구분",
+        "mime": "이미지 형식",
+        "source": "이미지를 가져온 곳",
+        "image": "이미지 바이트",
+        "byte_size": "이미지 크기(바이트)",
+        "updated_at": "넣은 시각"
+      }
     },
     "player_photos": {
       "category": "선수·팀·구장 마스터",
-      "table_desc": "선수 사진(선수 ID·형식·이미지 바이트·크기·sha256·받은 주소·받은 시각)을 담아 API가 선수 ID로 사진을 내줍니다. 네이버 스포츠 사진을 받아 둔 것이고, 빅쿼리에는 복사하지 않습니다."
+      "table_desc": "선수 사진(선수 ID·형식·이미지 바이트·크기·sha256·받은 주소·받은 시각)을 담아 API가 선수 ID로 사진을 내줍니다. 네이버 스포츠 사진을 받아 둔 것이고, 빅쿼리에는 복사하지 않습니다.",
+      "update_freq": "수동(빠진 사진만)",
+      "columns": {
+        "player_id": "선수 고유 ID(PK)",
+        "mime": "이미지 형식",
+        "image": "이미지 바이트",
+        "byte_size": "이미지 크기(바이트)",
+        "sha256": "이미지가 바뀌었는지 보는 값",
+        "source_url": "받은 주소",
+        "fetched_at": "받은 시각"
+      }
     },
     "team_season_rank": {
       "category": "공식 통계",
-      "table_desc": "KBO 기록실의 시즌별 팀 순위(순위·경기·승·패·무·승률·게임차)로, 1982년부터 있습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)"
+      "table_desc": "시즌별 정규시즌 팀 순위(순위·경기·승·패·무·승률·게임차)입니다. 네이버 스포츠에서 받았고 2008년부터 있습니다.",
+      "columns": {
+        "franchise_id": "구단 ID(franchises와 이어짐)",
+        "season": "시즌(PK)",
+        "team_name": "그 시즌 구단 이름(PK)",
+        "league": "리그 구분(PK). 2008년부터는 모두 '단일'",
+        "rank": "정규시즌 순위",
+        "games": "경기 수",
+        "wins": "승",
+        "losses": "패",
+        "draws": "무",
+        "pct": "승률",
+        "gb": "1위와의 게임차"
+      }
     },
     "team_seasons": {
       "category": "선수·팀·구장 마스터",
-      "table_desc": "시즌별 팀 표기명을 프랜차이즈 ID에 잇는 표로, 옛 이름(OB·해태 등)으로 팀을 찾을 때 씁니다."
-    },
-    "team_stadium_by_season_bak": {
-      "category": "백업",
-      "table_desc": "[백업] team_stadium_by_season의 직전 스냅샷 (롤링 백업)",
-      "update_freq": "백업 — park_factors 파이프라인 실행 직전 자동 갱신 (1단계 롤백용)",
+      "table_desc": "시즌별 팀 표기명을 프랜차이즈 ID에 잇는 표로, 옛 이름(OB·해태 등)으로 팀을 찾을 때 씁니다.",
       "columns": {
-        "player_team": "팀 코드(예: LG), 컬럼명과 달리 선수 아닌 팀 식별자, season과 복합 PK",
-        "season": "시즌 연도(예: 2015), player_team과 복합 PK",
-        "stadium": "해당 팀·시즌 홈구장명(예: 서울종합운동장 야구장), 파크팩터(PF) 귀속 구장"
-      }
-    },
-    "weighted_pf_by_batter_season_bak": {
-      "category": "백업",
-      "table_desc": "[백업] weighted_pf_by_batter_season의 직전 스냅샷 (롤링 백업)",
-      "update_freq": "백업 — park_factors 파이프라인 실행 직전 자동 갱신 (1단계 롤백용)",
-      "columns": {
-        "batter_ID": "타자 고유 ID (복합 PK, play_by_play.batter_ID 참조)",
-        "season": "시즌 연도 (복합 PK)",
-        "n_PA": "가중 산출 대상 총 타석 수(PA)",
-        "wpf_run": "타석 가중 득점 파크팩터(PA-weighted run PF, 출전 구장별 PF의 PA가중 평균, 1000 기준)",
-        "wpf_hr": "타석 가중 홈런 파크팩터(PA-weighted HR PF, 1000 기준)",
-        "wpf_slg": "타석 가중 장타율 파크팩터(PA-weighted SLG PF, 1000 기준)",
-        "home_stadium": "소속 홈구장명",
-        "home_pa_n": "홈구장 소화 타석 수(home PA)",
-        "home_run_pf": "홈구장 득점 파크팩터(run PF, 1000 기준)",
-        "home_hr_pf": "홈구장 홈런 파크팩터(HR PF, 1000 기준)",
-        "home_slg_pf": "홈구장 장타율 파크팩터(SLG PF, 1000 기준)",
-        "home_share": "전체 타석 대비 홈구장 타석 비중(home_pa_n/n_PA, %)",
-        "run_pf_diff": "가중 득점 PF와 홈구장 득점 PF의 차(wpf_run - home_run_pf, 포인트)",
-        "run_pf_diff_pct": "홈구장 득점 PF 대비 득점 PF 편차율((wpf_run - home_run_pf)/home_run_pf, %)",
-        "hr_pf_diff_pct": "홈구장 홈런 PF 대비 홈런 PF 편차율((wpf_hr - home_hr_pf)/home_hr_pf, %)"
-      }
-    },
-    "wrc_plus_comparison_bak": {
-      "category": "백업",
-      "table_desc": "[백업] wrc_plus_comparison의 직전 스냅샷 (롤링 백업)",
-      "update_freq": "백업 — park_factors 파이프라인 실행 직전 자동 갱신 (1단계 롤백용)",
-      "columns": {
-        "batter_ID": "타자 고유 ID (기본키)",
-        "season": "시즌 연도 (기본키)",
-        "PA": "타석 수(plate appearances), wRAA·wRC+ 산출 분모",
-        "OBP_denom": "wOBA 분모(타수AB+볼넷BB-고의사구IBB+사구HBP+희생플라이SF), 출루율(OBP)식 분모",
-        "wOBA": "가중출루율(wOBA), 타격 이벤트별 득점가치(run value)로 가중한 출루 지표",
-        "lg_wOBA": "리그평균 가중출루율(league wOBA), 해당 시즌 기준선",
-        "wOBA_scale": "wOBA 스케일(wOBA scale), wOBA를 득점 단위로 환산하는 연도별 계수(리그평균 OBP 척도 정합용)",
-        "wRAA_FG": "FanGraphs 방식 평균대비가중득점(wRAA), ((wOBA-lg_wOBA)/wOBA_scale)×PA",
-        "home_run_pf": "홈구장 득점 파크팩터(home park run PF), 1000=중립 기준 (샘플상 pf_home과 동일값)",
-        "wpf_run": "PA가중 득점 파크팩터(PA-weighted run PF), 방문 구장별 타석 비중 가중 평균 (샘플상 pf_weighted와 동일값)",
-        "pf_home": "홈구장 단독 적용 득점 파크팩터(home run PF), 1000=중립",
-        "pf_half": "홈-원정 절반 보정 득점 파크팩터(half run PF), 홈 PF와 중립(1000)의 산술평균",
-        "pf_weighted": "PA가중 득점 파크팩터(PA-weighted run PF), 실제 방문 구장 타석 가중 산출치",
-        "wRC_home": "홈구장 단독 PF 적용 조정득점생산(wRC+), 100=리그평균",
-        "wRC_half": "홈-원정 절반 PF 적용 조정득점생산(wRC+), 100=리그평균",
-        "wRC_weighted": "PA가중 PF 적용 조정득점생산(wRC+), 100=리그평균"
+        "franchise_id": "구단 ID(PK)",
+        "season": "시즌(PK)",
+        "team_name": "그 시즌 구단 이름(예: OB, 해태)"
       }
     },
     "run_expectancy": {
       "category": "세이버메트릭스 분석",
       "table_desc": "시즌마다 주자·아웃·볼카운트 상황(288가지)에서 그 반이닝이 끝날 때까지 평균 몇 점이 나는지(기대 득점)를 적은 표로, 2016년부터 있습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "bases": "주자 상황(1루=1, 2루=2, 3루=4를 더한 값, 0~7)",
@@ -742,7 +635,6 @@
     "pitch_run_value": {
       "category": "세이버메트릭스 분석",
       "table_desc": "투수·구종·타자 손별로 공 하나하나가 실점을 얼마나 막았는지(던진 뒤 기대 득점 변화 + 그 공의 득점)를 더한 구종 가치 표로, 2016년부터 정규시즌만 셉니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "pitcher_ID": "투수 고유 ID",
@@ -755,7 +647,6 @@
     "pitch_arsenal_season": {
       "category": "세이버메트릭스 분석",
       "table_desc": "투수·시즌·구종마다 공 수와 평균 구속·무브먼트·VAA·릴리스 위치를 미리 묶은 표로, 2016년부터 정규시즌만 셉니다. 선수 통계 구종 묶음이 읽습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "pitcher_ID": "투수 고유 ID",
@@ -794,7 +685,6 @@
     "pitch_run_value_zone": {
       "category": "세이버메트릭스 분석",
       "table_desc": "투수가 던진 공을 위치에 따라 Heart(한가운데)·Shadow(존 가장자리)·Chase(존 바로 밖)·Waste(크게 벗어남) 넷으로 나눠, 공마다 실점을 얼마나 막았는지(구종 가치와 같은 값)를 더한 표로, 2016년부터 정규시즌만 셉니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "pitcher_ID": "투수 고유 ID",
@@ -806,7 +696,6 @@
     "plate_discipline_league": {
       "category": "세이버메트릭스 분석",
       "table_desc": "KBO 리그 전체의 시즌별 선구(Plate Discipline) 개수(스윙·헛스윙·컨택·존 안팎·엣지·초구·한가운데)를 모은 표로, 화면이 비율(스윙%·체이스% 등)을 계산합니다. 2016년부터 정규시즌만 셉니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "n": "공 수(구종 있는 정규시즌 공)",
@@ -831,7 +720,6 @@
     "batter_run_value": {
       "category": "세이버메트릭스 분석",
       "table_desc": "타자별로 그 시즌 받은 공의 가치(공 하나마다 기대 득점 변화 + 그 공의 득점, 구종 가치와 같은 값의 반대 부호)와 선구(Plate Discipline) 개수를 더한 표입니다. 2016년부터 정규시즌만 셉니다. 타자를 알 수 없는 공(2017·2019·2022 일부)은 빠집니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "batter_ID": "타자 선수 ID",
@@ -850,7 +738,6 @@
     "batter_season_extra": {
       "category": "세이버메트릭스 분석",
       "table_desc": "타자·시즌마다 공식 기록에 없는 도루·도루 실패·본 공·실책 출루·병살 기회를 정규시즌 PBP에서 미리 센 표입니다(2008~). 선수 분석 타자 Standard·Advanced 표가 읽습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "player_id": "선수 ID(타자, 도루만 있는 대주자 포함)",
@@ -866,7 +753,6 @@
     "batter_pitch_run_value": {
       "category": "세이버메트릭스 분석",
       "table_desc": "타자·시즌·구종·상대 투수 손마다 구종 가치(Run Value) 합입니다(2016~). pitch_run_value와 같은 공·같은 계산이고 부호는 타자 쪽(득점을 만들면 +)입니다. 선수 분석 타자 '구종별 Run Value'가 읽습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "batter_ID": "타자 선수 ID",
@@ -879,7 +765,6 @@
     "batter_pitch_run_value_zone": {
       "category": "세이버메트릭스 분석",
       "table_desc": "타자·시즌·공격 존(heart·shadow·chase·waste)마다 구종 가치 합입니다(2016~, 위치 없는 공 제외). 선수 분석 타자 'Batting Run Value (존별)'가 읽습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "batter_ID": "타자 선수 ID",
@@ -891,7 +776,6 @@
     "rolling_leaderboard": {
       "category": "세이버메트릭스 분석",
       "table_desc": "선수마다 정규시즌 타석 순서대로 시즌 마지막 50·100·250타석(NOW, 투수는 상대한 타자)과 그 바로 앞 같은 수의 타석(THEN), 시즌 전체의 wOBA·타율·장타율입니다(2016~). 선수 통계 '롤링' 묶음이 읽습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "role": "B 타자, P 투수(상대한 타석)",
@@ -914,7 +798,6 @@
     "swing_take": {
       "category": "세이버메트릭스 분석",
       "table_desc": "시즌 × 역할(타자·투수) × 선수 × 구종 × 공격 존마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 통계 'Swing/Take' 묶음이 읽습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "role": "B 타자, P 투수",
@@ -930,7 +813,6 @@
     "zone_run_value": {
       "category": "세이버메트릭스 분석",
       "table_desc": "시즌 × 역할(타자·투수) × 선수 × 상대 손 × 존 13칸마다 구종 가치를 스윙·테이크로 나눈 합입니다(2016~). 선수 분석 '존별 성적' 카드가 읽습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "role": "B 타자, P 투수",
@@ -948,7 +830,6 @@
     "pitch_tunnel_type": {
       "category": "세이버메트릭스 분석",
       "table_desc": "시즌 × 투수 × 타자 손 × 구종(60구 이상)의 평균 궤적과 결정 시점 위치, 유인구 스윙·헛스윙 수입니다(2017~). 선수 분석 '궤적' 카드가 읽습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "pitcher_ID": "투수 ID",
@@ -972,7 +853,6 @@
     "pitch_tunnel_pair": {
       "category": "세이버메트릭스 분석",
       "table_desc": "시즌 × 투수 × 타자 손 × 비교 구종마다 결정 시점까지의 궤적으로 두 구종을 구분할 때 틀릴 확률입니다(2017~). 선수 통계 '구종 구분' 보기와 선수 분석 '궤적' 카드가 읽습니다.",
-      "update_freq": "매일 03:33 (daily, 올 시즌)",
       "columns": {
         "season": "시즌 연도",
         "pitcher_ID": "투수 ID",
@@ -981,7 +861,7 @@
         "code_b": "구종 코드(뒤)",
         "n_a": "앞 구종 공 수",
         "n_b": "뒤 구종 공 수",
-        "err": "오답률(%). 50이면 구분 불가, 0이면 완벽히 구분",
+        "err": "궤적만 보고 두 구종을 구분할 때 틀릴 확률(%). 50이면 구분 불가, 0이면 완벽히 구분. 화면의 궤적 겹침은 이 값의 두 배",
         "gap_dec_cm": "결정 시점 평균 위치 간격(cm)",
         "gap_home_cm": "홈 앞면 평균 위치 간격(cm)",
         "late_ms": "뒤 구종이 앞 구종보다 늦게 닿는 시간(ms)"
@@ -990,7 +870,6 @@
     "batter_war_season": {
       "category": "세이버메트릭스 분석",
       "table_desc": "타자·시즌마다 수비 기여를 뺀 WAR과 그 항목입니다(2008~). 선수 통계 WAR 칸과 '가치' 보기가 읽습니다.",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "시즌 연도",
         "player_id": "선수 ID",
@@ -1008,7 +887,6 @@
     "pitcher_war_season": {
       "category": "세이버메트릭스 분석",
       "table_desc": "투수·시즌마다 FIP로 잰 WAR입니다(2008~). 선발과 구원을 따로 계산해 더합니다. 선수 통계 WAR 칸이 읽습니다.",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "시즌 연도",
         "player_id": "선수 ID",
@@ -1025,7 +903,6 @@
     "war_constants": {
       "category": "세이버메트릭스 분석",
       "table_desc": "시즌마다 WAR 계산에 쓴 리그 값입니다(2008~). 계산이 맞는지 볼 때 씁니다.",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "시즌 연도",
         "games": "끝난 정규시즌 경기 수(순위결정전 제외)",
@@ -1042,7 +919,6 @@
     "batter_wrc_forecast": {
       "category": "세이버메트릭스 분석",
       "table_desc": "마지막 시즌에 100타석 이상 들어선 타자의 1~3년 뒤 wRC+ 예측과 범위입니다. 세 방법(Marcel, 비슷한 선수 30명, 나이 회귀)의 평균이고, 그해 100타석 이상 들어섰을 때의 값입니다.",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "예측하는 시즌",
         "player_id": "선수 ID",
@@ -1060,7 +936,6 @@
     "batter_war_forecast": {
       "category": "세이버메트릭스 분석",
       "table_desc": "마지막 시즌에 100타석 이상 들어선 국내 타자의 1~3년 뒤 타석과 수비 제외 WAR 예측입니다. 그해 100타석 이상 들어섰을 때의 값이고, 그럴 가능성은 따로 적습니다. 144경기 기준입니다.",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "예측하는 시즌",
         "player_id": "선수 ID",
@@ -1079,7 +954,6 @@
     "pitcher_war_forecast": {
       "category": "세이버메트릭스 분석",
       "table_desc": "마지막 시즌에 30이닝 이상 던진 국내 투수의 1~3년 뒤 이닝과 수비 제외 WAR 예측입니다. 그해 30이닝 이상 던졌을 때의 값이고, 그럴 가능성은 따로 적습니다. 144경기 기준입니다.",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "예측하는 시즌",
         "player_id": "선수 ID",
@@ -1100,6 +974,7 @@
     "salary_cap_season": {
       "category": "공식 통계",
       "table_desc": "경쟁균형세(샐러리캡) 시즌별 상한액·하한액(만원)과 비고·출처입니다. KBO 보도자료의 숫자를 사람이 옮겨 넣으며 자동 수집은 없습니다. 2028년 하한은 발표 전이라 2027년의 105%로 계산한 값입니다(floor_estimated=1).",
+      "update_freq": "수동(KBO 발표 뒤)",
       "columns": {
         "season": "시즌 연도(PK)",
         "cap_manwon": "상한액(만원). 구단별 연봉 상위 40명 합계가 이 금액을 넘으면 제재금을 냅니다",
@@ -1114,6 +989,7 @@
     "salary_cap_team": {
       "category": "공식 통계",
       "table_desc": "KBO가 시즌마다 발표하는 구단별 연봉 상위 40명 합계(만원)입니다. 외국인·신인을 빼고 연봉, 옵션 실지급액, FA 계약금 연평균을 더한 값입니다. 보도자료의 숫자를 사람이 옮겨 넣습니다(2023~2026).",
+      "update_freq": "수동(KBO 발표 뒤)",
       "columns": {
         "season": "시즌 연도(PK)",
         "team_id": "구단 이름(PK, players.team_id와 같은 표기 예: SSG, 키움)",
@@ -1126,6 +1002,7 @@
     "player_salary_season": {
       "category": "공식 통계",
       "table_desc": "국내 선수의 시즌 연봉(만원)입니다. players의 연봉 칸에는 가장 최근 연봉만 있어 시즌마다 옮겨 둡니다. 팀 통계 '연봉 효율' 탭이 씁니다. 2026 시즌부터 있습니다.",
+      "update_freq": "수동(시즌마다 한 번)",
       "columns": {
         "season": "시즌 연도(PK)",
         "player_id": "선수 고유 ID(PK)",
@@ -1226,7 +1103,7 @@
     "good_location_season": {
       "category": "세이버메트릭스 분석",
       "table_desc": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). 선수 통계 '위치' 묶음이 GoodLOC%와 위치 가치를 계산할 때 읽습니다.",
-      "update_freq": "손으로 실행(예약 없음)",
+      "update_freq": "수동",
       "columns": {
         "season": "시즌 연도",
         "pitcher_ID": "투수 고유 ID",
@@ -1241,7 +1118,6 @@
     "depth_usage_season": {
       "category": "공식 통계",
       "table_desc": "마지막으로 끝난 정규시즌에 구단·선수·포지션마다 맡은 타석입니다. 문자중계에서 셉니다. 팀 통계 뎁스차트 탭이 씁니다.",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "시즌 연도(PK)",
         "team_id": "그 경기에서 뛴 구단(PK, players.team_id와 같은 표기 예: SSG, 키움)",
@@ -1254,7 +1130,6 @@
     "foreign_war_forecast": {
       "category": "세이버메트릭스 분석",
       "table_desc": "마지막 시즌에 100타석이나 30이닝을 넘긴 외국인 선수의 1년 뒤 타석·이닝과 수비 제외 WAR 예측입니다. 팀 통계 뎁스차트 탭이 씁니다. 계약 구분에 따라 mix나 dom 가운데 하나를 고릅니다.",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "예측하는 시즌",
         "player_id": "선수 ID",
@@ -1353,7 +1228,6 @@
     "player_war_team_season": {
       "category": "세이버메트릭스 분석",
       "table_desc": "선수의 시즌 WAR을 뛴 구단마다 나눈 값입니다(2008~). 타자는 구단별 타석, 투수는 구단별 상대 타자 수에 비례해 나눕니다. 한 선수의 값을 더하면 타자 WAR과 투수 WAR의 합과 같습니다.",
-      "update_freq": "매주 화 05:47 (weekly)",
       "columns": {
         "season": "시즌 연도",
         "player_id": "선수 ID",

@@ -502,13 +502,12 @@
         <!-- ===== 탭: 데이터 탐색 ===== -->
         <div id="tab-explorer" class="atab-panel">
         <h1 class="fade-in">데이터 탐색</h1>
-        <p class="text-secondary mb-3">KBO 데이터가 얼마나 쌓였고 수집 작업이 어떻게 짜여 있는지 보여 줍니다. DB 테이블과
-            데이터도 SQLite 없이 바로 찾아볼 수 있습니다. 테이블을 누르면 컬럼 구조와 데이터가 나옵니다.
+        <p class="text-secondary mb-3">KBO 데이터가 얼마나 쌓였고 수집 작업이 어떻게 짜여 있는지 보여 줍니다. 테이블을 누르면 컬럼 구조와 데이터가 나옵니다.
             표 전체 내려받기는 데이터 출처 이용약관에 따라 제공하지 않습니다.</p>
 
         <!-- 데이터 현황 -->
         <section id="stats-overview" class="mb-3">
-            <h2 class="mb-2"><span class="material-symbols-outlined">database</span> 데이터 현황</h2>
+            <h2 class="mb-2">데이터 현황</h2>
             <div id="stats-grid" class="grid grid-4">
                 <!-- Stats loaded here -->
             </div>
@@ -529,7 +528,7 @@
                         마지막 업데이트 시각은 KST(UTC+9)입니다. 이 표는 계보 파일(테이블 계보 탭과 같은 자료)로 만듭니다.
                     </p>
                     <p class="text-secondary mb-2" style="font-size: 0.9rem;">
-                        적재 단계는 Cloud SQL(MySQL)에만 씁니다. D1은 더 쓰지 않고 곧 지웁니다.
+                        수집한 값과 계산한 값은 모두 Cloud SQL(MySQL)에 넣습니다.
                     </p>
                     <div class="dbx-cron-wrap">
                         <table class="dbx-cron-table">
@@ -547,15 +546,10 @@
                         </table>
                     </div>
                     <p class="text-secondary mt-2" style="font-size: 0.85rem;">
-                        손으로 돌리는 작업도 있습니다.
-                        <strong>daily_player_detector.py</strong>(이적·등번호 변경 감지),
-                        <strong>daily_cleanup_orphan_stats.py</strong>(PBP 없는 통계 행 정리)는
-                        스크립트로 남아 있지만 사람이 직접 돌려야 합니다.
                         KBO 이용약관(2026-10-14 시행)이 자동 수집을 금지해 KBO 사이트를 읽는 수집은 모두 멈췄습니다.
                         네이버 스포츠를 읽는 매일 수집도 출처가 응답하지 않고 자동 수집을 허용하지 않아 멈췄습니다.
-                        회색 줄이 멈춘 수집이고, 마지막 업데이트는 멈추기 전 시각입니다.
-                        <strong>player_registry_sync.py</strong>(구단 등록 명단 대조)도 KBO 사이트를 읽어 쓰지 않습니다.
-                        서버 자동 배포(auto_deploy)는 Pages·Workers 배포로 대체되어 없어졌습니다.
+                        회색 줄이 예약을 멈춘 작업입니다. 주간 계산은 필요할 때 손으로 돌리므로
+                        마지막 업데이트가 멈춘 날보다 늦을 수 있습니다.
                         마지막 업데이트가 '-'인 단계는 실행 기록을 따로 남기지 않습니다. 같은 작업의 다른 단계 기록을 보면 됩니다.
                     </p>
                 </div>
@@ -643,7 +637,7 @@
         <!-- ===== 탭: 테이블 계보 ===== -->
         <div id="tab-lineage" class="atab-panel hidden">
         <h1 class="fade-in">테이블 계보</h1>
-        <p class="text-secondary mb-3">KBO 원천에서 받은 데이터가 어떤 수집 작업을 거쳐 어느 표에 쌓이고, 어느 화면에 쓰이는지 보여 줍니다.
+        <p class="text-secondary mb-3">바깥 사이트에서 받은 데이터가 어떤 수집 작업을 거쳐 어느 표와 파일에 쌓이고 어느 화면에 쓰이는지 보여 줍니다.
             선을 따라가면 숫자가 어디서 왔는지 보입니다. 상자를 누르면 이어진 경로만 진하게 보이고, 그림 아래에 자세한 정보가 나옵니다.</p>
         <div id="lin-alerts"></div>
         <div id="lin-summary" class="lin-summary"></div>
@@ -753,8 +747,10 @@
                 document.getElementById('detail-summary').textContent =
                     `${res.category ? res.category + ' · ' : ''}${formatNumber(res.total)}행 · ${res.schema.length}컬럼`;
                 document.getElementById('detail-desc').textContent = res.table_desc || '';
-                document.getElementById('detail-update').textContent =
-                    res.update_freq ? `업데이트 주기: ${res.update_freq}` : '';
+                // 작업이 쓰는 표의 주기는 계보 파일에서 만들고, 손으로 넣는 표만 표 설명을 씁니다.
+                const lin = await Lineage.view.loadLineage();
+                const freq = (lin.ok && Lineage.schedule.updateText(lin.data, res.table)) || res.update_freq;
+                document.getElementById('detail-update').textContent = freq ? `업데이트 주기: ${freq}` : '';
 
                 // 스키마 표
                 const schemaHeaders = ['#', '컬럼명', '타입', '제약', '설명'];
@@ -865,13 +861,15 @@
         // 새 페이지가 nav에 추가되면 별도 수정 없이 사이트맵에도 반영됩니다.
         // SITEMAP_META는 보조 정보(아이콘·설명)일 뿐이며, 등록되지 않은 새 페이지도 링크는 항상 표시됩니다.
         const SITEMAP_META = {
-            '홈': { icon: 'home', desc: 'KBO 경기 일정·결과와 데이터 요약을 담은 메인 페이지' },
+            '홈': { icon: 'home', desc: '팀 순위와 개인 순위를 담은 메인 페이지' },
             '팀 통계': { icon: 'groups', desc: 'KBO 팀별 순위와 시즌 성적' },
             '선수 통계': { icon: 'person', desc: 'KBO 선수별 타격·투구 성적' },
             '선수 분석': { icon: 'query_stats', desc: 'KBO 선수 검색과 상세 분석' },
+            '상대 전적': { icon: 'swap_horiz', desc: '타자와 투수의 맞대결 기록' },
             '아티클': { icon: 'article', desc: '데이터와 방법론을 글로 풀어낸 분석 노트' },
             '요인 통계': { icon: 'stadium', desc: 'KBO 파크 팩터와 RE24 매트릭스' },
-            '데이터 탐색': { icon: 'table_view', desc: 'DB 테이블·데이터 탐색과 자동 수집 스케줄 현황' }
+            '데이터 탐색': { icon: 'table_view', desc: 'DB 테이블과 데이터, 수집 일정, 테이블 계보' },
+            '데이터 관리': { icon: 'storage', desc: '저장소와 수집 상태, 데이터 출처, 투구 측정 점검' }
         };
 
         function buildSitemap() {

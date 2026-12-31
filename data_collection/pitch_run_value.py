@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from data_collection import pitch_value_calc as pv  # noqa: E402
+from data_collection.mysql_sink import refresh_counts  # noqa: E402
 
 FIRST_SEASON = 2016
 NON_REGULAR = ("3333", "4444", "5555", "7777", "9999")
@@ -103,6 +104,8 @@ def write_season(con, season, re_list, value_list, zone_list=(), discipline=None
         cols = ", ".join(("season", "batter_ID") + pv.BATTER_KEYS)
         marks = ", ".join(["%s"] * (2 + len(pv.BATTER_KEYS)))
         cur.executemany("INSERT INTO batter_run_value (%s) VALUES (%s)" % (cols, marks), batter_list)
+        refresh_counts(cur, ("run_expectancy", "pitch_run_value", "pitch_run_value_zone",
+                             "plate_discipline_league", "batter_run_value"))
         con.commit()
     except Exception:
         con.rollback()

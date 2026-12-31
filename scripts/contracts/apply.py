@@ -112,8 +112,8 @@ def refresh_counts(cur):
     """데이터 탐색기가 보여 주는 행 수를 맞춥니다(src/lib/counts.js)."""
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     for t in ("fa_contracts", "player_moves"):
-        cur.execute("UPDATE meta_table_counts SET n=(SELECT COUNT(*) FROM `%s`), updated_at='%s' WHERE name='%s'"
-                    % (t, now, t))
+        cur.execute("INSERT INTO meta_table_counts (name, n, updated_at) SELECT '%s', COUNT(*), '%s' FROM `%s` "
+                    "ON DUPLICATE KEY UPDATE n=VALUES(n), updated_at=VALUES(updated_at)" % (t, now, t))
 
 
 def apply(db, entries, sql_text, write, home=HOME, backups=BSTATS / "backups"):

@@ -163,6 +163,14 @@ class Sink:
         return n
 
 
+def refresh_counts(cur, tables):
+    """mirror 를 쓰지 않고 제 연결로 쓰는 스크립트가 커밋하기 전에 부릅니다(Sink.refresh_count 와 같은 일)."""
+    for t in tables:
+        cur.execute("INSERT INTO meta_table_counts (name, n, updated_at) "
+                    "SELECT '%s', COUNT(*), UTC_TIMESTAMP() FROM %s "
+                    "ON DUPLICATE KEY UPDATE n=VALUES(n), updated_at=VALUES(updated_at)" % (t, q(t)))
+
+
 def _connect():
     from migration.mysql import conn as myconn
     return myconn.connect()

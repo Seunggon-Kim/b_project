@@ -602,7 +602,6 @@
     "salary_forecast": "다음 시즌 연봉 예상입니다. forecast/build_salary_forecast.py를 겨울에 한 번 손으로 돌려 넣습니다. 이미 넣은 시즌은 다시 쓰지 않고, 정기 작업은 없습니다.",
     "player_salary_news": "기사나 구단 발표로 알려진 다음 시즌 연봉입니다. 기사를 사람이 확인해 migration/mysql/salary_forecast.sql로 세 명을 넣었습니다. 새 연봉이 발표되면 같은 방식으로 한 줄씩 더합니다.",
     "franchises": "구단 계보표입니다. migration/build_franchises.py가 KBO 기록실 팀 드롭다운을 읽어 로컬 DB에 한 번 만들었고, 정기 작업은 없습니다.",
-    "team_seasons": "시즌별 팀 표기명입니다. 1982~2026은 franchises와 같이 migration/build_franchises.py로 한 번 만들었습니다. 2027 부터는 daily 팀 순위(team_ranks.py --current)가 그 시즌 줄이 없을 때만 채웁니다.",
     "teams": "현재 10팀 목록입니다. database/schema.sql의 INSERT OR IGNORE 시드로 채웠고, 정기 작업은 없습니다.",
     "futures_teams": "퓨처스 팀 목록입니다. data_collection/futures_schedule.py의 시드값(INSERT OR REPLACE)으로 한 번 채웠고, 정기 작업은 없습니다.",
     "stadium_dim": "구장 정보입니다. migration/restore_derived.py가 한 번 복원해 채웠고, 정기 작업은 없습니다.",
@@ -611,18 +610,63 @@
     "player_photos": "선수 사진입니다. data_collection/naver_player_photos.py를 손으로 돌려 네이버 스포츠 사진을 받아 둡니다(빠진 선수만, --refresh 면 바뀐 것만). 예약 작업은 없습니다(2026-12-18).",
     "statiz_park_factor": "STATIZ 파크팩터 참고값입니다. migration/restore_derived.py가 다른 DB에서 한 번 복원했고, 정기 작업은 없습니다.",
     "statiz_yearly_constants": "STATIZ 연도별 상수 참고값입니다. migration/restore_derived.py가 다른 DB에서 한 번 복원했고, 정기 작업은 없습니다.",
-    "korean_series_champion": "한국시리즈 우승 기록입니다. data_collection/korean_series.py에 적은 1982~2007 값을 한 번 넣었고, 정기 작업은 없습니다.",
+    "korean_series_champion": "한국시리즈 우승 기록입니다. data_collection/korean_series.py에 적은 1982~2007년 값과 경기 결과로 계산한 2008~2025년 값을 넣었습니다. 정기 작업은 없고, 2026년 우승 구단은 아직 넣지 않았습니다.",
     "salary_cap_season": "경쟁균형세 상한·하한입니다. KBO 보도자료(2023-12-20 bdSe=9920, 2024-12-18 bdSe=10338, 2025-12-18 bdSe=11791, 2026-12-15 bdSe=12273)의 숫자를 사람이 읽어 migration/mysql/salary_cap.sql로 넣었고, 정기 작업은 없습니다.",
     "salary_cap_team": "구단별 연봉 상위 40명 합계입니다. salary_cap_season과 같은 KBO 보도자료 4건의 붙임 숫자를 사람이 옮겨 migration/mysql/salary_cap.sql로 넣었습니다. 새 시즌 발표가 나오면 같은 방식으로 10줄을 더합니다.",
     "player_salary_season": "국내 선수의 시즌 연봉입니다. players의 연봉을 시즌마다 한 번 migration/mysql/player_salary_season.sql로 옮깁니다. 새 시즌 연봉을 받기 전에 지난 시즌이 들어 있는지 먼저 확인합니다.",
-    "fa_contracts": "FA·비FA 다년 계약입니다. 기사·구단 보도자료의 숫자를 사람이 확인해 migration/mysql/fa_contracts.sql(2026 시즌에 걸린 84건)과 fa_contracts_2027.sql(2027 시즌에 시작하는 20건)로 넣었습니다. 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
-    "player_moves": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 migration/mysql/player_moves.sql로 넣었습니다. 새 이적이 발표되면 같은 방식으로 한 줄씩 더합니다.",
+    "fa_contracts": "FA·비FA 다년 계약입니다. 기사·구단 보도자료의 숫자를 사람이 확인해 넣습니다. 처음에는 migration/mysql/fa_contracts.sql과 fa_contracts_2027.sql로 넣었고, 그 뒤 발표된 계약은 scripts/contracts로 검사한 다음 한 줄씩 더합니다.",
+    "player_moves": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 넣습니다. 처음에는 migration/mysql/player_moves.sql로 넣었고, 그 뒤 발표된 이적은 scripts/contracts로 검사한 다음 한 줄씩 더합니다.",
     "depth_roster": "다음 시즌 외국인 계약과 미계약 FA 명단입니다. 기사를 사람이 확인해 migration/mysql/depth_roster.sql로 넣었습니다. 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
     "player_military": "군 복무로 빠진(빠질) 시즌입니다. 기사나 2군 기록으로 확인해 scripts/military/entry.py로 넣습니다. 입력 파일은 저장소에 올리지 않습니다.",
     "good_location_season": "투수·시즌마다 구종 묶음과 카운트로 나눠 좋은 위치에 던진 공을 센 표입니다(2017~2026, 정규시즌). data_collection/good_location_season.py를 손으로 돌려 채우고, 예약 작업은 없습니다.",
     "draft_picks": "2018년 지명부터의 신인 드래프트 결과입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
     "roster_deals": "2018년 시즌부터의 트레이드, 2차 드래프트, 구단을 옮긴 FA 입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다.",
     "roster_deal_items": "거래마다 오간 선수, 지명권, 돈입니다. 기사를 사람이 확인해 scripts/draftmoves/data 에 적고, scripts/draftmoves/apply.py 가 표를 통째로 바꿉니다. 정기 작업은 없습니다."
+  },
+  "data_files": {
+    "tracking_check.json": {
+      "desc": "데이터 관리 '측정 점검' 탭의 자료입니다. 구장별 측정 누락과 치우침, 경기별 치우침이 들어 있습니다(2017~2026).",
+      "made_by": "data_collection/tracking_check.py",
+      "reads": [
+        "play_by_play"
+      ]
+    },
+    "futures_link_summary.json": {
+      "desc": "아티클 '퓨처스 기록과 이듬해 1군 성적의 관계'에 나오는 요약 숫자입니다.",
+      "made_by": "data_collection/futures_link.py",
+      "reads": [
+        "futures_season_stats",
+        "kbo_official_batter_stats",
+        "kbo_official_pitcher_stats"
+      ]
+    },
+    "futures_link_bat.json": {
+      "desc": "같은 아티클의 타자 산점도 자료입니다. 퓨처스 시즌과 이듬해 1군 시즌을 짝지었습니다.",
+      "made_by": "data_collection/futures_link.py",
+      "reads": [
+        "futures_season_stats",
+        "kbo_official_batter_stats"
+      ],
+      "match": "data/futures_link_' + role"
+    },
+    "futures_link_pit.json": {
+      "desc": "같은 아티클의 투수 산점도 자료입니다. 퓨처스 시즌과 이듬해 1군 시즌을 짝지었습니다.",
+      "made_by": "data_collection/futures_link.py",
+      "reads": [
+        "futures_season_stats",
+        "kbo_official_pitcher_stats"
+      ],
+      "match": "data/futures_link_' + role"
+    },
+    "tunnel_article.json": {
+      "desc": "피치 터널링 아티클의 그림 자료입니다. 2026년 기록으로 한 번 만들었습니다.",
+      "made_by": "저장소 밖 스크립트(한 번만 만든 파일)",
+      "reads": [
+        "pitch_tunnel_type",
+        "pitch_tunnel_pair",
+        "play_by_play"
+      ]
+    }
   },
   "no_status_ok": {},
   "job_keys_without_tables": {},
@@ -639,7 +683,6 @@
     "/futures/player/:id": "KBO 이용약관(2026-10-14 시행)으로 퓨처스를 내렸습니다. 410을 돌려주고 화면은 부르지 않습니다.",
     "/roster": "KBO 이용약관(2026-10-14 시행)으로 1군 등록 현황 수집을 멈췄고, 멈춘 표도 내보내지 않습니다. 410을 돌려주고 화면은 부르지 않습니다.",
     "/roster/moves": "KBO 이용약관(2026-10-14 시행)으로 1군 등록 현황 수집을 멈췄고, 멈춘 표도 내보내지 않습니다. 410을 돌려주고 화면은 부르지 않습니다.",
-    "/logo/:code": "퓨처스 경기 카드만 쓰던 로고 주소입니다. 퓨처스를 내린 뒤 어느 화면도 부르지 않습니다. 1군 화면은 assets/logos를 씁니다.",
     "/db/table/:name/csv": "데이터 출처 이용약관(KBO 이용약관 제14조 차항, 2026-10-14 시행)으로 표 전체 내려받기를 닫았습니다. 모든 표에 410을 돌려주고 화면은 부르지 않습니다."
   },
   "routes_without_tables": {

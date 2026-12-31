@@ -23,6 +23,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from data_collection import pitch_value_calc as pv  # noqa: E402
+from data_collection.mysql_sink import refresh_counts  # noqa: E402
 from data_collection.pitch_run_value import COLS, fetch_sql, seasons_from_args  # noqa: E402
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -48,6 +49,7 @@ def write_season(con, season, value_list, zone_list):
                         "VALUES (%s, %s, %s, %s, %s, %s)", value_list)
         cur.executemany("INSERT INTO batter_pitch_run_value_zone (season, batter_ID, zone, n, rv) "
                         "VALUES (%s, %s, %s, %s, %s)", zone_list)
+        refresh_counts(cur, ("batter_pitch_run_value", "batter_pitch_run_value_zone"))
         con.commit()
     except Exception:
         con.rollback()

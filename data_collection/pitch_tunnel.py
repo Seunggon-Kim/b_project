@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
 
 from data_collection import pitch_tunnel_calc as tc  # noqa: E402
 from data_collection import pitch_value_calc as pv  # noqa: E402
+from data_collection.mysql_sink import refresh_counts  # noqa: E402
 from data_collection.pitch_arsenal_season import CODES, PD, SWING, WHIFF, outside_zone  # noqa: E402
 from data_collection.pitch_run_value import NON_REGULAR, seasons_from_args  # noqa: E402
 
@@ -93,6 +94,7 @@ def write_season(con, season, parts):
             if rows:
                 cur.executemany("INSERT INTO %s (%s) VALUES (%s)" % (table, ", ".join(cols), ", ".join(["%s"] * len(cols))),
                                 [tuple(r[c] for c in cols) for r in rows])
+        refresh_counts(cur, [t for t, _ in TABLES])
         con.commit()
     except Exception:
         con.rollback()

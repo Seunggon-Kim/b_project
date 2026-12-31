@@ -59,6 +59,7 @@
 
   /** 상자 안 상태 표시(점 또는 '기준')입니다. 표·작업만 붙입니다. */
   function markHtml(n, lin, status) {
+    if (n.kind === 'file') return '<span class="lin-tag">파일</span>';
     if (!status) return '';
     const m = M();
     if (n.kind === 'manual') {
@@ -80,6 +81,7 @@
 
   function boxTipBase(n) {
     if (n.kind === 'collected' || n.kind === 'derived' || n.kind === 'manual') return n.ref.desc ? `${n.label}\n${n.ref.desc}` : n.label;
+    if (n.kind === 'file') return `${n.label}\n${n.ref.desc}`;
     if (n.kind === 'job') return n.stopped ? `${n.label}: 예약 멈춤` : `${n.label}: ${n.sub} 실행`;
     if (n.kind === 'page') return `${n.label} (${n.sub})`;
     if (n.kind === 'group') return n.sub === '접기' ? '누르면 기준 표를 접습니다.' : '누르면 기준 표를 펼칩니다.';
@@ -193,9 +195,18 @@
         body += `<dt>채우는 방법</dt><dd>${esc(t.manual_note || '정기 작업 없이 직접 채운 표입니다.')}</dd>`;
       }
       if ((t.derived_from || []).length) body += `<dt>재료 표</dt><dd>${listOrDash(t.derived_from.map(x => `<li><code>${esc(x)}</code></li>`))}</dd>`;
-      body += `<dt>읽는 API 주소</dt><dd>${(t.routes || []).length ? listOrDash(t.routes.map(r => `<li><code>${esc(r)}</code></li>`)) : '데이터 탐색 주소(/db/table)로 읽습니다.'}</dd>`;
+      body += `<dt>읽는 API 주소</dt><dd>${(t.routes || []).length ? listOrDash(t.routes.map(r => `<li><code>${esc(r)}</code></li>`)) : ((t.pages || []).length ? '데이터 탐색 주소(/db/table)로 읽습니다.' : '화면에 쓰는 API 주소가 없습니다.')}</dd>`;
       body += `<dt>쓰는 화면</dt><dd>${listOrDash((t.pages || []).map(p => pageLink('page:' + p)).filter(Boolean))}</dd>`;
       if (notes.length) body += `<dt>참고</dt><dd><ul>${notes.join('')}</ul></dd>`;
+      body += '</dl>';
+    } else if (node.kind === 'file') {
+      const f = node.ref;
+      title += '<span class="lin-kind">JSON 파일</span>';
+      body += `<p class="lin-desc">${esc(f.desc)}</p><dl class="lin-dl">`;
+      body += `<dt>만든 스크립트</dt><dd>${esc(f.made_by)}</dd>`;
+      body += '<dt>갱신</dt><dd>자료가 고정이라 표와 API를 만들지 않았습니다. 다시 만들면 화면을 배포해야 바뀝니다.</dd>';
+      body += `<dt>재료 표</dt><dd>${listOrDash((f.reads || []).map(x => `<li><code>${esc(x)}</code></li>`))}</dd>`;
+      body += `<dt>쓰는 화면</dt><dd>${listOrDash((f.pages || []).map(p => pageLink('page:' + p)).filter(Boolean))}</dd>`;
       body += '</dl>';
     } else if (node.kind === 'job') {
       const j = node.ref;

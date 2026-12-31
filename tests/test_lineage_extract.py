@@ -93,6 +93,19 @@ def test_sql_tables():
         "players", "games", "teams", "kbo_roster"}
 
 
+def test_route_tables_가져온_함수가_읽는_표(tmp_path):
+    (tmp_path / "players.js").write_text(
+        "const SQL = 'SELECT 1 FROM players';\n"
+        "export async function lookup(db) {\n  return db.prepare(SQL);\n}\n"
+        "export async function other(db) {\n  return db.prepare('SELECT 1 FROM games');\n}\n", encoding="utf-8")
+    (tmp_path / "zones.js").write_text(
+        "import { lookup as find } from './players.js';\n"
+        "export async function zones(db) {\n  await find(db);\n  return db.prepare('SELECT 1 FROM pbp');\n}\n",
+        encoding="utf-8")
+    # 가져오지 않은 other 가 읽는 games 는 붙지 않습니다.
+    assert lx.route_tables(tmp_path / "zones.js", {"players", "games", "pbp"}) == {"players", "pbp"}
+
+
 def test_match_route():
     pats = ["/players/search", "/players/:id", "/players/:id/arsenal", "/db/table/:name"]
     assert lx.match_route("/players/${playerId}/arsenal", pats) == "/players/:id/arsenal"
@@ -394,3 +407,9 @@ def test_예약_시각이_여럿이면_모두_읽습니다():
     assert lx.schedule_kst(["33 18 * * *"]) == "매일 03:33"
     assert lx.schedule_kst(["47 20 * * 1", "7 7 * * *"]) == "매주 화 05:47 · 매일 16:07"
     assert lx.schedule_kst([]) is None
+
+
+def test_source_routes_reads_escaped_base():
+    """선수 통계 화면은 `${esc(base)}/logo/…` 처럼 주소를 조립해 부릅니다."""
+    js = 'x = `<img src="${esc(base)}/logo/${TEAM_LOGO[r.team]}"><img src="${esc(base)}/photo/${encodeURIComponent(r.id)}">`;'
+    assert set(lx.source_routes(js, ["/logo/:code", "/photo/:id", "/teams"])) == {"/logo/:code", "/photo/:id"}

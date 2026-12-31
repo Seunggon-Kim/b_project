@@ -17,7 +17,7 @@
   const LAYERS = [
     { id: 'source', col: 'source', label: '원천', tip: '데이터를 받아 오는 바깥 사이트입니다(네이버 스포츠 기록·중계 등. KBO 사이트는 2026-10-14부터 읽지 않습니다). 우리 데이터베이스 밖에 있습니다.' },
     { id: 'dw', col: 'table', label: '데이터 웨어하우스', tip: '원천에서 받아 온 그대로이거나 정리만 한 표와, 직접 채워 두는 기준 표(팀·구장 등)입니다. 우리 공식으로 계산하지 않은 표는 여기에 둡니다.' },
-    { id: 'mart', col: 'derived', label: '데이터 마트', tip: '웨어하우스 표로 우리 공식(wOBA 가중치, wRC+, RE24, 파크팩터 등)을 계산해 저장한 표입니다. 화면 숫자 가운데 많은 수는 저장된 표 없이 API 주소가 웨어하우스 표를 바로 계산해 만들므로 이 칸에 다 나오지는 않습니다.' },
+    { id: 'mart', col: 'derived', label: '데이터 마트', tip: '웨어하우스 표로 우리 공식(wOBA 가중치, wRC+, RE24, 파크팩터 등)을 계산해 저장한 표와 파일입니다. 화면 숫자 가운데 많은 수는 저장된 표 없이 API 주소가 웨어하우스 표를 바로 계산해 만들므로 이 칸에 다 나오지는 않습니다.' },
   ];
   const GROUP_ID = 'group:manual';
 
@@ -87,6 +87,10 @@
     });
     tables.filter(t => t.kind === 'derived').forEach(function (t) {
       add({ id: 'table:' + t.name, col: 'derived', label: t.name, sub: '', kind: 'derived', ref: t, stopped: !!t.stopped });
+    });
+    // 표 없이 화면이 바로 읽는 JSON 파일입니다. 우리가 계산해 만든 자료라 계산 표 칸 아래에 둡니다.
+    (lin.files || []).slice().sort((a, b) => byName(a.name, b.name)).forEach(function (f) {
+      add({ id: 'file:' + f.name, col: 'derived', label: f.name, sub: '', kind: 'file', ref: f });
     });
     (lin.pages || []).filter(p => !p.explorer).slice().sort((a, b) => byName(a.path, b.path)).forEach(function (p) {
       add({ id: 'page:' + p.path, col: 'page', label: pageLabel(p), sub: p.path, kind: 'page', ref: p });

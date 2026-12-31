@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from data_collection.mysql_sink import refresh_counts  # noqa: E402
 from data_collection.pitch_run_value import NON_REGULAR  # noqa: E402
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -132,6 +133,7 @@ def write_season(con, season, out):
         cur.execute("DELETE FROM batter_season_extra WHERE season = %s", (season,))
         cur.executemany("INSERT INTO batter_season_extra (%s) VALUES (%s)"
                         % (", ".join(COLS), ", ".join(["%s"] * len(COLS))), insert_rows(out))
+        refresh_counts(cur, ("batter_season_extra",))
         con.commit()
     except Exception:
         con.rollback()

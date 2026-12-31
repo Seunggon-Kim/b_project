@@ -66,6 +66,23 @@
     });
   }
 
+  // 표를 쓰는 작업이 도는 주기입니다. 작업이 멈추면 schedule_kst 가 '멈춤' 이라 여기서 따로 적습니다.
+  const CADENCE = { daily: '매일', roster: '매일', weekly: '매주', monthly: '매달' };
+
+  /**
+   * 표 하나의 갱신 주기 글자입니다. 작업이 쓰는 표는 계보에서 만들고, 손으로 넣는 표는
+   * null 이라 부르는 쪽이 표 설명의 update_freq 를 씁니다.
+   */
+  function updateText(lin, name) {
+    const t = ((lin && lin.tables) || []).find(x => x.name === name);
+    if (!t || !(t.written_by || []).length) return null;
+    const ids = JOB_ORDER.filter(id => (lin.scripts || []).some(s => t.written_by.includes(s.path) && (s.jobs || []).includes(id)));
+    const on = ids.filter(id => (lin.jobs || []).some(j => j.id === id && !j.stopped));
+    const words = list => [...new Set(list.map(id => CADENCE[id]))].join('·');
+    if (on.length && !t.stopped) return `${words(on)} 갱신`;
+    return ids.length ? `예약을 멈췄습니다. 그 전에는 ${words(ids)} 갱신했습니다.` : '예약을 멈췄습니다.';
+  }
+
   const RESULT = { ok: '', skip: ' (건너뜀)', fail: ' (실패)' };
 
   /**
@@ -135,7 +152,7 @@
     }
   }
 
-  const api = { HELPER, JOB_ORDER, scheduleRows, runText, scheduleHtml, scheduleSummary, mount };
+  const api = { HELPER, JOB_ORDER, scheduleRows, updateText, runText, scheduleHtml, scheduleSummary, mount };
   L.schedule = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -117,7 +117,8 @@ def schema_tables(schema_sql):
 IMPORT = re.compile(r"import\s*\{([^}]*)\}\s*from\s*'\./routes/([\w-]+)\.js'", re.S)
 ADD = re.compile(r"router\.add\(\s*'GET'\s*,\s*'([^']+)'\s*,\s*([A-Za-z_]\w*)?")
 SQL_TABLE = re.compile(r"\b(?:FROM|JOIN)\s+[`\"\\]*([A-Za-z_]\w*)")
-TEMPLATE = re.compile(r"\$\{[A-Za-z_][\w.]*\}(/[^`?'\"\s]*)")
+# `${base}/photo/…` 와 `${esc(base)}/logo/…` 를 함께 잡습니다.
+TEMPLATE = re.compile(r"\$\{(?:esc\([A-Za-z_][\w.]*\)|[A-Za-z_][\w.]*)\}(/[^`?'\"\s]*)")
 API_CALL = re.compile(r"\bAPI\.([A-Za-z_]\w*)\(")
 METHOD = re.compile(r"static\s+(?:async\s+)?([A-Za-z_]\w*)\s*\(")
 SCRIPT_SRC = re.compile(r"<script[^>]+src=\"([^\"]+)\"")
@@ -152,6 +153,60 @@ def sql_tables(js_text, known):
     피하려는 것입니다. 이 저장소의 SQL 은 키워드를 대문자로 씁니다.
     """
     return {t for t in SQL_TABLE.findall(js_text) if t in known}
+
+
+NAMED_IMPORT = re.compile(r"import \{([^}]*)\} from '(\.[^']+)'")
+TOP_DEF = re.compile(r"^(?:export )?(?:async )?(?:function\*? |const |let )(\w+)", re.M)
+
+
+def _js_parts(text):
+    """모듈의 맨 바깥 함수·상수를 {이름: 글자}, 가져온 이름을 {이름: (경로, 원래 이름)}으로 나눕니다."""
+    marks = list(TOP_DEF.finditer(text))
+    ends = [m.start() for m in marks[1:]] + [len(text)]
+    defs = {m[1]: text[m.start():e] for m, e in zip(marks, ends)}
+    imports = {}
+    for names, mod in NAMED_IMPORT.findall(text):
+        for n in names.split(","):
+            if n.strip():
+                old, _, new = n.strip().partition(" as ")
+                imports[new.strip() or old.strip()] = (mod, old.strip())
+    return defs, imports
+
+
+def route_tables(path, known):
+    """라우트 파일이 읽는 표입니다. 다른 파일에서 가져온 함수가 읽는 표도 넣습니다.
+
+    선수 조회(robustPlayerLookup)나 이적 표(loadMoves)처럼 여러 라우트가 같이 쓰는
+    함수는 SQL 이 다른 파일에 있어, 라우트 파일 글자만 보면 그 표가 빠집니다.
+    가져온 파일을 통째로 보면 쓰지 않는 표까지 붙으므로 가져온 이름에서 시작해 따라갑니다.
+    """
+    cache, seen, out = {}, set(), set()
+
+    def parts(p):
+        if p not in cache:
+            cache[p] = _js_parts(p.read_text(encoding="utf-8")) if p.exists() else ({}, {})
+        return cache[p]
+
+    def follow(p, name):
+        if (p, name) in seen:
+            return
+        seen.add((p, name))
+        defs, imports = parts(p)
+        body = defs.get(name)
+        if body is None:
+            return
+        out.update(sql_tables(body, known))
+        for w in set(re.findall(r"\w+", body)):
+            if w in imports:
+                follow((p.parent / imports[w][0]).resolve(), imports[w][1])
+            elif w in defs:
+                follow(p, w)
+
+    path = Path(path).resolve()
+    out |= sql_tables(path.read_text(encoding="utf-8"), known)
+    for mod, name in parts(path)[1].values():
+        follow((path.parent / mod).resolve(), name)
+    return out
 
 
 def match_route(template_path, patterns):

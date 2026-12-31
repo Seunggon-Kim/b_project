@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from data_collection.mysql_sink import refresh_counts  # noqa: E402
 from data_collection.pitch_run_value import NON_REGULAR  # noqa: E402
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -151,6 +152,7 @@ def write_season(con, season, out):
         cur.executemany("INSERT INTO rolling_leaderboard (%s) VALUES (%s)"
                         % (", ".join(COLS), ", ".join(["%s"] * len(COLS))),
                         [tuple(r[c] for c in COLS) for r in out])
+        refresh_counts(cur, ("rolling_leaderboard",))
         con.commit()
     except Exception:
         con.rollback()

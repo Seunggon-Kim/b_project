@@ -1,6 +1,26 @@
 {
  "edges": [
   {
+   "from": "file:futures_link_bat.json",
+   "to": "page:pages/article.html"
+  },
+  {
+   "from": "file:futures_link_pit.json",
+   "to": "page:pages/article.html"
+  },
+  {
+   "from": "file:futures_link_summary.json",
+   "to": "page:pages/article.html"
+  },
+  {
+   "from": "file:tracking_check.json",
+   "to": "page:pages/data-ops.html"
+  },
+  {
+   "from": "file:tunnel_article.json",
+   "to": "page:pages/article.html"
+  },
+  {
    "from": "job:daily",
    "to": "table:batter_pitch_run_value"
   },
@@ -282,6 +302,18 @@
   },
   {
    "from": "table:futures_season_stats",
+   "to": "file:futures_link_bat.json"
+  },
+  {
+   "from": "table:futures_season_stats",
+   "to": "file:futures_link_pit.json"
+  },
+  {
+   "from": "table:futures_season_stats",
+   "to": "file:futures_link_summary.json"
+  },
+  {
+   "from": "table:futures_season_stats",
    "to": "page:pages/player-analytics.html"
   },
   {
@@ -390,6 +422,14 @@
   },
   {
    "from": "table:kbo_official_batter_stats",
+   "to": "file:futures_link_bat.json"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
+   "to": "file:futures_link_summary.json"
+  },
+  {
+   "from": "table:kbo_official_batter_stats",
    "to": "page:index.html"
   },
   {
@@ -467,6 +507,14 @@
   {
    "from": "table:kbo_official_batter_stats",
    "to": "table:wrc_plus_comparison"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
+   "to": "file:futures_link_pit.json"
+  },
+  {
+   "from": "table:kbo_official_pitcher_stats",
+   "to": "file:futures_link_summary.json"
   },
   {
    "from": "table:kbo_official_pitcher_stats",
@@ -598,11 +646,19 @@
   },
   {
    "from": "table:pitch_tunnel_pair",
+   "to": "file:tunnel_article.json"
+  },
+  {
+   "from": "table:pitch_tunnel_pair",
    "to": "page:pages/player-analytics.html"
   },
   {
    "from": "table:pitch_tunnel_pair",
    "to": "page:pages/player-stats.html"
+  },
+  {
+   "from": "table:pitch_tunnel_type",
+   "to": "file:tunnel_article.json"
   },
   {
    "from": "table:pitch_tunnel_type",
@@ -655,6 +711,14 @@
   {
    "from": "table:plate_discipline_league",
    "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:play_by_play",
+   "to": "file:tracking_check.json"
+  },
+  {
+   "from": "table:play_by_play",
+   "to": "file:tunnel_article.json"
   },
   {
    "from": "table:play_by_play",
@@ -846,6 +910,10 @@
   },
   {
    "from": "table:player_moves",
+   "to": "page:pages/player-stats.html"
+  },
+  {
+   "from": "table:player_moves",
    "to": "page:pages/team-stats.html"
   },
   {
@@ -871,6 +939,10 @@
   {
    "from": "table:player_photos",
    "to": "page:pages/player-analytics.html"
+  },
+  {
+   "from": "table:player_photos",
+   "to": "page:pages/player-stats.html"
   },
   {
    "from": "table:player_salary_news",
@@ -1022,6 +1094,10 @@
   },
   {
    "from": "table:swing_take",
+   "to": "page:pages/player-stats.html"
+  },
+  {
+   "from": "table:team_logos",
    "to": "page:pages/player-stats.html"
   },
   {
@@ -1181,6 +1257,69 @@
    "to": "page:pages/player-analytics.html"
   }
  ],
+ "files": [
+  {
+   "desc": "같은 아티클의 타자 산점도 자료입니다. 퓨처스 시즌과 이듬해 1군 시즌을 짝지었습니다.",
+   "made_by": "data_collection/futures_link.py",
+   "name": "futures_link_bat.json",
+   "pages": [
+    "pages/article.html"
+   ],
+   "reads": [
+    "futures_season_stats",
+    "kbo_official_batter_stats"
+   ]
+  },
+  {
+   "desc": "같은 아티클의 투수 산점도 자료입니다. 퓨처스 시즌과 이듬해 1군 시즌을 짝지었습니다.",
+   "made_by": "data_collection/futures_link.py",
+   "name": "futures_link_pit.json",
+   "pages": [
+    "pages/article.html"
+   ],
+   "reads": [
+    "futures_season_stats",
+    "kbo_official_pitcher_stats"
+   ]
+  },
+  {
+   "desc": "아티클 '퓨처스 기록과 이듬해 1군 성적의 관계'에 나오는 요약 숫자입니다.",
+   "made_by": "data_collection/futures_link.py",
+   "name": "futures_link_summary.json",
+   "pages": [
+    "pages/article.html"
+   ],
+   "reads": [
+    "futures_season_stats",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats"
+   ]
+  },
+  {
+   "desc": "데이터 관리 '측정 점검' 탭의 자료입니다. 구장별 측정 누락과 치우침, 경기별 치우침이 들어 있습니다(2017~2026).",
+   "made_by": "data_collection/tracking_check.py",
+   "name": "tracking_check.json",
+   "pages": [
+    "pages/data-ops.html"
+   ],
+   "reads": [
+    "play_by_play"
+   ]
+  },
+  {
+   "desc": "피치 터널링 아티클의 그림 자료입니다. 2026년 기록으로 한 번 만들었습니다.",
+   "made_by": "저장소 밖 스크립트(한 번만 만든 파일)",
+   "name": "tunnel_article.json",
+   "pages": [
+    "pages/article.html"
+   ],
+   "reads": [
+    "pitch_tunnel_pair",
+    "pitch_tunnel_type",
+    "play_by_play"
+   ]
+  }
+ ],
  "jobs": [
   {
    "cron_utc": null,
@@ -1284,12 +1423,12 @@
      "status_key": null
     },
     {
-     "name": "궤적·비교 구종 오답률 계산",
+     "name": "궤적·구종 구분 계산",
      "script": "data_collection/pitch_tunnel.py",
      "status_key": "pitch_tunnel"
     },
     {
-     "name": "궤적·비교 구종 오답률 결과 기록",
+     "name": "궤적·구종 구분 결과 기록",
      "script": "data_collection/record_job_run.py",
      "status_key": null
     },
@@ -1625,6 +1764,8 @@
    "routes": [
     "/db/table/:name",
     "/games",
+    "/logo/:code",
+    "/photo/:id",
     "/standings",
     "/stats/batter_values",
     "/stats/batters",
@@ -1993,7 +2134,9 @@
   {
    "file": "src/routes/logo.js",
    "live": false,
-   "pages": [],
+   "pages": [
+    "pages/player-stats.html"
+   ],
    "path": "/logo/:code",
    "reads_all_tables": false,
    "tables": [
@@ -2028,7 +2171,8 @@
    "file": "src/routes/photo.js",
    "live": false,
    "pages": [
-    "pages/player-analytics.html"
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
    ],
    "path": "/photo/:id",
    "reads_all_tables": false,
@@ -2078,7 +2222,8 @@
    "path": "/players/:id/bat_extra",
    "reads_all_tables": false,
    "tables": [
-    "batter_season_extra"
+    "batter_season_extra",
+    "players"
    ]
   },
   {
@@ -2093,6 +2238,7 @@
     "batter_wrc_forecast",
     "kbo_official_batter_stats",
     "player_military",
+    "player_moves",
     "players",
     "wrc_plus_comparison"
    ]
@@ -2106,7 +2252,8 @@
    "path": "/players/:id/futures",
    "reads_all_tables": false,
    "tables": [
-    "futures_season_stats"
+    "futures_season_stats",
+    "players"
    ]
   },
   {
@@ -2132,7 +2279,8 @@
    "path": "/players/:id/pa_log",
    "reads_all_tables": false,
    "tables": [
-    "play_by_play"
+    "play_by_play",
+    "players"
    ]
   },
   {
@@ -2148,7 +2296,8 @@
     "batter_pitch_run_value_zone",
     "pitch_run_value",
     "pitch_run_value_zone",
-    "play_by_play"
+    "play_by_play",
+    "players"
    ]
   },
   {
@@ -2160,7 +2309,8 @@
    "path": "/players/:id/pitch_values",
    "reads_all_tables": false,
    "tables": [
-    "pitch_run_value"
+    "pitch_run_value",
+    "players"
    ]
   },
   {
@@ -2174,7 +2324,8 @@
    "tables": [
     "pitch_arsenal_season",
     "pitch_tunnel_pair",
-    "pitch_tunnel_type"
+    "pitch_tunnel_type",
+    "players"
    ]
   },
   {
@@ -2209,6 +2360,7 @@
     "pitcher_war_forecast",
     "pitcher_war_season",
     "player_military",
+    "player_moves",
     "players"
    ]
   },
@@ -2222,6 +2374,7 @@
    "reads_all_tables": false,
    "tables": [
     "play_by_play",
+    "players",
     "zone_run_value"
    ]
   },
@@ -2331,6 +2484,8 @@
    "tables": [
     "depth_roster",
     "fa_contracts",
+    "kbo_official_batter_stats",
+    "kbo_official_pitcher_stats",
     "player_moves",
     "players",
     "salary_cap_season",
@@ -2355,6 +2510,7 @@
     "pitcher_war_forecast",
     "pitcher_war_season",
     "player_military",
+    "player_moves",
     "players"
    ]
   },
@@ -2386,6 +2542,7 @@
     "batter_wrc_forecast",
     "kbo_official_batter_stats",
     "player_military",
+    "player_moves",
     "players",
     "wrc_plus_comparison"
    ]
@@ -2427,6 +2584,7 @@
     "fa_contracts",
     "pitcher_war_season",
     "player_military",
+    "player_moves",
     "player_salary_season",
     "players"
    ]
@@ -2456,7 +2614,8 @@
    "tables": [
     "pitch_arsenal_season",
     "pitch_tunnel_pair",
-    "pitch_tunnel_type"
+    "pitch_tunnel_type",
+    "players"
    ]
   },
   {
@@ -2564,6 +2723,7 @@
     "fa_contracts",
     "pitcher_war_season",
     "player_military",
+    "player_moves",
     "player_salary_news",
     "player_salary_season",
     "players",
@@ -2644,6 +2804,7 @@
     "pitcher_war_forecast",
     "pitcher_war_season",
     "player_military",
+    "player_moves",
     "players"
    ]
   },
@@ -3892,7 +4053,7 @@
    "derived_from": [],
    "desc": "FA·비FA 다년 계약(만원)과 출처입니다. 기사·구단 발표를 사람이 확인해 옮겨 넣으며 자동 수집은 없습니다. 샐러리캡 탭 bstats 추정이 그 시즌에 걸린 계약의 계약금 ÷ 보장 기간을 연봉에 더합니다. 2026 시즌에 걸린 계약과 2027 시즌에 시작하는 계약이 있습니다.",
    "kind": "manual",
-   "manual_note": "FA·비FA 다년 계약입니다. 기사·구단 보도자료의 숫자를 사람이 확인해 migration/mysql/fa_contracts.sql(2026 시즌에 걸린 84건)과 fa_contracts_2027.sql(2027 시즌에 시작하는 20건)로 넣었습니다. 새 계약이 발표되면 같은 방식으로 한 줄씩 더합니다.",
+   "manual_note": "FA·비FA 다년 계약입니다. 기사·구단 보도자료의 숫자를 사람이 확인해 넣습니다. 처음에는 migration/mysql/fa_contracts.sql과 fa_contracts_2027.sql로 넣었고, 그 뒤 발표된 계약은 scripts/contracts로 검사한 다음 한 줄씩 더합니다.",
    "name": "fa_contracts",
    "pages": [
     "pages/team-record.html",
@@ -4063,7 +4224,7 @@
     "play_by_play",
     "team_seasons"
    ],
-   "desc": "KBO 공식 홈페이지 수집 타자 시즌 통계(선수x시즌, 카운팅·비율·세이버 지표 포함)",
+   "desc": "타자 시즌 기록(선수 × 시즌, 개수·비율 지표)입니다. 네이버 스포츠 기록과 문자중계로 만들었고 2008년부터 있습니다.",
    "kind": "collected",
    "manual_note": null,
    "name": "kbo_official_batter_stats",
@@ -4086,6 +4247,7 @@
     "/players/:id/war-forecast",
     "/players/search",
     "/stats/batters",
+    "/stats/cap_contracts",
     "/stats/forecast",
     "/stats/pitchers",
     "/stats/regulation",
@@ -4116,7 +4278,7 @@
     "play_by_play",
     "team_seasons"
    ],
-   "desc": "KBO 공식 기록 시즌별 투수 성적 및 파생 지표(피출루율·BABIP·K%·BB% 등) 테이블",
+   "desc": "투수 시즌 기록(선수 × 시즌)과 비율 지표(피출루율·BABIP·K%·BB% 등)입니다. 네이버 스포츠 기록과 문자중계로 만들었고 2008년부터 있습니다.",
    "kind": "collected",
    "manual_note": null,
    "name": "kbo_official_pitcher_stats",
@@ -4137,6 +4299,7 @@
     "/players/:id/war-forecast",
     "/players/search",
     "/stats/batters",
+    "/stats/cap_contracts",
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/salary_cap",
@@ -4232,9 +4395,9 @@
   {
    "category": "선수·팀·구장 마스터",
    "derived_from": [],
-   "desc": "1982~2007 한국시리즈 우승 구단(시즌·팀 이름·비고)을 적은 표로, 2008년 이후는 games에서 계산합니다.",
+   "desc": "한국시리즈 우승 구단(시즌·팀 이름·비고)입니다. 1982~2025년이 들어 있고, 2026년은 아직 넣지 않았습니다.",
    "kind": "manual",
-   "manual_note": "한국시리즈 우승 기록입니다. data_collection/korean_series.py에 적은 1982~2007 값을 한 번 넣었고, 정기 작업은 없습니다.",
+   "manual_note": "한국시리즈 우승 기록입니다. data_collection/korean_series.py에 적은 1982~2007년 값과 경기 결과로 계산한 2008~2025년 값을 넣었습니다. 정기 작업은 없고, 2026년 우승 구단은 아직 넣지 않았습니다.",
    "name": "korean_series_champion",
    "pages": [
     "pages/team-record.html"
@@ -4573,20 +4736,28 @@
    "derived_from": [],
    "desc": "시즌이 끝난 뒤 팀을 옮긴 선수(FA·트레이드·보상선수·2차 드래프트·방출 뒤 계약·해외·은퇴)와 출처입니다. 기사·구단 발표를 사람이 확인해 옮겨 넣으며 자동 수집은 없습니다. 선수 검색·선수 분석이 개막 전 지금 소속을 새 팀으로 보이는 데 씁니다(players.team_id는 그대로).",
    "kind": "manual",
-   "manual_note": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 migration/mysql/player_moves.sql로 넣었습니다. 새 이적이 발표되면 같은 방식으로 한 줄씩 더합니다.",
+   "manual_note": "선수 이적입니다. 기사·구단 발표를 사람이 확인해 넣습니다. 처음에는 migration/mysql/player_moves.sql로 넣었고, 그 뒤 발표된 이적은 scripts/contracts로 검사한 다음 한 줄씩 더합니다.",
    "name": "player_moves",
    "pages": [
     "index.html",
     "pages/matchup.html",
     "pages/player-analytics.html",
+    "pages/player-stats.html",
     "pages/team-stats.html"
    ],
    "routes": [
     "/players/:id",
     "/players/:id/arsenal",
+    "/players/:id/forecast",
     "/players/:id/usage",
+    "/players/:id/war-forecast",
     "/players/search",
-    "/stats/cap_contracts"
+    "/stats/cap_contracts",
+    "/stats/depth_chart",
+    "/stats/forecast",
+    "/stats/pay_value",
+    "/stats/salary_forecast",
+    "/stats/war-forecast"
    ],
    "stop_reason": null,
    "stopped": false,
@@ -4600,7 +4771,8 @@
    "manual_note": "선수 사진입니다. data_collection/naver_player_photos.py를 손으로 돌려 네이버 스포츠 사진을 받아 둡니다(빠진 선수만, --refresh 면 바뀐 것만). 예약 작업은 없습니다(2026-12-18).",
    "name": "player_photos",
    "pages": [
-    "pages/player-analytics.html"
+    "pages/player-analytics.html",
+    "pages/player-stats.html"
    ],
    "routes": [
     "/photo/:id"
@@ -4682,7 +4854,7 @@
     "play_by_play",
     "team_seasons"
    ],
-   "desc": "KBO 선수 기본 신상·신체·계약·드래프트 정보 마스터 테이블",
+   "desc": "선수 기본 정보(이름·소속·생년월일·투타·키·몸무게·드래프트·연봉)입니다. 새 선수와 소속은 네이버 스포츠 선수 정보로 맞췄고, 드래프트·연봉은 2026년 10월까지 KBO 사이트에서 받은 값입니다.",
    "kind": "collected",
    "manual_note": null,
    "name": "players",
@@ -4700,10 +4872,17 @@
     "/matchup",
     "/players/:id",
     "/players/:id/arsenal",
+    "/players/:id/bat_extra",
     "/players/:id/forecast",
+    "/players/:id/futures",
     "/players/:id/opponents",
+    "/players/:id/pa_log",
+    "/players/:id/pitch_trend",
+    "/players/:id/pitch_values",
+    "/players/:id/tunnel",
     "/players/:id/usage",
     "/players/:id/war-forecast",
+    "/players/:id/zones",
     "/players/search",
     "/stats/batters",
     "/stats/cap_contracts",
@@ -4712,6 +4891,7 @@
     "/stats/forecast",
     "/stats/pay_value",
     "/stats/pitch_arsenal",
+    "/stats/pitch_tunnel",
     "/stats/pitchers",
     "/stats/regulation",
     "/stats/roster_deals",
@@ -4982,7 +5162,9 @@
    "kind": "manual",
    "manual_note": "팀 로고 이미지입니다. data_collection/team_logos.py로 로컬 PNG와 생성 배지를 한 번 넣었고, 정기 작업은 없습니다.",
    "name": "team_logos",
-   "pages": [],
+   "pages": [
+    "pages/player-stats.html"
+   ],
    "routes": [
     "/logo/:code"
    ],
@@ -4993,7 +5175,7 @@
   {
    "category": "공식 통계",
    "derived_from": [],
-   "desc": "KBO 기록실의 시즌별 팀 순위(순위·경기·승·패·무·승률·게임차)로, 1982년부터 있습니다.",
+   "desc": "시즌별 정규시즌 팀 순위(순위·경기·승·패·무·승률·게임차)입니다. 네이버 스포츠에서 받았고 2008년부터 있습니다.",
    "kind": "collected",
    "manual_note": null,
    "name": "team_season_rank",
@@ -5020,7 +5202,7 @@
    "derived_from": [],
    "desc": "시즌별 팀 표기명을 프랜차이즈 ID에 잇는 표로, 옛 이름(OB·해태 등)으로 팀을 찾을 때 씁니다.",
    "kind": "collected",
-   "manual_note": "시즌별 팀 표기명입니다. 1982~2026은 franchises와 같이 migration/build_franchises.py로 한 번 만들었습니다. 2027 부터는 daily 팀 순위(team_ranks.py --current)가 그 시즌 줄이 없을 때만 채웁니다.",
+   "manual_note": null,
    "name": "team_seasons",
    "pages": [
     "pages/team-record.html"
