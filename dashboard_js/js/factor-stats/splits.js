@@ -29,7 +29,7 @@
     const name = S.nameOf(st.type), when = `${st.season} 시즌 ${name}`, cut = S.CUTS[st.cut][0], m = S.metric(st.metric)[1], x = st.cut === 'x' ? S.X_NOTE : '';
     const card = (title, sub, body, foot) => `<section class="spl-card"><h2>${S.title(title)}</h2>${S.text('spl-sub', sub)}${st.view === 'map' || S.colored(body) ? LEGEND : ''}${body}${S.text('spl-foot', foot)}</section>`;
     if (st.view === 'map') {
-      return card(`${when} 무브먼트별 ${m}`, ['세로는 수직, 가로는 수평 무브먼트(cm)입니다.', '칸을 누르면 그 칸의 성적이 나옵니다.'],
+      return card(`${when} 무브먼트별 ${m}`, ['세로는 수직, 가로는 수평 무브먼트(cm)입니다.', '칸을 누르면 그 구간의 성적이 나옵니다.'],
         '<div class="spl-map"><figure></figure><aside aria-live="polite"></aside></div>',
         [`색은 ${name} 전체와의 차이입니다.`, `${S.fewText(st.metric)} 미만인 칸은 숫자를 흐리게 적고 색을 넣지 않습니다.`, '공이 아주 적은 칸은 그리지 않습니다.']);
     }

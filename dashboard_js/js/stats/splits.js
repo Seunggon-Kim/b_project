@@ -206,8 +206,8 @@
     const c = map.by[pick], k = league && league.by[pick];
     if (!c && !k) return '';
     const x = calc(c, w), all = calc(map.all, w), b = league ? calc(k, w) : all, C = map.size, at = c || k;
-    return `<h3>고른 칸</h3><p>수직 ${range(at.z, at.z + C)}cm, 수평 ${range(at.x, at.x + C)}cm<br>${x ? `투구 ${comma(x.n)}개(${(100 * x.n / all.n).toFixed(1)}%), ${comma(x.pa)}타석` : '이 투수가 던지지 않은 칸입니다.'}</p>`
-      + `<dl><dt class="h">지표</dt><dd class="h">이 칸</dd><dd class="h">${who || '전체'}</dd>${METRICS.map(m => `<dt>${m[1]}</dt><dd>${fmt(m[0], x ? x[m[0]] : null)}</dd><dd>${fmt(m[0], b ? b[m[0]] : null)}</dd>`).join('')}</dl>`;
+    return `<h3>고른 구간</h3><p>수직 ${range(at.z, at.z + C)}cm, 수평 ${range(at.x, at.x + C)}cm<br>${x ? `투구 ${comma(x.n)}개(${(100 * x.n / all.n).toFixed(1)}%), ${comma(x.pa)}타석` : '이 투수가 던지지 않은 구간입니다.'}</p>`
+      + `<dl><dt class="h">지표</dt><dd class="h">이 구간</dd><dd class="h">${who || '전체'}</dd>${METRICS.map(m => `<dt>${m[1]}</dt><dd>${fmt(m[0], x ? x[m[0]] : null)}</dd><dd>${fmt(m[0], b ? b[m[0]] : null)}</dd>`).join('')}</dl>`;
   }
 
   // ---- 고르기와 글 ----

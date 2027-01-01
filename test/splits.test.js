@@ -141,7 +141,7 @@ test('무브먼트 지도는 ±50cm 정사각형이고, 투수가 던지지 않�
   assert.equal(five.map.by['-5,0'].n, 99);
   const phone = S.mapSvg({ ...pic, metric: 'whiff', width: 262, pick: '-10,0' });   // 휴대폰은 본인 값만 짧게 적습니다.
   assert.match(phone, /data-cell="-10,0"[^>]*>(?:<rect[^>]*>)<text[^>]*>30<\/text><\/g>/);
-  assert.match(S.cellCard(pic.map, pic.w, '20,20', pic.league, pic.who), /던지지 않은 칸입니다.*<dt>타율<\/dt><dd>–<\/dd><dd>\.\d{3}<\/dd>/);
+  assert.match(S.cellCard(pic.map, pic.w, '20,20', pic.league, pic.who), /던지지 않은 구간입니다.*<dt>타율<\/dt><dd>–<\/dd><dd>\.\d{3}<\/dd>/);
 });
 
 test('실제 자료: 승인한 시안과 같은 값이고, 모든 조합에 깨진 글자가 없습니다', () => {

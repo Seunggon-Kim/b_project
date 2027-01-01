@@ -36,7 +36,7 @@
       + (map ? `<span class="spl-wide">${S.groupHtml('cell', SIZES, st.cell)}</span>` : '');   // 휴대폰은 늘 10cm 라 단추를 숨깁니다.
     const wrap = (title, sub, body, foot) => `<div class="spl-bar">${bar}</div><h4>${S.title(title)}</h4>${S.text('spl-sub', sub)}${map || S.colored(body) ? S.legend('투수에게 나쁨', '투수에게 좋음') : ''}${body}${S.text('spl-foot', foot)}`;
     if (map) {
-      return wrap(`${when} 무브먼트별 ${m}`, ['세로는 수직, 가로는 수평 무브먼트(cm)입니다.', '굵은 선 안이 이 투수가 주로 던진 곳입니다.', `선 밖의 작은 숫자는 ${kbo}입니다.`, '선 안의 색은 이 투수의 값이 그 평균과 얼마나 다른지 보여 줍니다.', '칸을 누르면 그 칸의 성적이 나옵니다.'],
+      return wrap(`${when} 무브먼트별 ${m}`, ['세로는 수직, 가로는 수평 무브먼트(cm)입니다.', '굵은 선 안이 이 투수가 주로 던진 곳입니다.', `선 밖의 작은 숫자는 ${kbo}입니다.`, '선 안의 색은 이 투수의 값이 그 평균과 얼마나 다른지 보여 줍니다.', '칸을 누르면 그 구간의 성적이 나옵니다.'],
         '<div class="spl-map two"><figure></figure><aside aria-live="polite"></aside></div>',
         [`${S.fewText(st.metric, true)} 미만인 칸은 숫자를 흐리게 적고 색을 넣지 않습니다.`, '이 투수 투구의 1%가 안 되는 칸은 선 밖에 둡니다.',
           st.cell === '5' && st.metric !== 'whiff' ? '<b class="spl-wide">10cm 칸으로 바꾸면 색이 들어가는 칸이 늘어납니다.</b>' : '', pooled]);
