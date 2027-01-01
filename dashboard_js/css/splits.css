@@ -55,18 +55,22 @@
 .spl-t tr.tot th:first-child { background: linear-gradient(rgba(100, 116, 139, 0.09), rgba(100, 116, 139, 0.09)), var(--bg-secondary); }
 
 /* 무브먼트 지도 */
-.spl-map { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--sp-8); }
+.spl-map { display: grid; grid-template-columns: minmax(0, 720px) minmax(260px, 400px); gap: var(--sp-8); }
 .spl-map figure { margin: 0; }
 .spl-map svg { display: block; width: 100%; overflow: visible; }
-.spl-map text { font-family: inherit; font-size: 13px; font-weight: 600; fill: var(--text-primary); }
+.spl-map text { font-family: inherit; font-size: 12px; font-weight: 600; fill: var(--text-primary); }
 .spl-map text.m { font-weight: 400; fill: var(--text-muted); }
 .spl-map.two text { font-size: 15px; }
-.spl-map.two text.m, .spl-map.two text.k { font-size: 13px; font-weight: 400; }
-.spl-map.two text.k { opacity: 0.8; }   /* 같은 칸의 KBO 값 */
+.spl-map.two text.m { font-size: 13px; font-weight: 400; }
 .spl-c { cursor: pointer; }
-.spl-c rect { fill: rgba(100, 116, 139, 0.09); stroke: var(--bg-secondary); stroke-width: 2; }
+.spl-c rect { fill: rgba(100, 116, 139, 0.09); stroke: var(--bg-secondary); stroke-width: 1.5; }
 .spl-c text { pointer-events: none; }
-.spl-c.dim text { font-weight: 400; fill: var(--text-muted); }
+.spl-c.dim text, .spl-c.kbo text { font-weight: 400; fill: var(--text-muted); }
+.spl-map.two .spl-c.kbo text { font-size: 11px; }   /* 던지지 않은 칸의 KBO 값 */
+.spl-map path { fill: none; pointer-events: none; }
+.spl-map .grid { stroke: var(--border-color); }
+.spl-map .zero { stroke: var(--text-muted); }
+.spl-map .own { stroke: var(--text-secondary); stroke-width: 2.5; stroke-linecap: round; }   /* 이 투수가 던진 곳 */
 .spl-c.sel rect { stroke: var(--text-primary); stroke-width: 2.5; }
 .spl-map h3 { margin: 0 0 var(--sp-1); font-size: 0.98rem; }
 .spl-map aside p { margin: 0 0 var(--sp-3); font-size: 0.88rem; color: var(--text-secondary); }
@@ -75,6 +79,16 @@
 .spl-map dd { padding-left: var(--sp-4); text-align: right; font-weight: 700; }
 .spl-map dd + dd { font-weight: 400; color: var(--text-muted); }
 .spl-map dl .h { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+
+.spl-map.two .fine .spl-c text { font-size: 12.5px; letter-spacing: -0.2px; }   /* 5cm 칸 */
+.spl-map.two .fine .spl-c.kbo text { font-size: 10px; }
+
+/* 좁은 지도(휴대폰). js/stats/splits.js 의 drawMap 이 data-narrow 를 답니다. 늘 10cm 칸이라 칸 크기 단추를 숨깁니다. */
+.spl-wide { font-weight: inherit; }
+[data-narrow="true"] .spl-wide { display: none; }
+[data-narrow="true"] .spl-map text, [data-narrow="true"] .spl-map.two text.m { font-size: 11px; }
+[data-narrow="true"] .spl-map .spl-c text, [data-narrow="true"] .spl-map.two .spl-c text, [data-narrow="true"] .spl-map.two .spl-c.kbo text { font-size: 10px; letter-spacing: -0.6px; }
+[data-narrow="true"] .spl-map.two .spl-c.kbo text { font-size: 9px; }
 
 /* 선수 분석 카드는 바깥 상자가 이미 있어 표를 상자 끝까지 넓히지 않습니다. */
 .spl-player { --spl-edge: var(--sp-2); }
@@ -94,8 +108,4 @@
     .spl-seg button { flex: 1 1 auto; padding: 0 var(--sp-1); }
     .spl-t th, .spl-t td { padding: 0 var(--sp-2); font-size: 0.9rem; }
     .spl-sub span, .spl-foot span { display: inline; }
-    .spl-map text { font-size: 12px; }
-    .spl-c text { font-size: 10.5px; }
-    .spl-map.two .spl-c text { font-size: 13px; }
-    .spl-map.two .spl-c text.k { font-size: 11px; }
 }

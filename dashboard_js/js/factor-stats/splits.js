@@ -31,12 +31,12 @@
     if (st.view === 'map') {
       return card(`${when} 무브먼트별 ${m}`, ['세로는 수직, 가로는 수평 무브먼트(cm)입니다.', '칸을 누르면 그 칸의 성적이 나옵니다.'],
         '<div class="spl-map"><figure></figure><aside aria-live="polite"></aside></div>',
-        [`색은 ${name} 전체와의 차이입니다.`, `점만 있는 칸은 ${S.MIN_LEAGUE}타석 미만입니다.`, '공이 아주 적은 칸은 그리지 않습니다.']);
+        [`색은 ${name} 전체와의 차이입니다.`, `${S.fewText(st.metric)} 미만인 칸은 숫자를 흐리게 적고 색을 넣지 않습니다.`, '공이 아주 적은 칸은 그리지 않습니다.']);
     }
     const o = { season: st.season, seasons: D.seasons, cut: st.cut, edges: D.edges[st.type][st.cut], data: S.sum(D[st.cut], st.type, st.hand, st.side), weights: D.weights, metric: st.metric };
     if (st.view === 'year') {
       return card(`연도별 ${name} ${cut} 구간별 ${m}`, [`색은 그해 ${name} 전체와의 차이입니다.`, x], S.yearTable(o),
-        [`${S.MIN_LEAGUE}타석이 안 되는 칸은 비워 둡니다.`, '2016년은 무브먼트가 절반쯤 비어 있어 뺐습니다.']);
+        [`${S.fewText(st.metric)} 미만인 칸은 숫자를 흐리게 적고 색을 넣지 않습니다.`, '2016년은 무브먼트가 절반쯤 비어 있어 뺐습니다.']);
     }
     return card(`${when} ${cut} 구간별 성적`, ['지표 이름을 누르면 그 열에 색이 들어갑니다.', `색은 ${name} 전체와의 차이입니다.`, x], S.bandTable(o),
       ['타율, 장타율, wOBA, 삼진%는 그 공으로 끝난 타석만 모아 계산합니다.', 'RV/100은 공 100개당 득점 가치이고 실점을 막으면 +입니다.', `${S.MIN_LEAGUE}타석이 안 되는 줄은 흐리게 적습니다.`]);
@@ -56,7 +56,8 @@
     el.dataset.state = 'ready';
     const st = { view: 'band', cut: 'v', type: 'FF', season: D.seasons[D.seasons.length - 1], hand: '', side: '', metric: 'whiff', pick: null };
     let width = 0;
-    const makeMap = rows => ({ map: S.cells(rows, st.season, st.hand, st.side), w: D.weights[st.season] });
+    // 휴대폰에서는 5cm 칸이 글자보다 좁아 10cm 로 묶습니다.
+    const makeMap = (rows, w) => ({ map: S.cells(rows, st.season, st.hand, st.side, { size: w < S.NARROW ? S.WIDE_CELL : S.CELL }), w: D.weights[st.season] });
     function draw() {
       el.innerHTML = `<div class="card ctrl-card"><div class="card-body ctrl-bar">${bar(st, D.seasons)}</div></div>${view(st, D)}`;
       S.drawMap(el, st, `map_${st.type}.json`, makeMap);

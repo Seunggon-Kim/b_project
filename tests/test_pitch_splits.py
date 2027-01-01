@@ -81,7 +81,7 @@ def test_투구_순서표와_투수_지도는_구간표와_같은_투구입니�
             for r in d.get(c, []):
                 n[c][r[0], r[1], r[2]] += r[at]
         assert n["o"] == n["v"] and n["m"] == n["z"], p.name
-        assert all(0 <= r[3] <= ps.LAST_STEP for r in d["o"]) and all(r[3] % 10 == r[4] % 10 == 0 for r in d.get("m", [])), p.name
+        assert all(0 <= r[3] <= ps.LAST_STEP for r in d["o"]) and all(r[3] % ps.CELL == r[4] % ps.CELL == 0 for r in d.get("m", [])), p.name
 
 
 def test_지도와_구간표는_같은_공입니다():

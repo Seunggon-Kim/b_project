@@ -12,7 +12,7 @@
 파일
     league.json      리그 합계. v·z·x = 구속·수직·수평 구간, o = 투구 순서
     map_<구종>.json  리그 합계. 수평 × 수직 5cm 칸
-    p/<투수>.json    투수 한 명의 v·z·x·o 와 m(수평 × 수직 10cm 칸)
+    p/<투수>.json    투수 한 명의 v·z·x·o 와 m(수평 × 수직 5cm 칸)
 줄은 [앞 칸들, COUNTS...] 이고 뒤쪽의 0 은 적지 않습니다. 앞 칸은 write() 위의 설명을 보십시오.
 """
 import argparse
@@ -37,8 +37,7 @@ DB = "`bstats-kbo.bstats.%s`"
 FIRST_SEASON = 2017        # 2016 은 무브먼트가 있는 공이 절반쯤입니다.
 STEP = 30                  # 투구 순서는 30구씩 묶습니다. 15구씩은 한 투수의 타석이 너무 적습니다.
 LAST_STEP = 3              # 91구부터는 한 묶음입니다.
-CELL = 5                   # 무브먼트 지도 한 칸(cm)
-PLAYER_CELL = 10           # 투수 한 명의 지도는 공이 적어 칸을 넓힙니다.
+CELL = 5                   # 무브먼트 지도 한 칸(cm). 10cm 칸은 화면이 네 칸씩 묶어 만듭니다.
 
 COUNTS = ("n", "rv", "sw", "wh", "pa", "ab", "b1", "b2", "b3", "hr", "bb", "so", "hbp", "sf")
 ORDER = (*COUNTS, "vs")      # 투구 순서 줄에는 구속 합을 덧붙입니다.
@@ -133,7 +132,7 @@ def map_sql(last):
 
 def player_map_sql(last):
     return (base_sql(last) + "SELECT p, %s j FROM (SELECT p, y, t, IFNULL(h, '') h, side, %s, %s FROM d WHERE px IS NOT NULL AND pz IS NOT NULL "
-            "GROUP BY 1, 2, 3, 4, 5, 6, 7) GROUP BY p" % (packed(("y", "t", "h", "side", "mx", "mz"), COUNTS), cell_sql(PLAYER_CELL), counts_sql()))
+            "GROUP BY 1, 2, 3, 4, 5, 6, 7) GROUP BY p" % (packed(("y", "t", "h", "side", "mx", "mz"), COUNTS), cell_sql(CELL), counts_sql()))
 
 
 def order_sql(last):

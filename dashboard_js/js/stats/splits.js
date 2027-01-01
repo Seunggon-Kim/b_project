@@ -20,9 +20,11 @@
     ['rv', 'RV/100', [1.2, 3], 1, '공 100개당 득점 가치입니다. 실점을 막으면 +입니다.'],
   ];
   const ORDER = ['1~30구', '31~60구', '61~90구', '91구 이상'];   // pitch_splits.py 의 STEP 과 같습니다.
-  const MIN_LEAGUE = 50, MIN_PLAYER = 30;   // 끝난 타석이 이보다 적으면 흐리게 적거나 비웁니다.
-  const MIN_SWING = 20;                     // 투수 지도의 헛스윙/스윙은 타석 대신 스윙 수를 봅니다.
-  const CELL = 5, PLAYER_CELL = 10;         // 무브먼트 지도 한 칸(cm). pitch_splits.py 와 같습니다.
+  const MIN_LEAGUE = 50, MIN_PLAYER = 30;   // 끝난 타석이 이보다 적으면 값을 흐리게 적고 색을 넣지 않습니다.
+  const MIN_SWING = 20;                     // 투수의 연도별 표와 지도에서 헛스윙/스윙은 타석 대신 스윙 수를 봅니다.
+  const CELL = 5, WIDE_CELL = 10;           // 무브먼트 지도 한 칸(cm). 좁은 화면(휴대폰)에서는 5cm 칸 네 개를 하나로 묶습니다.
+  const HALF = 50;                          // 무브먼트 지도의 범위(±cm)
+  const NARROW = 500;                       // 지도가 이보다 좁으면(px, 휴대폰) 10cm 칸에 값을 짧게 적습니다.
   const ALL = 0;                            // 시즌 고르기의 '전체'
   const X_NOTE = '수평 무브먼트는 암 사이드로 휘면 +입니다.';
   const EMPTY = '이 조건에 맞는 공이 없습니다. 시즌이나 구종을 바꿔 보세요.';
@@ -82,6 +84,9 @@
     const r = (v - base) / m[2][player ? 1 : 0] * m[3], a = Math.min(1, Math.abs(r)) * (max || 0.5);
     return a < 0.04 ? '' : `${prop || 'background'}:rgba(var(--spl-${r > 0 ? 'good' : 'bad'}),${a.toFixed(2)})`;
   }
+  /** 기록이 적어 색을 넣지 않을 값인지 봅니다. player 는 투수 한 명의 기록입니다. */
+  const few = (m, x, player) => (!player ? x.pa < MIN_LEAGUE : m[0] === 'whiff' ? x.sw < MIN_SWING : x.pa < MIN_PLAYER);
+  const fewText = (k, player) => (player && k === 'whiff' ? `스윙이 ${MIN_SWING}번` : (player ? MIN_PLAYER : MIN_LEAGUE) + '타석');
   const empty = () => `<p class="spl-none">${EMPTY}</p>`;
   const table = (cls, head, body) => `<div class="spl-scroll"><table class="spl-t ${cls}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
   const th = s => `<th scope="col">${s}</th>`;
@@ -112,17 +117,17 @@
     return table(o.league ? 'two' : '', head, body + tot);
   }
 
-  /** 연도별 표입니다. 리그는 그해 전체와, 투수는 그해 같은 구간의 KBO 값과 견줍니다. */
+  /** 연도별 표입니다. 리그는 그해 전체와, 투수는 그해 같은 구간의 KBO 값과 견줍니다. 기록이 적은 칸도 값은 적고 색만 뺍니다(evan). */
   function yearTable(o) {
-    const m = metric(o.metric), ys = o.seasons.filter(y => o.data[y]), min = o.league ? MIN_PLAYER : MIN_LEAGUE;
+    const m = metric(o.metric), ys = o.seasons.filter(y => o.data[y]);
     if (!ys.length) return empty();
     const body = labels(o.edges, CUTS[o.cut][1]).map(function (l, i) {
       const xs = ys.map(y => calc(o.data[y].bands[i], o.weights[y]));
       if (!xs.some(Boolean)) return '';
       return `<tr><th scope="row">${l}</th>` + xs.map(function (x, j) {
-        if (!x || x.pa < min) return '<td class="na">–</td>';
-        const y = ys[j], lg = o.league && o.league[y], b = o.league ? calc(lg && lg.bands[i], o.weights[y]) : calc(o.data[y].all, o.weights[y]), v = b ? b[m[0]] : null;
-        return `<td style="${tint(m, x[m[0]], v, !!o.league)}" data-tip="${y}년 ${l}\n${m[1]} ${fmt(m[0], x[m[0]])}${o.league ? `, KBO ${fmt(m[0], v)}` : ''}\n공 ${comma(x.n)}개, ${comma(x.pa)}타석">${fmt(m[0], x[m[0]])}</td>`;
+        if (!x) return '<td class="na">–</td>';
+        const y = ys[j], lg = o.league && o.league[y], b = o.league ? calc(lg && lg.bands[i], o.weights[y]) : calc(o.data[y].all, o.weights[y]), v = b ? b[m[0]] : null, low = few(m, x, !!o.league), color = low ? '' : tint(m, x[m[0]], v, !!o.league);
+        return `<td${low ? ' class="na"' : ''}${color ? ` style="${color}"` : ''} data-tip="${y}년 ${l}\n${m[1]} ${fmt(m[0], x[m[0]])}${o.league ? `, KBO ${fmt(m[0], v)}` : ''}\n공 ${comma(x.n)}개, 스윙 ${comma(x.sw)}번, ${comma(x.pa)}타석">${fmt(m[0], x[m[0]])}</td>`;
       }).join('') + '</tr>';
     }).join('');
     const tot = `<tr class="tot"><th scope="row">전체</th>${ys.map(y => `<td>${fmt(m[0], calc(o.data[y].all, o.weights[y])[m[0]])}</td>`).join('')}</tr>`;
@@ -130,7 +135,7 @@
   }
 
   /**
-   * 무브먼트 지도의 칸을 더합니다. 줄은 [시즌, 던지는 손(투수 파일은 구종), 타자 손, 수평, 수직, ...] 입니다. 공이 아주 적은 칸은 뺍니다.
+   * 무브먼트 지도의 칸을 더합니다. 줄은 [시즌, 던지는 손(투수 파일은 구종), 타자 손, 수평, 수직, ...] 입니다. list 에서는 공이 아주 적은 칸을 뺍니다.
    * more = { weights, size, mine, seasons }: season 이 ALL 이면 seasons(없으면 전부)를 더하고, size 로 5cm 칸을 넓게 묶습니다.
    */
   function cells(rows, season, key, side, more) {
@@ -141,46 +146,68 @@
       addTo(by[x + ',' + z] || (by[x + ',' + z] = { x: x, z: z }), r, 5, w);
       addTo(all, r, 5, w);
     });
-    const list = Object.values(by).filter(c => c.n >= (m.mine ? Math.max(5, all.n * 0.01) : Math.max(20, all.n * 0.001)));
+    const list = Object.values(by).filter(c => c.n >= (m.mine ? all.n * 0.01 : Math.max(20, all.n * 0.001)));
     return { all: all, by: by, list: list, size: size, top: list.reduce((a, b) => (!a || b.n > a.n ? b : a), null) };
   }
   const cellId = c => c.x + ',' + c.z;
 
+  /** 지도에 적는 짧은 값입니다. % 는 빼고, 좁은 칸을 넘지 않게 자릿수를 줄입니다. narrow 면 한 자리 더 줄이고, fine(5cm 칸)은 RV/100 만 줄입니다. */
+  function brief(k, v, narrow, fine) {
+    const big = v !== null && Math.abs(v) >= 10;
+    if (k === 'rv' && v !== null && (big || narrow || fine)) return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(big && (narrow || fine) ? 0 : 1);
+    if (narrow && v !== null && (k === 'whiff' || k === 'k')) return v.toFixed(0);
+    return fmt(k, v).replace('%', '').replace(/^100\.0$/, '100');
+  }
+  /** 지도 한쪽의 길이(cm)입니다. 구종을 바꿔도 범위가 같게 ±50cm 로 두고, 벗어난 칸이 있을 때만 넓힙니다. */
+  const reach = (list, C) => list.reduce((a, c) => Math.max(a, -c.x, -c.z, c.x + C, c.z + C), HALF);
+
   /**
    * 무브먼트 지도(SVG)입니다. o = { map: cells(), w, metric, width, pick, league? }
-   * league(같은 칸 크기의 KBO 합계)를 주면 같은 칸의 KBO 값을 작게 적고 색도 그 값과 견줍니다.
+   * 가로와 세로의 범위와 1cm 길이가 같은 정사각형이고 가운데가 0 입니다(evan, 2027-01-01).
+   * league(같은 칸 크기의 KBO 합계)를 주면 색을 같은 칸의 KBO 값과 견줍니다.
+   * 투수가 던진 칸은 굵은 선으로 두르고 본인 값만, 그 밖의 칸에는 KBO 값을 작게 적습니다(evan).
    */
   function mapSvg(o) {
     const L = o.map.list, C = o.map.size, lg = o.league;
     if (!L.length) return empty();
-    const m = metric(o.metric), all = calc(o.map.all, o.w), narrow = o.width < 560;
-    const x0 = Math.min(...L.map(c => c.x)), x1 = Math.max(...L.map(c => c.x)) + C, z0 = Math.min(...L.map(c => c.z)), z1 = Math.max(...L.map(c => c.z)) + C;
-    const nx = (x1 - x0) / C, nz = (z1 - z0) / C, left = narrow ? 30 : 44, cw = (o.width - left - 4) / nx;
-    const ch = lg ? (narrow ? 60 : 76) : narrow ? 34 : Math.min(46, Math.max(34, 520 / nz)), H = nz * ch + 48, X = a => left + (a - x0) / C * cw, Y = a => 8 + (z1 - a) / C * ch;
-    const few = c => (!lg ? c.pa < MIN_LEAGUE : m[0] === 'whiff' ? c.sw < MIN_SWING : c.pa < MIN_PLAYER);
-    const why = !lg ? MIN_LEAGUE + '타석 미만' : m[0] === 'whiff' ? `스윙 ${MIN_SWING}번 미만` : MIN_PLAYER + '타석 미만';
+    const m = metric(o.metric), all = calc(o.map.all, o.w), narrow = o.width < NARROW, mine = new Set(L.map(cellId));
+    const rest = lg ? lg.list.filter(c => !mine.has(cellId(c))) : [], R = reach(L.concat(rest), C);
+    const left = narrow ? 26 : 40, box = o.width - left - 4, s = box / (2 * R) * C, H = box + 56, fine = s < 50 && !narrow, X = a => left + (a + R) / C * s, Y = a => 8 + (R - a) / C * s;
+    const why = lg && m[0] === 'whiff' ? `스윙 ${MIN_SWING}번 미만` : (lg ? MIN_PLAYER : MIN_LEAGUE) + '타석 미만';
     const draw = function (c) {
-      const x = calc(c, o.w), low = few(c), v = x[m[0]], g = lg ? calc(lg.by[cellId(c)], o.w) : all, base = g ? g[m[0]] : null;
-      const fill = low ? '' : tint(m, v, base, !!lg, 0.72, 'fill'), on = cellId(c) === o.pick, mid = (X(c.x) + cw / 2).toFixed(1), y = Y(c.z + C) + ch / 2, two = lg && !low;
-      return `<g class="spl-c${low ? ' dim' : ''}${on ? ' sel' : ''}" tabindex="0" role="button" aria-pressed="${on}" data-cell="${cellId(c)}" aria-label="수평 ${range(c.x, c.x + C)}cm, 수직 ${range(c.z, c.z + C)}cm, ${m[1]} ${low ? why : fmt(m[0], v) + (lg ? `, KBO ${fmt(m[0], base)}` : '')}">`
-        + `<rect x="${X(c.x).toFixed(1)}" y="${Y(c.z + C).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" rx="5"${fill ? ` style="${fill}"` : ''}/>`
-        + `<text x="${mid}" y="${(y + (two ? -2 : 5)).toFixed(1)}" text-anchor="middle">${low ? '·' : fmt(m[0], v).replace('%', '')}</text>`
-        + (two ? `<text class="k" x="${mid}" y="${(y + 15).toFixed(1)}" text-anchor="middle">${fmt(m[0], base).replace('%', '')}</text>` : '') + '</g>';
+      const id = cellId(c), own = mine.has(id), x = calc(c, o.w), v = x[m[0]], low = own && few(m, x, !!lg), g = !lg ? all : own ? calc(lg.by[id], o.w) : x, base = g ? g[m[0]] : null;
+      const fill = low || !own ? '' : tint(m, v, base, !!lg, 0.72, 'fill'), on = id === o.pick, mid = (X(c.x) + s / 2).toFixed(1), y = Y(c.z + C) + s / 2;
+      const say = own ? `${m[1]} ${fmt(m[0], v)}${low ? `(${why})` : ''}${lg ? `, KBO ${fmt(m[0], base)}` : ''}` : `KBO ${m[1]} ${fmt(m[0], v)}, 이 투수는 거의 던지지 않음`;
+      return `<g class="spl-c${low ? ' dim' : ''}${own ? '' : ' kbo'}${on ? ' sel' : ''}" tabindex="0" role="button" aria-pressed="${on}" data-cell="${id}" aria-label="수평 ${range(c.x, c.x + C)}cm, 수직 ${range(c.z, c.z + C)}cm, ${say}">`
+        + `<rect x="${X(c.x).toFixed(1)}" y="${Y(c.z + C).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}"${fill ? ` style="${fill}"` : ''}/>`
+        + `<text x="${mid}" y="${(y + (narrow || !own ? 4 : 4.5)).toFixed(1)}" text-anchor="middle">${brief(m[0], v, narrow, fine)}</text></g>`;
     };
+    const line = (x1, y1, x2, y2) => `M${X(x1).toFixed(1)} ${Y(y1).toFixed(1)}L${X(x2).toFixed(1)} ${Y(y2).toFixed(1)}`;
+    let grid = '', edge = '';
+    for (let a = -R; a <= R; a += 10) grid += line(a, -R, a, R) + line(-R, a, R, a);
+    // 던진 칸과 던지지 않은 칸이 만나는 변만 이어 굵은 선을 만듭니다.
+    if (lg) L.forEach(function (c) {
+      const x = c.x, z = c.z, no = (a, b) => !mine.has(a + ',' + b);
+      edge += (no(x - C, z) ? line(x, z, x, z + C) : '') + (no(x + C, z) ? line(x + C, z, x + C, z + C) : '') + (no(x, z - C) ? line(x, z, x + C, z) : '') + (no(x, z + C) ? line(x, z + C, x + C, z + C) : '');
+    });
     // 고른 칸은 테두리가 가려지지 않게 맨 나중에 그립니다.
-    let g = L.filter(c => cellId(c) !== o.pick).map(draw).join('') + L.filter(c => cellId(c) === o.pick).map(draw).join('');
-    for (let a = z0; a <= z1; a += C) g += `<text class="m" x="${left - 8}" y="${(Y(a) + 4).toFixed(1)}" text-anchor="end">${neg(a)}</text>`;
-    for (let a = x0; a <= x1; a += narrow && nx > 8 ? C * 2 : C) g += `<text class="m" x="${X(a).toFixed(1)}" y="${H - 22}" text-anchor="middle">${neg(a)}</text>`;
-    g += `<text class="m" x="${left}" y="${H - 2}">← 글러브 사이드</text><text class="m" x="${o.width - 2}" y="${H - 2}" text-anchor="end">암 사이드 →</text>`;
-    return `<svg viewBox="0 0 ${o.width} ${H}" height="${H}" role="group" aria-label="수평과 수직 무브먼트별 ${m[1]}">${g}</svg>`;
+    const every = rest.concat(L);
+    let g = `<path class="grid" d="${grid}"/>` + every.filter(c => cellId(c) !== o.pick).map(draw).join('') + `<path class="zero" d="${line(0, -R, 0, R) + line(-R, 0, R, 0)}"/>`
+      + (edge ? `<path class="own" d="${edge}"/>` : '') + every.filter(c => cellId(c) === o.pick).map(draw).join('');
+    for (let a = -R; a <= R; a += 10) {
+      if (narrow && a % 20) continue;
+      g += `<text class="m" x="${left - 8}" y="${(Y(a) + 4).toFixed(1)}" text-anchor="end">${neg(a)}</text><text class="m" x="${X(a).toFixed(1)}" y="${(box + 26).toFixed(1)}" text-anchor="middle">${neg(a)}</text>`;
+    }
+    g += `<text class="m" x="${left}" y="${(H - 6).toFixed(1)}">← 글러브 사이드</text><text class="m" x="${o.width - 4}" y="${(H - 6).toFixed(1)}" text-anchor="end">암 사이드 →</text>`;
+    return `<svg${fine ? ' class="fine"' : ''} viewBox="0 0 ${o.width} ${H.toFixed(1)}" role="group" aria-label="수평과 수직 무브먼트별 ${m[1]}">${g}</svg>`;
   }
-  /** 지도에서 고른 칸의 성적입니다. league 를 주면 전체 대신 같은 칸의 KBO 값(이름 who)과 나란히 적습니다. */
+  /** 지도에서 고른 칸의 성적입니다. league 를 주면 전체 대신 같은 칸의 KBO 값(이름 who)과 나란히 적습니다. 투수가 던지지 않은 칸은 KBO 값만 있습니다. */
   function cellCard(map, w, pick, league, who) {
-    const c = map.list.find(a => cellId(a) === pick);
-    if (!c) return '';
-    const x = calc(c, w), all = calc(map.all, w), b = league ? calc(league.by[pick], w) : all, C = map.size;
-    return `<h3>고른 칸</h3><p>수직 ${range(c.z, c.z + C)}cm, 수평 ${range(c.x, c.x + C)}cm<br>투구 ${comma(x.n)}개(${(100 * x.n / all.n).toFixed(1)}%), ${comma(x.pa)}타석</p>`
-      + `<dl><dt class="h">지표</dt><dd class="h">이 칸</dd><dd class="h">${who || '전체'}</dd>${METRICS.map(m => `<dt>${m[1]}</dt><dd>${fmt(m[0], x[m[0]])}</dd><dd>${fmt(m[0], b ? b[m[0]] : null)}</dd>`).join('')}</dl>`;
+    const c = map.by[pick], k = league && league.by[pick];
+    if (!c && !k) return '';
+    const x = calc(c, w), all = calc(map.all, w), b = league ? calc(k, w) : all, C = map.size, at = c || k;
+    return `<h3>고른 칸</h3><p>수직 ${range(at.z, at.z + C)}cm, 수평 ${range(at.x, at.x + C)}cm<br>${x ? `투구 ${comma(x.n)}개(${(100 * x.n / all.n).toFixed(1)}%), ${comma(x.pa)}타석` : '이 투수가 던지지 않은 칸입니다.'}</p>`
+      + `<dl><dt class="h">지표</dt><dd class="h">이 칸</dd><dd class="h">${who || '전체'}</dd>${METRICS.map(m => `<dt>${m[1]}</dt><dd>${fmt(m[0], x ? x[m[0]] : null)}</dd><dd>${fmt(m[0], b ? b[m[0]] : null)}</dd>`).join('')}</dl>`;
   }
 
   // ---- 고르기와 글 ----
@@ -206,19 +233,20 @@
   }
   const ready = {};
   /**
-   * el 안의 지도 자리(.spl-map)를 채웁니다. file 은 그 구종의 리그 지도이고, make(줄) 이 { map, w, league?, who? } 를 줍니다.
+   * el 안의 지도 자리(.spl-map)를 채웁니다. file 은 그 구종의 리그 지도이고, make(줄, 너비) 가 { map, w, league?, who? } 를 줍니다.
    * 한 번 받은 파일은 기다리지 않고 바로 그립니다(칸을 누른 뒤 초점이 남아야 합니다).
    */
   function drawMap(el, st, file, make) {
     const fig = el.querySelector('.spl-map figure'), side = el.querySelector('.spl-map aside');
     if (!fig) return;
     const fill = function (rows) {
-      const o = make(rows);
-      if (!o.map.list.some(c => cellId(c) === st.pick)) st.pick = o.map.top && cellId(o.map.top);
-      fig.innerHTML = mapSvg({ ...o, metric: st.metric, width: Math.max(280, fig.clientWidth), pick: st.pick });
+      const width = Math.max(280, fig.clientWidth), o = make(rows, width);
+      el.dataset.narrow = width < NARROW;          // 글자 크기와 설명을 맞춥니다(css/splits.css).
+      if (!o.map.list.concat(o.league ? o.league.list : []).some(c => cellId(c) === st.pick)) st.pick = o.map.top && cellId(o.map.top);
+      fig.innerHTML = mapSvg({ ...o, metric: st.metric, width: width, pick: st.pick });
       side.innerHTML = cellCard(o.map, o.w, st.pick, o.league, o.who);
       const key = el.querySelector('.spl-lg');
-      if (key) key.hidden = !colored(fig.innerHTML);   // 점만 있는 지도에는 범례가 필요 없습니다.
+      if (key) key.hidden = !colored(fig.innerHTML);   // 색이 없는 지도에는 범례가 필요 없습니다.
     };
     if (ready[file]) { fill(ready[file]); return; }
     fig.innerHTML = '<p class="spl-none">불러오는 중…</p>';
@@ -253,6 +281,6 @@
     b.scrollLeft = Math.max(0, Math.min(left, Math.max(left - 60, right)));   // 고른 열이 첫 열에 가리거나 오른쪽에서 잘리지 않게 합니다.
   }
 
-  TS.splits = { KEYS, TYPES, CUTS, METRICS, ORDER, SIDES, ALL, MIN_LEAGUE, MIN_PLAYER, MIN_SWING, PLAYER_CELL, X_NOTE, nameOf, metric, calc, fmt, labels, sum, tint, bandTable,
+  TS.splits = { KEYS, TYPES, CUTS, METRICS, ORDER, SIDES, ALL, MIN_LEAGUE, MIN_PLAYER, MIN_SWING, NARROW, CELL, WIDE_CELL, fewText, X_NOTE, nameOf, metric, calc, fmt, labels, sum, tint, bandTable,
     yearTable, cells, cellId, mapSvg, cellCard, drawMap, groupHtml, selectHtml, cutItems, metricItems, text, title, legend, colored, empty, load, control, reveal };
 })(typeof window === 'undefined' ? globalThis : window);

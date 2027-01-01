@@ -65,10 +65,15 @@ test('선수 구간표: 같은 구간의 KBO 값을 작게 적고 그 값과 견
   assert.match(S.bandTable(opts({ data: mine, league: {} })), />30\.0%<small>–<\/small>/);
 });
 
-test('연도별 표: 기록이 있는 해만 열로 두고 타석이 적은 칸은 비웁니다', () => {
+test('연도별 표: 기록이 있는 해만 열로 두고 타석이 적은 칸도 값을 적되 색은 뺍니다', () => {
   const h = S.yearTable(opts({ data: LG }));
   assert.equal(count(h, /<th scope="col">/g), 2);
+  assert.match(h, /<td class="na" data-tip="2026년 140km\/h 미만[^"]*스윙 10번, 5타석">90\.0%<\/td>/);
   assert.equal(count(h, /class="na"/g), 1);
+  // 투수의 헛스윙/스윙은 타석이 아니라 스윙 수로 봅니다.
+  const mine = S.sum([row([2026, 'FF', 'R', 1], { n: 60, sw: 25, wh: 10, pa: 8, ab: 8, b1: 2 })], 'FF', '', '', true), y = opts({ data: mine, league: LG });
+  assert.match(S.yearTable(y), /<td style="background[^>]*>40\.0%/);
+  assert.match(S.yearTable({ ...y, metric: 'ba' }), /<td class="na" data-tip[^>]*>\.250</);
   assert.match(h, /data-tip="2026년 140~150km\/h/);
 });
 
@@ -100,22 +105,43 @@ test('무브먼트 지도: 공이 아주 적은 칸은 빼고, 고른 칸을 맨
   assert.equal(S.cellId(map.top), '10,25');
   assert.equal(count(svg, /data-cell=/g), 2);
   assert.ok(svg.lastIndexOf('data-cell="10,25"') > svg.lastIndexOf('data-cell="5,25"'));
-  assert.match(svg, /class="spl-c dim"[^>]*aria-label="[^"]*50타석 미만"/);
+  assert.match(svg, /class="spl-c dim"[^>]*aria-label="[^"]*50타석 미만\)"/);
   assert.match(S.cellCard(map, wt, '10,25'), /수직 25~30cm, 수평 10~15cm<br>투구 400개\(92\.6%\)/);
   assert.equal(S.cellCard(map, wt, '0,0'), '');
   assert.match(S.mapSvg({ map: S.cells(rows, 2020, '', ''), w: wt, metric: 'ba', width: 800 }), /공이 없습니다/);
 });
 
-test('투수 지도: 5cm 칸을 10cm 로 묶고, 기록이 적은 칸은 점만 두며, 같은 칸의 KBO 값과 견줍니다', () => {
+test('투수 지도: 5cm 칸을 10cm 로 묶고, 기록이 적은 칸은 색을 빼며, 같은 칸의 KBO 값과 견줍니다', () => {
   const weights = { 2025: wt, 2026: wt }, more = { weights, size: 10, seasons: [2026] };
   const league = S.cells([row([2026, 'R', 'R', -5, 15], many), row([2026, 'R', 'R', -10, 10], many), row([2025, 'R', 'R', -5, 15], good)], S.ALL, 'R', '', more);
   assert.deepEqual([league.all.n, league.list.length, league.top.x, league.top.z], [800, 1, -10, 10]);
   const map = S.cells([row([2026, 'FF', 'R', -10, 10], good), row([2026, 'FF', 'R', 0, 10], few), row([2026, 'SI', 'R', 0, 10], good)], S.ALL, 'FF', '', { ...more, mine: true });
   const o = { map, league, metric: 'whiff', width: 800, pick: '-10,10' }, svg = S.mapSvg(o);
-  assert.match(svg, />30\.0<\/text><text class="k"[^>]*>10\.0<\/text>/);
-  assert.match(svg, /class="spl-c dim"[^>]*aria-label="[^"]*스윙 20번 미만"/);
-  assert.match(S.mapSvg({ ...o, metric: 'ba' }), /aria-label="[^"]*30타석 미만"/);
+  assert.match(svg, /data-cell="-10,10" aria-label="[^"]*30\.0%, KBO 10\.0%"><rect[^>]*--spl-good[^>]*><text[^>]*>30\.0<\/text><\/g>/);   // 칸에는 본인 값만 적습니다.
+  assert.match(svg, /class="spl-c dim"[^>]*aria-label="[^"]*스윙 20번 미만\)/);
+  assert.match(S.mapSvg({ ...o, metric: 'ba' }), /aria-label="[^"]*30타석 미만\)/);
   assert.match(S.cellCard(map, undefined, '-10,10', league, 'KBO 우투수'), /수평 −10~0cm.*KBO 우투수<\/dd>.*<dd>30\.0%<\/dd><dd>10\.0%<\/dd>/);
+});
+
+test('무브먼트 지도는 ±50cm 정사각형이고, 투수가 던지지 않은 칸에는 KBO 값을 적습니다', () => {
+  const box = svg => { const g = /class="grid" d="([^"]+)"/.exec(svg)[1].match(/-?[\d.]+/g).map(Number), x = g.filter((_, i) => i % 2 === 0), y = g.filter((_, i) => i % 2); return [Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; };
+  for (const width of [330, 720]) for (const type of S.TYPES) {
+    const svg = S.mapSvg({ map: S.cells(read(`map_${type}.json`), 2026, '', '', { size: width < S.NARROW ? 10 : 5 }), w: D.weights[2026], metric: 'whiff', width }), b = box(svg);
+    assert.ok(Math.abs(b[0] - b[1]) < 0.2, `${type} ${b}`);
+    assert.ok(svg.includes('>−40<') && svg.includes('>40<') && /class="m"[^>]*>50</.test(svg) === (width > 500) && !/class="m"[^>]*>60</.test(svg) && !svg.includes('>·<'), type);
+    for (const m of svg.matchAll(/<rect [^>]*width="([\d.]+)" height="([\d.]+)"/g)) assert.equal(m[1], m[2]);
+  }
+  const mk = read('p/54443.json'), st = { view: 'map', type: 'SL', mapSeason: S.ALL, side: '', metric: 'whiff', cell: '10' }, pic = P.mapOf(mk, D, st, read('map_SL.json'));
+  const svg = S.mapSvg({ ...pic, metric: 'whiff', width: 720, pick: '-10,0' });
+  assert.equal(count(svg, /class="spl-c[^"]* kbo/g), pic.league.list.filter(c => !pic.map.list.some(a => S.cellId(a) === S.cellId(c))).length);
+  assert.ok(count(svg, /class="spl-c[^"]* kbo/g) > 10 && /class="own" d="M/.test(svg));
+  assert.doesNotMatch(svg, /class="spl-c kbo[^>]*><rect[^>]*style=/);
+  const five = P.mapOf(mk, D, { ...st, cell: '5' }, read('map_SL.json'), 720), ten = P.mapOf(mk, D, { ...st, cell: '5' }, read('map_SL.json'), 262);
+  assert.deepEqual([five.map.size, ten.map.size, five.map.all.n], [5, 10, pic.map.all.n]);   // 휴대폰은 늘 10cm 칸입니다.
+  assert.equal(five.map.by['-5,0'].n, 99);
+  const phone = S.mapSvg({ ...pic, metric: 'whiff', width: 262, pick: '-10,0' });   // 휴대폰은 본인 값만 짧게 적습니다.
+  assert.match(phone, /data-cell="-10,0"[^>]*>(?:<rect[^>]*>)<text[^>]*>30<\/text><\/g>/);
+  assert.match(S.cellCard(pic.map, pic.w, '20,20', pic.league, pic.who), /던지지 않은 칸입니다.*<dt>타율<\/dt><dd>–<\/dd><dd>\.\d{3}<\/dd>/);
 });
 
 test('실제 자료: 승인한 시안과 같은 값이고, 모든 조합에 깨진 글자가 없습니다', () => {
@@ -145,7 +171,7 @@ test('선수 카드: 없는 구종·시즌은 그 투수가 던진 것으로 바
   const h = P.html(koo, D, st);
   assert.equal(st.type, P.choices(koo, '').types[0]);
   assert.match(h, /KBO 좌투수 평균/);
-  const mk = read('p/54443.json'), sl = { view: 'order', cut: 'v', type: 'SL', season: 2025, mapSeason: S.ALL, side: '', metric: 'whiff' };   // evan 이 승인한 시안의 값
+  const mk = read('p/54443.json'), sl = { view: 'order', cut: 'v', type: 'SL', season: 2025, mapSeason: S.ALL, side: '', metric: 'whiff', cell: '10' };   // evan 이 승인한 시안의 값
   assert.match(P.html(mk, D, sl), /31~60구<\/th><td>78<\/td><td>126\.9<small>134\.1<\/small><\/td><td>\.200<small>\.248<\/small>/);
   // 2025 슬라이더는 모든 줄이 30타석 미만이라 색이 없습니다. 이때는 범례와 색 설명도 두지 않습니다(evan).
   assert.doesNotMatch(P.html(mk, D, sl), /spl-lg|색이 들어|색은/);
