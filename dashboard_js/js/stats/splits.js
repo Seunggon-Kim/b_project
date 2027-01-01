@@ -122,7 +122,7 @@
       return `<tr><th scope="row">${l}</th>` + xs.map(function (x, j) {
         if (!x || x.pa < min) return '<td class="na">–</td>';
         const y = ys[j], lg = o.league && o.league[y], b = o.league ? calc(lg && lg.bands[i], o.weights[y]) : calc(o.data[y].all, o.weights[y]), v = b ? b[m[0]] : null;
-        return `<td style="${tint(m, x[m[0]], v, !!o.league)}" data-tip="${y}년 ${l}\n${m[1]} ${fmt(m[0], x[m[0]])}${o.league ? `, KBO ${fmt(m[0], v)}` : ''}\n공 ${comma(x.n)}개, 끝난 타석 ${comma(x.pa)}번">${fmt(m[0], x[m[0]])}</td>`;
+        return `<td style="${tint(m, x[m[0]], v, !!o.league)}" data-tip="${y}년 ${l}\n${m[1]} ${fmt(m[0], x[m[0]])}${o.league ? `, KBO ${fmt(m[0], v)}` : ''}\n공 ${comma(x.n)}개, ${comma(x.pa)}타석">${fmt(m[0], x[m[0]])}</td>`;
       }).join('') + '</tr>';
     }).join('');
     const tot = `<tr class="tot"><th scope="row">전체</th>${ys.map(y => `<td>${fmt(m[0], calc(o.data[y].all, o.weights[y])[m[0]])}</td>`).join('')}</tr>`;
@@ -179,7 +179,7 @@
     const c = map.list.find(a => cellId(a) === pick);
     if (!c) return '';
     const x = calc(c, w), all = calc(map.all, w), b = league ? calc(league.by[pick], w) : all, C = map.size;
-    return `<h3>고른 칸</h3><p>수직 ${range(c.z, c.z + C)}cm, 수평 ${range(c.x, c.x + C)}cm<br>투구 ${comma(x.n)}개(${(100 * x.n / all.n).toFixed(1)}%), 끝난 타석 ${comma(x.pa)}번</p>`
+    return `<h3>고른 칸</h3><p>수직 ${range(c.z, c.z + C)}cm, 수평 ${range(c.x, c.x + C)}cm<br>투구 ${comma(x.n)}개(${(100 * x.n / all.n).toFixed(1)}%), ${comma(x.pa)}타석</p>`
       + `<dl><dt class="h">지표</dt><dd class="h">이 칸</dd><dd class="h">${who || '전체'}</dd>${METRICS.map(m => `<dt>${m[1]}</dt><dd>${fmt(m[0], x[m[0]])}</dd><dd>${fmt(m[0], b ? b[m[0]] : null)}</dd>`).join('')}</dl>`;
   }
 
@@ -193,6 +193,8 @@
   const text = (cls, list) => `<p class="${cls}">${list.filter(Boolean).map(s => `<span>${s}</span>`).join(' ')}</p>`;
   /** 제목입니다. 휴대폰에서 줄이 바뀔 때 구종·지표 이름이 갈라지지 않게 묶습니다. */
   const title = s => s.replace(/포심 패스트볼|헛스윙\/스윙|(수직|수평) 무브먼트/g, '<span class="nb">$&</span>');
+  /** 색을 넣을 만큼 타석이 있는 칸이 표에 하나라도 있는지 봅니다. 없으면 색 범례와 색 설명을 두지 않습니다. */
+  const colored = body => body.includes(' style="');
   const legend = (bad, good) => `<div class="spl-lg"><span>${bad}</span><i></i><span>${good}</span></div>`;
 
   // ---- 화면(DOM)·네트워크 ----
@@ -215,6 +217,8 @@
       if (!o.map.list.some(c => cellId(c) === st.pick)) st.pick = o.map.top && cellId(o.map.top);
       fig.innerHTML = mapSvg({ ...o, metric: st.metric, width: Math.max(280, fig.clientWidth), pick: st.pick });
       side.innerHTML = cellCard(o.map, o.w, st.pick, o.league, o.who);
+      const key = el.querySelector('.spl-lg');
+      if (key) key.hidden = !colored(fig.innerHTML);   // 점만 있는 지도에는 범례가 필요 없습니다.
     };
     if (ready[file]) { fill(ready[file]); return; }
     fig.innerHTML = '<p class="spl-none">불러오는 중…</p>';
@@ -250,5 +254,5 @@
   }
 
   TS.splits = { KEYS, TYPES, CUTS, METRICS, ORDER, SIDES, ALL, MIN_LEAGUE, MIN_PLAYER, MIN_SWING, PLAYER_CELL, X_NOTE, nameOf, metric, calc, fmt, labels, sum, tint, bandTable,
-    yearTable, cells, cellId, mapSvg, cellCard, drawMap, groupHtml, selectHtml, cutItems, metricItems, text, title, legend, empty, load, control, reveal };
+    yearTable, cells, cellId, mapSvg, cellCard, drawMap, groupHtml, selectHtml, cutItems, metricItems, text, title, legend, colored, empty, load, control, reveal };
 })(typeof window === 'undefined' ? globalThis : window);

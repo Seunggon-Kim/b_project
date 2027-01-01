@@ -147,8 +147,11 @@ test('선수 카드: 없는 구종·시즌은 그 투수가 던진 것으로 바
   assert.match(h, /KBO 좌투수 평균/);
   const mk = read('p/54443.json'), sl = { view: 'order', cut: 'v', type: 'SL', season: 2025, mapSeason: S.ALL, side: '', metric: 'whiff' };   // evan 이 승인한 시안의 값
   assert.match(P.html(mk, D, sl), /31~60구<\/th><td>78<\/td><td>126\.9<small>134\.1<\/small><\/td><td>\.200<small>\.248<\/small>/);
+  // 2025 슬라이더는 모든 줄이 30타석 미만이라 색이 없습니다. 이때는 범례와 색 설명도 두지 않습니다(evan).
+  assert.doesNotMatch(P.html(mk, D, sl), /spl-lg|색이 들어|색은/);
+  assert.match(P.html(mk, D, { ...sl, season: S.ALL }), /spl-lg[\s\S]*--spl-good/);
   const pic = P.mapOf(mk, D, sl, read('map_SL.json'));
-  assert.match(S.cellCard(pic.map, pic.w, '-10,0', pic.league, pic.who), /투구 274개\(26\.4%\), 끝난 타석 69번/);
+  assert.match(S.cellCard(pic.map, pic.w, '-10,0', pic.league, pic.who), /투구 274개\(26\.4%\), 69타석/);
   const maps = Object.fromEntries(S.TYPES.map(t => [t, read(`map_${t}.json`)]));
   for (const f of readdirSync(DIR + 'p')) {
     const p = read('p/' + f);

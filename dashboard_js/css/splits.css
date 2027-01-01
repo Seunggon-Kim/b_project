@@ -34,6 +34,7 @@
 /* 문장을 한 덩이로 두어 줄이 문장 사이에서 바뀌게 합니다. */
 .spl-sub span, .spl-foot span { display: inline-block; text-wrap: pretty; }
 .spl-lg { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap; }
+.spl-lg[hidden] { display: none; }
 .spl-lg i { flex: 0 1 90px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgba(var(--spl-bad), 0.6), transparent, rgba(var(--spl-good), 0.6)); }
 
 /* 표. 구간 이름은 옆으로 밀어도 제자리에 둡니다. */

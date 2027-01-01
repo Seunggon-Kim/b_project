@@ -32,11 +32,11 @@
     const bar = S.groupHtml('view', VIEWS, st.view) + (order || map ? '' : S.groupHtml('cut', S.cutItems(), st.cut))
       + S.selectHtml('type', '구종', c.types.map(t => [t, S.nameOf(t)]), st.type) + (year ? '' : S.selectHtml(key, '시즌', [[S.ALL, '전체']].concat(c.seasons.map(y => [y, y])), season))
       + S.selectHtml('side', '타자', S.SIDES, st.side) + (year || map ? S.selectHtml('metric', '지표', S.metricItems(), st.metric) : '');
-    const wrap = (title, sub, body, foot) => `<div class="spl-bar">${bar}</div><h4>${S.title(title)}</h4>${S.text('spl-sub', sub)}${S.legend('투수에게 나쁨', '투수에게 좋음')}${body}${S.text('spl-foot', foot)}`;
+    const wrap = (title, sub, body, foot) => `<div class="spl-bar">${bar}</div><h4>${S.title(title)}</h4>${S.text('spl-sub', sub)}${map || S.colored(body) ? S.legend('투수에게 나쁨', '투수에게 좋음') : ''}${body}${S.text('spl-foot', foot)}`;
     if (map) {
       return wrap(`${when} 무브먼트별 ${m}`, ['세로는 수직, 가로는 수평 무브먼트(cm)입니다.', `작은 숫자는 같은 칸의 ${kbo}이고 색은 그 평균과의 차이입니다.`, '칸을 누르면 그 칸의 성적이 나옵니다.'],
         '<div class="spl-map two"><figure></figure><aside aria-live="polite"></aside></div>',
-        [`점만 있는 칸은 ${st.metric === 'whiff' ? `스윙이 ${S.MIN_SWING}번` : `끝난 타석이 ${S.MIN_PLAYER}번`} 미만입니다.`, '투구가 아주 적은 칸은 그리지 않습니다.', pooled]);
+        [`점만 있는 칸은 ${st.metric === 'whiff' ? `스윙이 ${S.MIN_SWING}번` : S.MIN_PLAYER + '타석'} 미만입니다.`, '투구가 아주 적은 칸은 그리지 않습니다.', pooled]);
     }
     const w = pickWeights(D, c.seasons), part = order ? 'o' : st.cut;
     const o = { season: season, seasons: D.seasons, cut: st.cut, edges: D.edges[st.type][st.cut], weights: D.weights, metric: st.metric, order: order,
@@ -44,12 +44,14 @@
     if (year) {
       return wrap(`연도별 ${name} ${cut} 구간별 ${m}`, [`색은 그해 같은 구간의 ${kbo}과의 차이입니다.`, x], S.yearTable(o), [`${S.MIN_PLAYER}타석이 안 되는 칸은 비워 둡니다.`]);
     }
+    const body = S.bandTable(o), color = S.colored(body), tap = color ? '지표 이름을 누르면 그 열에 색이 들어갑니다.' : '';
+    const base = `작은 숫자는 같은 ${order ? '순서' : '구간'}의 ${kbo}${color ? '이고 색은 그 평균과의 차이' : ''}입니다.`;
     const foot = ['타율, 장타율, wOBA, 삼진%는 그 공으로 끝난 타석만 모아 계산합니다.', 'RV/100은 공 100개당 득점 가치이고 실점을 막으면 +입니다.', `${S.MIN_PLAYER}타석이 안 되는 줄은 흐리게 적습니다.`, pooled];
     if (order) {
-      return wrap(`${when} 투구 순서별 성적`, ['한 경기에서 몇 번째로 던진 공인지에 따라 나눴습니다.', '지표 이름을 누르면 그 열에 색이 들어갑니다.', `작은 숫자는 같은 순서의 ${kbo}이고 색은 그 평균과의 차이입니다.`],
-        S.bandTable(o), ['몇 번째 공인지는 모든 구종을 함께 세어 정합니다.'].concat(foot));
+      return wrap(`${when} 투구 순서별 성적`, ['한 경기에서 몇 번째로 던진 공인지에 따라 나눴습니다.', tap, base],
+        body, ['몇 번째 공인지는 모든 구종을 함께 세어 정합니다.'].concat(foot));
     }
-    return wrap(`${when} ${cut} 구간별 성적`, ['지표 이름을 누르면 그 열에 색이 들어갑니다.', `작은 숫자는 같은 구간의 ${kbo}이고 색은 그 평균과의 차이입니다.`, x], S.bandTable(o), foot);
+    return wrap(`${when} ${cut} 구간별 성적`, [tap, base, x], body, foot);
   }
 
   /** 지도 한 장에 쓸 투수와 KBO 의 칸입니다. rows 는 그 구종의 리그 지도(5cm 칸)이고 10cm 로 묶습니다. */
