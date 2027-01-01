@@ -69,7 +69,7 @@
     qs: { label: 'QS', kind: 'int', range: false, desc: '선발이 6이닝 이상 던지고 자책점 3점 이하로 막은 경기입니다.' },
     outs: { label: 'IP', kind: 'ip', range: true, desc: '던진 이닝입니다.' },
     tbf: { label: 'TBF', kind: 'int', range: false, desc: '상대한 타자 수입니다.' },
-    np: { label: 'NP', kind: 'int', range: false, desc: '던진 공의 수입니다.' },
+    np: { label: 'NP', kind: 'int', range: false, desc: '투구 수입니다.' },
     h: { label: 'H', kind: 'int', range: true, better: 'low', desc: '내준 안타입니다.' },
     d2: { label: '2B', kind: 'int', range: false, better: 'low', desc: '내준 2루타입니다.' },
     d3: { label: '3B', kind: 'int', range: false, better: 'low', desc: '내준 3루타입니다.' },
@@ -172,11 +172,11 @@
   // Foolish Baseball(Bailey)의 배점을 그대로 씁니다. 구종별 칸은 원작에 없는 보강입니다.
   const LOC_MIN = 50;
   const LV_MIN = 200;   // 위치 가치의 최소 공 수입니다(200구씩 나눠 잰 일치가 0.52, 50구는 0.24).
-  const LOC_FORMULA = '(좋은 위치 공 + 2 × 아주 좋은 위치 공) ÷ 공 수 × 100';
+  const LOC_FORMULA = '(좋은 위치 공 + 2 × 아주 좋은 위치 공) ÷ 투구 수 × 100';
   const LOC_NOTE = '\n아주 좋은 위치를 두 번 세므로 100을 넘을 수 있습니다. ' + LOC_MIN + '구 미만이면 비웁니다.';
   const loc = (label, desc) => ({ label: label, kind: 'f1', range: false, desc: desc + LOC_NOTE, formula: LOC_FORMULA });
   const LOC = {
-    gln: { label: '투구 수', kind: 'int', range: false, desc: '구종과 위치가 있는 공 수입니다(정규시즌).' },
+    gln: { label: '투구 수', kind: 'int', range: false, desc: '구종과 위치가 있는 투구 수입니다(정규시즌).' },
     gl: loc('GoodLOC%', '좋은 위치에 던진 비율입니다. 카운트와 구종(빠른 공·변화구)에 따라 정한 좋은 위치는 1점, 아주 좋은 위치는 2점으로 셉니다. 배점은 Foolish Baseball이 직관으로 정했습니다.'),
     glfb: loc('빠른 공', '포심·싱커·커터의 GoodLOC%입니다.'),
     glbb: loc('변화구', '빠른 공이 아닌 모든 공의 GoodLOC%입니다.'),
@@ -190,7 +190,7 @@
     // GoodLOC% 의 세부 칸 사이에 끼면 '빠른 공'·'변화구'가 위치 가치의 세부 값으로 읽혀 맨 끝에 둡니다(evan 2026-12-25).
     lv: { label: '위치 가치', kind: 'f2', range: false, desc: '공을 던진 자리가 실점을 얼마나 막는지 공 100개당 득점으로 나타냅니다. 0이 리그 평균이고 높을수록 좋습니다. '
       + '같은 구종과 카운트끼리 견줍니다. 포수가 요구한 자리와 구위는 반영하지 않습니다.\n' + LV_MIN + '구 미만이면 비웁니다.',
-    formula: '(공마다 그 자리의 평균 득점 가치 − 같은 구종·카운트의 리그 평균)의 합 ÷ 공 수 × 100' },
+    formula: '(공마다 그 자리의 평균 득점 가치 − 같은 구종·카운트의 리그 평균)의 합 ÷ 투구 수 × 100' },
   };
 
   const PGROUPS = {
@@ -227,8 +227,8 @@
   const PITCH_STATS = {
     rv100: { label: 'RV/100', kind: 'f1', range: false, desc: '공 100개당 구종 가치입니다. 실점을 막으면 +입니다. 볼카운트·주자·아웃별 기대 득점이 그 공으로 얼마나 바뀌었는지로 셉니다(폭투·포일·보크 제외).', formula: 'Run Value ÷ 가치를 잰 공 × 100' },
     rv: { label: 'Run Value', kind: 'int', range: false, desc: '이 구종으로 던진 공의 구종 가치 합(점)입니다. 실점을 막으면 +입니다. 선수 분석 구종별 Run Value와 같은 값입니다.' },
-    n: { label: '투구 수', kind: 'int', range: false, desc: '이 구종으로 던진 공 수입니다(정규시즌).' },
-    pct: { label: '%', kind: 'f1', range: false, desc: '그 투수가 그 시즌 던진 공 가운데 이 구종의 비율입니다.', formula: '구종 공 수 ÷ 구종이 있는 모든 공 × 100' },
+    n: { label: '투구 수', kind: 'int', range: false, desc: '이 구종의 투구 수입니다(정규시즌).' },
+    pct: { label: '%', kind: 'f1', range: false, desc: '그 투수가 그 시즌 던진 공 가운데 이 구종의 비율입니다.', formula: '이 구종의 투구 수 ÷ 구종이 있는 모든 공 × 100' },
     pa: { label: 'PA', kind: 'int', range: false, desc: '이 구종 공으로 끝난 타석 수입니다.' },
     ba: { label: 'BA', kind: 'avg3', range: false, better: 'low', desc: '피안타율입니다.' + PER_PA, formula: 'H ÷ AB' },
     slg: { label: 'SLG', kind: 'avg3', range: false, better: 'low', desc: '피장타율입니다.' + PER_PA, formula: '(1B + 2×2B + 3×3B + 4×HR) ÷ AB' },
@@ -260,7 +260,7 @@
   /** 구종 구성 칸 정의입니다. val 은 값 고르기(pct·kmh·ivb·hb·vaa). */
   function arsenalDefs(val) {
     const v = ARSENAL_VAL_DESC[val] || ARSENAL_VAL_DESC.pct;
-    const out = { n: { label: '투구 수', kind: 'int', range: false, desc: '그 시즌 던진 공 수(구종이 있는 공)입니다.' } };
+    const out = { n: { label: '투구 수', kind: 'int', range: false, desc: '그 시즌 투구 수(구종이 있는 공)입니다.' } };
     ARSENAL_CODES.forEach(function (k) {
       out[k] = { label: ARSENAL_NAMES[k], kind: v[0], range: false, desc: ARSENAL_NAMES[k] + ': ' + v[1] + HEAT_NOTE,
         formula: val === 'vaa' ? VAA_FORMULA : undefined };

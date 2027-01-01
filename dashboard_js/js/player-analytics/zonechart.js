@@ -99,7 +99,7 @@
       part: function (s) { return [s.b2, s.pa]; } },
     { key: 'b3', more: true, label: '3루타', kind: 'count', good: 'bat', names: ['3루타', '타석'], tip: '그 칸의 공으로 나온 3루타 수입니다.',
       part: function (s) { return [s.b3, s.pa]; } },
-    { key: 'n', more: true, label: '투구 수', kind: 'count', good: null, names: ['공', '전체 공'], tip: '그 칸에 들어온 공 수입니다.',
+    { key: 'n', more: true, label: '투구 수', kind: 'count', good: null, names: ['공', '전체 공'], tip: '그 칸에 들어온 투구 수입니다.',
       part: function (s, all) { return [s.n, all.n]; } },
     { key: 'sw', more: true, label: '스윙 수', kind: 'count', good: null, names: ['스윙', '공'], tip: '그 칸의 공에 스윙한 수입니다.',
       part: function (s) { return [s.sw, s.pd_n]; } },

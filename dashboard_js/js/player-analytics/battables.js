@@ -96,7 +96,7 @@
     ['babip', 'BABIP', '인플레이 타율 = (H − HR) ÷ (AB − SO − HR + SF)', rate],
     ['xbh', 'XBH', '장타(2루타 + 3루타 + 홈런)', int], ['gidp', 'GIDP', '병살타', int],
     ['gidpo', 'GIDPO', '병살 기회: 1루 주자가 있고 2아웃 전인 타석. ' + PBP, int],
-    ['np', 'NP', '본 공 수(고의 볼 포함). ' + PBP, int],
+    ['np', 'NP', '상대한 투구 수(고의 볼 포함). ' + PBP, int],
     ['ppa', 'P/PA', '타석당 본 공 = NP ÷ PBP 타석', rate],
     ['kpa', 'K/PA', 'SO ÷ PA', rate], ['hrpa', 'HR/PA', 'HR ÷ PA', rate], ['bbk', 'BB/K', 'BB ÷ SO', rate],
     ['iso', 'ISO', '순장타율 = SLG − AVG', rate],

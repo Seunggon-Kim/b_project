@@ -84,7 +84,7 @@
     { key: 'pct', group: '', label: '구종 비율 (%)', tip: '그 시즌(월·경기 단위면 그 달·그 경기, 고른 타자 손·카운트 안) 전체 공 가운데 이 구종의 비율입니다.',
       v: function (s, total) { return total > 0 && s.n > 0 ? 100 * s.n / total : null; },
       note: function (s, total) { return comma(s.n) + '구 / 그 시즌 ' + comma(total) + '구'; } },
-    { key: 'n', group: '', label: '투구 수', tip: '이 구종으로 던진 공 수입니다.',
+    { key: 'n', group: '', label: '투구 수', tip: '이 구종의 투구 수입니다.',
       v: function (s) { return s.n > 0 ? s.n : null; }, note: function () { return ''; } },
     { key: 'h', group: '기본', label: '안타', tip: '이 구종으로 끝난 타석에서 맞은 안타 수입니다(1루타·2루타·3루타·홈런).',
       v: function (s) { return s.pa > 0 ? s.h : null; }, note: function (s) { return comma(s.pa) + '타석'; } },
@@ -143,7 +143,7 @@
   function setRole(r) { ROLE = r === 'batter' ? 'batter' : 'pitcher'; }
   const BATTER_METRIC = {
     pct: { tip: '그 시즌(월·경기 단위면 그 달·그 경기, 고른 투수 손·카운트 안) 이 타자가 상대한 모든 공 가운데 이 구종의 비율입니다.' },
-    n: { label: '본 공 수', tip: '이 타자가 상대한 이 구종 공 수입니다.' },
+    n: { label: '상대 투구 수', tip: '이 타자가 상대한 이 구종의 투구 수입니다.' },
     h: { tip: '이 구종으로 끝난 타석에서 친 안타 수입니다(1루타·2루타·3루타·홈런).' },
     b1: { tip: '이 구종으로 끝난 타석에서 친 1루타 수입니다(내야안타·번트 안타 포함).' },
     b2: { tip: '이 구종으로 끝난 타석에서 친 2루타 수입니다.' },
@@ -156,6 +156,8 @@
     if (ROLE !== 'batter' || !text) return text;
     return text.replace(/이 구종으로 던진 공/g, '상대한 이 구종 공').replace(/(으로|로) 던진 공/g, '$1 들어온 공')
       .replace(/던진 공/g, '상대한 공')
+      // 이미 바꾼 글에 다시 걸려도 '상대한'이 겹치지 않습니다.
+      .replace(/(상대한 )?이 구종의 투구 수/g, '상대한 이 구종의 투구 수').replace(/그 시즌 투구 수/g, '그 시즌 상대한 투구 수')
       .replace(/실점을 막으면 \+/g, '득점을 만들면 +');
   }
   function adj(m) {
@@ -522,9 +524,9 @@
   function p1(a, b) { return b > 0 ? (100 * a / b).toFixed(1) : '-'; }
   function r3(a, b) { if (!(b > 0)) return '-'; const t = (a / b).toFixed(3); return t.charAt(0) === '0' ? t.slice(1) : t; }
   const TCOLS = [
-    ['#', 'n', '#\n이 구종으로 던진 공 수입니다.', function (s) { return i0(s.n); }],
-    ['# RHB', null, '# RHB\n우타자에게 던진 공 수입니다.', function (s) { return i0(s.n_r); }],
-    ['# LHB', null, '# LHB\n좌타자에게 던진 공 수입니다.', function (s) { return i0(s.n_l); }],
+    ['#', 'n', '#\n이 구종의 투구 수입니다.', function (s) { return i0(s.n); }],
+    ['# RHB', null, '# RHB\n우타자를 상대한 투구 수입니다.', function (s) { return i0(s.n_r); }],
+    ['# LHB', null, '# LHB\n좌타자를 상대한 투구 수입니다.', function (s) { return i0(s.n_l); }],
     ['%', 'pct', '%\n그 시즌 전체 공 가운데 이 구종의 비율입니다.', function (s, t) { return p1(s.n, t); }],
     ['km/h', 'spd', 'km/h\n평균 구속입니다.', function (s) { return s.spd_n > 0 ? (s.spd_sum / s.spd_n).toFixed(1) : '-'; }],
     ['수직(cm)', 'pfx_z', '수직(cm)\n중력 영향을 뺀 위아래 움직임 평균입니다(Induced). +는 솟는 쪽입니다.', function (s) { return s.pfx_n > 0 ? (s.pfx_z_sum / s.pfx_n * IN2CM).toFixed(1) : '-'; }],
@@ -547,9 +549,9 @@
   ];
   // 타자 화면 머리글입니다(상대 투수 손·받은 공).
   const BATTER_TCOL = {
-    '#': ['#', '#\n이 타자가 상대한 이 구종 공 수입니다.'],
-    '# RHB': ['# RHP', '# RHP\n우투수에게 받은 공 수입니다.'],
-    '# LHB': ['# LHP', '# LHP\n좌투수에게 받은 공 수입니다.'],
+    '#': ['#', '#\n이 타자가 상대한 이 구종의 투구 수입니다.'],
+    '# RHB': ['# RHP', '# RHP\n우투수를 상대한 투구 수입니다.'],
+    '# LHB': ['# LHP', '# LHP\n좌투수를 상대한 투구 수입니다.'],
     '%': ['%', '%\n그 시즌 이 타자가 상대한 모든 공 가운데 이 구종의 비율입니다.'],
     'PutAway%': ['PutAway%', 'PutAway%\n2스트라이크에서 받은 공 가운데 삼진으로 끝난 비율입니다.\n계산식: 2스트라이크 삼진 ÷ 2스트라이크 공 × 100'],
   };
@@ -623,7 +625,7 @@
     ['Run Value', 'Run Value\n이 구종으로 던진 공의 득점 가치 합입니다. 볼카운트·주자·아웃별 기대 득점으로 셉니다(폭투·포일·보크 제외).', function (s) { return s.rv_n > 0 ? s.rv : null; }, 1],
   ];
   const RVSTAT = [
-    ['Pitches', 'Pitches\n이 구종으로 던진 공 수입니다.', function (s) { return i0(s.n); }],
+    ['Pitches', 'Pitches\n이 구종의 투구 수입니다.', function (s) { return i0(s.n); }],
     ['%', '%\n그 시즌 전체 공 가운데 이 구종의 비율입니다.', function (s, t) { return p1(s.n, t); }],
     ['PA', 'PA\n이 구종으로 끝난 타석 수입니다.', function (s) { return i0(s.pa); }],
     ['BA', 'BA\n타율입니다.\n계산식: H ÷ AB', function (s) { return r3(s.h, s.ab); }],
@@ -682,7 +684,7 @@
   // Meatball 은 Gameday Zone 5(존 한가운데, evan)이고, 응답에 mb_n 이 있을 때만 두 열을 둡니다.
   const PD_FIRST = 2017;
   const PDCOLS = [
-    ['Pitches', 'Pitches\n그 시즌 던진 공 수입니다.', function (s) { return i0(s.n); }],
+    ['Pitches', 'Pitches\n그 시즌 투구 수입니다.', function (s) { return i0(s.n); }],
     ['Zone %', 'Zone %\n스트라이크 존 안 공 ÷ 위치가 있는 공 × 100입니다. 존 폭은 공 반지름을 더한 20인치입니다.', function (s) { return p1(s.z_n, s.z_n + s.o_n); }],
     ['Zone Swing %', 'Zone Swing %\n존 안 공에 스윙 ÷ 존 안 공 × 100입니다(Z-Swing%).', function (s) { return p1(s.z_sw, s.z_n); }],
     ['Zone Contact %', 'Zone Contact %\n존 안 컨택 ÷ 존 안 스윙 × 100입니다(Z-Contact%).', function (s) { return p1(s.z_ct, s.z_sw); }],
@@ -776,7 +778,7 @@
     const cell = function (v) { return v === null || v === undefined ? '<td>-</td>' : '<td class="' + rvCls(v) + '">' + signed(v, 1) + '</td>'; };
     let h = '<div class="pa-tb-wrap"><table class="pa-tb pa-prvt"><thead><tr>'
       + '<th data-tip="시즌\n정규시즌입니다(2016은 공 위치 추적이 절반쯤이라 뺍니다).">시즌</th>'
-      + '<th data-tip="PA\n타석 수입니다.">PA</th><th data-tip="Pitches\n던진 공 수입니다.">Pitches</th>';
+      + '<th data-tip="PA\n타석 수입니다.">PA</th><th data-tip="Pitches\n그 시즌 투구 수입니다.">Pitches</th>';
     ZONES.forEach(function (z) { h += '<th data-tip="' + esc(z[2]) + '">' + z[1] + '</th>'; });
     h += '<th data-tip="All\n모든 공의 Run Value 합입니다(구종별 Run Value의 합과 같음). 위치가 없는 공은 네 존에 들지 않아 네 존 합과 조금 다를 수 있습니다.">All</th>';
     h += '</tr></thead><tbody>';

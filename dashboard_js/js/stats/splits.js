@@ -102,7 +102,7 @@
     const w = o.weights[o.season], cur = o.data[o.season], all = calc(cur && cur.all, w), m0 = metric(o.metric);
     if (!all) return empty();
     const lg = o.league && o.league[o.season], min = o.league ? MIN_PLAYER : MIN_LEAGUE, lgAll = calc(lg && lg.all, w);
-    const head = th(CUTS[o.cut][0]) + th('공 수') + th('비율') + METRICS.map(m => th(`<button type="button" data-spl="metric" data-v="${m[0]}" aria-pressed="${m === m0}" data-tip="${m[1]}\n${m[4]}\n누르면 이 열에 색을 넣습니다.">${m[1]}</button>`)).join('');
+    const head = th(CUTS[o.cut][0]) + th('투구 수') + th('비율') + METRICS.map(m => th(`<button type="button" data-spl="metric" data-v="${m[0]}" aria-pressed="${m === m0}" data-tip="${m[1]}\n${m[4]}\n누르면 이 열에 색을 넣습니다.">${m[1]}</button>`)).join('');
     const body = labels(o.edges, CUTS[o.cut][1]).map(function (l, i) {
       const x = calc(cur.bands[i], w);
       if (!x) return '';
@@ -138,7 +138,7 @@
     if (!rows.some(Boolean)) return empty();
     const one = v => (v === null ? '–' : neg(v.toFixed(1)));
     const dif = v => (v === null || v === undefined ? '–' : Math.abs(v) < 0.05 ? '0.0' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1));
-    const head = th('투구 순서') + th('공 수') + [['구속', 'km/h'], ['수직', 'cm'], ['수평', 'cm']].map(c => th(`${c[0]} <small>${c[1]}</small>`) + th('첫 15구 대비')).join('');
+    const head = th('투구 순서') + th('투구 수') + [['구속', 'km/h'], ['수직', 'cm'], ['수평', 'cm']].map(c => th(`${c[0]} <small>${c[1]}</small>`) + th('첫 15구 대비')).join('');
     const body = rows.map(function (r, i) {
       if (!r) return '';
       const g = league && league[i];
