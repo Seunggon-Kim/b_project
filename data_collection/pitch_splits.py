@@ -12,7 +12,7 @@
 파일
     league.json      리그 합계. v·z·x = 구속·수직·수평 구간, o = 투구 순서
     map_<구종>.json  리그 합계. 수평 × 수직 5cm 칸
-    p/<투수>.json    투수 한 명의 v·z·x·o
+    p/<투수>.json    투수 한 명의 v·z·x·o 와 m(수평 × 수직 10cm 칸)
 줄은 [앞 칸들, COUNTS...] 이고 뒤쪽의 0 은 적지 않습니다. 앞 칸은 write() 위의 설명을 보십시오.
 """
 import argparse
@@ -35,14 +35,13 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 OUT = ROOT / "dashboard_js" / "data" / "pitch_splits"
 DB = "`bstats-kbo.bstats.%s`"
 FIRST_SEASON = 2017        # 2016 은 무브먼트가 있는 공이 절반쯤입니다.
-STEP = 15                  # 투구 순서는 15구씩 묶습니다.
-LAST_STEP = 6              # 91구부터는 한 묶음입니다.
+STEP = 30                  # 투구 순서는 30구씩 묶습니다. 15구씩은 한 투수의 타석이 너무 적습니다.
+LAST_STEP = 3              # 91구부터는 한 묶음입니다.
 CELL = 5                   # 무브먼트 지도 한 칸(cm)
+PLAYER_CELL = 10           # 투수 한 명의 지도는 공이 적어 칸을 넓힙니다.
 
 COUNTS = ("n", "rv", "sw", "wh", "pa", "ab", "b1", "b2", "b3", "hr", "bb", "so", "hbp", "sf")
-# 투구 순서: 공 수, 구속 합, 무브먼트 공 수, 수직 합, 수평 합, 같은 경기 첫 15구와 견준 공 수·구속 차이 합,
-# 견준 무브먼트 공 수·수직 차이 합·수평 차이 합
-ORDER = ("n", "vs", "m", "zs", "xs", "dn", "dv", "dm", "dz", "dx")
+ORDER = (*COUNTS, "vs")      # 투구 순서 줄에는 구속 합을 덧붙입니다.
 WEIGHTS = (("bb", "fg_wbb"), ("hbp", "fg_whbp"), ("b1", "fg_w1b"), ("b2", "fg_w2b"), ("b3", "fg_w3b"), ("hr", "fg_whr"))
 
 # 구간의 경계입니다. 구종마다 공의 가운데 96%가 들어가게 2017~2026년 분포로 정했습니다.
@@ -114,7 +113,7 @@ def band_sql(cut):
 def packed(keys, cols):
     """한 투수의 줄을 JSON 글자 하나로 받습니다(줄마다 받으면 수십만 줄이라 느립니다)."""
     return "CONCAT('[', STRING_AGG(CONCAT('[', %s, ']')), ']')" % ", ',', ".join(
-        ["CAST(%s AS STRING)" % k if k in ("y", "b") else "'\"', %s, '\"'" % k for k in keys] + ["CAST(%s AS STRING)" % c for c in cols])
+        ["CAST(%s AS STRING)" % k if k in ("y", "b", "mx", "mz") else "'\"', %s, '\"'" % k for k in keys] + ["CAST(%s AS STRING)" % c for c in cols])
 
 
 def cut_sql(cut, last):
@@ -122,24 +121,27 @@ def cut_sql(cut, last):
             % (packed(("y", "t", "h", "side", "b"), COUNTS), band_sql(cut), counts_sql(), CUTS[cut][1]))
 
 
+def cell_sql(size):
+    """무브먼트 지도의 칸입니다. 칸의 왼쪽·아래 경계(cm)를 적습니다."""
+    return ", ".join("CAST(FLOOR(%s / %d) * %d AS INT64) %s" % (c, size, size, k) for c, k in ((X_CM, "mx"), (Z_CM, "mz")))
+
+
 def map_sql(last):
-    return (base_sql(last) + "SELECT t, y, IFNULL(h, '') h, side, CAST(FLOOR(%s / %d) * %d AS INT64) mx, CAST(FLOOR(%s / %d) * %d AS INT64) mz, %s "
-            "FROM d WHERE px IS NOT NULL AND pz IS NOT NULL GROUP BY 1, 2, 3, 4, 5, 6" % (X_CM, CELL, CELL, Z_CM, CELL, CELL, counts_sql()))
+    return (base_sql(last) + "SELECT t, y, IFNULL(h, '') h, side, %s, %s FROM d WHERE px IS NOT NULL AND pz IS NOT NULL GROUP BY 1, 2, 3, 4, 5, 6"
+            % (cell_sql(CELL), counts_sql()))
+
+
+def player_map_sql(last):
+    return (base_sql(last) + "SELECT p, %s j FROM (SELECT p, y, t, IFNULL(h, '') h, side, %s, %s FROM d WHERE px IS NOT NULL AND pz IS NOT NULL "
+            "GROUP BY 1, 2, 3, 4, 5, 6, 7) GROUP BY p" % (packed(("y", "t", "h", "side", "mx", "mz"), COUNTS), cell_sql(PLAYER_CELL), counts_sql()))
 
 
 def order_sql(last):
-    """그 경기에서 몇 번째로 던진 공인지입니다. 순서는 모든 구종을 함께 셉니다."""
-    return f"""WITH a AS (SELECT DIV(game_date, 10000) y, gameID g, pitcher_ID p, IFNULL(throws, '') h, {code_sql('pitch_type')} t, speed v, pfx_x px, pfx_z pz,
-  ROW_NUMBER() OVER (PARTITION BY gameID, pitcher_ID ORDER BY pbp_id) k FROM {DB % 'play_by_play'}
-  WHERE {where_regular(last)} AND pitcher_ID > 0 AND pitch_result IN ({quoted(PD)})),
-b AS (SELECT y, g, p, h, t, LEAST(DIV(k - 1, {STEP}), {LAST_STEP}) b, COUNTIF(v > 0) n, AVG(IF(v > 0, v, NULL)) v,
-  COUNTIF(px IS NOT NULL AND pz IS NOT NULL) m, AVG({Z_CM}) z, AVG({X_CM}) x FROM a WHERE t IS NOT NULL GROUP BY 1, 2, 3, 4, 5, 6),
-j AS (SELECT b.*, f.v v0, f.z z0, f.x x0 FROM b LEFT JOIN b f ON f.g = b.g AND f.p = b.p AND f.t = b.t AND f.h = b.h AND f.b = 0)
-SELECT p, {packed(("y", "t", "h", "b"), ORDER)} j FROM (SELECT p, y, t, h, b, SUM(n) n, ROUND(SUM(IFNULL(n * v, 0)), 3) vs, SUM(m) m,
-  ROUND(SUM(IFNULL(m * z, 0)), 3) zs, ROUND(SUM(IFNULL(m * x, 0)), 3) xs,
-  SUM(IF(v - v0 IS NULL, 0, n)) dn, ROUND(SUM(IFNULL(n * (v - v0), 0)), 3) dv,
-  SUM(IF(z - z0 IS NULL, 0, m)) dm, ROUND(SUM(IFNULL(m * (z - z0), 0)), 3) dz, ROUND(SUM(IFNULL(m * (x - x0), 0)), 3) dx
-  FROM j GROUP BY 1, 2, 3, 4, 5 HAVING n > 0) GROUP BY p"""
+    """그 경기에서 몇 번째로 던진 공인지로 나눕니다. 순서는 모든 구종을 함께 셉니다."""
+    return (base_sql(last) + f""", k AS (SELECT gameID kg, pbp_id ki, ROW_NUMBER() OVER (PARTITION BY gameID, pitcher_ID ORDER BY pbp_id) nth
+  FROM {DB % 'play_by_play'} WHERE {where_regular(last)} AND pitcher_ID > 0 AND pitch_result IN ({quoted(PD)}))
+SELECT p, {packed(("y", "t", "h", "side", "b"), ORDER)} j FROM (SELECT p, y, t, IFNULL(h, '') h, side, LEAST(DIV(nth - 1, {STEP}), {LAST_STEP}) b,
+  {counts_sql()}, ROUND(SUM(v), 1) vs FROM d JOIN k ON kg = g AND ki = i GROUP BY 1, 2, 3, 4, 5, 6) GROUP BY p""")
 
 
 def weights_sql(last):
@@ -176,12 +178,12 @@ def split_rows(text, heads):
 
 
 def build(raw):
-    """질의 결과 {v, z, x, o: {투수: 글자}, map: 줄, weights: 줄} 로 {파일 이름: 내용} 을 만듭니다."""
+    """질의 결과 {v, z, x, o, m: {투수: 글자}, map: 줄, weights: 줄} 로 {파일 이름: 내용} 을 만듭니다."""
     files, league, players = {}, {}, defaultdict(dict)
     hands = defaultdict(lambda: defaultdict(int))
-    for part, heads in (("v", 5), ("z", 5), ("x", 5), ("o", 4)):
+    for part, heads in (("v", 5), ("z", 5), ("x", 5), ("o", 5), ("m", 6)):
         every = []
-        mine = (0, 1, 3, 4) if heads == 5 else (0, 1, 3)       # 투수 파일에는 던지는 손을 줄마다 적지 않습니다.
+        mine = (0, 1, *range(3, heads))                        # 투수 파일에는 던지는 손을 줄마다 적지 않습니다.
         for pid, text in raw[part].items():
             rows = split_rows(text, heads)
             every += rows
@@ -189,7 +191,8 @@ def build(raw):
             if part == "v":
                 for head, values in rows:
                     hands[pid][head[2]] += values[0]
-        league[part] = add_up(every, range(heads))
+        if part != "m":                                        # 리그의 지도는 map_<구종>.json 입니다.
+            league[part] = add_up(every, range(heads))
     for pid, parts in players.items():
         if parts.get("v"):                                     # 구속이 잡힌 공이 없으면 보일 것이 없습니다.
             files["p/%d.json" % pid] = {"hand": max(hands[pid], key=hands[pid].get), **parts}
@@ -213,10 +216,10 @@ def dump(content):
 def read(client, last):
     def rows(sql):
         return [tuple(r.values()) for r in client.query(sql).result(page_size=50000)]
-    sqls = {**{c: cut_sql(c, last) for c in CUTS}, "o": order_sql(last), "map": map_sql(last), "weights": weights_sql(last)}
+    sqls = {**{c: cut_sql(c, last) for c in CUTS}, "o": order_sql(last), "m": player_map_sql(last), "map": map_sql(last), "weights": weights_sql(last)}
     with ThreadPoolExecutor(len(sqls)) as ex:
         got = {k: f.result() for k, f in {k: ex.submit(rows, q) for k, q in sqls.items()}.items()}
-    return {**got, **{k: {int(p): j for p, j in got[k]} for k in ("v", "z", "x", "o")}}
+    return {**got, **{k: {int(p): j for p, j in got[k]} for k in ("v", "z", "x", "o", "m")}}
 
 
 def changed(files, folder=OUT):

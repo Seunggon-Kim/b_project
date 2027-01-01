@@ -101,7 +101,7 @@
         + (small ? text(a[0], a[1] + (t.dz < 0 ? -26 : 22), nameOf(t.code), MID + ' class="tn-val"') + text(a[0], a[1] + (t.dz < 0 ? -11 : 37), `${signed(t.dz, 1)}cm`, MID + ' class="tn-val"')
           : text(a[0] + 16, a[1] + 1, `${nameOf(t.code)} ${signed(t.dz, 1)}cm`, ' class="tn-val"')) + '</g>';
     });
-    s += text((X(x0) + X(x1)) / 2, H - 6, '수평 무브먼트(cm), 오른쪽이 던지는 팔 쪽', MID) + text(Math.max(0, X(x0) - 38), 12, '수직 무브먼트(cm)');
+    s += text((X(x0) + X(x1)) / 2, H - 6, '수평 무브먼트(cm), 오른쪽이 암 사이드', MID) + text(Math.max(0, X(x0) - 38), 12, '수직 무브먼트(cm)');
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.name)}의 구종별 무브먼트 변화. ${p.types.map(t => `${nameOf(t.code)} 수직 ${signed(t.dz, 1)}cm`).join(', ')}">${s}</svg>`;
   }
 

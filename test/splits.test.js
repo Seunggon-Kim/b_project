@@ -72,15 +72,25 @@ test('연도별 표: 기록이 있는 해만 열로 두고 타석이 적은 칸�
   assert.match(h, /data-tip="2026년 140~150km\/h/);
 });
 
-test('투구 순서표: 평균과 첫 15구 대비 차이를 적고 첫 줄은 기준입니다', () => {
-  const r = S.orderRows([[2026, 'FF', 'R', 0, 10, 1450, 10, 250, 100], [2026, 'FF', 'R', 2, 40, 5760, 40, 960, 400, 40, -40, 40, -4, 1]], 2026, 'FF', 'R');
-  assert.equal(r[1], null);
-  const h = S.orderTable(r);
-  assert.match(h, /<td>145\.0<\/td><td class="on"><span class="base">기준/);
-  assert.match(h, /<td>144\.0<\/td><td class="on">−1\.0<\/td><td>24\.0<\/td><td class="on">−0\.1<\/td><td>10\.0<\/td><td class="on">0\.0</);
-  assert.equal(count(h, /class="low"/g), 1);
-  assert.match(S.orderTable(r, S.orderRows([], 2026, 'FF', 'R')), /−1\.0<small>–/);
-  assert.match(S.orderTable(S.orderRows([], 2026, 'FF', '')), /공이 없습니다/);
+test('투구 순서표: 순서마다 평균 구속과 성적을 적고 같은 순서의 KBO 값과 견줍니다', () => {
+  const o = (head, x, vs) => [...row(head, x), vs];
+  const mine = S.sum([o([2026, 'FF', 'R', 0], good, 58000), o([2026, 'FF', 'R', 3], few, 4200)], 'FF', '', '', true);
+  const kbo = S.sum([o([2026, 'FF', 'R', 'R', 0], many, 58400)], 'FF', 'R', '');
+  const h = S.bandTable(opts({ data: mine, league: kbo, order: true }));
+  assert.match(h, /투구 순서<\/th><th scope="col">투구 수<\/th><th scope="col">구속 <small>km\/h/);
+  assert.match(h, /1~30구<\/th><td>400<\/td><td>145\.0<small>146\.0<\/small><\/td>/);
+  assert.match(h, /--spl-good\),[\d.]+\)">30\.0%<small>10\.0%<\/small>/);
+  assert.match(h, /<tr class="low"><th scope="row">91구 이상<\/th><td>30<\/td><td>140\.0<small>–<\/small>/);
+  assert.match(h, /전체<\/th><td>430<\/td><td>144\.7<small>146\.0/);
+  assert.equal(count(h, /<tr/g), 4);
+});
+
+test('전체 시즌: 가중치를 준 시즌만 더하고 wOBA 는 시즌마다 그해 가중치로 셉니다', () => {
+  const w = { 2025: wt, 2026: { ...wt, b1: 1.8 } }, a = { n: 10, pa: 4, ab: 4, b1: 1 };
+  const d = S.sum([2024, 2025, 2026].map(y => row([y, 'FF', 'R', 0], a)), 'FF', '', '', true, w)[S.ALL];
+  assert.equal(d.all.n, 20);
+  assert.equal(S.calc(d.all).woba.toFixed(4), ((0.9 + 1.8) / 8).toFixed(4));
+  assert.equal(S.sum([row([2026, 'FF', 'R', 0], a)], 'FF', '', '', true)[S.ALL], undefined);
 });
 
 test('무브먼트 지도: 공이 아주 적은 칸은 빼고, 고른 칸을 맨 나중에 그립니다', () => {
@@ -91,9 +101,21 @@ test('무브먼트 지도: 공이 아주 적은 칸은 빼고, 고른 칸을 맨
   assert.equal(count(svg, /data-cell=/g), 2);
   assert.ok(svg.lastIndexOf('data-cell="10,25"') > svg.lastIndexOf('data-cell="5,25"'));
   assert.match(svg, /class="spl-c dim"[^>]*aria-label="[^"]*50타석 미만"/);
-  assert.match(S.cellCard(map, wt, '10,25'), /수직 25~30cm, 수평 10~15cm<br>공 400개\(92\.6%\)/);
+  assert.match(S.cellCard(map, wt, '10,25'), /수직 25~30cm, 수평 10~15cm<br>투구 400개\(92\.6%\)/);
   assert.equal(S.cellCard(map, wt, '0,0'), '');
   assert.match(S.mapSvg({ map: S.cells(rows, 2020, '', ''), w: wt, metric: 'ba', width: 800 }), /공이 없습니다/);
+});
+
+test('투수 지도: 5cm 칸을 10cm 로 묶고, 기록이 적은 칸은 점만 두며, 같은 칸의 KBO 값과 견줍니다', () => {
+  const weights = { 2025: wt, 2026: wt }, more = { weights, size: 10, seasons: [2026] };
+  const league = S.cells([row([2026, 'R', 'R', -5, 15], many), row([2026, 'R', 'R', -10, 10], many), row([2025, 'R', 'R', -5, 15], good)], S.ALL, 'R', '', more);
+  assert.deepEqual([league.all.n, league.list.length, league.top.x, league.top.z], [800, 1, -10, 10]);
+  const map = S.cells([row([2026, 'FF', 'R', -10, 10], good), row([2026, 'FF', 'R', 0, 10], few), row([2026, 'SI', 'R', 0, 10], good)], S.ALL, 'FF', '', { ...more, mine: true });
+  const o = { map, league, metric: 'whiff', width: 800, pick: '-10,10' }, svg = S.mapSvg(o);
+  assert.match(svg, />30\.0<\/text><text class="k"[^>]*>10\.0<\/text>/);
+  assert.match(svg, /class="spl-c dim"[^>]*aria-label="[^"]*스윙 20번 미만"/);
+  assert.match(S.mapSvg({ ...o, metric: 'ba' }), /aria-label="[^"]*30타석 미만"/);
+  assert.match(S.cellCard(map, undefined, '-10,10', league, 'KBO 우투수'), /수평 −10~0cm.*KBO 우투수<\/dd>.*<dd>30\.0%<\/dd><dd>10\.0%<\/dd>/);
 });
 
 test('실제 자료: 승인한 시안과 같은 값이고, 모든 조합에 깨진 글자가 없습니다', () => {
@@ -102,7 +124,6 @@ test('실제 자료: 승인한 시안과 같은 값이고, 모든 조합에 깨�
   assert.match(h, /154km\/h 이상<\/th><td>3,201<\/td><td>3\.6%<\/td><td>\.237<\/td><td>\.375<\/td><td>\.322<\/td><td class="on" style="[^"]+">22\.8%<\/td><td>29\.2%<\/td><td>\+0\.70/);
   assert.match(h, /전체<\/th><td>88,350</);
   assert.deepEqual(plain(F.VIEWS.map(v => v[0])), ['band', 'year', 'map']);   // 투구 순서는 선수 분석에만 둡니다(evan).
-  assert.match(S.orderTable(S.orderRows(D.o, 2026, 'FF', '')), /61~75구<\/th><td>6,462<\/td><td>146\.0<\/td><td class="on">−1\.1</);
   let n = 0;
   for (const type of S.TYPES) for (const season of D.seasons) for (const hand of ['', 'R', 'L']) for (const side of ['', 'L']) for (const view of ['band', 'year', 'map']) for (const cut of ['v', 'z', 'x']) {
     const t = F.view({ ...st, type, season, hand, side, view, cut, metric: 'rv' }, D) + F.bar({ ...st, view, cut }, D.seasons);
@@ -124,11 +145,21 @@ test('선수 카드: 없는 구종·시즌은 그 투수가 던진 것으로 바
   const h = P.html(koo, D, st);
   assert.equal(st.type, P.choices(koo, '').types[0]);
   assert.match(h, /KBO 좌투수 평균/);
-  assert.doesNotMatch(h, /무브먼트 지도/);
+  const mk = read('p/54443.json'), sl = { view: 'order', cut: 'v', type: 'SL', season: 2025, mapSeason: S.ALL, side: '', metric: 'whiff' };   // evan 이 승인한 시안의 값
+  assert.match(P.html(mk, D, sl), /31~60구<\/th><td>78<\/td><td>126\.9<small>134\.1<\/small><\/td><td>\.200<small>\.248<\/small>/);
+  const pic = P.mapOf(mk, D, sl, read('map_SL.json'));
+  assert.match(S.cellCard(pic.map, pic.w, '-10,0', pic.league, pic.who), /투구 274개\(26\.4%\), 끝난 타석 69번/);
+  const maps = Object.fromEntries(S.TYPES.map(t => [t, read(`map_${t}.json`)]));
   for (const f of readdirSync(DIR + 'p')) {
     const p = read('p/' + f);
-    for (const view of ['band', 'year', 'order']) for (const cut of ['v', 'x']) {
-      assert.doesNotMatch(P.html(p, D, { view, cut, type: '', season: 2026, side: '', metric: 'woba' }), /NaN|undefined|Infinity|null/, f + view + cut);
+    for (const view of ['band', 'year', 'map', 'order']) for (const cut of ['v', 'x']) for (const season of [2026, S.ALL]) {
+      const s = { view, cut, type: '', season, mapSeason: season, side: '', metric: 'woba' };
+      let h = P.html(p, D, s);
+      if (view === 'map' && cut === 'v') {
+        const m = P.mapOf(p, D, s, maps[s.type]), pick = m.map.top && S.cellId(m.map.top);
+        h += S.mapSvg({ ...m, metric: 'woba', width: 360, pick }) + S.cellCard(m.map, m.w, pick, m.league, m.who);
+      }
+      assert.doesNotMatch(h, /NaN|undefined|Infinity|null/, [f, view, cut, season].join());
     }
   }
 });

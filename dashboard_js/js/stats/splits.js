@@ -19,11 +19,12 @@
     ['k', '삼진%', [12, 16], 1, '삼진 ÷ 이 구종으로 끝난 타석 × 100입니다.'],
     ['rv', 'RV/100', [1.2, 3], 1, '공 100개당 득점 가치입니다. 실점을 막으면 +입니다.'],
   ];
-  const ORDER = ['1~15구', '16~30구', '31~45구', '46~60구', '61~75구', '76~90구', '91구 이상'];
+  const ORDER = ['1~30구', '31~60구', '61~90구', '91구 이상'];   // pitch_splits.py 의 STEP 과 같습니다.
   const MIN_LEAGUE = 50, MIN_PLAYER = 30;   // 끝난 타석이 이보다 적으면 흐리게 적거나 비웁니다.
-  const MIN_ORDER = 30;                     // 투구 순서표에서 공이 이보다 적으면 흐리게 적습니다.
-  const CELL = 5;                           // 무브먼트 지도 한 칸(cm). pitch_splits.py 와 같습니다.
-  const X_NOTE = '수평 무브먼트는 투수가 던지는 팔 쪽으로 휘면 +입니다.';
+  const MIN_SWING = 20;                     // 투수 지도의 헛스윙/스윙은 타석 대신 스윙 수를 봅니다.
+  const CELL = 5, PLAYER_CELL = 10;         // 무브먼트 지도 한 칸(cm). pitch_splits.py 와 같습니다.
+  const ALL = 0;                            // 시즌 고르기의 '전체'
+  const X_NOTE = '수평 무브먼트는 암 사이드로 휘면 +입니다.';
   const EMPTY = '이 조건에 맞는 공이 없습니다. 시즌이나 구종을 바꿔 보세요.';
 
   const nameOf = t => TS.arsenal.LONG[t] || t;
@@ -33,12 +34,13 @@
   const neg = v => String(v).replace('-', '−');
   const range = (a, b) => neg(a) + '~' + neg(b);
 
-  /** 개수 합 → 지표입니다. w 는 그 시즌 wOBA 가중치입니다. */
+  /** 개수 합 → 지표입니다. w 는 그 시즌 wOBA 가중치이고, 여러 시즌을 더한 합(s.wn 이 있음)에는 쓰지 않습니다. */
   function calc(s, w) {
     if (!s || !s.n) return null;
     const h = s.b1 + s.b2 + s.b3 + s.hr;
     return { n: s.n, pa: s.pa, sw: s.sw, ba: ratio(h, s.ab), slg: ratio(s.b1 + 2 * s.b2 + 3 * s.b3 + 4 * s.hr, s.ab),
-      woba: w ? ratio(w.bb * s.bb + w.hbp * s.hbp + w.b1 * s.b1 + w.b2 * s.b2 + w.b3 * s.b3 + w.hr * s.hr, s.ab + s.bb + s.sf + s.hbp) : null,
+      woba: s.wn !== undefined || w ? ratio(s.wn !== undefined ? s.wn : w.bb * s.bb + w.hbp * s.hbp + w.b1 * s.b1 + w.b2 * s.b2 + w.b3 * s.b3 + w.hr * s.hr, s.ab + s.bb + s.sf + s.hbp) : null,
+      v: ratio(s.vs, s.n),
       whiff: s.sw ? 100 * s.wh / s.sw : null, k: s.pa ? 100 * s.so / s.pa : null, rv: 100 * s.rv / s.n };
   }
   function fmt(k, v) {
@@ -51,38 +53,29 @@
   function labels(edges, unit) {
     return [neg(edges[0]) + unit + ' 미만'].concat(edges.slice(1).map((b, i) => range(edges[i], b) + unit), neg(edges[edges.length - 1]) + unit + ' 이상');
   }
-  const addTo = (o, r, at) => { KEYS.forEach((k, i) => { o[k] = (o[k] || 0) + (r[at + i] || 0); }); return o; };
+  const SUMS = KEYS.concat('vs'), WN = ['bb', 'hbp', 'b1', 'b2', 'b3', 'hr'].map(k => [k, KEYS.indexOf(k)]);
+  /** 줄의 개수를 더합니다. vs(구속 합)는 투구 순서 줄에만 있습니다. w 를 주면 가중치가 다른 시즌끼리 더할 수 있게 wOBA 분자도 더합니다. */
+  function addTo(o, r, at, w) {
+    for (let i = 0; i < SUMS.length; i++) o[SUMS[i]] = (o[SUMS[i]] || 0) + (r[at + i] || 0);
+    if (w) o.wn = WN.reduce((a, k) => a + w[k[0]] * (r[at + k[1]] || 0), o.wn || 0);
+    return o;
+  }
 
   /**
    * 구간 줄을 시즌마다 { all, bands } 로 더합니다.
    * 리그 줄은 [시즌, 구종, 던지는 손, 타자 손, 구간, ...], 투수 줄은 던지는 손이 없어 한 칸 짧습니다(mine).
+   * 시즌별 가중치(weights)를 주면 그 시즌들을 모두 더한 값도 out[ALL] 에 둡니다.
    */
-  function sum(rows, type, hand, side, mine) {
+  function sum(rows, type, hand, side, mine, weights) {
     const out = {}, at = mine ? 4 : 5;
+    const put = function (y, r, w) { addTo(y.all, r, at, w); addTo(y.bands[r[at - 1]] || (y.bands[r[at - 1]] = {}), r, at, w); };
     (rows || []).forEach(function (r) {
       if (r[1] !== type || (!mine && hand && r[2] !== hand) || (side && r[at - 2] !== side)) return;
-      const y = out[r[0]] || (out[r[0]] = { all: {}, bands: {} });
-      addTo(y.all, r, at);
-      addTo(y.bands[r[at - 1]] || (y.bands[r[at - 1]] = {}), r, at);
+      put(out[r[0]] || (out[r[0]] = { all: {}, bands: {} }), r);
+      if (weights && weights[r[0]]) put(out[ALL] || (out[ALL] = { all: {}, bands: {} }), r, weights[r[0]]);
     });
     return out;
   }
-  /** 투구 순서 줄을 일곱 묶음으로 더합니다. 평균(v·z·x)과 같은 경기 첫 15구와의 차이(dv·dz·dx)를 냅니다. */
-  function orderRows(rows, season, type, hand, mine) {
-    const acc = [], at = mine ? 3 : 4;
-    (rows || []).forEach(function (r) {
-      if (r[0] !== season || r[1] !== type || (!mine && hand && r[2] !== hand)) return;
-      const a = acc[r[at - 1]] || (acc[r[at - 1]] = Array(10).fill(0));
-      for (let i = 0; i < 10; i++) a[i] += r[at + i] || 0;
-    });
-    return ORDER.map(function (label, i) {
-      const a = acc[i];
-      if (!a || !a[0]) return null;
-      return { label: label, n: a[0], v: ratio(a[1], a[0]), z: ratio(a[3], a[2]), x: ratio(a[4], a[2]),
-        dv: ratio(a[6], a[5]), dz: ratio(a[8], a[7]), dx: ratio(a[9], a[7]) };
-    });
-  }
-
   /** 기준과 견준 배경색입니다. 기준이 없거나 차이가 아주 작으면 칠하지 않습니다. */
   function tint(m, v, base, player, max, prop) {
     if (v === null || v === undefined || base === null || base === undefined) return '';
@@ -95,24 +88,27 @@
   const small = s => (s === null ? '' : `<small>${s}</small>`);
 
   /**
-   * 한 시즌의 구간표입니다. o = { season, cut, edges, data, weights, metric, league?, who? }
+   * 한 시즌의 구간표입니다. o = { season, cut, edges, data, weights, metric, league?, order? }
+   * order 면 투구 순서표입니다. 구간 대신 순서를, 비율 대신 평균 구속을 적습니다.
    * league(같은 모양의 KBO 합계)를 주면 같은 구간의 KBO 값을 작게 적고 색도 그 값과 견줍니다.
    */
   function bandTable(o) {
     const w = o.weights[o.season], cur = o.data[o.season], all = calc(cur && cur.all, w), m0 = metric(o.metric);
     if (!all) return empty();
     const lg = o.league && o.league[o.season], min = o.league ? MIN_PLAYER : MIN_LEAGUE, lgAll = calc(lg && lg.all, w);
-    const head = th(CUTS[o.cut][0]) + th('투구 수') + th('비율') + METRICS.map(m => th(`<button type="button" data-spl="metric" data-v="${m[0]}" aria-pressed="${m === m0}" data-tip="${m[1]}\n${m[4]}\n누르면 이 열에 색을 넣습니다.">${m[1]}</button>`)).join('');
-    const body = labels(o.edges, CUTS[o.cut][1]).map(function (l, i) {
+    const names = o.order ? ORDER : labels(o.edges, CUTS[o.cut][1]), kmh = x => (x && x.v !== null ? x.v.toFixed(1) : '–');
+    const third = (x, g) => (o.order ? kmh(x) + (o.league ? small(kmh(g)) : '') : x === all ? '' : (100 * x.n / all.n).toFixed(1) + '%');
+    const head = th(o.order ? '투구 순서' : CUTS[o.cut][0]) + th('투구 수') + th(o.order ? '구속 <small>km/h</small>' : '비율') + METRICS.map(m => th(`<button type="button" data-spl="metric" data-v="${m[0]}" aria-pressed="${m === m0}" data-tip="${m[1]}\n${m[4]}\n누르면 이 열에 색을 넣습니다.">${m[1]}</button>`)).join('');
+    const body = names.map(function (l, i) {
       const x = calc(cur.bands[i], w);
       if (!x) return '';
       const low = x.pa < min, g = o.league ? calc(lg && lg.bands[i], w) : null;
-      return `<tr${low ? ' class="low"' : ''}><th scope="row">${l}</th><td>${comma(x.n)}</td><td>${(100 * x.n / all.n).toFixed(1)}%</td>` + METRICS.map(function (m) {
+      return `<tr${low ? ' class="low"' : ''}><th scope="row">${l}</th><td>${comma(x.n)}</td><td>${third(x, g)}</td>` + METRICS.map(function (m) {
         const base = o.league ? (g ? g[m[0]] : null) : all[m[0]], on = m === m0;
         return `<td${on ? ' class="on"' : ''}${on && !low ? ` style="${tint(m, x[m[0]], base, !!o.league)}"` : ''}>${fmt(m[0], x[m[0]])}${o.league ? small(fmt(m[0], base)) : ''}</td>`;
       }).join('') + '</tr>';
     }).join('');
-    const tot = `<tr class="tot"><th scope="row">전체</th><td>${comma(all.n)}</td><td></td>${METRICS.map(m => `<td>${fmt(m[0], all[m[0]])}${o.league ? small(fmt(m[0], lgAll ? lgAll[m[0]] : null)) : ''}</td>`).join('')}</tr>`;
+    const tot = `<tr class="tot"><th scope="row">전체</th><td>${comma(all.n)}</td><td>${third(all, lgAll)}</td>${METRICS.map(m => `<td>${fmt(m[0], all[m[0]])}${o.league ? small(fmt(m[0], lgAll ? lgAll[m[0]] : null)) : ''}</td>`).join('')}</tr>`;
     return table(o.league ? 'two' : '', head, body + tot);
   }
 
@@ -133,62 +129,58 @@
     return table('yr', th(CUTS[o.cut][0]) + ys.map(th).join(''), body + tot);
   }
 
-  /** 투구 순서표입니다. rows 와 league 는 orderRows 의 결과입니다. */
-  function orderTable(rows, league) {
-    if (!rows.some(Boolean)) return empty();
-    const one = v => (v === null ? '–' : neg(v.toFixed(1)));
-    const dif = v => (v === null || v === undefined ? '–' : Math.abs(v) < 0.05 ? '0.0' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1));
-    const head = th('투구 순서') + th('투구 수') + [['구속', 'km/h'], ['수직', 'cm'], ['수평', 'cm']].map(c => th(`${c[0]} <small>${c[1]}</small>`) + th('첫 15구 대비')).join('');
-    const body = rows.map(function (r, i) {
-      if (!r) return '';
-      const g = league && league[i];
-      return `<tr${r.n < MIN_ORDER ? ' class="low"' : ''}><th scope="row">${r.label}</th><td>${comma(r.n)}</td>` + ['v', 'z', 'x'].map(k => `<td>${one(r[k])}</td>`
-        + `<td class="on">${i ? dif(r['d' + k]) + (league ? small(dif(g && g['d' + k])) : '') : '<span class="base">기준</span>'}</td>`).join('') + '</tr>';
-    }).join('');
-    return table(league ? 'od two' : 'od', head, body);
-  }
-
-  /** 무브먼트 지도의 칸을 더합니다. 줄은 [시즌, 던지는 손, 타자 손, 수평, 수직, ...] 입니다. 공이 아주 적은 칸은 뺍니다. */
-  function cells(rows, season, hand, side) {
-    const by = {}, all = {};
+  /**
+   * 무브먼트 지도의 칸을 더합니다. 줄은 [시즌, 던지는 손(투수 파일은 구종), 타자 손, 수평, 수직, ...] 입니다. 공이 아주 적은 칸은 뺍니다.
+   * more = { weights, size, mine, seasons }: season 이 ALL 이면 seasons(없으면 전부)를 더하고, size 로 5cm 칸을 넓게 묶습니다.
+   */
+  function cells(rows, season, key, side, more) {
+    const by = {}, all = {}, m = more || {}, size = m.size || CELL, low = v => Math.floor(v / size) * size;
     rows.forEach(function (r) {
-      if (r[0] !== season || (hand && r[1] !== hand) || (side && r[2] !== side)) return;
-      addTo(by[r[3] + ',' + r[4]] || (by[r[3] + ',' + r[4]] = { x: r[3], z: r[4] }), r, 5);
-      addTo(all, r, 5);
+      if ((season === ALL ? m.seasons && !m.seasons.includes(r[0]) : r[0] !== season) || (key && r[1] !== key) || (side && r[2] !== side)) return;
+      const x = low(r[3]), z = low(r[4]), w = m.weights && m.weights[r[0]];
+      addTo(by[x + ',' + z] || (by[x + ',' + z] = { x: x, z: z }), r, 5, w);
+      addTo(all, r, 5, w);
     });
-    const list = Object.values(by).filter(c => c.n >= Math.max(20, all.n * 0.001));
-    return { all: all, list: list, top: list.reduce((a, b) => (!a || b.n > a.n ? b : a), null) };
+    const list = Object.values(by).filter(c => c.n >= (m.mine ? Math.max(5, all.n * 0.01) : Math.max(20, all.n * 0.001)));
+    return { all: all, by: by, list: list, size: size, top: list.reduce((a, b) => (!a || b.n > a.n ? b : a), null) };
   }
   const cellId = c => c.x + ',' + c.z;
 
-  /** 무브먼트 지도(SVG)입니다. o = { map: cells(), w, metric, width, pick } */
+  /**
+   * 무브먼트 지도(SVG)입니다. o = { map: cells(), w, metric, width, pick, league? }
+   * league(같은 칸 크기의 KBO 합계)를 주면 같은 칸의 KBO 값을 작게 적고 색도 그 값과 견줍니다.
+   */
   function mapSvg(o) {
-    const L = o.map.list;
+    const L = o.map.list, C = o.map.size, lg = o.league;
     if (!L.length) return empty();
     const m = metric(o.metric), all = calc(o.map.all, o.w), narrow = o.width < 560;
-    const x0 = Math.min(...L.map(c => c.x)), x1 = Math.max(...L.map(c => c.x)) + CELL, z0 = Math.min(...L.map(c => c.z)), z1 = Math.max(...L.map(c => c.z)) + CELL;
-    const nx = (x1 - x0) / CELL, nz = (z1 - z0) / CELL, left = narrow ? 30 : 44, cw = (o.width - left - 4) / nx;
-    const ch = narrow ? 34 : Math.min(46, Math.max(34, 520 / nz)), H = nz * ch + 48, X = a => left + (a - x0) / CELL * cw, Y = a => 8 + (z1 - a) / CELL * ch;
+    const x0 = Math.min(...L.map(c => c.x)), x1 = Math.max(...L.map(c => c.x)) + C, z0 = Math.min(...L.map(c => c.z)), z1 = Math.max(...L.map(c => c.z)) + C;
+    const nx = (x1 - x0) / C, nz = (z1 - z0) / C, left = narrow ? 30 : 44, cw = (o.width - left - 4) / nx;
+    const ch = lg ? (narrow ? 60 : 76) : narrow ? 34 : Math.min(46, Math.max(34, 520 / nz)), H = nz * ch + 48, X = a => left + (a - x0) / C * cw, Y = a => 8 + (z1 - a) / C * ch;
+    const few = c => (!lg ? c.pa < MIN_LEAGUE : m[0] === 'whiff' ? c.sw < MIN_SWING : c.pa < MIN_PLAYER);
+    const why = !lg ? MIN_LEAGUE + '타석 미만' : m[0] === 'whiff' ? `스윙 ${MIN_SWING}번 미만` : MIN_PLAYER + '타석 미만';
     const draw = function (c) {
-      const x = calc(c, o.w), low = x.pa < MIN_LEAGUE, v = x[m[0]], fill = low ? '' : tint(m, v, all[m[0]], false, 0.72, 'fill'), on = cellId(c) === o.pick;
-      return `<g class="spl-c${low ? ' dim' : ''}${on ? ' sel' : ''}" tabindex="0" role="button" aria-pressed="${on}" data-cell="${cellId(c)}" aria-label="수평 ${range(c.x, c.x + CELL)}cm, 수직 ${range(c.z, c.z + CELL)}cm, ${m[1]} ${low ? '50타석 미만' : fmt(m[0], v)}">`
-        + `<rect x="${X(c.x).toFixed(1)}" y="${Y(c.z + CELL).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" rx="5"${fill ? ` style="${fill}"` : ''}/>`
-        + `<text x="${(X(c.x) + cw / 2).toFixed(1)}" y="${(Y(c.z + CELL) + ch / 2 + 5).toFixed(1)}" text-anchor="middle">${low ? '·' : fmt(m[0], v).replace('%', '')}</text></g>`;
+      const x = calc(c, o.w), low = few(c), v = x[m[0]], g = lg ? calc(lg.by[cellId(c)], o.w) : all, base = g ? g[m[0]] : null;
+      const fill = low ? '' : tint(m, v, base, !!lg, 0.72, 'fill'), on = cellId(c) === o.pick, mid = (X(c.x) + cw / 2).toFixed(1), y = Y(c.z + C) + ch / 2, two = lg && !low;
+      return `<g class="spl-c${low ? ' dim' : ''}${on ? ' sel' : ''}" tabindex="0" role="button" aria-pressed="${on}" data-cell="${cellId(c)}" aria-label="수평 ${range(c.x, c.x + C)}cm, 수직 ${range(c.z, c.z + C)}cm, ${m[1]} ${low ? why : fmt(m[0], v) + (lg ? `, KBO ${fmt(m[0], base)}` : '')}">`
+        + `<rect x="${X(c.x).toFixed(1)}" y="${Y(c.z + C).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" rx="5"${fill ? ` style="${fill}"` : ''}/>`
+        + `<text x="${mid}" y="${(y + (two ? -2 : 5)).toFixed(1)}" text-anchor="middle">${low ? '·' : fmt(m[0], v).replace('%', '')}</text>`
+        + (two ? `<text class="k" x="${mid}" y="${(y + 15).toFixed(1)}" text-anchor="middle">${fmt(m[0], base).replace('%', '')}</text>` : '') + '</g>';
     };
     // 고른 칸은 테두리가 가려지지 않게 맨 나중에 그립니다.
     let g = L.filter(c => cellId(c) !== o.pick).map(draw).join('') + L.filter(c => cellId(c) === o.pick).map(draw).join('');
-    for (let a = z0; a <= z1; a += CELL) g += `<text class="m" x="${left - 8}" y="${(Y(a) + 4).toFixed(1)}" text-anchor="end">${neg(a)}</text>`;
-    for (let a = x0; a <= x1; a += narrow && nx > 8 ? CELL * 2 : CELL) g += `<text class="m" x="${X(a).toFixed(1)}" y="${H - 22}" text-anchor="middle">${neg(a)}</text>`;
-    g += `<text class="m" x="${left}" y="${H - 2}">← 글러브 쪽</text><text class="m" x="${o.width - 2}" y="${H - 2}" text-anchor="end">던지는 팔 쪽 →</text>`;
+    for (let a = z0; a <= z1; a += C) g += `<text class="m" x="${left - 8}" y="${(Y(a) + 4).toFixed(1)}" text-anchor="end">${neg(a)}</text>`;
+    for (let a = x0; a <= x1; a += narrow && nx > 8 ? C * 2 : C) g += `<text class="m" x="${X(a).toFixed(1)}" y="${H - 22}" text-anchor="middle">${neg(a)}</text>`;
+    g += `<text class="m" x="${left}" y="${H - 2}">← 글러브 사이드</text><text class="m" x="${o.width - 2}" y="${H - 2}" text-anchor="end">암 사이드 →</text>`;
     return `<svg viewBox="0 0 ${o.width} ${H}" height="${H}" role="group" aria-label="수평과 수직 무브먼트별 ${m[1]}">${g}</svg>`;
   }
-  /** 지도에서 고른 칸의 성적입니다. */
-  function cellCard(map, w, pick) {
+  /** 지도에서 고른 칸의 성적입니다. league 를 주면 전체 대신 같은 칸의 KBO 값(이름 who)과 나란히 적습니다. */
+  function cellCard(map, w, pick, league, who) {
     const c = map.list.find(a => cellId(a) === pick);
     if (!c) return '';
-    const x = calc(c, w), all = calc(map.all, w);
-    return `<h3>고른 칸</h3><p>수직 ${range(c.z, c.z + CELL)}cm, 수평 ${range(c.x, c.x + CELL)}cm<br>공 ${comma(x.n)}개(${(100 * x.n / all.n).toFixed(1)}%), 끝난 타석 ${comma(x.pa)}번</p>`
-      + `<dl><dt class="h">지표</dt><dd class="h">이 칸</dd><dd class="h">전체</dd>${METRICS.map(m => `<dt>${m[1]}</dt><dd>${fmt(m[0], x[m[0]])}</dd><dd>${fmt(m[0], all[m[0]])}</dd>`).join('')}</dl>`;
+    const x = calc(c, w), all = calc(map.all, w), b = league ? calc(league.by[pick], w) : all, C = map.size;
+    return `<h3>고른 칸</h3><p>수직 ${range(c.z, c.z + C)}cm, 수평 ${range(c.x, c.x + C)}cm<br>투구 ${comma(x.n)}개(${(100 * x.n / all.n).toFixed(1)}%), 끝난 타석 ${comma(x.pa)}번</p>`
+      + `<dl><dt class="h">지표</dt><dd class="h">이 칸</dd><dd class="h">${who || '전체'}</dd>${METRICS.map(m => `<dt>${m[1]}</dt><dd>${fmt(m[0], x[m[0]])}</dd><dd>${fmt(m[0], b ? b[m[0]] : null)}</dd>`).join('')}</dl>`;
   }
 
   // ---- 고르기와 글 ----
@@ -210,6 +202,28 @@
     return got[name] || (got[name] = root.fetch('../data/pitch_splits/' + name).then(r => (r.ok ? r.json() : null)).catch(() => null)
       .then(function (d) { if (!d) delete got[name]; return d; }));
   }
+  const ready = {};
+  /**
+   * el 안의 지도 자리(.spl-map)를 채웁니다. file 은 그 구종의 리그 지도이고, make(줄) 이 { map, w, league?, who? } 를 줍니다.
+   * 한 번 받은 파일은 기다리지 않고 바로 그립니다(칸을 누른 뒤 초점이 남아야 합니다).
+   */
+  function drawMap(el, st, file, make) {
+    const fig = el.querySelector('.spl-map figure'), side = el.querySelector('.spl-map aside');
+    if (!fig) return;
+    const fill = function (rows) {
+      const o = make(rows);
+      if (!o.map.list.some(c => cellId(c) === st.pick)) st.pick = o.map.top && cellId(o.map.top);
+      fig.innerHTML = mapSvg({ ...o, metric: st.metric, width: Math.max(280, fig.clientWidth), pick: st.pick });
+      side.innerHTML = cellCard(o.map, o.w, st.pick, o.league, o.who);
+    };
+    if (ready[file]) { fill(ready[file]); return; }
+    fig.innerHTML = '<p class="spl-none">불러오는 중…</p>';
+    load(file).then(function (rows) {
+      if (rows) ready[file] = rows;
+      if (!fig.isConnected) return;                // 그사이 다른 조건을 골랐습니다.
+      if (rows) fill(rows); else fig.innerHTML = '<p class="spl-none">지도 자료를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.</p>';
+    });
+  }
   /** 단추·고르기·지도 칸을 한곳에서 받습니다. 다시 그린 뒤 초점을 같은 단추로 돌립니다. */
   function control(el, st, draw) {
     const after = function (sel) { const b = el.querySelector(sel); if (b) b.focus({ preventScroll: true }); };
@@ -224,7 +238,7 @@
     });
     el.addEventListener('change', function (e) {
       const k = e.target.dataset.spl;
-      if (k) { st[k] = k === 'season' ? Number(e.target.value) : e.target.value; draw(); after(`select[data-spl="${k}"]`); }
+      if (k) { st[k] = /season$/i.test(k) ? Number(e.target.value) : e.target.value; draw(); after(`select[data-spl="${k}"]`); }
     });
   }
   /** 표가 화면보다 넓으면 색을 넣은 열이 보이게 옆으로 옮깁니다(구간 이름은 고정). */
@@ -235,6 +249,6 @@
     b.scrollLeft = Math.max(0, Math.min(left, Math.max(left - 60, right)));   // 고른 열이 첫 열에 가리거나 오른쪽에서 잘리지 않게 합니다.
   }
 
-  TS.splits = { KEYS, TYPES, CUTS, METRICS, ORDER, SIDES, MIN_LEAGUE, MIN_PLAYER, MIN_ORDER, X_NOTE, nameOf, metric, calc, fmt, labels, sum, orderRows, tint, bandTable,
-    yearTable, orderTable, cells, cellId, mapSvg, cellCard, groupHtml, selectHtml, cutItems, metricItems, text, title, legend, empty, load, control, reveal };
+  TS.splits = { KEYS, TYPES, CUTS, METRICS, ORDER, SIDES, ALL, MIN_LEAGUE, MIN_PLAYER, MIN_SWING, PLAYER_CELL, X_NOTE, nameOf, metric, calc, fmt, labels, sum, tint, bandTable,
+    yearTable, cells, cellId, mapSvg, cellCard, drawMap, groupHtml, selectHtml, cutItems, metricItems, text, title, legend, empty, load, control, reveal };
 })(typeof window === 'undefined' ? globalThis : window);

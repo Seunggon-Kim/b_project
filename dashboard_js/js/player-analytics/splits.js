@@ -1,14 +1,14 @@
 /*
  * 선수 분석 '구종별 성적' 카드입니다(1군 투수, 2027-01-01). 요인 통계의 같은 탭과 계산·모양이 같습니다.
- * 작은 숫자는 같은 손 KBO 투수의 같은 구간 값이고, 색은 그 값과의 차이입니다(빨강=투수에게 좋음).
- * 무브먼트 지도는 한 투수의 공으로는 칸마다 타석이 너무 적어 두지 않습니다.
+ * 작은 숫자는 같은 손 KBO 투수의 같은 구간(순서, 칸) 값이고, 색은 그 값과의 차이입니다(빨강=투수에게 좋음).
+ * 무브먼트 지도는 한 투수의 공이 적어 칸을 10cm 로 넓히고, 처음에는 전체 시즌을 더해 보입니다(evan).
  */
 (function (root) {
   'use strict';
   const PA = root.PlayerAnalytics = root.PlayerAnalytics || {};
   const S = root.TeamStats.splits;
-  const VIEWS = [['band', '구간별'], ['year', '연도별'], ['order', '투구 순서']];
-  const KBO = { R: 'KBO 우투수 평균', L: 'KBO 좌투수 평균' };
+  const VIEWS = [['band', '구간별'], ['year', '연도별'], ['map', '무브먼트 지도'], ['order', '투구 순서']];
+  const KBO = { R: 'KBO 우투수', L: 'KBO 좌투수' };
 
   /** 투수가 던진 구종(많은 순)과, 고른 구종을 던진 시즌(최근부터)입니다. */
   function choices(P, type) {
@@ -18,34 +18,49 @@
     P.v.forEach(function (r) { if (r[1] === t) seasons.add(r[0]); });
     return { types: types, type: t, seasons: [...seasons].sort((a, b) => b - a) };
   }
+  /** 던진 시즌의 가중치만 남깁니다. '전체'의 KBO 평균도 이 시즌만 더합니다. */
+  const pickWeights = (D, seasons) => Object.fromEntries(seasons.map(y => [y, D.weights[y]]));
 
-  /** 카드 안쪽 전체(고르기 줄, 제목, 표, 주석)입니다. st 의 구종·시즌은 그 투수에게 있는 값으로 맞춥니다. */
+  /** 카드 안쪽 전체(고르기 줄, 제목, 본문, 주석)입니다. st 의 구종·시즌은 그 투수에게 있는 값으로 맞춥니다. 지도는 자리만 둡니다. */
   function html(P, D, st) {
-    const c = choices(P, st.type);
+    const c = choices(P, st.type), year = st.view === 'year', order = st.view === 'order', map = st.view === 'map';
+    const key = map ? 'mapSeason' : 'season';       // 지도는 처음에 전체 시즌이라 따로 기억합니다.
     st.type = c.type;
-    if (!c.seasons.includes(st.season)) st.season = c.seasons[0];
-    const name = S.nameOf(st.type), when = `${st.season} 시즌 ${name}`, cut = S.CUTS[st.cut][0], m = S.metric(st.metric)[1], kbo = KBO[P.hand] || 'KBO 평균';
-    const year = st.view === 'year', order = st.view === 'order', x = !order && st.cut === 'x' ? S.X_NOTE : '';
-    const bar = S.groupHtml('view', VIEWS, st.view) + (order ? '' : S.groupHtml('cut', S.cutItems(), st.cut))
-      + S.selectHtml('type', '구종', c.types.map(t => [t, S.nameOf(t)]), st.type) + (year ? '' : S.selectHtml('season', '시즌', c.seasons.map(y => [y, y]), st.season))
-      + (order ? '' : S.selectHtml('side', '타자', S.SIDES, st.side)) + (year ? S.selectHtml('metric', '지표', S.metricItems(), st.metric) : '');
-    const wrap = (title, sub, body, foot) => `<div class="spl-bar">${bar}</div><h4>${S.title(title)}</h4>${S.text('spl-sub', sub)}${order ? '' : S.legend('투수에게 나쁨', '투수에게 좋음')}${body}${S.text('spl-foot', foot)}`;
-    if (order) {
-      return wrap(`${when} 투구 순서별 구속과 무브먼트`, ['한 경기에서 몇 번째로 던진 공인지로 나눴습니다.', '굵은 숫자는 같은 경기 첫 15구와의 차이입니다.', `작은 숫자는 ${kbo.replace(' 평균', '')}의 평균 차이입니다.`],
-        S.orderTable(S.orderRows(P.o, st.season, st.type, '', true), S.orderRows(D.o, st.season, st.type, P.hand)),
-        ['모든 구종을 함께 세어 순서를 매깁니다.', `${S.MIN_ORDER}구가 안 되면 흐리게 적습니다.`, S.X_NOTE]);
+    if (st[key] !== S.ALL && !c.seasons.includes(st[key])) st[key] = map ? S.ALL : c.seasons[0];
+    const season = st[key], name = S.nameOf(st.type), when = `${season === S.ALL ? '전체' : season} 시즌 ${name}`, cut = S.CUTS[st.cut][0], m = S.metric(st.metric)[1], who = KBO[P.hand] || 'KBO', kbo = who + ' 평균';
+    const x = !order && !map && st.cut === 'x' ? S.X_NOTE : '', pooled = !year && season === S.ALL ? 'KBO 평균도 이 투수가 이 구종을 던진 시즌만 모아 계산합니다.' : '';
+    const bar = S.groupHtml('view', VIEWS, st.view) + (order || map ? '' : S.groupHtml('cut', S.cutItems(), st.cut))
+      + S.selectHtml('type', '구종', c.types.map(t => [t, S.nameOf(t)]), st.type) + (year ? '' : S.selectHtml(key, '시즌', [[S.ALL, '전체']].concat(c.seasons.map(y => [y, y])), season))
+      + S.selectHtml('side', '타자', S.SIDES, st.side) + (year || map ? S.selectHtml('metric', '지표', S.metricItems(), st.metric) : '');
+    const wrap = (title, sub, body, foot) => `<div class="spl-bar">${bar}</div><h4>${S.title(title)}</h4>${S.text('spl-sub', sub)}${S.legend('투수에게 나쁨', '투수에게 좋음')}${body}${S.text('spl-foot', foot)}`;
+    if (map) {
+      return wrap(`${when} 무브먼트별 ${m}`, ['세로는 수직, 가로는 수평 무브먼트(cm)입니다.', `작은 숫자는 같은 칸의 ${kbo}이고 색은 그 평균과의 차이입니다.`, '칸을 누르면 그 칸의 성적이 나옵니다.'],
+        '<div class="spl-map two"><figure></figure><aside aria-live="polite"></aside></div>',
+        [`점만 있는 칸은 ${st.metric === 'whiff' ? `스윙이 ${S.MIN_SWING}번` : `끝난 타석이 ${S.MIN_PLAYER}번`} 미만입니다.`, '투구가 아주 적은 칸은 그리지 않습니다.', pooled]);
     }
-    const o = { season: st.season, seasons: D.seasons, cut: st.cut, edges: D.edges[st.type][st.cut], weights: D.weights, metric: st.metric,
-      data: S.sum(P[st.cut], st.type, '', st.side, true), league: S.sum(D[st.cut], st.type, P.hand, st.side) };
+    const w = pickWeights(D, c.seasons), part = order ? 'o' : st.cut;
+    const o = { season: season, seasons: D.seasons, cut: st.cut, edges: D.edges[st.type][st.cut], weights: D.weights, metric: st.metric, order: order,
+      data: S.sum(P[part], st.type, '', st.side, true, w), league: S.sum(D[part], st.type, P.hand, st.side, false, w) };
     if (year) {
       return wrap(`연도별 ${name} ${cut} 구간별 ${m}`, [`색은 그해 같은 구간의 ${kbo}과의 차이입니다.`, x], S.yearTable(o), [`${S.MIN_PLAYER}타석이 안 되는 칸은 비워 둡니다.`]);
     }
-    return wrap(`${when} ${cut} 구간별 성적`, ['지표 이름을 누르면 그 열에 색이 들어갑니다.', `작은 숫자는 같은 구간의 ${kbo}이고 색은 그 평균과의 차이입니다.`, x], S.bandTable(o),
-      ['타율, 장타율, wOBA, 삼진%는 그 공으로 끝난 타석으로 계산합니다.', 'RV/100은 공 100개당 득점 가치이고 실점을 막으면 +입니다.', `${S.MIN_PLAYER}타석이 안 되면 흐리게 적습니다.`]);
+    const foot = ['타율, 장타율, wOBA, 삼진%는 그 공으로 끝난 타석만 모아 계산합니다.', 'RV/100은 공 100개당 득점 가치이고 실점을 막으면 +입니다.', `${S.MIN_PLAYER}타석이 안 되는 줄은 흐리게 적습니다.`, pooled];
+    if (order) {
+      return wrap(`${when} 투구 순서별 성적`, ['한 경기에서 몇 번째로 던진 공인지에 따라 나눴습니다.', '지표 이름을 누르면 그 열에 색이 들어갑니다.', `작은 숫자는 같은 순서의 ${kbo}이고 색은 그 평균과의 차이입니다.`],
+        S.bandTable(o), ['몇 번째 공인지는 모든 구종을 함께 세어 정합니다.'].concat(foot));
+    }
+    return wrap(`${when} ${cut} 구간별 성적`, ['지표 이름을 누르면 그 열에 색이 들어갑니다.', `작은 숫자는 같은 구간의 ${kbo}이고 색은 그 평균과의 차이입니다.`, x], S.bandTable(o), foot);
+  }
+
+  /** 지도 한 장에 쓸 투수와 KBO 의 칸입니다. rows 는 그 구종의 리그 지도(5cm 칸)이고 10cm 로 묶습니다. */
+  function mapOf(P, D, st, rows) {
+    const seasons = choices(P, st.type).seasons, more = { weights: D.weights, size: S.PLAYER_CELL, seasons: seasons };
+    return { map: S.cells(P.m || [], st.mapSeason, st.type, st.side, { ...more, mine: true }), league: S.cells(rows, st.mapSeason, P.hand, st.side, more),
+      w: D.weights[st.mapSeason], who: KBO[P.hand] || 'KBO' };
   }
 
   let token = 0, now = null;
-  const st = { view: 'band', cut: 'v', type: '', season: 0, side: '', metric: 'whiff' };
+  const st = { view: 'band', cut: 'v', type: '', season: 0, mapSeason: S.ALL, side: '', metric: 'whiff', pick: null };
   function hide(section) { token++; section.classList.add('hidden'); }
   /** 투수를 고를 때마다 부릅니다. 기록이 없거나 파일을 못 받으면 카드를 숨깁니다. */
   async function show(section, id) {
@@ -54,12 +69,21 @@
     const [P, D] = await Promise.all([S.load(`p/${encodeURIComponent(id)}.json`), S.load('league.json')]);
     if (mine !== token || !P || !D || !P.v || !P.v.length) return;   // 그사이 다른 선수를 골랐을 때도 여기서 멈춥니다.
     now = [P, D];
-    Object.assign(st, { type: '', season: D.seasons[D.seasons.length - 1], side: '' });
-    const draw = function () { el.innerHTML = html(now[0], now[1], st); S.reveal(el); };
-    if (!el.dataset.ready) { el.dataset.ready = '1'; S.control(el, st, draw); }
+    Object.assign(st, { type: '', season: D.seasons[D.seasons.length - 1], mapSeason: S.ALL, side: '', pick: null });
+    const draw = function () {
+      el.innerHTML = html(now[0], now[1], st);
+      S.drawMap(el, st, `map_${st.type}.json`, rows => mapOf(now[0], now[1], st, rows));
+      S.reveal(el);
+      el.dataset.width = el.clientWidth;
+    };
+    if (!el.dataset.ready) {
+      el.dataset.ready = '1';
+      S.control(el, st, draw);
+      root.addEventListener('resize', function () { if (st.view === 'map' && el.clientWidth && String(el.clientWidth) !== el.dataset.width) draw(); });
+    }
     section.classList.remove('hidden');
     draw();
   }
 
-  PA.splits = { choices, html, show, hide };
+  PA.splits = { choices, html, mapOf, show, hide };
 })(typeof window === 'undefined' ? globalThis : window);

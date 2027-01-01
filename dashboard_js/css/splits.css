@@ -7,8 +7,8 @@
 [data-theme="dark"] .spl { --spl-good: 96, 150, 250; --spl-bad: 251, 138, 76; }
 [data-theme="dark"] .spl-player { --spl-good: 240, 90, 90; --spl-bad: 96, 150, 250; }
 
-/* 고르기 줄 */
-.spl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); }
+/* 고르기 줄(선수 분석 카드). 요인 통계는 옆 탭과 같은 .ctrl-card 를 씁니다. */
+.spl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-6); }
 .spl-bar label { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
 .spl-bar select { height: 38px; padding: 0 var(--sp-8) 0 var(--sp-3); border: 1px solid var(--plot-axes); border-radius: 8px; background-color: var(--bg-secondary); font: inherit; font-weight: 600; color: var(--text-primary); }
 .spl-seg { display: inline-flex; max-width: 100%; padding: var(--sp-1); border-radius: 10px; background: rgba(100, 116, 139, 0.18); }
@@ -17,6 +17,11 @@
 .spl-seg button[aria-pressed="true"] { background: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow-sm); }
 [data-theme="dark"] .spl-seg button[aria-pressed="true"] { background: rgba(148, 163, 184, 0.34); box-shadow: none; }
 .spl button:focus-visible, .spl select:focus-visible, .spl-c:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* 요인 통계의 고르기 카드. 모양은 css/stats.css 의 .ctrl-card 이고, 이름과 선택 칸의 배치만 더합니다. */
+.spl .ctrl-bar { column-gap: var(--sp-4); }   /* 고르기가 많아 옆 탭보다 좁혀 한 줄에 담습니다. */
+.spl .ctrl-group label { display: flex; align-items: center; gap: var(--sp-2); }
+.spl .ctrl-group .input { width: auto; }
 
 /* 카드와 글. 표는 카드 끝까지 넓힙니다. */
 .spl-card { padding: var(--sp-4) 0 var(--sp-3); margin-bottom: var(--sp-6); border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary); }
@@ -44,8 +49,7 @@
 .spl-t td.on { font-weight: 700; }
 .spl-t small { font-size: 0.78rem; font-weight: 400; color: var(--text-muted); }
 .spl-t td small { display: block; line-height: 1.2; }
-.spl-t .base { font-size: 0.78rem; font-weight: 400; }
-.spl-t .na, .spl-t .base, .spl-t tr.low > * { color: var(--text-muted); }
+.spl-t .na, .spl-t tr.low > * { color: var(--text-muted); }
 .spl-t tr.tot > * { border-bottom: 0; background: rgba(100, 116, 139, 0.09); font-weight: 700; }
 .spl-t tr.tot th:first-child { background: linear-gradient(rgba(100, 116, 139, 0.09), rgba(100, 116, 139, 0.09)), var(--bg-secondary); }
 
@@ -55,6 +59,9 @@
 .spl-map svg { display: block; width: 100%; overflow: visible; }
 .spl-map text { font-family: inherit; font-size: 13px; font-weight: 600; fill: var(--text-primary); }
 .spl-map text.m { font-weight: 400; fill: var(--text-muted); }
+.spl-map.two text { font-size: 15px; }
+.spl-map.two text.m, .spl-map.two text.k { font-size: 13px; font-weight: 400; }
+.spl-map.two text.k { opacity: 0.8; }   /* 같은 칸의 KBO 값 */
 .spl-c { cursor: pointer; }
 .spl-c rect { fill: rgba(100, 116, 139, 0.09); stroke: var(--bg-secondary); stroke-width: 2; }
 .spl-c text { pointer-events: none; }
@@ -77,10 +84,17 @@
     .spl { --spl-edge: var(--sp-4); }
     .spl-player { --spl-edge: var(--sp-2); }
     .spl-bar { gap: var(--sp-2) var(--sp-3); }
+    .spl .fs-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }   /* 파크 팩터의 지표 단추와 같은 세 칸 */
+    .spl .fs-pick .tabbtn { padding: 0; font-size: 0.82rem; }
+    .spl .ctrl-group:not(.fs-pick) { flex: 1 1 40%; }
+    .spl .ctrl-group label { flex-direction: column; align-items: flex-start; width: 100%; }
+    .spl .ctrl-group .input { width: 100%; padding-left: var(--sp-2); padding-right: var(--sp-6); font-size: 0.88rem; }
     .spl-seg { flex-wrap: wrap; width: 100%; }
     .spl-seg button { flex: 1 1 auto; padding: 0 var(--sp-1); }
     .spl-t th, .spl-t td { padding: 0 var(--sp-2); font-size: 0.9rem; }
     .spl-sub span, .spl-foot span { display: inline; }
     .spl-map text { font-size: 12px; }
     .spl-c text { font-size: 10.5px; }
+    .spl-map.two .spl-c text { font-size: 13px; }
+    .spl-map.two .spl-c text.k { font-size: 11px; }
 }
