@@ -293,6 +293,23 @@ jobs:
           python data_collection/record_job_run.py --job official_stats \
             --status ${{ steps.official_stats.outcome == 'success' && 'ok' || (steps.official_stats.outcome == 'skipped' && 'skip' || 'fail') }}
 
+      # --- 3-2-1. 경기별 기록 ------------------------------------------
+      # 바로 위 단계가 받아 둔 박스스코어 파일로 투수·타자의 경기별 기록을 만듭니다(MySQL
+      # game_log_pitcher·game_log_batter, 시즌 단위로 지우고 넣음). 선수 분석 '게임 로그' 탭이
+      # 읽습니다(2026-12-31).
+      - name: 경기별 기록
+        id: game_log
+        if: steps.official_stats.outcome == 'success'
+        continue-on-error: true
+        run: python data_collection/game_log.py --current --box-dir "$RUNNER_TEMP/naver_boxscore"
+
+      - name: 경기별 기록 결과 기록
+        if: always()
+        continue-on-error: true
+        run: |
+          python data_collection/record_job_run.py --job game_log \
+            --status ${{ steps.game_log.outcome == 'success' && 'ok' || (steps.game_log.outcome == 'skipped' && 'skip' || 'fail') }}
+
       # --- 3-3. 새 선수·소속(네이버) ----------------------------------
       # 올 시즌 PBP 에 처음 나온 선수를 네이버 선수 상세로 넣고, 올 시즌 선수
       # 목록의 소속으로 players.team_id 를 맞춥니다.

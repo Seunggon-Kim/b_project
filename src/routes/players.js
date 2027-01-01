@@ -277,12 +277,14 @@ export function latestTeam(batterRows, pitcherRows) {
  *   is_hit    타석 결과가 안타 여섯 가지(teamrange.js TR_HIT)면 1, 아니면 0
  *   catcher   그 공을 받은 포수 이름(pos_2). "포수 고르기"용입니다(2026-12-31).
  *             한 투수의 한 시즌 안에 이름이 같은 다른 포수는 없었습니다(2016~2026).
+ *   inning    그 공을 던진 이닝. 게임 카드의 이닝 구분선용입니다(2027-01-01).
+ *   game_no   경기 ID 의 순번 글자('0', 더블헤더는 '1'·'2'). 같은 날 두 경기에 나온 투수의 공을 나눕니다.
  * 계산은 MySQL 이 합니다. Worker 는 칸을 옮기기만 합니다(CPU 10ms).
  */
 export const ARSENAL_COLUMNS = [
   'pitch_type', 'px', 'pz', 'speed', 'pitch_result',
   'pfx_x', 'pfx_z', 'game_date', 'x0', 'z0', 'sz_top', 'sz_bot',
-  'bat_side', 'balls', 'strikes', 'is_hit', 'catcher',
+  'bat_side', 'balls', 'strikes', 'is_hit', 'catcher', 'inning', 'game_no',
 ];
 
 const HIT_SQL = [...TR_HIT].map((h) => `'${h}'`).join(', ');
@@ -293,6 +295,7 @@ const ARSENAL_EXPR = {
     + "WHEN '양' THEN (CASE pbp.throws WHEN '우' THEN 'L' WHEN '좌' THEN 'R' END) END",
   is_hit: `CASE WHEN pbp.pa_result IN (${HIT_SQL}) THEN 1 ELSE 0 END`,
   catcher: 'pbp.pos_2',
+  game_no: 'SUBSTRING(pbp.gameID, 13, 1)',
 };
 
 const exprOf = (c) => ARSENAL_EXPR[c] || `pbp.${c}`;
@@ -385,6 +388,8 @@ export function arsenalFromJson(row) {
       strikes: a[14],
       is_hit: a[15],
       catcher: a[16],
+      inning: a[17],
+      game_no: a[18],
     };
   }
   return out;

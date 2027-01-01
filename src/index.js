@@ -16,7 +16,7 @@ import {
   statsSeasons, statsRegulation, statsBatters, statsPitchers,
 } from './routes/stats.js';
 import { zoneStats } from './routes/zoneStats.js';
-import { matchup, opponents } from './routes/matchup.js';
+import { matchup, opponents, gamePas } from './routes/matchup.js';
 import { playerTunnel, pitchTunnelStats } from './routes/pitchTunnel.js';
 import { pitchArsenal } from './routes/pitcharsenal.js';
 import { paLog } from './routes/palog.js';
@@ -27,6 +27,7 @@ import { purgeCache } from './routes/admin.js';
 import { jobsStatus } from './routes/jobs.js';
 import { opsStorage } from './routes/ops.js';
 import { games } from './routes/games.js';
+import { gameLog } from './routes/gameLog.js';
 import { roster, rosterMoves } from './routes/roster.js';
 import { futuresStandings, futuresLeaders } from './routes/futuresrecord.js';
 import { futuresPlayer, futuresSearch } from './routes/futuresplayer.js';
@@ -108,6 +109,10 @@ router.add('GET', '/players/:id/zones', zoneStats);
 // 궤적·비교 구종 오답률(2026-12-30). 표 pitch_tunnel_type·pair 를 읽습니다.
 router.add('GET', '/players/:id/tunnel', playerTunnel);
 router.add('GET', '/players/:id/pa_log', paLog);
+// 정규시즌 경기별 기록(?role=batter 는 타자, ?season=, 2026-12-31). 표 game_log_pitcher·batter 를 읽습니다.
+router.add('GET', '/players/:id/game_log', gameLog);
+// 투수가 그 경기에서 상대한 타석과 공(?game=경기 ID, 2027-01-01). 게임 카드의 '타자별 승부' 탭입니다.
+router.add('GET', '/players/:id/game_pas', gamePas);
 // 상대 전적(타자 대 투수, 2026-12-31). 많이 상대한 선수는 무거운 질의라 엣지에 일주일 둡니다.
 router.add('GET', '/players/:id/opponents', opponents);
 router.add('GET', '/matchup', matchup);

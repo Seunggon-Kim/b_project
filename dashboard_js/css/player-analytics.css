@@ -212,9 +212,152 @@
 .pa-zc-tabs button.pa-card-tab { border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-secondary); font-family: inherit; cursor: pointer; }
 .pa-zc-tabs button.pa-card-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
 .pa-zc-tabs button.pa-card-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 6px; }
-.pa-card--zc:not(.pa-has-tn) .pa-zc-tabs, .pa-has-tn #pa-zc-title { display: none; }
-.pa-card--zc:not(.pa-show-tn) #pa-tn-ctrl, .pa-card--zc:not(.pa-show-tn) #pa-tn-content { display: none; }
-.pa-show-tn #pa-zc-help, .pa-show-tn #pa-zc-ctrl, .pa-show-tn #pa-zc-view, .pa-show-tn #pa-zc-body { display: none; }
+.pa-zc-tabs button.hidden { display: none; }
+.pa-card--zc:not([data-tab="tn"]) :is(#pa-tn-ctrl, #pa-tn-content),
+.pa-card--zc:not([data-tab="zc"]) :is(#pa-zc-help, #pa-zc-ctrl, #pa-zc-view, #pa-zc-body),
+.pa-card--zc:not([data-tab="gl"]) :is(#pa-gl-help, #pa-gl-ctrl, #pa-gl-body) { display: none; }
+/* 게임 로그 표(2026-12-31): 길어서 카드 안에서 스크롤합니다. 머리글과 날짜 칸이 남는 것은 .table 규칙입니다. */
+.pa-gl-table { font-variant-numeric: tabular-nums; }
+.pa-gl-table :is(th, td) { padding: var(--sp-1) var(--sp-3); line-height: 24px; text-align: right; }   /* 줄 높이가 소수면 고정된 Date 칸이 가로줄을 가립니다 */
+.pa-gl-table thead th { padding-block: var(--sp-2); }
+.pa-gl-table thead th:first-child { background: var(--bg-tertiary); }
+.pa-gl-table :is(th:first-child, .pa-gl-team), .pa-gl-table thead th:nth-child(-n+3) { text-align: left; }
+.pa-gl-table tbody th { border-bottom-width: 1px; font-weight: 400; letter-spacing: 0; }
+.pa-gl-team img { width: 20px; height: 20px; margin-right: var(--sp-2); object-fit: contain; vertical-align: middle; }
+.pa-gl-own { font-weight: 600; }
+.pa-gl-table :is(.pa-gl-month, .pa-gl-season) > :is(th, td) { background: var(--bg-tertiary); color: var(--text-primary); font-weight: 600; }
+.pa-gl-table .pa-gl-season > :is(th, td) { border-top: 2px solid var(--border-color); font-weight: 700; }
+.pa-gl-table .pa-gl-card { text-align: center; }
+.pa-gl-open { display: inline-grid; place-items: center; width: 28px; height: 24px; padding: 0; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); color: var(--primary); vertical-align: top; cursor: pointer; }
+.pa-gl-open:hover { border-color: var(--primary); }
+.pa-gl-open .material-symbols-outlined { font-size: 18px; }
+
+/* 게임 카드(gamecard.js, 2027-01-01) */
+.pa-gc { width: min(920px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid var(--border-color); border-radius: var(--border-radius-lg); background: var(--bg-secondary); color: var(--text-primary); overflow: auto; overscroll-behavior: contain; box-shadow: var(--shadow-lg); }
+.pa-gc::backdrop { background: rgba(15, 23, 42, 0.55); }
+.pa-gc svg { display: block; width: 100%; height: auto; }
+.pa-gc-head { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-6); }
+.pa-gc-photo { width: 64px; height: 64px; border: 1px solid var(--border-color); border-radius: 50%; background: #fff; object-fit: cover; object-position: top; }
+.pa-gc-name { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.pa-gc-sub { margin-top: var(--sp-1); color: var(--text-muted); font-size: 0.9rem; }
+.pa-gc-game { margin-left: auto; text-align: right; }
+.pa-gc-score { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pa-gc-score img { width: 28px; height: 28px; object-fit: contain; }
+.pa-gc-x { display: grid; flex: none; place-items: center; align-self: flex-start; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: var(--bg-tertiary); color: var(--text-primary); cursor: pointer; }
+.pa-gc-line { display: grid; grid-template-columns: repeat(11, 1fr); margin: 0; padding: var(--sp-3) var(--sp-6); background: var(--bg-tertiary); text-align: center; }
+.pa-gc-line > div { display: flex; flex-direction: column-reverse; }
+.pa-gc-line dd { margin: 0; font-size: 1.35rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pa-gc-line dt { color: var(--text-muted); font-size: 0.78rem; font-weight: 600; }
+.pa-gc-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border-color); }
+.pa-gc-row--loc { border-bottom: 0; }
+.pa-gc-row > .pa-gc-sec + .pa-gc-sec { border-left: 1px solid var(--border-color); }
+.pa-gc-sec { min-width: 0; padding: var(--sp-4) var(--sp-6); }
+.pa-gc-sec h3 { margin: 0 0 var(--sp-3); font-size: 1rem; font-weight: 700; }
+.pa-gc-sec h3 small { margin-left: var(--sp-2); color: var(--text-muted); font-size: 0.8rem; font-weight: 400; }
+.pa-gc-key { margin: var(--sp-3) 0 0; color: var(--text-muted); font-size: 0.8rem; }
+.pa-gc-key b { color: var(--text-primary); font-weight: 600; }
+.pa-gc-bias:not(:empty) { display: block; margin-top: var(--sp-1); }
+.pa-gc-note { margin: 0; padding: 0 var(--sp-6) var(--sp-4); }
+.pa-gc-order { border-block: 1px solid var(--border-color); }
+.pa-gc-use { display: grid; grid-template-columns: 1fr 104px 1fr; row-gap: var(--sp-3); align-items: center; font-variant-numeric: tabular-nums; }
+.pa-gc-side { color: var(--text-muted); font-size: 0.82rem; font-weight: 600; }
+.pa-gc-side--l { text-align: right; }
+.pa-gc-bar { position: relative; height: 32px; font-size: 0.85rem; }
+.pa-gc-bar i { position: absolute; top: 0; height: 100%; }
+.pa-gc-bar-left { border-radius: 0 4px 4px 0; }
+.pa-gc-bar-right { border-radius: 4px 0 0 4px; }
+.pa-gc-bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text-primary); }
+.pa-gc-bar span { position: absolute; top: 50%; transform: translateY(-50%); }
+.pa-gc-pt { font-size: 0.85rem; font-weight: 600; line-height: 1.25; text-align: center; }
+.pa-gc-pt small { display: block; color: var(--text-muted); font-weight: 400; }
+.pa-gc .pa-gc-mv { max-width: 280px; margin: auto; }
+.pa-gc .pa-gc-loc { max-width: 264px; margin: auto; }
+.pa-gc-dot { stroke: var(--bg-secondary); stroke-width: 1; }
+.pa-gc-dot--whiff { stroke: var(--text-primary); stroke-width: 2; }
+.pa-gc-dot[data-tip]:hover { stroke: var(--text-primary); stroke-width: 2; }
+.pa-gc-avg { fill-opacity: 0.28; stroke-dasharray: 4 3; }
+.pa-gc-cell { stroke: var(--text-muted); stroke-opacity: 0.3; }
+.pa-gc-bar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
+.pa-gc-bar-head h3 { margin: 0; }
+.pa-gc-tabs { display: flex; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+.pa-gc-tabs button { padding: var(--sp-1) var(--sp-3); border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.pa-gc-tabs button[aria-pressed="true"] { background: var(--primary); color: #fff; font-weight: 600; }
+.pa-gc-legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); margin: 0 calc(-1 * var(--sp-2)) var(--sp-2); font-size: 0.85rem; }
+.pa-gc-legend button { padding: var(--sp-1) var(--sp-2); border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; line-height: 20px; cursor: pointer; }
+.pa-gc-legend button:hover { background: var(--bg-tertiary); }
+.pa-gc-legend button[aria-pressed="false"] { color: var(--text-muted); text-decoration: line-through; }
+.pa-gc-legend button[aria-pressed="false"] .pa-gc-sw { opacity: 0.25; }
+.pa-gc svg .pa-gc-off { display: none; }
+.pa-gc :is(tr, i).pa-gc-off { opacity: 0.25; }
+.pa-gc-sw { display: inline-block; width: 12px; height: 12px; margin-right: var(--sp-2); border-radius: 3px; vertical-align: -1px; }
+.pa-gc-read { min-height: 2.6em; }
+.pa-gc .pa-gc-flow { width: auto; font-variant-numeric: tabular-nums; touch-action: pan-y; }
+.pa-gc-ft { fill: var(--text-primary); font-size: 13px; font-weight: 600; }
+.pa-gc-tick { fill: var(--text-muted); font-size: 12px; font-weight: 400; }
+.pa-gc-innt { fill: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.pa-gc-grid { stroke: var(--border-color); }
+.pa-gc-inn { stroke: var(--text-muted); stroke-opacity: 0.6; stroke-dasharray: 3 3; }
+.pa-gc-run { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.pa-gc-at { stroke: var(--text-secondary); }
+.pa-gc-scroll { overflow-x: auto; }
+.pa-gc-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pa-gc-table :is(th, td) { padding: var(--sp-2); border-bottom: 1px solid var(--border-color); line-height: 20px; text-align: right; }
+.pa-gc-table thead th { color: var(--text-muted); font-size: 0.8rem; font-weight: 600; }
+.pa-gc-table th:first-child { position: sticky; left: 0; background: var(--bg-secondary); font-weight: 600; text-align: left; }
+.pa-gc-table tbody tr:last-child > * { border-bottom: 0; font-weight: 700; }
+.pa-gc-table em { display: inline-block; min-width: 2.4em; margin-left: var(--sp-1); font-size: 0.8rem; font-style: normal; }
+.pa-gc-up { color: #d22d49; }
+.pa-gc-down { color: #2563eb; }
+[data-theme="dark"] .pa-gc-up { color: #f87171; }
+[data-theme="dark"] .pa-gc-down { color: #60a5fa; }
+.pa-gc-table--flow :is(th, td):nth-child(2) { text-align: left; }
+.pa-gc-table--flow small { margin-left: var(--sp-1); color: var(--text-muted); }
+.pa-gc-table--flow tbody :is(th, td) { border-bottom: 0; }
+.pa-gc-table--flow tbody tr:last-child td { font-weight: 400; }
+.pa-gc-table--flow .pa-gc-first:not(:first-child) > * { border-top: 1px solid var(--border-color); }
+/* 게임 카드 탭과 타자별 승부(2027-01-01) */
+.pa-gc-nav { display: flex; gap: var(--sp-4); padding: 0 var(--sp-6); border-bottom: 1px solid var(--border-color); }
+.pa-gc-nav button { padding: var(--sp-3) var(--sp-1); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-secondary); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.pa-gc-nav button[aria-pressed="true"] { border-bottom-color: var(--primary); color: var(--primary); }
+.pa-gb { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pa-gb > thead th { padding: var(--sp-2); border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.8rem; font-weight: 600; text-align: right; }
+.pa-gb > tbody > tr > :is(th, td) { padding: var(--sp-2); border-bottom: 1px solid var(--border-color); line-height: 24px; text-align: right; }
+.pa-gb > :is(thead, tbody) > tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-secondary); text-align: left; }
+.pa-gb > :is(thead, tbody) > tr > .pa-gb-cell { text-align: left; }
+.pa-gb small { margin-left: var(--sp-1); color: var(--text-muted); font-size: 0.78rem; font-weight: 400; }
+.pa-gb-row { cursor: pointer; }
+.pa-gb-row:hover > *, .pa-gb > tbody > .pa-gb-row:hover > th:first-child, .pa-gb-row.on > *, .pa-gb > tbody > .pa-gb-row.on > th:first-child { background: var(--bg-tertiary); }
+.pa-gb-row button { display: inline-flex; align-items: center; vertical-align: middle; padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.pa-gb-row button .material-symbols-outlined { width: 20px; margin-right: var(--sp-1); overflow: hidden; color: var(--text-muted); font-size: 20px; }
+.pa-gb-r { display: inline-block; padding: 0 var(--sp-2); border-radius: 6px; background: var(--bg-tertiary); color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; line-height: 22px; }
+.pa-gb-row:hover .pa-gb-r--out, .pa-gb-row.on .pa-gb-r--out { background: var(--bg-secondary); }
+.pa-gb-r--hit { background: rgba(210, 45, 73, 0.14); color: #a81f38; }
+.pa-gb-r--hr { background: #c22745; color: #fff; }
+.pa-gb-r--bb { background: rgba(16, 185, 129, 0.16); color: #04684a; }
+.pa-gb-r--so { background: rgba(54, 97, 173, 0.16); color: #274b8b; }
+[data-theme="dark"] .pa-gb-r--hit { color: #fda4af; }
+[data-theme="dark"] .pa-gb-r--bb { color: #6ee7b7; }
+[data-theme="dark"] .pa-gb-r--so { background: rgba(96, 165, 250, 0.2); color: #bfdbfe; }
+.pa-gb > :is(thead, tbody) > tr > .pa-gb-mixcell { width: 132px; padding-left: var(--sp-4); text-align: left; }
+.pa-gb-mix { display: flex; width: 112px; height: 12px; border-radius: 3px; overflow: hidden; }
+.pa-gb-mix i + i { border-left: 1px solid var(--bg-secondary); }
+.pa-gb > tbody > .pa-gb-open > td { padding: var(--sp-3) 0 var(--sp-4); text-align: left; white-space: normal; }
+.pa-gb-pas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.pa-gb-pa { padding: var(--sp-3); border: 1px solid var(--border-color); border-radius: 8px; }
+.pa-gb-when { display: flex; justify-content: space-between; gap: var(--sp-2); color: var(--text-muted); font-size: 0.8rem; line-height: 20px; }
+.pa-gb-what { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-1) 0 var(--sp-2); font-size: 0.88rem; }
+.pa-gb-what b { font-weight: 600; }
+.pa-gb-body { display: flex; align-items: flex-start; gap: var(--sp-2); }
+.pa-gc .pa-gb-map { flex: none; width: 140px; }
+.pa-gb-no { font-size: 14px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.pa-gb-list { flex: 1; min-width: 0; border-collapse: collapse; font-size: 0.8rem; white-space: nowrap; }
+.pa-gb-list :is(th, td) { padding: 0 var(--sp-1); line-height: 22px; text-align: right; }
+.pa-gb-list tr > :first-child { padding-left: 0; }
+.pa-gb-list tr > :last-child { padding-right: 0; }
+.pa-gb-list th { color: var(--text-muted); font-size: 0.75rem; font-weight: 400; }
+.pa-gb-list :is(th, td):is(:nth-child(2), :nth-child(5)) { text-align: left; }
+.pa-gb-dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-1); border-radius: 50%; }
+.pa-gb-none { margin: var(--sp-4) 0; color: var(--text-secondary); font-size: 0.88rem; text-align: center; }
 .pa-zc-switch { display: inline-flex; align-items: center; gap: var(--sp-2); margin-left: var(--sp-2); padding: var(--sp-2); border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 0.85rem; cursor: pointer; }
 .pa-zc-off .pa-zc-switch { margin-left: auto; }
 .pa-zc-track { position: relative; width: 36px; height: 20px; border-radius: 10px; background: var(--text-muted); transition: background 0.15s; }
@@ -262,6 +405,37 @@
     .pa-card--zc .pa-mv-ctrl .pa-move-season { flex: 1 1 0; min-width: 0; font-size: 0.78rem; padding-right: var(--sp-6); }
     .pa-card--zc .pa-mv-ctrl #pa-zc-cmp { flex-grow: 1.7; }
     .pa-card--zc .pa-mv-ctrl #pa-zc-side { flex-grow: 1.5; }
+    /* 게임 로그: 시즌은 스위치 옆에 두고, 연도와 구단 이름을 감춰 성적 칸이 먼저 보이게 합니다. */
+    .pa-card--zc #pa-gl-ctrl { order: 0; width: auto; margin-left: 0; }
+    .pa-gl-table :is(th, td) { padding-inline: var(--sp-2); font-size: 0.85rem; }
+    .pa-gl-year { display: none; }
+    .pa-gl-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pa-gl-team { position: relative; }
+    .pa-gl-team img { margin-right: 0; }
+    .pa-gc-head { position: relative; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-4); }
+    .pa-gc-photo { width: 52px; height: 52px; }
+    .pa-gc-name { font-size: 1.25rem; }
+    .pa-gc-game { width: 100%; margin: 0; text-align: left; }
+    .pa-gc-score { justify-content: flex-start; font-size: 1.1rem; }
+    .pa-gc-x { position: absolute; top: 16px; right: 16px; }
+    .pa-gc-line { grid-template-columns: repeat(6, 1fr); row-gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
+    .pa-gc-row:not(.pa-gc-row--loc) { grid-template-columns: 1fr; }
+    .pa-gc-row:not(.pa-gc-row--loc) > .pa-gc-sec + .pa-gc-sec { border-top: 1px solid var(--border-color); border-left: 0; }
+    .pa-gc-sec { padding: var(--sp-4); }
+    .pa-gc-row--loc > .pa-gc-sec { padding-inline: var(--sp-4) var(--sp-2); }
+    .pa-gc-row--loc > .pa-gc-sec + .pa-gc-sec { padding-inline: var(--sp-2) var(--sp-4); }
+    .pa-gc-row--loc h3 small { display: block; margin: 0; }
+    .pa-gc-note { padding: var(--sp-2) var(--sp-4) var(--sp-4); }
+    .pa-gc-nav { padding: 0 var(--sp-4); }
+    .pa-gb-open > td > .pa-gb-pas { position: sticky; left: 0; grid-template-columns: minmax(0, 1fr); width: calc(100vw - 58px); }
+    /* 공 목록은 한 공을 두 줄로 놓습니다: 순서·구종·구속, 그 밑에 카운트와 결과 */
+    .pa-gb-list, .pa-gb-list tbody { display: block; }
+    .pa-gb-list thead { display: none; }
+    .pa-gb-list tr { display: grid; grid-template-columns: 16px 28px 1fr auto; column-gap: var(--sp-1); padding-bottom: var(--sp-1); }
+    .pa-gb-list tr > td { padding: 0; line-height: 19px; }
+    .pa-gb-list .pa-gb-type { grid-column: 2 / 4; }
+    .pa-gb-list td:nth-child(4) { grid-column: 2; color: var(--text-muted); text-align: left; }
+    .pa-gb-list .pa-gb-res { grid-column: 3 / 5; }
 }
 /* 3년 예측 카드(2026-12-25): 카드 줄 전체 폭입니다. 1군 성적의 예측이라 퓨처스 보기에서는 감춥니다. */
 .pa-card--fc { grid-column: 1 / -1; }

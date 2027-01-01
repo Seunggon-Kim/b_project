@@ -201,6 +201,32 @@ class API {
         }
     }
 
+    /** 투수가 한 경기에서 상대한 타석과 공입니다. 실패하면 null 입니다. */
+    static async getPlayerGamePas(playerId, gameId) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/players/${encodeURIComponent(playerId)}/game_pas?game=${encodeURIComponent(gameId)}`);
+            if (!response.ok) return null;
+            return (await response.json()).pas;
+        } catch (error) {
+            console.error('Error fetching game plate appearances:', error);
+            return null;
+        }
+    }
+
+    /** 정규시즌 한 시즌의 경기별 기록입니다. season 이 없으면 마지막 시즌. 실패하면 null 입니다. */
+    static async getPlayerGameLog(playerId, role, season) {
+        try {
+            const q = new URLSearchParams({ role });
+            if (season) q.set('season', season);
+            const response = await fetch(`${API_BASE_URL}/players/${encodeURIComponent(playerId)}/game_log?${q}`);
+            if (!response.ok) return null;
+            return await response.json();
+        } catch (error) {
+            console.error('Error fetching game log:', error);
+            return null;
+        }
+    }
+
     /** 구종 궤적과 비교 구종 오답률(시즌 × 타자 손)입니다. 없으면 빈 rows, 실패하면 null. */
     static async getPlayerTunnel(playerId) {
         try {

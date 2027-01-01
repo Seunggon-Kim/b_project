@@ -52,6 +52,9 @@
     const text = el.getAttribute('data-tip');
     if (!text) return;
     ensure();
+    // 열린 대화상자(게임 카드)는 맨 위 층이라 body 에 두면 가려집니다.
+    const host = (el.closest && el.closest('dialog[open]')) || doc.body;
+    if (tip.parentNode !== host) host.appendChild(tip);
     current = el;
     // 줄바꿈으로 나눈 글: 첫 줄 제목(굵게), 둘째 줄 내용, 셋째 줄부터 흐린 글씨입니다.
     tip.textContent = '';
