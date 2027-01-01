@@ -685,6 +685,15 @@
       "routes": [
         "/teams/:id"
       ]
+    },
+    "pitch_splits/": {
+      "desc": "요인 통계 '구종별 성적' 탭과 선수 분석 '구종별 성적' 카드의 자료입니다. 구속·무브먼트 구간, 무브먼트 지도, 투구 순서별 합계가 리그 파일과 투수별 파일로 나뉘어 있습니다(2017~2026).",
+      "made_by": "data_collection/pitch_splits.py",
+      "reads": [
+        "play_by_play",
+        "run_expectancy",
+        "kbo_woba_weights_by_season"
+      ]
     }
   },
   "no_status_ok": {},

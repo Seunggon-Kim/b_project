@@ -1,0 +1,86 @@
+/*
+ * '구종별 성적'입니다(2027-01-01). 요인 통계 탭(#panel-splits)과 선수 분석 카드(#pa-splits-section)가 함께 씁니다.
+ * 색: 요인 통계는 그 페이지처럼 파랑=투수에게 유리·주황=타자에게 유리, 선수 분석(.spl-player)은 빨강=좋음·파랑=나쁨입니다.
+ */
+.spl { --spl-good: 37, 99, 235; --spl-bad: 234, 88, 12; --spl-edge: var(--sp-6); }
+.spl-player { --spl-good: 220, 38, 38; --spl-bad: 37, 99, 235; }
+[data-theme="dark"] .spl { --spl-good: 96, 150, 250; --spl-bad: 251, 138, 76; }
+[data-theme="dark"] .spl-player { --spl-good: 240, 90, 90; --spl-bad: 96, 150, 250; }
+
+/* 고르기 줄 */
+.spl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); }
+.spl-bar label { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.spl-bar select { height: 38px; padding: 0 var(--sp-8) 0 var(--sp-3); border: 1px solid var(--plot-axes); border-radius: 8px; background-color: var(--bg-secondary); font: inherit; font-weight: 600; color: var(--text-primary); }
+.spl-seg { display: inline-flex; max-width: 100%; padding: var(--sp-1); border-radius: 10px; background: rgba(100, 116, 139, 0.18); }
+.spl-seg button { height: 30px; padding: 0 var(--sp-3); border: 0; border-radius: 7px; background: none; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; cursor: pointer; }
+.spl-seg button:hover { color: var(--text-primary); }
+.spl-seg button[aria-pressed="true"] { background: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+[data-theme="dark"] .spl-seg button[aria-pressed="true"] { background: rgba(148, 163, 184, 0.34); box-shadow: none; }
+.spl button:focus-visible, .spl select:focus-visible, .spl-c:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* 카드와 글. 표는 카드 끝까지 넓힙니다. */
+.spl-card { padding: var(--sp-4) 0 var(--sp-3); margin-bottom: var(--sp-6); border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary); }
+.spl-card > :not(.spl-scroll) { margin-left: var(--spl-edge); margin-right: var(--spl-edge); }
+.spl h2, .spl h4 { margin-top: 0; margin-bottom: var(--sp-1); font-size: 1.15rem; word-break: keep-all; text-wrap: balance; }
+.spl h4 { font-size: 1.05rem; }
+.spl .nb { white-space: nowrap; }
+.spl-sub, .spl-foot, .spl-none { margin-top: 0; margin-bottom: var(--sp-3); font-size: 0.88rem; color: var(--text-secondary); word-break: keep-all; text-wrap: pretty; }
+.spl-foot { margin-top: var(--sp-3); margin-bottom: 0; color: var(--text-muted); }
+/* 문장을 한 덩이로 두어 줄이 문장 사이에서 바뀌게 합니다. */
+.spl-sub span, .spl-foot span { display: inline-block; text-wrap: pretty; }
+.spl-lg { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap; }
+.spl-lg i { flex: 0 1 90px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgba(var(--spl-bad), 0.6), transparent, rgba(var(--spl-good), 0.6)); }
+
+/* 표. 구간 이름은 옆으로 밀어도 제자리에 둡니다. */
+.spl-scroll { overflow-x: auto; }
+.spl-t { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.spl-t th, .spl-t td { height: 38px; padding: 0 var(--sp-4); border-bottom: 1px solid var(--border-color); text-align: right; font-size: 0.95rem; white-space: nowrap; }
+.spl-t.two td, .spl-t.two tbody th { height: 46px; }
+.spl-t thead th { padding-bottom: var(--sp-2); vertical-align: bottom; font-size: 0.85rem; color: var(--text-secondary); }
+.spl-t th:first-child { position: sticky; left: 0; z-index: 1; padding-left: var(--spl-edge); background: var(--bg-secondary); text-align: left; font-weight: 600; }
+.spl-t th:last-child, .spl-t td:last-child { padding-right: var(--spl-edge); }
+.spl-t th button { padding: 0; border: 0; border-bottom: 1px dotted var(--text-muted); background: none; font: inherit; font-weight: 700; color: inherit; cursor: pointer; }
+.spl-t th button[aria-pressed="true"] { border-bottom: 2px solid var(--primary); color: var(--text-primary); }
+.spl-t td.on { font-weight: 700; }
+.spl-t small { font-size: 0.78rem; font-weight: 400; color: var(--text-muted); }
+.spl-t td small { display: block; line-height: 1.2; }
+.spl-t .base { font-size: 0.78rem; font-weight: 400; }
+.spl-t .na, .spl-t .base, .spl-t tr.low > * { color: var(--text-muted); }
+.spl-t tr.tot > * { border-bottom: 0; background: rgba(100, 116, 139, 0.09); font-weight: 700; }
+.spl-t tr.tot th:first-child { background: linear-gradient(rgba(100, 116, 139, 0.09), rgba(100, 116, 139, 0.09)), var(--bg-secondary); }
+
+/* 무브먼트 지도 */
+.spl-map { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--sp-8); }
+.spl-map figure { margin: 0; }
+.spl-map svg { display: block; width: 100%; overflow: visible; }
+.spl-map text { font-family: inherit; font-size: 13px; font-weight: 600; fill: var(--text-primary); }
+.spl-map text.m { font-weight: 400; fill: var(--text-muted); }
+.spl-c { cursor: pointer; }
+.spl-c rect { fill: rgba(100, 116, 139, 0.09); stroke: var(--bg-secondary); stroke-width: 2; }
+.spl-c text { pointer-events: none; }
+.spl-c.dim text { font-weight: 400; fill: var(--text-muted); }
+.spl-c.sel rect { stroke: var(--text-primary); stroke-width: 2.5; }
+.spl-map h3 { margin: 0 0 var(--sp-1); font-size: 0.98rem; }
+.spl-map aside p { margin: 0 0 var(--sp-3); font-size: 0.88rem; color: var(--text-secondary); }
+.spl-map dl { display: grid; grid-template-columns: 1fr auto auto; margin: 0; font-variant-numeric: tabular-nums; }
+.spl-map dl > * { margin: 0; padding: var(--sp-2) 0; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+.spl-map dd { padding-left: var(--sp-4); text-align: right; font-weight: 700; }
+.spl-map dd + dd { font-weight: 400; color: var(--text-muted); }
+.spl-map dl .h { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+
+/* 선수 분석 카드는 바깥 상자가 이미 있어 표를 상자 끝까지 넓히지 않습니다. */
+.spl-player { --spl-edge: var(--sp-2); }
+.spl-player .spl-body { padding: 0 var(--sp-2); }
+
+@media (max-width: 900px) { .spl-map { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); } }
+@media (max-width: 640px) {
+    .spl { --spl-edge: var(--sp-4); }
+    .spl-player { --spl-edge: var(--sp-2); }
+    .spl-bar { gap: var(--sp-2) var(--sp-3); }
+    .spl-seg { flex-wrap: wrap; width: 100%; }
+    .spl-seg button { flex: 1 1 auto; padding: 0 var(--sp-1); }
+    .spl-t th, .spl-t td { padding: 0 var(--sp-2); font-size: 0.9rem; }
+    .spl-sub span, .spl-foot span { display: inline; }
+    .spl-map text { font-size: 12px; }
+    .spl-c text { font-size: 10.5px; }
+}

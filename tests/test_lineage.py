@@ -267,6 +267,8 @@ def test_화면이_읽는_JSON_파일이_계보에_다_있습니다():
     # source_history·table_lineage 는 이 화면을 설명하는 파일이라 자료가 아닙니다.
     own = {"source_history.json", "table_lineage.json"}
     real = {p.name for p in (ROOT / "dashboard_js" / "data").glob("*.json")} - own
+    # 파일이 많은 자료는 폴더 하나로 적습니다(pitch_splits/).
+    real |= {p.name + "/" for p in (ROOT / "dashboard_js" / "data").iterdir() if p.is_dir()}
     files = {f["name"]: f for f in bl.build(ROOT)["files"]}
     assert {n for n, f in files.items() if not f["routes"]} == real
     # Worker 가 묶어 배포하는 파일(database/)은 그 파일을 import 하는 라우트의 주소와 맞아야 합니다.

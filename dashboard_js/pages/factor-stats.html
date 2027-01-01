@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>요인 통계 - Bstats</title>
-    <meta name="description" content="KBO 구장별 파크 팩터와 주자·아웃 상황별 득점 기대값(RE24)">
+    <meta name="description" content="KBO 구장별 파크 팩터, 주자·아웃 상황별 득점 기대값(RE24), 구종별 성적">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,6 +19,7 @@
 
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/stats.css">
+    <link rel="stylesheet" href="../css/splits.css">
     <script src="../js/config.js"></script>
     <script src="../js/theme-toggle.js"></script>
     <script src="../js/nav.js"></script>
@@ -26,6 +27,9 @@
     <script src="../js/stats/season.js"></script>
     <script src="../js/chart-tip.js"></script>
     <script src="../js/factor-stats/view.js"></script>
+    <script src="../js/stats/arsenal.js"></script>
+    <script src="../js/stats/splits.js"></script>
+    <script src="../js/factor-stats/splits.js"></script>
     <style>
         [hidden] { display: none !important; }
         /* 100 보다 크면(타자에게 유리) 주황, 작으면(투수에게 유리) 파랑입니다. -t 는 칸 배경에 옅게 까는 값입니다. */
@@ -36,6 +40,7 @@
         .fs-card:hover { transform: none; box-shadow: var(--shadow-md); border-color: var(--border-color); }
         .fs-card h2 { font-size: 1.3rem; margin: 0 0 var(--sp-1); word-break: keep-all; }
         .fs-sub { color: var(--text-secondary); font-size: 0.92rem; margin: 0 0 var(--sp-4); word-break: keep-all; }
+        .fs-intro { word-break: keep-all; text-wrap: pretty; }
         .fs-note { color: var(--text-muted); font-size: 0.85rem; margin: var(--sp-4) 0 0; word-break: keep-all; }
         .badge-live { display: inline-block; padding: 0 var(--sp-2); background: #fde68a; color: #92400e; border-radius: 999px;
                       font-size: 0.75rem; font-weight: 700; vertical-align: middle; }
@@ -152,14 +157,15 @@
 
     <main class="container">
         <h1 class="fade-in">요인 통계</h1>
-        <p class="text-secondary mb-3">구장과 주자 상황이 득점에 얼마나 영향을 주는지 KBO 타석별 기록으로 계산했습니다.</p>
+        <p class="text-secondary mb-3 fs-intro">구장, 주자 상황, 구종에 따라 결과가 얼마나 달라지는지 KBO 경기 기록으로 계산했습니다.</p>
 
         <div class="fs-tabs" id="fs-tabs">
             <button type="button" class="fs-tab active" aria-pressed="true" data-panel="pf">파크 팩터</button>
             <button type="button" class="fs-tab" aria-pressed="false" data-panel="re24">득점 기대값(RE24)</button>
+            <button type="button" class="fs-tab" aria-pressed="false" data-panel="splits">구종별 성적</button>
         </div>
 
-        <div class="card ctrl-card">
+        <div class="card ctrl-card" id="season-card">
             <div class="card-body ctrl-bar">
                 <div class="ctrl-group">
                     <label for="season-select"><strong>시즌</strong></label>
@@ -204,6 +210,9 @@
                 </div>
             </div>
         </section>
+
+        <!-- 구종별 성적: js/factor-stats/splits.js 가 탭을 처음 열 때 채웁니다. 고르기 줄이 따로 있습니다. -->
+        <section id="panel-splits" class="spl" hidden></section>
     </main>
 
     <script>
@@ -262,6 +271,9 @@
             $('metric-group').hidden = ST.panel !== 'pf';
             $('panel-pf').hidden = ST.panel !== 'pf';
             $('panel-re24').hidden = ST.panel !== 're24';
+            $('panel-splits').hidden = ST.panel !== 'splits';
+            $('season-card').hidden = ST.panel === 'splits';
+            if (ST.panel === 'splits') window.FactorSplits.mount($('panel-splits'));
             document.querySelectorAll('.fs-tab').forEach(function (b) {
                 const on = b.dataset.panel === ST.panel;
                 b.classList.toggle('active', on);

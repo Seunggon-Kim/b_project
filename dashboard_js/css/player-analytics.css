@@ -405,7 +405,7 @@
 .pa-pdist-key:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
 .pa-pdist-key i { width: 1.1rem; height: 4px; border-radius: 2px; display: inline-block; }
 .pa-pdist-key i.pa-pdist-dash { background: repeating-linear-gradient(90deg, var(--text-primary) 0 5px, transparent 5px 8px); }
-#pa-trend-section .section-header-flex, #pa-rv-section .section-header-flex, #pa-pd-section .section-header-flex, #pa-prv-section .section-header-flex, #pa-pdist-section .section-header-flex { flex-wrap: wrap; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border-color); }  /* Arsenal 과 같은 제목 줄 */
+#pa-trend-section .section-header-flex, #pa-splits-section .section-header-flex, #pa-rv-section .section-header-flex, #pa-pd-section .section-header-flex, #pa-prv-section .section-header-flex, #pa-pdist-section .section-header-flex { flex-wrap: wrap; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border-color); }  /* Arsenal 과 같은 제목 줄 */
 #pa-trend-section .card-title, #pa-rv-section .card-title, #pa-pd-section .card-title, #pa-prv-section .card-title, #pa-pdist-section .card-title { white-space: nowrap; }
 
 /* 구종별 시즌 표(Savant detailedPitches 참고): 가로로 넘치면 표만 밀림 */

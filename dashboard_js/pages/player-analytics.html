@@ -21,6 +21,7 @@
     <!-- Styles -->
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/player-analytics.css">
+    <link rel="stylesheet" href="../css/splits.css">
     <style>
         /* 검색창은 본문 너비를 그대로 씁니다. */
         .pa-search { width: 100%; }
@@ -256,6 +257,14 @@
                     <div id="pa-tr-table" class="pa-tr-table"></div>
                 </div>
 
+                <!-- 구종별 성적(1군 투수, 2027-01-01): js/player-analytics/splits.js 가 채웁니다. 요인 통계의 같은 탭과 모양이 같습니다 -->
+                <div id="pa-splits-section" class="detailed-stats-container spl spl-player hidden">
+                    <div class="section-header-flex">
+                        <h3 class="card-title mb-0">구종별 성적</h3>
+                    </div>
+                    <div class="spl-body"></div>
+                </div>
+
                 <!-- 구종별 Run Value (Pitching, Savant Run Values by Pitch Type 참고). 위 고르기와 연동하지 않음(evan) -->
                 <div id="pa-rv-section" class="detailed-stats-container fade-in hidden">
                     <div class="section-header-flex">
@@ -308,6 +317,8 @@
     <script src="../js/stats/data.js"></script>
     <script src="../js/stats/arsenal.js"></script>
     <script src="../js/stats/tunnel.js"></script>
+    <script src="../js/stats/splits.js"></script>
+    <script src="../js/player-analytics/splits.js"></script>
     <script src="../js/player-analytics/scene.js"></script>
     <script src="../js/player-analytics/tunnel.js"></script>
     <script src="../js/player-analytics/quicklook.js"></script>
@@ -1615,6 +1626,8 @@
                     setupArsenalSection(player, playerId);
                     // --- 시즌별 구종 추이(Pitching): 모든 시즌 합계를 한 번 받아 화면에서 고릅니다 ---
                     loadTrend(playerId);
+                    // --- 구종별 성적(Pitching): 투수마다 만들어 둔 파일을 한 번 받습니다 ---
+                    window.PlayerAnalytics.splits.show(document.getElementById('pa-splits-section'), playerId);
                     // --- Pitch Distribution(Pitching): 시즌은 따로 고릅니다(같은 시즌이면 Arsenal 응답을 같이 씀) ---
                     setupPdistSection(player, playerId);
 
@@ -1626,6 +1639,7 @@
                     document.getElementById('pitch-arsenal-section').classList.add('hidden');
                     trToken++;
                     document.getElementById('pa-trend-section').classList.add('hidden');
+                    window.PlayerAnalytics.splits.hide(document.getElementById('pa-splits-section'));
                     document.getElementById('pa-rv-section').classList.add('hidden');
                     document.getElementById('pa-pd-section').classList.add('hidden');
                     document.getElementById('pa-prv-section').classList.add('hidden');

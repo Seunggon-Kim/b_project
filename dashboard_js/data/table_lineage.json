@@ -21,6 +21,14 @@
    "to": "page:pages/team-record.html"
   },
   {
+   "from": "file:pitch_splits/",
+   "to": "page:pages/factor-stats.html"
+  },
+  {
+   "from": "file:pitch_splits/",
+   "to": "page:pages/player-analytics.html"
+  },
+  {
    "from": "file:salary_cap.json",
    "to": "page:pages/team-record.html"
   },
@@ -590,6 +598,10 @@
   },
   {
    "from": "table:kbo_woba_weights_by_season",
+   "to": "file:pitch_splits/"
+  },
+  {
+   "from": "table:kbo_woba_weights_by_season",
    "to": "page:pages/matchup.html"
   },
   {
@@ -715,6 +727,10 @@
   {
    "from": "table:play_by_play",
    "to": "file:arsenal_change_article.json"
+  },
+  {
+   "from": "table:play_by_play",
+   "to": "file:pitch_splits/"
   },
   {
    "from": "table:play_by_play",
@@ -1037,6 +1053,10 @@
    "to": "page:pages/team-stats.html"
   },
   {
+   "from": "table:run_expectancy",
+   "to": "file:pitch_splits/"
+  },
+  {
    "from": "table:salary_forecast",
    "to": "page:pages/team-stats.html"
   },
@@ -1308,6 +1328,21 @@
    "routes": [
     "/teams/:id"
    ]
+  },
+  {
+   "desc": "요인 통계 '구종별 성적' 탭과 선수 분석 '구종별 성적' 카드의 자료입니다. 구속·무브먼트 구간, 무브먼트 지도, 투구 순서별 합계가 리그 파일과 투수별 파일로 나뉘어 있습니다(2017~2026).",
+   "made_by": "data_collection/pitch_splits.py",
+   "name": "pitch_splits/",
+   "pages": [
+    "pages/factor-stats.html",
+    "pages/player-analytics.html"
+   ],
+   "reads": [
+    "kbo_woba_weights_by_season",
+    "play_by_play",
+    "run_expectancy"
+   ],
+   "routes": []
   },
   {
    "desc": "경쟁균형세 상한·하한과 구단별 연봉 상위 40명 합계입니다(2023~2026, 상한은 2028년까지).",

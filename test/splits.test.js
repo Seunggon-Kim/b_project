@@ -1,0 +1,153 @@
+// '구종별 성적'(js/stats/splits.js 와 요인 통계·선수 분석 연결)의 계산과 표입니다.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import vm from 'node:vm';
+
+const DIR = 'dashboard_js/data/pitch_splits/';
+const read = n => JSON.parse(readFileSync(DIR + n, 'utf8'));
+function page(fetchImpl) {
+  const ctx = { window: { fetch: fetchImpl, addEventListener() {} }, console };
+  vm.createContext(ctx);
+  for (const f of ['stats/arsenal', 'stats/splits', 'factor-stats/splits', 'player-analytics/splits']) vm.runInContext(readFileSync(`dashboard_js/js/${f}.js`, 'utf8'), ctx);
+  return ctx.window;
+}
+const W = page(), S = W.TeamStats.splits, F = W.FactorSplits, P = W.PlayerAnalytics.splits, D = read('league.json');
+const plain = x => JSON.parse(JSON.stringify(x));
+const count = (s, re) => (s.match(re) || []).length;
+const row = (head, o) => [...head, ...S.KEYS.map(k => o[k] || 0)];
+const wt = { bb: 0.7, hbp: 0.7, b1: 0.9, b2: 1.2, b3: 1.6, hr: 2 };
+
+test('지표: 개수 합에서 타율·장타율·wOBA·헛스윙·삼진·RV/100 을 냅니다', () => {
+  const x = S.calc({ n: 200, rv: 1, sw: 50, wh: 10, pa: 40, ab: 35, b1: 5, b2: 2, b3: 0, hr: 1, bb: 4, so: 10, hbp: 1, sf: 0 }, wt);
+  assert.equal(S.fmt('ba', x.ba), '.229');
+  assert.equal(S.fmt('slg', x.slg), '.371');
+  assert.equal(S.fmt('woba', x.woba), S.fmt('woba', (0.7 * 5 + 4.5 + 2.4 + 2) / 40));
+  assert.deepEqual([S.fmt('whiff', x.whiff), S.fmt('k', x.k), S.fmt('rv', x.rv)], ['20.0%', '25.0%', '+0.50']);
+  assert.deepEqual([S.fmt('rv', -0.001), S.fmt('rv', -1.2), S.fmt('ba', null), S.fmt('ba', 1)], ['0.00', '−1.20', '–', '1.000']);
+  assert.equal(S.calc({}, wt), null);
+  assert.equal(S.calc({ ...Object.fromEntries(S.KEYS.map(k => [k, 0])), n: 3 }, wt).ba, null);
+});
+
+test('구간 이름: 첫 경계 미만, 사이, 마지막 경계 이상이고 음수는 빼기 기호입니다', () => {
+  assert.deepEqual(plain(S.labels([-5, 0], 'cm')), ['−5cm 미만', '−5~0cm', '0cm 이상']);
+});
+
+test('줄 더하기: 뒤쪽 0 을 뗀 줄도 세고, 손으로 거르며, 투수 줄은 한 칸 짧습니다', () => {
+  const L = [[2026, 'FF', 'R', 'L', 0, 10], [2026, 'FF', 'L', 'L', 0, 5], row([2026, 'FF', 'R', 'R', 1], { n: 7, so: 2 }), [2026, 'SI', 'R', 'R', 0, 99]];
+  const all = S.sum(L, 'FF', '', '')[2026];
+  assert.deepEqual([all.all.n, all.bands[0].n, all.bands[1].so, all.all.hbp], [22, 15, 2, 0]);
+  assert.equal(S.sum(L, 'FF', 'R', 'L')[2026].all.n, 10);
+  assert.equal(S.sum([[2026, 'FF', 'L', 0, 4], [2026, 'FF', 'R', 0, 3]], 'FF', '', 'L', true)[2026].all.n, 4);
+  assert.deepEqual(plain(S.sum(undefined, 'FF', '', '')), {});
+});
+
+const opts = o => ({ season: 2026, seasons: [2025, 2026], cut: 'v', edges: [140, 150], weights: { 2025: wt, 2026: wt }, metric: 'whiff', ...o });
+const few = { n: 30, sw: 10, wh: 9, pa: 5, ab: 5 }, many = { n: 400, sw: 200, wh: 20, pa: 100, ab: 90, b1: 20 }, good = { n: 400, sw: 200, wh: 60, pa: 100, ab: 90, b1: 20 };
+const LG = S.sum([row([2026, 'FF', 'R', 'R', 0], few), row([2026, 'FF', 'R', 'R', 1], many), row([2026, 'FF', 'R', 'R', 2], good)], 'FF', '', '');
+
+test('구간표: 고른 지표 열에만 색을 넣고, 타석이 적은 줄은 흐리게 두고 칠하지 않습니다', () => {
+  const h = S.bandTable(opts({ data: LG }));
+  assert.equal(count(h, /<tr/g), 5); // 머리글, 구간 셋, 전체
+  assert.match(h, /<tr class="low"><th scope="row">140km\/h 미만<\/th>/);
+  assert.equal(count(h, /background:rgba\(var\(--spl-bad\)/g), 1);
+  assert.equal(count(h, /background:rgba\(var\(--spl-good\)/g), 1);
+  assert.match(h, /data-v="whiff" aria-pressed="true"/);
+  assert.equal(count(h, /aria-pressed="true"/g), 1);
+  assert.match(S.bandTable(opts({ data: LG, season: 2024 })), /공이 없습니다/);
+});
+
+test('선수 구간표: 같은 구간의 KBO 값을 작게 적고 그 값과 견줍니다', () => {
+  const mine = S.sum([row([2026, 'FF', 'R', 1], good)], 'FF', '', '', true);
+  const h = S.bandTable(opts({ data: mine, league: LG }));
+  assert.match(h, /--spl-good\),[\d.]+\)">30\.0%<small>10\.0%<\/small>/);
+  assert.doesNotThrow(() => S.bandTable(opts({ data: mine, league: {} })));
+  assert.match(S.bandTable(opts({ data: mine, league: {} })), />30\.0%<small>–<\/small>/);
+});
+
+test('연도별 표: 기록이 있는 해만 열로 두고 타석이 적은 칸은 비웁니다', () => {
+  const h = S.yearTable(opts({ data: LG }));
+  assert.equal(count(h, /<th scope="col">/g), 2);
+  assert.equal(count(h, /class="na"/g), 1);
+  assert.match(h, /data-tip="2026년 140~150km\/h/);
+});
+
+test('투구 순서표: 평균과 첫 15구 대비 차이를 적고 첫 줄은 기준입니다', () => {
+  const r = S.orderRows([[2026, 'FF', 'R', 0, 10, 1450, 10, 250, 100], [2026, 'FF', 'R', 2, 40, 5760, 40, 960, 400, 40, -40, 40, -4, 1]], 2026, 'FF', 'R');
+  assert.equal(r[1], null);
+  const h = S.orderTable(r);
+  assert.match(h, /<td>145\.0<\/td><td class="on"><span class="base">기준/);
+  assert.match(h, /<td>144\.0<\/td><td class="on">−1\.0<\/td><td>24\.0<\/td><td class="on">−0\.1<\/td><td>10\.0<\/td><td class="on">0\.0</);
+  assert.equal(count(h, /class="low"/g), 1);
+  assert.match(S.orderTable(r, S.orderRows([], 2026, 'FF', 'R')), /−1\.0<small>–/);
+  assert.match(S.orderTable(S.orderRows([], 2026, 'FF', '')), /공이 없습니다/);
+});
+
+test('무브먼트 지도: 공이 아주 적은 칸은 빼고, 고른 칸을 맨 나중에 그립니다', () => {
+  const rows = [row([2026, 'R', 'R', 10, 25], good), row([2026, 'R', 'R', 5, 25], few), [2026, 'R', 'R', -30, 0, 2], row([2025, 'R', 'R', 0, 0], many)];
+  const map = S.cells(rows, 2026, '', ''), svg = S.mapSvg({ map, w: wt, metric: 'whiff', width: 800, pick: '10,25' });
+  assert.equal(map.list.length, 2);
+  assert.equal(S.cellId(map.top), '10,25');
+  assert.equal(count(svg, /data-cell=/g), 2);
+  assert.ok(svg.lastIndexOf('data-cell="10,25"') > svg.lastIndexOf('data-cell="5,25"'));
+  assert.match(svg, /class="spl-c dim"[^>]*aria-label="[^"]*50타석 미만"/);
+  assert.match(S.cellCard(map, wt, '10,25'), /수직 25~30cm, 수평 10~15cm<br>공 400개\(92\.6%\)/);
+  assert.equal(S.cellCard(map, wt, '0,0'), '');
+  assert.match(S.mapSvg({ map: S.cells(rows, 2020, '', ''), w: wt, metric: 'ba', width: 800 }), /공이 없습니다/);
+});
+
+test('실제 자료: 승인한 시안과 같은 값이고, 모든 조합에 깨진 글자가 없습니다', () => {
+  const st = { view: 'band', cut: 'v', type: 'FF', season: 2026, hand: '', side: '', metric: 'whiff' };
+  const h = F.view(st, D);
+  assert.match(h, /154km\/h 이상<\/th><td>3,201<\/td><td>3\.6%<\/td><td>\.237<\/td><td>\.375<\/td><td>\.322<\/td><td class="on" style="[^"]+">22\.8%<\/td><td>29\.2%<\/td><td>\+0\.70/);
+  assert.match(h, /전체<\/th><td>88,350</);
+  assert.deepEqual(plain(F.VIEWS.map(v => v[0])), ['band', 'year', 'map']);   // 투구 순서는 선수 분석에만 둡니다(evan).
+  assert.match(S.orderTable(S.orderRows(D.o, 2026, 'FF', '')), /61~75구<\/th><td>6,462<\/td><td>146\.0<\/td><td class="on">−1\.1</);
+  let n = 0;
+  for (const type of S.TYPES) for (const season of D.seasons) for (const hand of ['', 'R', 'L']) for (const side of ['', 'L']) for (const view of ['band', 'year', 'map']) for (const cut of ['v', 'z', 'x']) {
+    const t = F.view({ ...st, type, season, hand, side, view, cut, metric: 'rv' }, D) + F.bar({ ...st, view, cut }, D.seasons);
+    assert.doesNotMatch(t, /NaN|undefined|Infinity|null/, [type, season, hand, side, view, cut].join());
+    n++;
+  }
+  assert.equal(n, 8 * 10 * 3 * 2 * 3 * 3);
+  for (const type of S.TYPES) {
+    const rows = read(`map_${type}.json`);
+    for (const season of D.seasons) {
+      const map = S.cells(rows, season, '', '');
+      assert.doesNotMatch(S.mapSvg({ map, w: D.weights[season], metric: 'woba', width: 360, pick: map.top && S.cellId(map.top) }), /NaN|undefined|Infinity/);
+    }
+  }
+});
+
+test('선수 카드: 없는 구종·시즌은 그 투수가 던진 것으로 바꾸고, 모든 투수 파일이 그려집니다', () => {
+  const koo = read('p/65933.json'), st = { view: 'band', cut: 'v', type: 'ST', season: 2022, side: '', metric: 'whiff' };
+  const h = P.html(koo, D, st);
+  assert.equal(st.type, P.choices(koo, '').types[0]);
+  assert.match(h, /KBO 좌투수 평균/);
+  assert.doesNotMatch(h, /무브먼트 지도/);
+  for (const f of readdirSync(DIR + 'p')) {
+    const p = read('p/' + f);
+    for (const view of ['band', 'year', 'order']) for (const cut of ['v', 'x']) {
+      assert.doesNotMatch(P.html(p, D, { view, cut, type: '', season: 2026, side: '', metric: 'woba' }), /NaN|undefined|Infinity|null/, f + view + cut);
+    }
+  }
+});
+
+test('파일 받기: 한 번 받은 파일은 다시 받지 않고, 실패하면 다음에 다시 받습니다', async () => {
+  const calls = [];
+  const w = page(u => { calls.push(u); return calls.length === 1 ? Promise.reject(new Error('x')) : Promise.resolve({ ok: true, json: () => Promise.resolve([1]) }); });
+  const load = w.TeamStats.splits.load;
+  assert.equal(await load('league.json'), null);
+  assert.deepEqual(plain(await load('league.json')), [1]);
+  await load('league.json');
+  assert.deepEqual(calls, ['../data/pitch_splits/league.json', '../data/pitch_splits/league.json']);
+});
+
+test('두 화면이 스크립트와 스타일을 싣고, 타자 화면에서는 카드를 숨깁니다', () => {
+  const fs = readFileSync('dashboard_js/pages/factor-stats.html', 'utf8'), pa = readFileSync('dashboard_js/pages/player-analytics.html', 'utf8');
+  for (const t of [fs, pa]) {
+    assert.ok(t.indexOf('js/stats/arsenal.js') < t.indexOf('js/stats/splits.js') && t.includes('css/splits.css'));
+  }
+  assert.ok(fs.includes('js/factor-stats/splits.js') && fs.includes('data-panel="splits"') && fs.includes('id="panel-splits"'));
+  assert.ok(pa.includes('js/player-analytics/splits.js') && pa.includes('splits.show(') && pa.includes('splits.hide('));
+});
