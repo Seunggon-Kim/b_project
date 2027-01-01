@@ -765,7 +765,7 @@
                 } else {
                     const head = res.columns.map(c => `<th>${escapeHtml(c)}</th>`).join('');
                     const body = res.rows.map(row =>
-                        '<tr>' + res.columns.map(c => `<td>${renderCell(row[c])}</td>`).join('') + '</tr>'
+                        '<tr>' + res.columns.map(c => `<td>${renderCell(c === 'pitch_type' && row[c] === '직구' ? '포심 패스트볼' : row[c])}</td>`).join('') + '</tr>'
                     ).join('');
                     dataEl.innerHTML = `
                         <div class="dbx-data-wrap">
