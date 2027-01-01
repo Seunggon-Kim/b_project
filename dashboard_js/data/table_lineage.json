@@ -5,6 +5,10 @@
    "to": "page:pages/article.html"
   },
   {
+   "from": "file:biomechanics_article.json",
+   "to": "page:pages/article.html"
+  },
+  {
    "from": "file:futures_link_bat.json",
    "to": "page:pages/article.html"
   },
@@ -1273,6 +1277,16 @@
     "play_by_play",
     "players"
    ],
+   "routes": []
+  },
+  {
+   "desc": "생체역학 아티클의 그림 자료입니다. 공개 자료 OpenBiomechanics(CC BY-NC-SA 4.0)를 가공한 요약 값이고, KBO 기록은 쓰지 않습니다.",
+   "made_by": "저장소 밖 스크립트(한 번만 만든 파일)",
+   "name": "biomechanics_article.json",
+   "pages": [
+    "pages/article.html"
+   ],
+   "reads": [],
    "routes": []
   },
   {

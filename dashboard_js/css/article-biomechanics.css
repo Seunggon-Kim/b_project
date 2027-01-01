@@ -1,0 +1,36 @@
+/* 아티클 '빠른 공을 던지는 투수는 동작이 다를까'의 모양입니다(2027-01-01). 선과 글자 모양은 article.html 의 tn- 스타일을 같이 씁니다.
+   글을 내릴 때 이 파일도 지웁니다(docs/superpowers/specs/2027-01-01-biomechanics-article-design.md). */
+#view-biomechanics { --tn-a: #257de0; max-width: 860px; margin: 0 auto; word-break: keep-all; }
+[data-theme="dark"] #view-biomechanics { --tn-a: #338ced; }
+#view-biomechanics .article a:not(.back-link) { color: var(--primary); }
+#view-biomechanics svg { width: 100%; height: auto; display: block; }
+#view-biomechanics .bm-src { margin: var(--sp-3) 0 0; font-size: 0.8rem; color: var(--text-muted); }
+#bm-effect { gap: var(--sp-8); }
+.bm-rest { fill: var(--text-muted); opacity: 0.55; }
+.bm-ci { stroke-width: 4; stroke-linecap: round; opacity: 0.4; }
+.bm-dot { stroke: var(--bg-secondary); stroke-width: 2; }
+.bm-ci.bm-clear { stroke: var(--tn-a); } .bm-dot.bm-clear { fill: var(--tn-a); }
+.bm-ci.bm-other { stroke: var(--text-muted); } .bm-dot.bm-other { fill: var(--text-secondary); }
+#view-biomechanics .bm-num { fill: var(--tn-a); }
+/* 뼈 그림입니다. 그림 위에 같은 크기의 SVG 를 겹쳐 선과 각도를 표시합니다. */
+#view-biomechanics { --bm-b: #c2500a; }
+[data-theme="dark"] #view-biomechanics { --bm-b: #ff9a52; }
+.bm-bones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-4); }
+.bm-bones figure { margin: 0; min-width: 0; }
+.bm-bone { position: relative; }
+.bm-bone img { width: 100%; height: auto; display: block; }
+.bm-bone svg { position: absolute; inset: 0; }
+.bm-bones figcaption { margin-top: var(--sp-2); font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); }
+.bm-bones figcaption b { display: block; font-size: 0.95rem; color: var(--text-primary); }
+.bm-l { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.bm-l.dash { stroke-dasharray: 3 11; } .bm-l.thin { stroke-width: 3; }
+.bm-l.a { stroke: var(--tn-a); } .bm-l.b { stroke: var(--bm-b); } .bm-l.c { stroke: var(--text-secondary); }
+.bm-p.a { fill: var(--tn-a); stroke: var(--bg-secondary); stroke-width: 2; }
+.bm-lig { stroke: var(--bm-b); stroke-width: 22; stroke-linecap: round; opacity: 0.75; }
+.bm-t { font-size: 27px; font-weight: 700; paint-order: stroke; stroke: var(--bg-secondary); stroke-width: 7px; stroke-linejoin: round; }
+.bm-t.a { fill: var(--tn-a); } .bm-t.b { fill: var(--bm-b); } .bm-t.c { fill: var(--text-primary); }
+@media (max-width: 640px) {
+    .bm-bones { grid-template-columns: minmax(0, 1fr); }
+    #view-biomechanics .chart-card { padding: var(--sp-4) var(--sp-3); }
+    #view-biomechanics .gl-table th { white-space: normal; }   /* 단위를 다음 줄로 내려 다섯 칸이 모두 보이게 합니다. */
+}

@@ -667,6 +667,11 @@
         "players"
       ]
     },
+    "biomechanics_article.json": {
+      "desc": "생체역학 아티클의 그림 자료입니다. 공개 자료 OpenBiomechanics(CC BY-NC-SA 4.0)를 가공한 요약 값이고, KBO 기록은 쓰지 않습니다.",
+      "made_by": "저장소 밖 스크립트(한 번만 만든 파일)",
+      "reads": []
+    },
     "salary_cap.json": {
       "desc": "경쟁균형세 상한·하한과 구단별 연봉 상위 40명 합계입니다(2023~2026, 상한은 2028년까지).",
       "made_by": "사람이 KBO 보도자료 4건을 보고 입력",
