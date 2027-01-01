@@ -49,7 +49,7 @@ test('궤적 겹침: 글과 그림이 선수 통계·선수 분석과 같은 함
   D.pitchers.forEach((p) => { const i = p.pairs.cols.indexOf('err'), v = ov(p.pairs.rows[0][i]); assert.ok(A.pitcherHtml(p).includes(`궤적 겹침 ${v.toFixed(1)}%`), p.name); });
   for (const W of [760, 340]) { const s = A.leagueSvg(D.league, W); for (const r of D.league) assert.ok(s.includes(`궤적 겹침 ${ov(r[2]).toFixed(1)}%`) && s.includes(`${ov(r[2]).toFixed(1)}%</text>`), r[0]); }
   // 이듬해와 견준 값은 궤적 겹침이 아니므로 그 절에서는 이 말을 쓰지 않습니다.
-  const next = view.slice(view.indexOf('<h2>터널링만으로는'), view.indexOf('<h2>읽을 때'));
+  const next = view.slice(view.indexOf('<h2>터널링만으로 성적을'), view.indexOf('<h2>읽을 때'));
   assert.ok(next.length > 500 && !next.includes('겹침'));
 });
 
