@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/player-analytics.css">
     <link rel="stylesheet" href="../css/article-biomechanics.css">
+    <link rel="stylesheet" href="../css/article-ssw.css">
     <script src="../js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="../js/chart-tip.js"></script>
@@ -29,6 +30,7 @@
     <script src="../js/article/tunneling.js"></script>
     <script src="../js/article/arsenal-change.js"></script>
     <script src="../js/article/biomechanics.js"></script>
+    <script src="../js/article/ssw.js"></script>
     <style>
         .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-6); }
         /* 색은 테마 변수를 씁니다(다크 모드에서 흰 카드에 밝은 글자가 겹쳐 안 보이던 문제, 2026-12-21). */
@@ -298,6 +300,14 @@
             <h1>아티클</h1>
             <p class="list-sub">데이터와 방법론을 글로 풀어낸 분석 노트입니다. 카드를 누르면 글이 열립니다.</p>
             <div class="article-list">
+                <a class="article-card" href="#ssw">
+                    <img class="ac-thumb" src="../assets/article/thumb_ssw.svg" alt="" width="800" height="450">
+                    <div class="ac-body">
+                        <div class="ac-title">같은 회전인데 왜 다르게 휠까</div>
+                        <div class="ac-desc">회전 방향과 회전수가 같아도 공은 다르게 휩니다. 미국 트리플A 투구 65만여 개로 회전만으로 설명되지 않는 움직임이 어느 구종에서 큰지, 성적에도 도움이 되는지 확인했습니다.</div>
+                        <div class="ac-tags"><span>무브먼트</span><span>실밥</span><span>싱커</span></div>
+                    </div>
+                </a>
                 <a class="article-card" href="#biomechanics">
                     <img class="ac-thumb" src="../assets/article/thumb_biomechanics.svg" alt="" width="800" height="450">
                     <div class="ac-body">
@@ -909,19 +919,79 @@
         </section>
         <!-- ===== 생체역학 아티클 끝 ===== -->
 
+        <!-- ===== 실밥과 무브먼트 아티클(2027-01-02) 시작. 그림은 js/article/ssw.js, 숫자는 data/ssw_article.json ===== -->
+        <section id="view-ssw" class="hidden">
+            <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
+            <article class="article fade-in">
+                <h1>같은 회전인데 왜 다르게 휠까</h1>
+                <p>미국 트리플A 투수 조너선 캐넌과 라이언 머피의 싱커는 손을 떠날 때 거의 같은 공입니다. 회전수는 1분에 <span data-fact="a.rpm">2,165</span>번과 <span data-fact="b.rpm">2,167</span>번이고, 평균 구속은 <span data-fact="a.speed">149.0</span>km/h와 <span data-fact="b.speed">149.6</span>km/h입니다. 회전하는 방향도 비슷합니다. 그런데 두 공이 휜 정도는 <span data-fact="pair.real">19.3</span>cm, 공 <span data-fact="pair.balls">2.6</span>개만큼 다릅니다.</p>
+                <p>회전만으로는 설명되지 않는 이 차이의 원인으로는 공의 실밥이 꼽힙니다. 2026년 트리플A 투구 <span data-fact="pitches">65</span>만여 개로, 공이 회전으로 짐작한 곳에서 얼마나 벗어나는지 구종마다 계산하고 많이 벗어나면 성적도 좋은지 확인했습니다. 싱커와 체인지업은 많이 벗어날수록 땅볼이 많았습니다. 하지만 실점을 더 잘 막는다는 증거는 찾지 못했습니다.</p>
+                <h2>회전이 같아도 다르게 휜 두 싱커</h2>
+                <div class="chart-card"><h3>캐넌과 머피의 싱커</h3><div class="subtitle">회전이 없는 공이 들어올 곳을 0으로 두고, 두 투수의 싱커가 평균적으로 얼마나 휘었는지 그렸습니다. 공의 크기와 거리의 비율은 실제와 같습니다.</div><div id="sw-pair" class="tn-chart"></div></div>
+                <p>점선 동그라미는 공이 회전이 미는 방향으로만 휘었다면 들어왔을 자리입니다. 방향은 공의 회전축에서, 거리는 실제로 휜 정도에서 구했습니다. 두 투수의 점선은 <span data-fact="pair.spin">3.0</span>cm밖에 떨어져 있지 않습니다. 머피의 공은 점선에서 <span data-fact="b.gap">1.2</span>cm 벗어나 거의 그 자리에 들어왔습니다. 캐넌의 공은 <span data-fact="a.gap">19.4</span>cm나 벗어났습니다. 공을 던지는 팔 쪽(암 사이드)으로 <span data-fact="a.arm">13.7</span>cm 더 휘고 <span data-fact="a.down">13.8</span>cm 더 떨어졌습니다.</p>
+                <p>이 글에서는 점선과 실제 공 사이를 '벌어진 거리'라고 부르겠습니다.</p>
+                <h2>회전의 힘과 실밥의 힘</h2>
+                <p>공이 돌면 공 주위의 공기가 한쪽으로 쏠리고, 공은 그 반대쪽으로 밀립니다. 이것이 마그누스 힘입니다. 회전 방향과 회전수를 알면 이 힘이 공을 어느 쪽으로 휘게 할지 짐작할 수 있습니다.</p>
+                <div class="chart-card"><h3>실밥이 공을 미는 원리</h3><div class="subtitle">회전의 영향은 빼고 단순하게 그린 그림입니다. 공은 왼쪽으로 날아가고, 공기는 공을 지나 오른쪽으로 흐릅니다. 파란 화살표는 공이 밀리는 쪽입니다.</div><div id="sw-wake" class="tn-pair"></div></div>
+                <p>실밥은 다른 방식으로 공을 밉니다. 공 표면을 따라 흐르던 공기는 공 뒤쪽에서 떨어져 나갑니다. 실밥은 공기가 떨어지는 곳을 바꿉니다. 실밥이 한쪽에만 있으면 양쪽 공기가 서로 다른 곳에서 떨어지고, 공 뒤의 흐름이 한쪽으로 기웁니다. 공은 흐름이 기운 쪽의 반대쪽으로 밀립니다.</p>
+                <p>어느 쪽으로 밀리는지는 실밥의 위치에 따라 다릅니다. <a href="https://yagongso.com/%EC%99%9C-%EA%B3%B5%EC%9D%80-%EC%8B%A4%EB%B0%A5-%EC%AA%BD%EC%9C%BC%EB%A1%9C-%ED%9C%A0%EA%B9%8C-ssw%EC%9D%98-%EB%AC%BC%EB%A6%AC%ED%95%99/" target="_blank" rel="noopener">야구공작소</a>는 실밥이 있는 쪽의 공기가 늦게 떨어져 공이 실밥 쪽으로 밀리는 경우를 설명합니다. 미국 유타주립대 바턴 스미스 교수 <a href="https://digitalcommons.usu.edu/all_datasets/191" target="_blank" rel="noopener">연구진</a>이 회전하는 야구공을 촬영해 보니, 실밥 때문에 공기가 일찍 떨어질 때도 있고 늦게 떨어질 때도 있었습니다. 공기가 일찍 떨어지면 공은 실밥 반대쪽으로 밀립니다.</p>
+                <p>이 현상을 영어로 Seam-Shifted Wake(SSW)라고 합니다. 같은 연구진은 회전 방향과 회전수를 똑같이 두고 <a href="https://blogs.fangraphs.com/the-seam-shifted-revolution-is-headed-for-the-mainstream/" target="_blank" rel="noopener">실밥의 위치만 바꿔도 공이 다르게 움직인다</a>는 것을 보였습니다.</p>
+                <h2>두 투수는 어떻게 던질까</h2>
+                <p>캐넌은 2024년부터 검지와 중지를 실밥 한 줄 위에 올리는 원심 그립으로 싱커를 던졌습니다. 2025년 시즌 중에는 두 손가락을 실밥 두 줄 사이에 두는 투심 그립으로 돌아갔습니다. <a href="https://chicago.suntimes.com/white-sox/2026/02/18/jonathan-cannon-feeling-more-confident-in-2026-with-new-sinker-grip" target="_blank" rel="noopener">조지아대 시절에 잘 통했던 그립</a>입니다.</p>
+                <figure class="sw-photo"><img src="../assets/article/ssw_two_seam_grip.jpg" alt="투심 싱커 그립을 세 방향에서 찍은 사진. 검지와 중지가 두 실밥 사이에 놓여 있습니다." width="880" height="886" loading="lazy"><figcaption>투심 싱커 그립을 세 방향에서 찍은 사진입니다. 오른쪽 아래 사진에서 두 실밥 사이에 놓인 검지와 중지가 보입니다. 캐넌의 손은 아닙니다. 사진 출처: <a href="https://rocklandpeakperformance.com/how-to-throw-a-sinker-or-2-seam/" target="_blank" rel="noopener">RPP Baseball, How to Throw a Sinker or 2-seam(2023)</a></figcaption></figure>
+                <p>그립을 바꾼 이유는 결과였습니다. 캐넌은 2025년 9월 <a href="https://soxmachine.com/2025/09/final-white-sox-notes-of-the-season-jonathan-cannon-embracing-new-sinker-after-difficult-finish-to-2025" target="_blank" rel="noopener">삭스 머신과의 인터뷰</a>에서 "원심은 수치가 더 좋았지만 결과는 투심이 더 좋았다"고 말했습니다. 원심은 조금 일찍 움직이는 느낌이라 타자가 먼저 알아보고 공 밑을 친다고 했습니다. 2026년 2월 <a href="https://chicago.suntimes.com/white-sox/2026/02/18/jonathan-cannon-feeling-more-confident-in-2026-with-new-sinker-grip" target="_blank" rel="noopener">시카고 선타임스 인터뷰</a>에서는 싱커가 실밥의 힘을 "조금 더 받게 하려고 한다"고 했습니다. 공이 "조금 더 늦게, 조금 더 날카롭게" 휜다는 말도 했습니다.</p>
+                <p>캐넌의 투구 기록으로 벌어진 거리가 시기마다 어떻게 달랐는지 계산했습니다. 원심을 던지던 2024년부터 2025년 8월까지는 메이저리그에서 <span data-fact="grip.one">20.0</span>cm였습니다. 투심을 경기에서 쓰기 시작한 2025년 9월에는 메이저리그와 트리플A를 합쳐 <span data-fact="grip.two">15.5</span>cm로 줄었고, 2026년 트리플A에서는 <span data-fact="a.gap">19.4</span>cm로 다시 커졌습니다. 다만 공마다 어떤 그립으로 던졌는지는 기록에 없고 2025년 9월에는 싱커가 <span data-fact="grip.n">67</span>구뿐이라, 그립 때문에 달라졌다고 단정할 수는 없습니다.</p>
+                <p>캐넌은 그 뒤 싱커를 줄였습니다. 2025년 메이저리그에서는 던진 공 가운데 싱커가 <span data-fact="grip.SI">22</span>%, 포심이 <span data-fact="grip.FF">18</span>%였지만, 2026년 트리플A에서는 싱커가 <span data-fact="a.mix.SI">16</span>%, 포심이 <span data-fact="a.mix.FF">35</span>%였습니다. 2026년 8월 시카고 선타임스 인터뷰에서는 포심을 늘린 이유를 <a href="https://chicago.suntimes.com/white-sox/2026/08/26/jonathan-cannon-white-sox-pitching-staff-touting-an-overhauled-arsenal-jake-burger-tristan-peters-franchise-record-davis-martin-kyle-teel" target="_blank" rel="noopener">&quot;타자들이 그렇게 알려 줬다&quot;</a>고 설명했습니다.</p>
+                <p>머피가 싱커 그립을 설명한 인터뷰는 찾지 못했습니다. 2021년 <a href="https://www.baseballamerica.com/stories/ryan-murphy-settles-on-a-slider-grip-that-works/" target="_blank" rel="noopener">베이스볼 아메리카 인터뷰</a>에서는 슬라이더 그립을 여러 가지로 바꿔 보다가 원래 그립으로 돌아갔다고 했습니다. 그때는 빠른 공과 슬라이더를 주로 던졌지만, 2026년 트리플A에서는 싱커가 <span data-fact="b.mix.SI">47</span>%로 가장 많았습니다.</p>
+                <p>던지는 자세는 기록으로 비교할 수 있습니다. 옆으로 뻗은 팔을 0도, 머리 위로 세운 팔을 90도라고 하면 싱커를 던질 때 팔 각도는 캐넌이 <span data-fact="a.angle">25</span>도, 머피가 <span data-fact="b.angle">33</span>도입니다. 공을 놓는 높이는 캐넌이 <span data-fact="a.height">177</span>cm, 머피가 <span data-fact="b.height">160</span>cm입니다. 팔은 캐넌이 더 눕혀 던지지만 공은 더 높은 곳에서 놓습니다.</p>
+                <h2>구종마다 다른 크기와 방향</h2>
+                <div class="chart-card"><h3>구종별로 벌어진 거리와 방향</h3><div class="subtitle">2026년 트리플A에서 그 구종을 10구 이상 던진 투수의 평균이고, 많이 던진 투수를 더 크게 반영했습니다. 방향은 좌투수의 좌우를 뒤집어 우투수와 합쳤습니다.</div><div id="sw-types" class="tn-pair"></div></div>
+                <p>싱커가 <span data-fact="SI.gap">13.6</span>cm로 가장 컸습니다. 공 <span data-fact="SI.balls">1.9</span>개 크기입니다. 스위퍼가 <span data-fact="ST.gap">12.7</span>cm로 뒤를 이었고, 포심은 <span data-fact="FF.gap">5.4</span>cm로 가장 작았습니다.</p>
+                <p>방향도 구종마다 달랐습니다. 싱커, 체인지업, 스플리터는 회전으로 짐작한 곳보다 암 사이드 아래로 벗어났습니다. 싱커는 평균적으로 암 사이드로 <span data-fact="SI.arm">9.1</span>cm 더 휘고 <span data-fact="SI.up">9.2</span>cm 더 떨어졌습니다. 미국 훈련 기관 드라이브라인이 <a href="https://www.drivelinebaseball.com/2021/03/the-impact-of-seam-shifted-wakes-on-pitch-quality/" target="_blank" rel="noopener">2020년 메이저리그 투구로 계산한 값</a>도 암 사이드로 3인치(약 8cm) 이상, 아래로 4인치(약 10cm) 가까이였습니다.</p>
+                <p>스위퍼는 반대로 글러브를 낀 팔 쪽(글러브 사이드) 위로 벗어났습니다. 덜 떨어지면서 옆으로 더 휘었다는 뜻입니다. 커브는 평균 <span data-fact="CU.gap">5.5</span>cm 벌어졌지만 투수마다 방향이 달라, 방향까지 평균하면 거의 0이 됩니다.</p>
+                <h2>포심과 싱커를 다르게 만드는 힘</h2>
+                <p>포심과 싱커를 모두 100구 이상 던진 투수 <span data-fact="two.n">224</span>명을 보면 차이가 더 뚜렷합니다. 이 투수들의 <span data-fact="two.near">93</span>%는 두 구종의 회전 방향 차이가 10도도 되지 않았습니다. 회전만으로 계산하면 포심과 싱커는 중앙값으로 <span data-fact="two.spin">3.9</span>cm만 다르게 휘어야 합니다. 실제로는 <span data-fact="two.real">23.5</span>cm나 달랐습니다. 싱커가 포심과 다르게 움직인 몫은 대부분 회전이 아닌 다른 힘에서 나온 셈입니다.</p>
+                <h2>벌어진 거리가 큰 투수와 작은 투수</h2>
+                <div class="chart-card"><h3>싱커가 많이 벌어진 투수와 적게 벌어진 투수</h3><div class="subtitle">2026년 트리플A에서 싱커를 300구 이상 던진 <span data-fact="sinkers">86</span>명 가운데 벌어진 거리가 가장 큰 5명과 가장 작은 5명입니다. RV/100은 막은 점수(Run Value)를 100구 기준으로 바꾼 값입니다. 평균보다 점수를 더 막으면 +이고, +가 좋습니다.</div><div id="sw-table"></div></div>
+                <p>벌어진 거리는 투수마다 꾸준했습니다. 싱커를 홈 경기와 원정 경기로 나눠 비교하면 상관계수가 <span data-fact="rel.SI">0.88</span>이었습니다. 1에 가까울수록 두 값이 함께 움직인다는 뜻입니다. 다른 구종도 모두 <span data-fact="rel.min">0.80</span> 이상이었습니다. 구장이 바뀌어도 값이 비슷하므로, 측정 오차보다 투수의 특징이 더 크게 드러난다고 볼 수 있습니다.</p>
+                <h2>많이 벌어지면 성적도 좋을까</h2>
+                <div class="chart-card"><h3>벌어진 거리와 성적의 상관계수</h3><div class="subtitle">그 구종을 100구 이상 던진 투수끼리 비교했습니다. 0보다 크면 벌어진 거리가 클수록 그 값도 큽니다. 가로선은 95% 구간이고, 0에 걸치면 회색으로 그렸습니다. 스플리터는 투수가 적어 뺐습니다.</div><div id="sw-corr" class="tn-pair sw-three"></div></div>
+                <p>싱커와 체인지업은 많이 벌어진 투수일수록 땅볼이 많았습니다. 투수를 벌어진 거리에 따라 세 묶음으로 나누면, 싱커의 땅볼 비율은 가장 적게 벌어진 묶음이 <span data-fact="SI.low">53.7</span>%, 가장 많이 벌어진 묶음이 <span data-fact="SI.high">59.4</span>%였습니다. 체인지업은 <span data-fact="CH.low">43.3</span>%와 <span data-fact="CH.high">54.4</span>%였습니다. 슬라이더와 커브는 반대로 많이 벌어질수록 땅볼이 적었습니다.</p>
+                <p>헛스윙 비율과의 관계는 구종마다 달랐습니다. 스위퍼와 포심은 많이 벌어질수록 헛스윙이 많았고, 커터와 슬라이더는 많이 벌어질수록 적었습니다. 싱커, 체인지업, 커브에서는 관계가 보이지 않았습니다.</p>
+                <p>하지만 벌어진 거리와 막은 점수(Run Value)의 상관계수는 일곱 구종 모두 95% 구간이 0에 걸쳤습니다. 관계가 있다고 말할 수 없다는 뜻입니다. 앞에서 본 두 투수 가운데서도 많이 벌어진 투수가 낫지 않았습니다. 캐넌의 RV/100은 <span data-fact="a.rv">−2.2</span>로 머피의 <span data-fact="b.rv">−1.5</span>보다 낮았고, 땅볼 비율도 <span data-fact="a.gb">55.1</span>%로 머피의 <span data-fact="b.gb">58.8</span>%보다 낮았습니다.</p>
+                <h2>다르게 휘어서 좋은 걸까, 많이 떨어져서 좋은 걸까</h2>
+                <p>실밥의 힘을 받은 공은 회전과 다르게 움직여서 타자가 속는다는 설명이 있습니다. 그렇다면 구속과 실제로 휜 정도(무브먼트)가 비슷한 투수끼리 견줘도 많이 벌어진 투수가 나아야 합니다. 구속, 무브먼트, 공을 놓는 위치를 통계로 맞추자 땅볼 비율과의 상관계수는 싱커가 <span data-fact="SI.gb">0.32</span>에서 <span data-fact="SI.gb.same">0.09</span>로, 체인지업이 <span data-fact="CH.gb">0.47</span>에서 <span data-fact="CH.gb.same">0.08</span>로 줄어 95% 구간이 0에 걸쳤습니다. 땅볼이 많았던 이유는 회전과 달라서라기보다 공이 더 떨어져서라고 보는 편이 맞습니다. 슬라이더, 커브, 스위퍼, 커터에서 보인 관계도 같은 방법으로 맞추면 모두 95% 구간이 0에 걸쳤습니다.</p>
+                <p>포심만은 같은 방법으로 맞춘 뒤에도 관계가 남았습니다. 많이 벌어진 투수일수록 헛스윙이 많고(<span data-fact="FF.whiff.same">0.21</span>) 땅볼이 적었습니다(<span data-fact="FF.gb.same">−0.24</span>). 그러나 회전수와 팔 각도까지 맞추면 상관계수가 <span data-fact="FF.whiff.full">0.03</span>과 <span data-fact="FF.gb.full">−0.08</span>로 줄어 둘 다 95% 구간이 0에 걸쳤습니다.</p>
+                <h2>다른 연구와 비교하면</h2>
+                <p>성적에 도움이 된다는 연구도 있습니다. 드라이브라인은 2020년 메이저리그 싱커에서 구속과 무브먼트를 맞춘 뒤에도 <a href="https://drivelinebaseball.com/blogs/blog/more-than-what-it-seams-an-introduction-to-seam-shifted-wakes-and-their-effect-on-sinkers" target="_blank" rel="noopener">회전과 다르게 움직인 공의 실점이 조금 적었다</a>고 했습니다. 통계 전문가 톰 탱고는 <a href="https://fantasy.fangraphs.com/ride-the-seam-shifted-wake/" target="_blank" rel="noopener">커터에서 실밥의 힘이 가장 큰 공들이 가장 효과적이었다</a>고 했습니다.</p>
+                <p>이번 자료에서도 커터는 많이 벌어진 투수 25%의 RV/100이 <span data-fact="cut.top">+0.5</span>로, 적게 벌어진 25%의 <span data-fact="cut.low">+0.2</span>보다 높았습니다. 다만 두 묶음의 95% 구간이 서로 겹쳐 차이가 있다고 말하기는 어렵습니다. 앞의 연구는 공 하나하나를, 이 글은 투수별 평균을 비교했다는 점도 다릅니다.</p>
+                <h2>읽을 때 주의할 점</h2>
+                <ul>
+                    <li><b>벌어진 거리가 모두 실밥의 힘은 아닙니다.</b> 회전 방향과 궤적을 재는 오차도 섞여 있습니다. 같은 투수의 홈 경기와 원정 경기 값은 중앙값으로 <span data-fact="rel.diff">1.5</span>cm 달랐습니다.</li>
+                    <li><b>실밥의 힘이 모두 드러난 것도 아닙니다.</b> 회전이 미는 쪽과 직각으로 벗어난 만큼만 쟀습니다. 실밥이 회전과 같은 쪽이나 정반대 쪽으로 공을 밀었다면 이 값에 잡히지 않습니다.</li>
+                    <li><b>공개 자료에는 실밥의 위치가 없습니다.</b> 그래서 어떤 그립 때문에 이 차이가 생겼는지는 알 수 없습니다.</li>
+                    <li><b>트리플A 한 시즌의 결과입니다.</b> 필자가 가진 KBO 투구 추적 기록에는 회전 방향이 없어 같은 계산을 하지 못했습니다.</li>
+                </ul>
+                <p>싱커나 체인지업을 다듬는 투수라면 회전수와 회전 방향만 보지 말고, 공이 실제로 얼마나 휘었는지도 함께 재 보는 편이 좋습니다. 회전이 같아도 전혀 다른 공이 될 수 있기 때문입니다.</p>
+                <p class="gl-src">자료: <a href="https://baseballsavant.mlb.com/leaderboard/spin-direction-pitches" target="_blank" rel="noopener">Baseball Savant</a>의 2026년 트리플A 투구 추적 기록(3월 27일~9월 20일). 캐넌의 2024~2025년 기록도 같은 곳에서 받았습니다. 벌어진 거리는 필자가 계산했습니다. 참고한 글: 야구공작소 오연우(2023), 유타주립대 John Garrett·Barton L. Smith(2022), FanGraphs Ben Clemens(2021)와 Nicklaus Gaut(2021, 톰 탱고의 분석), Driveline Baseball(2020, 2021), Chicago Sun-Times(2026), Sox Machine James Fegan(2025), Baseball America(2021), <a href="https://www.baseballprospectus.com/news/article/74601/climbing-the-ladder-were-talking-about-seam-shifted-wake-wrong-axis-deviation/" target="_blank" rel="noopener">Baseball Prospectus Mikey Ajeto(2022)</a>.</p>
+            </article>
+        </section>
+        <!-- ===== 실밥과 무브먼트 아티클 끝 ===== -->
+
     </main>
 
     <script>
     // 주소는 js/config.js 가 정합니다.
     const API = window.KBO_API_BASE;
     let stadiumChart = null, distChart = null;
-    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft', 'futures-link', 'tunneling', 'arsenal-change', 'biomechanics'];
+    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft', 'futures-link', 'tunneling', 'arsenal-change', 'biomechanics', 'ssw'];
     // 글마다 화면 구역입니다. 탭이 있는 글은 wRC+ 와 퓨처스 글이고, 퓨처스 글의 탭은 js/article/futures-link.js 가 맡습니다.
     const ARTICLE_VIEWS = { 'wrc-plus': 'view-article', 'good-location': 'view-good-location',
         'mitt-distance': 'view-mitt-distance', 'mitt-draft': 'view-mitt-draft',
         'futures-link': 'view-futures-link', 'tunneling': 'view-tunneling',
         'arsenal-change': 'view-arsenal-change',
-        'biomechanics': 'view-biomechanics' };
+        'biomechanics': 'view-biomechanics',
+        'ssw': 'view-ssw' };
     let interactiveInited = false;
 
     async function fetchJSON(path) {
@@ -1157,6 +1227,7 @@
         else if (id === 'tunneling') window.TunnelingArticle.open();
         else if (id === 'arsenal-change') window.ArsenalChangeArticle.open();
         else if (id === 'biomechanics') window.BiomechanicsArticle.open();
+        else if (id === 'ssw') window.SswArticle.open();
         else if (id === 'wrc-plus') switchTab('text');
         window.scrollTo(0, 0);
     }

@@ -1,0 +1,23 @@
+/* 아티클 '같은 회전인데 왜 다르게 휠까'의 모양입니다(2027-01-02). 눈금과 글자 모양은 article.html 의 tn- 스타일을 같이 씁니다. */
+#view-ssw { --tn-a: #257de0; --sw-b: #d9601f; max-width: 860px; margin: 0 auto; word-break: keep-all; }
+[data-theme="dark"] #view-ssw { --tn-a: #4b9ff0; --sw-b: #f58a4b; }
+#view-ssw .article a:not(.back-link) { color: var(--primary); }
+#view-ssw svg { width: 100%; height: auto; display: block; }
+.sw-none { fill: none; stroke: var(--text-muted); stroke-width: 2; }
+.sw-ghost { fill: none; stroke-width: 2; stroke-dasharray: 4 3; } .sw-ball { fill: #fff; stroke-width: 2.5; }
+.sw-ghost.a, .sw-ball.a { stroke: var(--tn-a); } .sw-ghost.b, .sw-ball.b { stroke: var(--sw-b); } .sw-ball.c { stroke: #b6c0ca; }
+.sw-seam { fill: none; stroke: #b3202e; stroke-width: 1.5; } .sw-stitch { stroke: #b3202e; stroke-width: 3; stroke-linecap: round; }
+.sw-photo { margin: var(--sp-4) 0; } .sw-photo img { display: block; width: 100%; max-width: 520px; height: auto; border-radius: 8px; } .sw-photo figcaption { margin-top: var(--sp-2); font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); }
+.sw-arrow { stroke-width: 3.5; } .sw-arrow.a { stroke: var(--tn-a); } .sw-head.a { fill: var(--tn-a); }
+.sw-air { fill: none; stroke: var(--text-muted); stroke-width: 1.5; } .sw-wake { fill: var(--tn-a); fill-opacity: 0.14; }
+.sw-bar, .sw-end { stroke: var(--text-primary); stroke-opacity: 0.25; stroke-width: 1; } .sw-ring { fill: none; stroke: var(--plot-grid); stroke-dasharray: 3 3; }
+.sw-ci { stroke-width: 4; stroke-linecap: round; opacity: 0.4; } .sw-ci.on { stroke: var(--tn-a); } .sw-ci.off { stroke: var(--text-muted); }
+.sw-dot { stroke: var(--bg-secondary); stroke-width: 2; } .sw-dot.on { fill: var(--tn-a); } .sw-dot.off { fill: var(--text-muted); }
+#view-ssw .sw-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#sw-table { overflow-x: auto; } #sw-table th, #sw-table td { text-align: right; } #sw-table th:first-child, #sw-table td:first-child { text-align: left; }
+#sw-table th, #sw-table td { padding-block: var(--sp-2); } #sw-table td:first-child { white-space: nowrap; }
+#sw-table .sw-sub th { text-align: left; font-size: 0.85rem; color: var(--text-secondary); background: rgba(100, 116, 139, 0.09); }
+@media (max-width: 640px) {
+    #view-ssw .chart-card { padding: var(--sp-4) var(--sp-3); } #view-ssw .sw-three { grid-template-columns: minmax(0, 1fr); }
+    #sw-table { font-size: 0.85rem; } #sw-table th, #sw-table td { padding: var(--sp-2) var(--sp-1); } #sw-table th { white-space: normal; } #sw-table .sw-hide { display: none; }
+}
