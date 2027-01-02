@@ -1245,6 +1245,8 @@ h4 {
 }
 /* ========== Dark Theme (data-theme="dark") ========== */
 [data-theme="dark"] {
+    /* 브라우저가 직접 그리는 것(select 목록·스크롤바·달력)도 어둡게 합니다. */
+    color-scheme: dark;
     --bg-primary: #0f172a;
     --bg-secondary: #1e293b;
     --bg-tertiary: #334155;
@@ -2209,7 +2211,7 @@ h2 .material-symbols-outlined,
     left: 0;
     width: 100%;
     margin-top: var(--sp-1);
-    background: var(--card-bg, #fff);
+    background: var(--bg-secondary);
     border: 1px solid var(--border-color, rgba(15, 23, 42, .08));
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, .10);
@@ -2234,7 +2236,7 @@ h2 .material-symbols-outlined,
 }
 
 .hs-item:hover {
-    background: var(--surface-2, rgba(15, 23, 42, .04));
+    background: var(--bg-tertiary);
 }
 
 .hs-name {
@@ -2271,4 +2273,10 @@ select:not([multiple]):not([size]:not([size="1"])) {
 /* 어두운 테마에서는 화살표를 밝은 색으로 그립니다. */
 html[data-theme="dark"] select:not([multiple]):not([size]:not([size="1"])) {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23cbd5e1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* select 를 눌러 펼친 목록입니다. 배경이 반투명한 select 는 목록이 흰 바탕과 섞여 나오므로
+ * 어두운 테마에서는 불투명한 바탕을 씁니다. 글자색은 정하지 않습니다(못 고르는 항목의 흐린 색을 살립니다). */
+html[data-theme="dark"] :is(option, optgroup) {
+    background-color: var(--bg-secondary);
 }
