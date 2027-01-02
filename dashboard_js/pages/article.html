@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="../css/player-analytics.css">
     <link rel="stylesheet" href="../css/article-biomechanics.css">
     <link rel="stylesheet" href="../css/article-ssw.css">
+    <link rel="stylesheet" href="../css/article-first-base.css">
     <script src="../js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="../js/chart-tip.js"></script>
@@ -29,6 +30,7 @@
     <script src="../js/player-analytics/tunnel.js"></script>
     <script src="../js/article/tunneling.js"></script>
     <script src="../js/article/arsenal-change.js"></script>
+    <script src="../js/article/first-base-runner.js"></script>
     <script src="../js/article/biomechanics.js"></script>
     <script src="../js/article/ssw.js"></script>
     <style>
@@ -300,6 +302,14 @@
             <h1>아티클</h1>
             <p class="list-sub">데이터와 방법론을 글로 풀어낸 분석 노트입니다. 카드를 누르면 글이 열립니다.</p>
             <div class="article-list">
+                <a class="article-card" href="#first-base-runner">
+                    <img class="ac-thumb" src="../assets/article/thumb_first_base_runner.svg" alt="" width="800" height="450">
+                    <div class="ac-body">
+                        <div class="ac-title">1루 주자는 타자를 어떻게 돕는가</div>
+                        <div class="ac-desc">투수가 코스를 좁혀서 득점권 타율이 높다는 가설을 KBO 10시즌 투구로 검증했습니다. 타율은 득점권보다 1루에만 주자가 있을 때 더 올랐고, 그 이유를 타구 방향과 수비 위치에서 찾아봤습니다.</div>
+                        <div class="ac-tags"><span>득점권</span><span>가설 검증</span><span>인플레이 타율</span></div>
+                    </div>
+                </a>
                 <a class="article-card" href="#ssw">
                     <img class="ac-thumb" src="../assets/article/thumb_ssw.svg" alt="" width="800" height="450">
                     <div class="ac-body">
@@ -866,6 +876,58 @@
             </article>
         </section>
 
+        <!-- ===== 1루 주자 아티클(2027-01-03). 그림은 js/article/first-base-runner.js, 숫자는 data/first_base_runner_article.json ===== -->
+        <section id="view-first-base-runner" class="hidden">
+            <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
+            <article class="article fade-in">
+                <h1>1루 주자는 타자를 어떻게 돕는가</h1>
+                <p>득점권에 강한 타자라는 말이 있습니다. 실제로 득점권 타율이 시즌 타율보다 높은 타자가 많습니다. 필자는 투수가 병살을 노려 코스를 한쪽으로 좁히고, 그래서 타자가 노리기 쉬워진다고 생각했습니다. KBO 10시즌 투구 기록으로 확인하니 이 가설은 틀렸습니다. 타율은 득점권보다 1루에만 주자가 있을 때 더 크게 올랐고, 그 차이는 대부분 타구에서 나왔습니다. 첫 가설에서 다른 설명을 찾기까지 검증한 순서대로 적었습니다.</p>
+                <h2>희생플라이와 득점권 타율</h2>
+                <p>규정타석을 채운 타자의 시즌 기록 <span data-fact="risp.n">521</span>개 가운데 <span data-fact="risp.raw">61</span>%는 득점권 타율이 시즌 타율보다 높았습니다. 그런데 희생플라이는 타수에서 빠집니다. 주자가 홈에 들어온 외야 뜬공은 아웃이어도 타율을 깎지 않습니다. 희생플라이를 타수로 세면 <span data-fact="risp.raw">61</span>%가 <span data-fact="risp.sf">50</span>%로 내려갑니다.</p>
+                <p>그래서 아래의 타율은 모두 희생플라이를 타수로 세어 구했습니다. 잘 치는 타자나 약한 투수가 그 상황에 더 많이 나온 영향도 뺐습니다. 이렇게 하면 타율은 주자가 없을 때보다 득점권에서 <span data-fact="avg.risp">4리</span>, 1루에만 주자가 있을 때 <span data-fact="avg.first">1푼 9리</span> 높습니다.</p>
+                <h2>가설 1: 투수가 코스를 좁힌 영향</h2>
+                <p>투수가 병살을 노려 코스를 좁혔고 타자가 그 덕을 봤다면 아래 세 가지가 보여야 합니다.</p>
+                <table class="hy-table">
+                    <thead><tr><th>가설이 맞다면</th><th>실제 결과</th><th>판정</th></tr></thead>
+                    <tbody>
+                        <tr><td>바깥쪽 공이 늘어난다</td><td>1루에서 <span data-fact="out.first">0.7</span>%p, 득점권에서 <span data-fact="out.risp">1.0</span>%p 늘었습니다.</td><td><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>맞지만 작음</td></tr>
+                        <tr><td>코스가 좁아진다</td><td>공 두 개가 좌우 다섯 칸 중 같은 칸에 들어갈 확률이 1루에서는 그대로였고, 득점권에서는 <span data-fact="same.risp">0.3</span>%p 줄었습니다.</td><td><span class="material-symbols-outlined" aria-hidden="true">cancel</span>아님</td></tr>
+                        <tr><td>예상하기 쉬운 코스를 더 잘 친다</td><td>코스, 구종, 카운트가 같은 공끼리 비교하면 예상하기 쉬운 공이 타자에게 더 유리하지는 않았습니다.</td><td><span class="material-symbols-outlined" aria-hidden="true">cancel</span>아님</td></tr>
+                    </tbody>
+                    <tfoot><tr><td colspan="3">가설 1은 자료와 맞지 않았습니다.</td></tr></tfoot>
+                </table>
+                <p>투수의 습관과 카운트, 앞서 던진 공으로 코스를 예측하면 <span data-fact="guess.hit">48</span>%를 맞힙니다. 늘 바깥쪽이라고 답해도 <span data-fact="guess.always">47</span>%입니다. 기록에 남는 정보만으로는 코스를 미리 알기 어렵습니다.</p>
+                <h2>구종의 변화</h2>
+                <div class="chart-card"><h3>주자가 있을 때 투구의 변화</h3><div class="subtitle">같은 투수가 같은 카운트에서 던진 공을 주자가 없을 때와 비교했습니다. 빠른공은 포심과 싱커입니다. 가로선은 95% 구간입니다.<div class="fl-key mc-key"><span><i class="mc-up"></i>1루에만 주자</span><span><i class="mc-side"></i>득점권</span></div></div><div id="fb-change" class="tn-chart"></div></div>
+                <p>득점권에서 투수는 빠른공을 <span data-fact="fb.risp">6.3</span>%p 줄였고, 첫 공에서는 <span data-fact="fb0.risp">14.2</span>%p 줄였습니다. 주자가 없을 때 빠른공 비율은 첫 공이 <span data-fact="count.00">59</span>%, 스트라이크 하나를 잡은 뒤가 <span data-fact="count.01">41</span>%입니다. 득점권 첫 공의 빠른공 비율은 스트라이크를 먼저 잡았을 때와 비슷합니다.</p>
+                <p>하지만 같은 구종끼리 비교해도 주자가 있을 때의 결과는 여전히 타자에게 더 유리했습니다. 구종 변화로는 타율이 오른 이유를 설명하지 못합니다.</p>
+                <h2>주자가 1루에 있을 때와 1·2루에 있을 때</h2>
+                <div class="chart-card"><h3>주자 상황별 인플레이 타율</h3><div class="subtitle">홈런을 뺀 타구가 안타가 된 비율입니다. 0·1아웃에서 주자가 없을 때와 비교했습니다. 가로선은 95% 구간이고, 0에 걸치면 올랐다고 보기 어렵습니다.</div><div id="fb-bases" class="tn-chart"></div></div>
+                <p>1루와 1·2루는 둘 다 병살을 노릴 수 있는 상황입니다. 병살을 노린 투구가 원인이라면 인플레이 타율이 두 상황에서 모두 올라야 합니다. 그런데 1루에서는 <span data-fact="bip.1">2푼</span> 올랐고, 1·2루에서는 <span data-fact="bip.3">1리</span> 차이라 올랐다고 보기 어렵습니다.</p>
+                <p>두 상황은 1루수의 위치가 다릅니다. 1루에만 주자가 있으면 1루수는 견제구를 받으려고 베이스에 붙습니다. 1·2루에서는 그럴 필요가 적습니다. 3루에 주자가 있을 때 오른 것도 홈 승부를 위해 내야수가 앞으로 나온 영향일 수 있습니다.</p>
+                <h2>가설 2: 1루수가 베이스에 붙은 영향</h2>
+                <p>1루수가 베이스에 붙으면 1루수와 2루수 사이가 넓어집니다. 타구가 그 사이로 빠져 타율이 올랐다면 아래 네 가지가 보여야 합니다.</p>
+                <table class="hy-table">
+                    <thead><tr><th>가설이 맞다면</th><th>실제 결과</th><th>판정</th></tr></thead>
+                    <tbody>
+                        <tr><td>우전 단타가 늘어난다</td><td>좌타자의 0·1아웃 타구 100개당 <span data-fact="rf.0">6.9</span>개에서 <span data-fact="rf.1">11.3</span>개로 늘었습니다.</td><td><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>맞음</td></tr>
+                        <tr><td>좌타자가 더 도움을 받는다</td><td>좌타자는 타율이 <span data-fact="hand.L">2푼 6리</span>, 우타자는 <span data-fact="hand.R">1푼 4리</span> 올랐습니다.</td><td><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>맞음</td></tr>
+                        <tr><td>1·2루에서는 사라진다</td><td>인플레이 타율은 오르지 않았습니다. 다만 우전 단타는 <span data-fact="rf.3">9.5</span>개로 여전히 많았고, 중전 단타가 <span data-fact="cf.0">7.1</span>개에서 <span data-fact="cf.3">5.6</span>개로 줄었습니다.</td><td><span class="material-symbols-outlined" aria-hidden="true">contrast</span>일부 맞음</td></tr>
+                        <tr><td>점수 차가 커서 주자를 덜 견제하면 줄어든다</td><td>2아웃까지 포함해 7회 이후 5점 이상 이기는 팀을 상대로도 <span data-fact="big">9.9</span>개였습니다. 그 밖의 상황(<span data-fact="rest">10.6</span>개)과 구분되지 않습니다.</td><td><span class="material-symbols-outlined" aria-hidden="true">help</span>확인 못 함</td></tr>
+                    </tbody>
+                    <tfoot><tr><td colspan="3">가설 2는 맞을 가능성이 크지만 확정하지는 못했습니다.</td></tr></tfoot>
+                </table>
+                <div class="chart-card"><h3>좌타자의 단타 방향</h3><div class="subtitle">좌타자의 0·1아웃 타구 100개당 단타 수입니다. 홈런은 뺐습니다.</div><div id="fb-singles" class="tn-chart"></div></div>
+                <p>1루에 주자가 있을 때 우투수는 3루 쪽 공을 늘렸습니다. 좌타자에게는 바깥쪽이 <span data-fact="side.L">3.4</span>%p, 우타자에게는 몸쪽이 <span data-fact="side.R">2.0</span>%p 늘었습니다. 좌타자의 타구가 우전 단타가 된 비율은 3루 쪽 공이 <span data-fact="side.rf3">6.7</span>%, 1루 쪽 공이 <span data-fact="side.rf1">13.9</span>%였습니다. 투수도 우전 단타가 되기 쉬운 공을 피하는 것으로 보입니다.</p>
+                <h2>1루 주자의 효과와 득점권 타율</h2>
+                <p>0·1아웃에 1루에만 주자가 있을 때 타율이 <span data-fact="total">2푼 2리</span> 올랐습니다. 이 가운데 <span data-fact="part.bip">1푼 6리</span>는 인플레이 타구에서, <span data-fact="part.k">6리</span>는 삼진이 줄어든 데서 나왔습니다. 삼진이 왜 줄었는지는 밝히지 못했습니다.</p>
+                <p>득점권 타율만으로는 타자의 실력을 평가하기 어렵습니다. 득점권 타율과 나머지 상황 타율의 차이는 이듬해로 이어지지 않았습니다(상관계수 <span data-fact="persist">0.01</span>). 메이저리그를 다룬 <a href="https://sabr.org/journal/article/the-statistical-mirage-of-clutch-hitting/" target="_blank" rel="noopener">1989년 연구</a>와 <a href="https://www.baseballprospectus.com/news/article/29164/prospectus-feature-rispy-business/" target="_blank" rel="noopener">2016년 분석</a>도 비슷한 결론을 냈습니다.</p>
+                <h2>한계</h2>
+                <p>수비수의 위치가 기록에 없어 가설 2의 근거는 간접 증거뿐입니다. 타자가 무엇을 노렸는지, 포수가 어디에 앉았는지도 알 수 없습니다. 그래서 가설 1도 기록에 보이는 코스 쏠림까지만 검증했습니다.</p>
+                <p class="gl-src">자료: KBO 정규시즌 타석별 기록과 투구 추적 기록(2017~2026). 타자와 투수의 수준은 그 경기를 뺀 시즌 성적으로 맞췄습니다. 95% 구간은 경기나 투수 단위로 묶어 구했습니다. 계산은 필자가 Claude와 함께 했습니다.</p>
+            </article>
+        </section>
+
         <!-- ===== 생체역학 아티클(2027-01-01) 시작. 그림은 js/article/biomechanics.js, 숫자는 data/biomechanics_article.json ===== -->
         <section id="view-biomechanics" class="hidden">
             <a class="back-link" href="#"><span class="material-symbols-outlined">arrow_back</span> 글 목록</a>
@@ -984,14 +1046,15 @@
     // 주소는 js/config.js 가 정합니다.
     const API = window.KBO_API_BASE;
     let stadiumChart = null, distChart = null;
-    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft', 'futures-link', 'tunneling', 'arsenal-change', 'biomechanics', 'ssw'];
+    const ARTICLE_IDS = ['wrc-plus', 'good-location', 'mitt-distance', 'mitt-draft', 'futures-link', 'tunneling', 'arsenal-change', 'biomechanics', 'ssw', 'first-base-runner'];
     // 글마다 화면 구역입니다. 탭이 있는 글은 wRC+ 와 퓨처스 글이고, 퓨처스 글의 탭은 js/article/futures-link.js 가 맡습니다.
     const ARTICLE_VIEWS = { 'wrc-plus': 'view-article', 'good-location': 'view-good-location',
         'mitt-distance': 'view-mitt-distance', 'mitt-draft': 'view-mitt-draft',
         'futures-link': 'view-futures-link', 'tunneling': 'view-tunneling',
         'arsenal-change': 'view-arsenal-change',
         'biomechanics': 'view-biomechanics',
-        'ssw': 'view-ssw' };
+        'ssw': 'view-ssw',
+        'first-base-runner': 'view-first-base-runner' };
     let interactiveInited = false;
 
     async function fetchJSON(path) {
@@ -1228,6 +1291,7 @@
         else if (id === 'arsenal-change') window.ArsenalChangeArticle.open();
         else if (id === 'biomechanics') window.BiomechanicsArticle.open();
         else if (id === 'ssw') window.SswArticle.open();
+        else if (id === 'first-base-runner') window.FirstBaseRunnerArticle.open();
         else if (id === 'wrc-plus') switchTab('text');
         window.scrollTo(0, 0);
     }

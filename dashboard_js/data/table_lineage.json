@@ -9,6 +9,10 @@
    "to": "page:pages/article.html"
   },
   {
+   "from": "file:first_base_runner_article.json",
+   "to": "page:pages/article.html"
+  },
+  {
    "from": "file:futures_link_bat.json",
    "to": "page:pages/article.html"
   },
@@ -754,6 +758,10 @@
   },
   {
    "from": "table:play_by_play",
+   "to": "file:first_base_runner_article.json"
+  },
+  {
+   "from": "table:play_by_play",
    "to": "file:pitch_splits/"
   },
   {
@@ -1315,6 +1323,18 @@
     "pages/article.html"
    ],
    "reads": [],
+   "routes": []
+  },
+  {
+   "desc": "1루 주자 아티클의 그림과 본문 숫자입니다. 2017~2026년 정규시즌 기록으로 한 번 만들었습니다.",
+   "made_by": "저장소 밖 스크립트(한 번만 만든 파일)",
+   "name": "first_base_runner_article.json",
+   "pages": [
+    "pages/article.html"
+   ],
+   "reads": [
+    "play_by_play"
+   ],
    "routes": []
   },
   {

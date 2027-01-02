@@ -1,0 +1,23 @@
+/* 아티클 '1루 주자는 타자를 어떻게 돕는가'입니다(2027-01-03). 그림의 선과 글자는 article.html 의 tn-, mc- 스타일을 같이 씁니다. */
+#view-first-base-runner { --tn-a: #257de0; --mc-b: #f47230; --fb-off: #94a3b8; max-width: 860px; margin: 0 auto; word-break: keep-all; }
+[data-theme="dark"] #view-first-base-runner { --tn-a: #338ced; --mc-b: #e76624; --fb-off: #64748b; }
+#view-first-base-runner .article p a { color: var(--primary); }
+#view-first-base-runner svg { width: 100%; height: auto; display: block; }
+.mc-dot.fb-off, .fb-bar.fb-off { fill: var(--fb-off); } .mc-ci.fb-off { stroke: var(--fb-off); } .fb-bar.mc-up { fill: var(--tn-a); }
+
+/* 가설과 확인 표입니다. */
+.hy-table { width: 100%; margin: var(--sp-4) 0; border-collapse: collapse; font-size: 0.95rem; }
+.hy-table th { padding: var(--sp-2) var(--sp-3); text-align: left; font-size: 0.83rem; font-weight: 600; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+.hy-table td { padding: var(--sp-3); vertical-align: top; line-height: 1.6; color: var(--text-primary); border-bottom: 1px solid var(--border-color); }
+.hy-table th:first-child, .hy-table td:first-child { width: 29%; } .hy-table th:nth-child(3) { width: 8.5em; }
+.hy-table tbody td:first-child { font-weight: 600; } .hy-table tbody td:nth-child(3) { font-weight: 600; white-space: nowrap; }
+.hy-table .material-symbols-outlined { margin-right: var(--sp-1); font-size: 1.15rem; vertical-align: -4px; color: var(--text-secondary); }
+.hy-table tfoot td { font-weight: 700; background: var(--bg-tertiary); border-bottom: 0; }
+@media (max-width: 640px) {
+    #view-first-base-runner .chart-card { padding: var(--sp-4) var(--sp-3); }
+    .hy-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .hy-table, .hy-table tbody, .hy-table tfoot, .hy-table tr, .hy-table td { display: block; }
+    .hy-table tbody tr { padding: var(--sp-3) 0; border-bottom: 1px solid var(--border-color); }
+    .hy-table tbody td, .hy-table tbody td:first-child { width: auto; padding: 0 0 var(--sp-1); border: 0; }
+    .hy-table tfoot td, .hy-table tfoot td:first-child { width: auto; padding: var(--sp-3); }
+}
